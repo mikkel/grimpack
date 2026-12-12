@@ -12,15 +12,13 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
   }).observe(cv);
   const dClamp01 = v => Math.max(0, Math.min(1, v));
   const dSmooth = v => { v = dClamp01(v); return v * v * (3 - 2 * v); };
-  // Atlas cells are normalized to a square. Decode and light them once,
-  // including an ivory hit silhouette. No pixel readback (also works off disk).
   function surface(w, h = w) {
     const tile = document.createElement("canvas");
     tile.width = w; tile.height = h;
     return tile;
   }
-  // The base cast, walls and towers must be recognizable before the
-  // extra poses and portraits start taking up download slots.
+  // Prioritize the first night's combatants before the later portraits
+  // compete for the connection with the score and card art.
   let deferredArt = [];
   function image(file, onload, high = false) {
     const i = new Image();
@@ -31,35 +29,38 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     else deferredArt.push(() => { i.src = file; });
     return i;
   }
-  const cast = ["hero", "husk", "cultist", "wraith", "brute", "plague", "abbot", "vesper"];
-  const poses = ["stride1", "stride2", "stride3", "stride4", "fire", "lunge", "invoke", "kneel"];
-  function atlas(file, names, high = false) {
-    for (const name of names) if (!IMG[name]) IMG[name] = { alt: name, width: 0 };
-    return image("assets/choir/" + file + ".webp", i => {
-      const w = i.naturalWidth / 4, h = i.naturalHeight / 2;
-      for (const [n, id] of names.entries()) {
-        const hero = id === "hero" || poses.includes(id);
-        const boss = id.includes("abbot") || id.includes("vesper");
-        const size = boss ? 260 : hero ? 160 : 132;
-        const sprite = surface(size), g = sprite.getContext("2d");
-        g.imageSmoothingQuality = "high";
-        g.filter = "brightness(" + (hero ? 1.28 : G.TOWERS[id] ? 1.06 : 1.13) + ")";
-        if (hero) { g.shadowColor = "#ffdda6cc"; g.shadowBlur = 4; }
-        g.drawImage(i, n % 4 * w + 1, Math.floor(n / 4) * h + 1, w - 2, h - 2, 0, 0, size, size);
-        const flash = sprite.flash = surface(size), f = flash.getContext("2d");
-        f.drawImage(sprite, 0, 0); f.globalCompositeOperation = "source-in";
-        f.fillStyle = hero ? "#ffdf9f" : "#fff4e8"; f.fillRect(0, 0, size, size);
-        IMG[id] = sprite;
-      }
-      if (file === "crypt") groundMap = null;
+  const paint = GrimPaint(surface);
+  function portrait(id, file, high = false) {
+    IMG[id] = { alt: id, width: 0 };
+    return image(file, i => {
+      IMG[id] = paint.paint(id, i);
+      if (id === "wall") groundMap = null;
     }, high);
   }
-  IMG.arena = image("assets/choir/nave.webp", () => { groundMap = null; }, true);
-  atlas("crypt", ["slate", "tomb", "votive", "brazier", "flame", "gate", "maw", "sunBell"], true);
-  const actors = atlas("congregation", cast, true);
-  atlas("reliquary", ["spire", "bell", "pyre", "frost", "gallows", "font", "barricade", "rubble"], true);
-  // Even a hung request must let the rest of the game load. The
-  // renderer uses the same fallback markers while a retry is in flight.
+  IMG.arena = image("assets/arena-v19.jpg", () => { groundMap = null; }, true);
+  const actors = [
+    portrait("hero", "assets/spr/spr-hero.webp", true),
+    portrait("husk", "assets/husk.jpg", true),
+    portrait("cultist", "assets/cultist.jpg", true),
+  ];
+  portrait("wall", "assets/wall.jpg", true);
+  portrait("rubble", "assets/spr/spr-rubble.webp", true);
+  portrait("barricade", "assets/spr/spr-barricade.webp");
+  for (const id of Object.keys(G.TOWERS)) portrait(id, G.CARD[id].art);
+  const relics = ["brazier", "flame", "gate", "maw", "sunBell"];
+  for (const id of relics) IMG[id] = { alt: id, width: 0 };
+  image("assets/choir/crypt.webp", i => {
+    const w = i.naturalWidth / 4, h = i.naturalHeight / 2;
+    for (const [index, id] of relics.entries()) {
+      const n = index + 3; // The first three cells contain unused masonry.
+      const sprite = surface(144), g = sprite.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(i, n % 4 * w + 1, Math.floor(n / 4) * h + 1, w - 2, h - 2, 0, 0, 144, 144);
+      IMG[id] = sprite;
+    }
+  });
+  // A failed portrait can retry in place. A stalled request must not
+  // hold up the instruments, the pack or the rest of the cast forever.
   function loadExtras() {
     if (!deferredArt) return;
     clearTimeout(deadline);
@@ -68,16 +69,19 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     deferredArt = null;
   }
   const deadline = setTimeout(loadExtras, 4000);
-  actors.addEventListener("load", loadExtras, { once: true });
-  actors.addEventListener("error", loadExtras, { once: true });
-  let prepared = false;
+  const pending = new Set(actors);
+  for (const actor of actors) {
+    const ready = () => { pending.delete(actor); if (!pending.size) loadExtras(); };
+    actor.addEventListener("load", ready, { once: true });
+    actor.addEventListener("error", ready, { once: true });
+  }
   function prepare() {
-    // Turning motion back on during a run may be the first time we need
-    // the stride sheet. atlas() installs its placeholders synchronously.
-    if (!settings.reduced && !IMG.stride1) atlas("knight", poses);
-    if (prepared) return;
-    prepared = true;
-    atlas("assault", ["hitHero", ...cast.slice(1).map(id => "attack-" + id)]);
+    if (IMG.vesper) return;
+    portrait("brute", "assets/brute.jpg");
+    portrait("plague", "assets/plague.jpg");
+    portrait("wraith", "assets/wraith.jpg");
+    IMG.abbotArt = portrait("abbot", "assets/abbot.jpg");
+    IMG.vesperArt = portrait("vesper", "assets/boss.jpg");
     IMG.visions = image("assets/choir/visions.webp", () => {});
   }
   const grasp = GrimGrasp(ctx, settings, image, glow);
@@ -136,31 +140,34 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     rings = rings.filter(r => (r.t += dt) < r.duration);
     trails = trails.filter(a => (a.t += dt) < 0.23);
   }
-  // Eye coordinates measured in the two painted sets (fraction of cell).
-  // The pivot moves with the action cel. Flipping the body flips its gaze.
+  // Source coordinates for the painted eyes, in fractions of the canvas.
+  // Light catches the sockets just before a strike, then dies with the body.
   const faces = {
-    husk:    ["#ff5538", [.606, .247, .046], [.467, .314, .048]],
-    cultist: ["#ff6dff", [.511, .168, 0], [.537, .227, 0]],
-    wraith:  ["#c1f5ff", [.529, .061, .033], [.586, .255, .060]],
-    brute:   ["#ff682b", [.603, .391, .053], [.553, .621, .074]],
-    plague:  ["#caff57", [.696, .267, .031], [.49, .181, .041]],
-    abbot:   ["#ff482a", [.543, .196, .023], [.534, .329, .041]],
-    vesper:  ["#fff0ba", [.511, .151, .023], [.51, .144, .017]],
+    husk:    ["#ff331a", .474, .168, .036, -.006],
+    cultist: ["#ebc4ff", .513, .144, .023, 0],
+    wraith:  ["#c9eaff", .501, .073, .016, 0],
+    brute:   ["#ff9b43", .454, .166, .031, -.003],
+    plague:  ["#e9d77a", .477, .155, 0, 0],
+    abbot:   ["#ff9137", .516, .244, .019, 0],
+    vesper:  ["#ff401e", .503, .219, .018, 0],
   };
-  function eyes(type, attack, size, bright, twitch) {
-    const face = faces[type], [u,v,sep] = face[attack ? 2 : 1];
-    const r = (sep ? 1.2 : 2.48) * (bright ? 1.28 : 1);
+  function eyes(type, size, bright, twitch) {
+    const [ink,u,v,sep,slant] = faces[type];
+    const r = (size > 100 ? 1.76 : sep ? 1.03 : 1.56) * (bright ? 1.37 : 1);
     const x = (u - .5) * size, y = (v - .5) * size;
-    if (bright || twitch) glow(x, y, bright ? 16 : 8, face[0] + "a0");
-    for (const side of sep ? [-1, 1] : [0]) {
-      const px = x + side * sep * size;
-      circle(px, y, r, null, 0, face[0]);
+    glow(x, y, bright || twitch ? 15 : 7, ink + (bright ? "a1" : "61"));
+    for (let side = sep ? -1 : 1; side <= 1; side += 2) {
+      const px = x + side * sep * size, py = y + side * slant * size;
+      ctx.fillStyle = ink;
+      ctx.beginPath(); ctx.ellipse(px, py, r, r * .81, -side * .21, 0, tau); ctx.fill();
       if (bright) {
-        ctx.fillStyle = "#fff5c4"; ctx.fillRect(px - .8, y - .8, 1.6, 1.6);
-        ctx.fillStyle = face[0] + "b4"; ctx.fillRect(px - 6, y, 12, .69);
+        ctx.fillStyle = "#fff5c4"; ctx.fillRect(px - .74, py - .64, 1.48, 1.28);
+        ctx.fillStyle = ink + "96"; ctx.fillRect(px - 6, py, 12, .69);
       }
     }
   }
+  const stature = { husk: 3.61, cultist: 3.97, wraith: 4.21, brute: 3.27, plague: 3.58, abbot: 3.96, vesper: 4.08 };
+  function scaleOf(e) { return e.r * stature[e.type] * (compact && !e.boss ? 1.07 : 1); }
   function monster(s, e) {
     if (e.dead) return;
     if (e.hiddenNow) {
@@ -174,17 +181,14 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     const wind = e.windT > 0 ? 1 - e.windT / e.windMax : e.volley ? 1 - e.tollCd / e.tollWind :
       e.aimAngle != null ? 1 - e.fireT / .71 : 0;
     const striking = wind > .35 || e.chargeT > 0 || e.atkPop > 0 || e.slamT > .15;
-    const action = striking || (moving && !settings.subdued && ((e.type === "husk" && e.gaitPulse > .7) ||
-      (e.type === "plague" && e.hp < e.maxHp * .4) || (ghost && e.ambushT > .15)));
-    const id = "attack-" + e.type, attack = action && IMG[id]?.width > 0;
-    const sprite = IMG[attack ? id : e.type];
+    const sprite = IMG[e.type];
     const twitch = moving && !settings.subdued && e.twitchFx > 0;
     const ph = e.animT * 1.94, spawn = dSmooth((s.tick - e.born) / 13);
     const bob = ghost || e.type === "vesper" ? Math.sin(ph * .78) * 4.4 : Math.abs(Math.sin(ph)) * -2.6;
     const stride = (e.gaitPulse || 0) - .45;
     const recoil = dClamp01(e.flash / .085) ** 1.5;
     const side = e.boss || e.type === "cultist" ? 1 : (e.chargeT > 0 ? Math.cos(e.lane) : hero.x - e.x) < 0 ? -1 : 1;
-    const size = e.r * (compact && !e.boss ? 1.1 : 1) * (e.boss ? 3.64 : ghost ? 3.97 : e.type === "brute" ? 3.16 : 3.42);
+    const size = scaleOf(e);
     const phase = e.phaseT > 0;
     const impact = moving ? recoil * (e.boss ? 2 : 4) : 0;
     const punch = e.atkPop > 0 ? Math.sin(e.atkPop / .22 * Math.PI) * 5 : 0;
@@ -194,7 +198,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       x += Math.cos(e.impactA || 0) * impact + side * punch + (twitch ? Math.sin(e.twitchFx * 84) * 2 : 0);
       y += bob + 9 * (1 - spawn) - stride * 3 + Math.sin(e.impactA || 0) * impact;
     }
-    shadow(e.x, e.y + e.r * 1.08, e.r * 1.24);
+    shadow(e.x, e.y + e.r * 1.23, e.r * 1.29);
     if (e.boss || e.elite) {
       const color = e.boss ? "#ff3f3f" : s.diff.vengeance ? "#fd88da" : "#ffd673";
       glow(x, y, size * .81, color + (e.enraged ? "a2" : "4b"));
@@ -209,8 +213,13 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     if (moving && spawn < 1) {
       ctx.beginPath(); ctx.rect(-size, size * (.28 - .91 * spawn), size * 2, size * 2); ctx.clip();
     }
-    drawSpr(sprite, 0, 0, size, { flash: recoil * (moving ? .84 : .27) });
-    if (!phase && sprite.width) eyes(e.type, attack, size, striking || e.enraged, twitch);
+    const reach = Math.max(striking ? dSmooth(wind) : 0, e.chargeT > 0 ? .8 : 0,
+      e.slamT > 0 ? Math.sin(Math.min(1, e.slamT) * Math.PI) : 0,
+      punch * .21, e.type === "husk" && !settings.subdued ? Math.max(0, stride) : 0);
+    drawSpr(sprite, 0, 0, size, { walk: moving ? Math.sin(ph + e.wob) : 0,
+      lift: moving ? Math.cos(ph + e.wob) : 0, attack: moving ? reach : 0, impulse: moving ? recoil + (twitch ? .23 : 0) : 0,
+      flash: recoil * (moving ? .63 : .23) });
+    if (!phase && sprite.width) eyes(e.type, size, striking || e.enraged, twitch);
     ctx.restore();
     if (e.staggerT > .14) {
       diamond(x - 7, y - size * .42, 2.4, "#b0f5ff"); diamond(x, y - size * .45, 3.4, "#fff8c7");
@@ -261,6 +270,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     if (o.rot) ctx.rotate(o.rot);
     ctx.scale(o.sx || 1, o.sy || 1);
     const left = -(o.center ?? .5) * s;
+    if (img.rig && (o.walk || o.attack || o.impulse)) {
+      paint.pose(ctx, img, s, left, o);
+      ctx.restore(); return;
+    }
     ctx.drawImage(img, left, -s / 2, s, s);
     if (o.flash > 0 && img.flash) {
       ctx.globalAlpha *= dClamp01(o.flash);
@@ -268,7 +281,17 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     }
     ctx.restore();
   }
-  function shadow(x, y, r) { ctx.fillStyle = "rgba(0,0,0,0.42)"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.36, 0, 0, 6.283); ctx.fill(); }
+  const shade = surface(120, 60);
+  {
+    const g = shade.getContext("2d");
+    g.translate(60, 30); g.scale(1, .5);
+    const falloff = g.createRadialGradient(0, 0, 2, 0, 0, 60);
+    falloff.addColorStop(0, "#050204ec"); falloff.addColorStop(.5, "#040104af"); falloff.addColorStop(1, "#04000200");
+    g.fillStyle = falloff; g.fillRect(-60, -60, 120, 120);
+  }
+  function shadow(x, y, r) {
+    ctx.drawImage(shade, x - 1.55*r, y - .56*r, r * 3.1, r * 1.12);
+  }
   function circle(x, y, r, stroke, width = 1, fill = null, fraction = 1) {
     ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + tau * fraction);
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
@@ -299,6 +322,32 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     if (border) { ctx.lineWidth = 1.5; ctx.strokeStyle = border; ctx.strokeRect(-r, -r, 2*r, 2*r); }
     ctx.restore();
   }
+  // A scorched rim inside the actual hazard. The outer hairline and the
+  // moving inner edge stay continuous so the player can judge the gap.
+  const scorches = new Map();
+  function scorch(x, y, r, color) {
+    let tile = scorches.get(color);
+    if (!tile) {
+      tile = surface(256);
+      const g = tile.getContext("2d"), rng = G.rng(739);
+      g.translate(128,128);
+      const hot = g.createRadialGradient(0,0,6,0,0,127);
+      hot.addColorStop(0, "#2d0d0b17"); hot.addColorStop(.63, color + "13");
+      hot.addColorStop(.91, color + "41"); hot.addColorStop(1, "#15090aab");
+      g.fillStyle = hot; g.beginPath(); g.arc(0, 0, 127, 0, tau); g.fill();
+      for (let i = 0; i < 119; i++) {
+        const start = 126 - 6*rng(), reach = 8 + 38 * rng() ** 3;
+        const n = rng() * 15 - 7, scale = 1.5 + 7 * rng();
+        g.rotate((.71 + rng() * .57) * tau / 119);
+        g.fillStyle = i % 2 ? color + "6a" : "#160708b4";
+        g.beginPath(); g.moveTo(start, 0); g.lineTo(start - reach * .35, n * .3);
+        g.lineTo(start - reach, n); g.lineTo(start - reach * .42, n * .45 + 1.6);
+        g.lineTo(start + .9, scale); g.closePath(); g.fill();
+      }
+      scorches.set(color, tile);
+    }
+    ctx.drawImage(tile, x-r, y-r, r*2, r*2);
+  }
   function warnings(s) {
     for (const g of s.pending) {
       const k = 1 - g.t / g.delay, r = g.boss ? 35 : 17;
@@ -307,12 +356,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       ctx.globalAlpha = 0.52 + k * 0.48;
       const pit = (g.ring || g.elite || g.boss) && !settings.subdued ? IMG.maw : IMG.gate;
       if (pit.width) drawSpr(pit, g.x, g.y, r * (settings.reduced ? 2.38 : 1.41 + 1.43 * k), { rot: .4 * Math.sin(g.x) });
-      circle(g.x, g.y, r, color, 1, "#1e090d47");
-      circle(g.x, g.y, r - 4, color, 2, null, k);
-      for (let i = 0; i < 4; i++) {
-        const a = tau * i / 4 + k;
-        diamond(g.x + Math.cos(a) * r, g.y + Math.sin(a) * r, 2.5, color);
-      }
+      circle(g.x, g.y, r, color + "86", 1, "#1e090d47");
+      circle(g.x, g.y, r - 4, color, 1.9, null, k);
       ctx.restore();
     }
     for (const b of s.blasts) {
@@ -325,15 +370,22 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
         for (const a of b.volley) line(b, a, echo ? 94 : 154, 2, tint);
         continue;
       }
-      const color = b.kind === "plague" ? "#d5ec69" : b.kind === "ember" ? "#ff9344" : "#ff6174";
-      circle(b.x, b.y, b.r, color, 2, color + "22");
-      circle(b.x, b.y, b.r * k, color, 2, color + "25");
-      circle(b.x, b.y, b.r + 4, color, 3, null, k);
+      const color = b.kind === "plague" ? "#cbd873" : b.kind === "ember" ? "#ef893c" : "#f3543e";
+      scorch(b.x, b.y, b.r, color);
+      circle(b.x, b.y, b.r, "#180604c4", 4.1);
+      circle(b.x, b.y, b.r, color, 1.85);
+      circle(b.x, b.y, b.r * k, color, 2.1, color + "19");
+      circle(b.x, b.y, b.r - 4, color, 2.65, null, k);
       if (b.kind === "slam") {
+        ctx.save(); ctx.translate(b.x,b.y);
+        ctx.fillStyle = "#efb58a";
         for (let i = 0; i < 12; i++) {
-          const angle = i * tau / 12, d = b.r - 4;
-          diamond(b.x + Math.cos(angle) * d, b.y + Math.sin(angle) * d, 4, "#ffb692", color);
+          ctx.rotate(tau / 12);
+          ctx.beginPath(); ctx.moveTo(-2.6, -b.r + 2);
+          ctx.lineTo(1, -b.r + (i % 3 ? 8 : 16));
+          ctx.lineTo(2.6, -b.r + 2); ctx.closePath(); ctx.fill();
         }
+        ctx.restore();
       } else label("!", b.x, b.y + 7, color, 24);
     }
     function line(e, a, length, width, color) {
@@ -371,7 +423,11 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       const x = steps[i-1].x * (1-f) + steps[i].x * f, y = steps[i-1].y * (1-f) + steps[i].y * f;
       const light = settings.reduced ? 0.65 : Math.max(0, 1 - Math.abs(d/total - age * 0.8) * 5);
       ctx.globalAlpha = Math.min(1, 3 - age) * (0.45 + 0.55 * light);
-      diamond(x, y, 2 + light*2, "#ffe38a", "#693816");
+      const r = 2.45 + light * 1.59;
+      glow(x, y, r * 2.35, "#ffa444ae");
+      ctx.fillStyle = "#ffdf8c"; ctx.beginPath();
+      ctx.moveTo(x-r*.49, y+r*.67); ctx.lineTo(x-r*.68, y); ctx.lineTo(x+r*.3, y-r*1.3);
+      ctx.lineTo(x+r*.56, y+r*.47); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
@@ -428,13 +484,60 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
   // A raised stone block has the same footprint as its collision tile.
   // Bake masonry, grout and cast shadows. Firelight remains live.
   function masonry(g, x, y) {
-    const n = ((x * 13 + y * 5) / TILE) % 8;
-    const img = IMG[n === 1 ? "votive" : n === 6 || n === 3 ? "tomb" : "slate"];
+    const img = IMG.wall;
+    g.fillStyle = "#090808e8"; g.fillRect(x + 1, y + 3, TILE - 2, TILE + 2);
     if (!img.width) {
       g.fillStyle = "#48454b"; g.fillRect(x + 1, y, 38, 40);
       g.strokeStyle = "#978778"; g.strokeRect(x + 4, y + 2, 32, 32); return;
     }
-    g.globalAlpha = .87; g.drawImage(img, x - 6, y - 7, 52, 49); g.globalAlpha = 1;
+    // Crop in past the frame. Chip each top differently, keeping the
+    // load-bearing square and the cross at the center of the grid tile.
+    const rng = G.rng(1621 + x * H + y);
+    g.save(); g.translate(x + 20, y + 16);
+    if (rng() < .5) g.scale(-1, 1);
+    g.beginPath();
+    for (let i = 0; i < 4; i++) {
+      g.lineTo(-19 + rng() * 5, -20);
+      for (let a = -13; a <= 15; a += 6) {
+        g.lineTo(a, -20 + rng() * 1.1);
+        g.lineTo(a + 1.6, -20 + rng() ** 4 * 5);
+        g.lineTo(a + 4, -20 + rng());
+      }
+      g.lineTo(20, -16 - rng() * 3);
+      g.rotate(tau / 4);
+    }
+    g.closePath();
+    g.clip();
+    const d = img.width * (.07 + .086 * rng());
+    g.drawImage(img, d, d, img.width - 2*d, img.height - 2*d, -20, -20, 40, 40);
+    const edge = g.createLinearGradient(0, -20, 0, 20);
+    edge.addColorStop(0, "#f4cf8a59"); edge.addColorStop(.11, "#ad75381c");
+    edge.addColorStop(.61, "#00000003"); edge.addColorStop(1, "#030205ac");
+    g.fillStyle = edge; g.fillRect(-20, -20, 40, 40);
+    for (let i = 0; i < 31; i++) {
+      g.fillStyle = i % 2 ? "#09050998" : "#efce9531";
+      g.fillRect(-20 + rng() * 40, -20 + rng() * 40, .3 + rng() * 2.3, .75 + rng());
+    }
+    g.restore();
+  }
+  // Cold air lies against the stones. Prepaint the small eddies once
+  // and let a thinner layer drift over the same obscured tile.
+  const mist = surface(160, 126);
+  {
+    const g = mist.getContext("2d"), rng = G.rng(762);
+    for (let i = 0; i < 45; i++) {
+      const x = 80 + (rng() + rng() - 1) * 48, y = 63 + (rng() + rng() - 1) * 39;
+      const r = 11 + 27 * rng(), fog = g.createRadialGradient(x, y, 0, x, y, r);
+      fog.addColorStop(0, i % 3 ? "#aec1d32d" : "#c3cfe84e"); fog.addColorStop(1, "#899eac00");
+      g.fillStyle = fog; g.fillRect(x - r, y - r, 2*r, 2*r);
+    }
+    for (let i = 0; i < 24; i++) {
+      const x = 20 + rng() * 43, y = 44 + rng() * 40;
+      g.beginPath(); g.moveTo(x, y);
+      g.bezierCurveTo(x+18,y-17,x+64,y+15,x+72,y-13);
+      g.quadraticCurveTo(x+58,y+11,x,y);
+      g.fillStyle = "#b6cfe910"; g.fill();
+    }
   }
   const ground = surface(W, H), marked = surface(W, H);
   let lastMark;
@@ -446,72 +549,69 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     if (moving && Math.abs(p.vx) > 30 && (!shooting || since > 4)) facing = Math.sign(p.vx);
     if (shooting && Math.abs(dx) > .19) facing = Math.sign(dx);
     if (dash && Math.abs(p.dashDx) > .1) facing = Math.sign(p.dashDx);
-    let sprite = "hero", size = 66, center = .634, lean = 0;
-    let x = p.x, y = p.y - 6;
+    const size = compact ? 76 : 70, center = .484;
+    let x = p.x, y = p.y - 8, walk = 0, attack = 0, impulse = 0, lean = 0;
+    const pain = dClamp01(1 - (clock - hurtAt) / .175);
     if (motion) {
+      const step = Math.sin(p.walkPh), ringing = dClamp01(1 - (clock - kneltAt) * 2.93);
       if (dash) {
-        sprite = "lunge"; size = 87; center = .659;
-        lean = facing * p.dashDy * .36; y += 2;
-      } else if (kneltAt + .33 > clock) {
-        sprite = "invoke"; size = 76; center = .584;
-      } else if (hurtAt + .145 > clock) {
-        sprite = "hitHero"; size = 72; center = .56;
-      } else if (shooting && Math.abs(dx) > .36) {
-        sprite = "fire"; size = 73; center = .504; lean = dy * facing * .29;
-      } else if (moving) {
-        const step = Math.floor(p.walkPh * .93) % 4;
-        sprite = poses[step]; size = 77; center = [.613, .628, .608, .611][step];
-        y -= Math.abs(Math.sin(p.walkPh * 1.45)) * 2.4;
-        lean = Math.max(-.075, Math.min(.075, p.vx / 2610));
-      } else y += Math.sin(clock * 3) * .86;
-      if (shooting) {
-        const back = (1 - since / 6) ** 2 * 5;
-        x -= dx * back; y -= dy * back;
+        impulse = 1;
+        lean = facing * (.37 + p.dashDy * .24);
+        y += 4;
+      } else {
+        walk = moving ? step : .08 * Math.sin(clock * 2.8);
+        y += moving ? -Math.abs(step) * 2.7 : Math.sin(clock * 3) * .86;
+        lean = Math.max(-.095, Math.min(.095, p.vx / 1980)) - facing * (pain * .25 + ringing * .14);
+        impulse = pain * -.42;
+        attack = -ringing * .75;
+        if (shooting) {
+          const back = (1 - since / 6) ** 2;
+          x -= dx * back * 5; y -= dy * back * 5;
+          attack += dy * .88 - back * .72;
+        }
       }
     }
     if (dying) {
-      sprite = "hero"; size = 66; center = .634;
       const t = dying.t, kneel = dSmooth((t - .28) / .46), fall = dSmooth((t - 1.13) / .68);
-      if (motion && kneel > .3) { sprite = "kneel"; size = 78; center = .577; }
-      lean = (motion ? Math.sin(t * 35) * .08 * (1 - kneel) : 0) + fall * .87 * dying.fallDir;
-      x = p.x + fall * 11 * dying.fallDir; y = p.y - 4 + fall * 12;
-      if (!settings.subdued) {
-        const r = 44 * dSmooth((t - .8) / 2.1);
-        ctx.fillStyle = "#44000bbc"; ctx.beginPath();
-        ctx.ellipse(p.x, p.y + 18, r, r * .45, 0, 0, tau); ctx.fill();
-      }
+      lean = (motion ? Math.sin(t * 35) * .08 * (1 - kneel) : 0) + fall * 1.11 * dying.fallDir;
+      x = p.x + fall * 11 * dying.fallDir; y = p.y - 8 + kneel * 6 + fall * 10;
+      walk = 0; attack = motion ? kneel : 0; impulse = motion ? kneel * .58 : 0;
+      impact.pool(p.x, p.y + 18, 44 * dSmooth((t - .8) / 2.1), .84);
     } else {
       if (motion) for (const a of trails) {
         const v = 1 - a.t / .23;
-        drawSpr(IMG.lunge?.width ? IMG.lunge : IMG.hero, a.x, a.y - 5, 79,
-          { sx: facing, alpha: v * .22, center: .65, flash: .56 });
+        drawSpr(IMG.hero, a.x, a.y - 5, size,
+          { sx: facing, rot: facing * .36, alpha: v * .19, center, flash: .39 });
       }
-      glow(p.x, p.y - 6, 57, cActive ? "#ffba3599" : "#fff3a159");
-      circle(p.x, p.y, 26, "#100b08df", 4);
-      circle(p.x, p.y, 26, dash ? "#fffbe6" : cActive ? "#ffce6b" : "#fff1cc", 2.4,
+      // A slim rim and the split arrow keep the dark helmet visible
+      // when the circle fills up. The rim also counts down the dodge.
+      glow(p.x, p.y - 5, 52, cActive ? "#da862f82" : "#ffcb8136");
+      circle(p.x, p.y, 26, "#100b08ec", 4, "#1409076e");
+      circle(p.x, p.y, 26, dash ? "#fffbe6" : cActive ? "#ffc568" : "#edd6a9", 2.1,
         null, 1 - p.dashCd / p.dashDelay);
       if (p.shieldMax && p.shieldCd <= 0) circle(p.x, p.y, 31, "#acf0ffce", 1.75, "#4cbaff1e");
       if (s.knell.charge === G.KNELL.cost) {
         const beat = motion ? Math.exp(-(s.tick % G.BEAT) * .18) : 0;
         for (let i = -1; i <= 1; i++) {
-          diamond(p.x + 10 * i, p.y + 37, 3.2 + beat * 1.6, "#ffe495", "#6c360a");
+          const px = p.x + 6 * i, py = p.y + 34;
+          ctx.fillStyle = "#230f06"; ctx.fillRect(px - 2, py - 1, 5, 8);
+          ctx.fillStyle = "#ffdc90"; ctx.fillRect(px - 1, py, 2.65, 5 + (1 - Math.abs(i)) * 1.5 + beat);
         }
       }
     }
-    if (!IMG[sprite]?.width) { sprite = "hero"; center = .634; size = 66; }
-    if (compact) size *= 1.11;
-    shadow(p.x, p.y + 19, 23);
-    drawSpr(IMG[sprite], x, y, size, { sx: facing, rot: lean, center,
-      alpha: (p.invuln > 0 && !dying ? .86 : 1) * (inFog ? .69 : 1),
-      flash: dash ? .38 : Math.max(0, 1 - (clock - hurtAt) * 9) * (motion ? .73 : .22) });
+    shadow(p.x, p.y + 21, 25);
+    drawSpr(IMG.hero, x, y, size, { sx: facing, rot: lean, center, walk, attack, impulse,
+      lift: motion && moving && !dash && !dying ? Math.cos(p.walkPh) : 0,
+      alpha: (p.invuln > 0 && !dying ? .9 : 1) * (inFog ? .72 : 1),
+      flash: dash ? .29 : pain * (motion ? .57 : .2) });
     if (!dying) {
       // A fixed chevron always points to the center of the collision disk.
-      const yy = p.y - 51 + (motion ? 2 * Math.sin(clock * 3) : 0);
+      const yy = Math.max(3, p.y - (compact ? 59 : 55)) + (motion ? 2 * Math.sin(clock * 3) : 0);
       ctx.fillStyle = "#fff2ba"; ctx.strokeStyle = "#1c1005"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(p.x-10, yy); ctx.lineTo(p.x, yy+10); ctx.lineTo(p.x+10, yy);
       ctx.lineTo(p.x, yy+3); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#060508e3"; ctx.fillRect(p.x - 21, p.y + 26, 42, 6);
-      ctx.fillStyle = p.hp / p.maxHp < .3 ? "#ff6d5b" : "#9bf1b2";
+      ctx.fillStyle = p.hp / p.maxHp < .3 ? "#ff513e" : "#bcd9a0";
       ctx.fillRect(p.x - 20, p.y + 27, 40 * Math.max(0, p.hp / p.maxHp), 4);
     }
     return { _px: x, _py: y };
@@ -522,7 +622,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       lastMark = null;
       const g = ground.getContext("2d", { alpha: false });
       g.fillStyle = "#141619"; g.fillRect(0, 0, W, H);
-      if (IMG.arena.naturalWidth) g.drawImage(IMG.arena, 0, 0, W, H);
+      if (IMG.arena.naturalWidth) {
+        g.drawImage(IMG.arena, 0, 0, W, H);
+        g.fillStyle = "#08050523"; g.fillRect(0, 0, W, H);
+      }
       const walls = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
         if (map.tile(c, r) !== "#") continue;
@@ -536,7 +639,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       for (const [x, y] of walls) masonry(g, x, y);
       for (const b of WORLD.braziers) {
         const light = g.createRadialGradient(b.x, b.y, 1, b.x, b.y, 139);
-        light.addColorStop(0, "#ff9b24a6"); light.addColorStop(.37, "#fe72162c"); light.addColorStop(1, "#c63d0000");
+        light.addColorStop(0, "#ff9b242e"); light.addColorStop(.37, "#fe721615"); light.addColorStop(1, "#c63d0000");
         g.fillStyle = light; g.fillRect(b.x - 139, b.y - 139, 278, 278);
       }
       groundMap = map;
@@ -558,10 +661,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     const beat = hot ? .95 : .67, wind = Math.sin(t * 5.2 + b.x);
     glow(0, -7, r, hot ? "#ff8a216e" : "#ff662231");
     if (hot) circle(0, 0, r, "#f4904593", 1.5);
-    shadow(0, 11, 24);
-    if (IMG.brazier.width) drawSprite(IMG.brazier, 0, -4, 53, 1);
-    else circle(0, 0, 14, "#ffce6e", 1.5, "#d45313");
-    glow(0, -12, beat * (38 + 4 * wind), "#ff9714e8");
+    if (!IMG.arena.naturalWidth) drawSprite(IMG.brazier, 0, -4, 53, 1);
+    glow(0, -4, beat * (35 + 6 * wind), hot ? "#ffbb52e8" : "#ff951e60");
     for (let i = 0; i < 9; i++) {
       const k = (t * .84 + i * .37) % 1;
       const x = 11 * Math.sin(i * 1.22 + t * 1.6) + 5 * k;
@@ -573,40 +674,66 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
   // Cut the missile silhouettes once. A bright quarrel is friendly. The
   // slit pupil of an incoming spell stays dead center on its hit circle.
   const missiles = new Map();
-  const ink = { bolt: "#ffbd57", return: "#62fff0", spike: "#eddbb3", frost: "#a7e7ff",
-    ember: "#ff782b", echo: "#ff419c", hex: "#cb55ff", toll: "#9471ff" };
+  const ink = { bolt: "#f7ac56", return: "#7eeee2", spike: "#eddbb3", frost: "#a9dbff",
+    ember: "#ff6d1e", echo: "#ea4172", hex: "#cb7bfb", toll: "#a18afb" };
   function missile(kind) {
     if (missiles.has(kind)) return missiles.get(kind);
     const tile = surface(152, 100), g = tile.getContext("2d");
     const col = ink[kind], bad = ["echo","hex","toll"].includes(kind);
     g.scale(2, 2); g.translate(50, 25);
-    function shape(fill, outline, path) {
-      g.beginPath(); g.moveTo(path[0],path[1]);
-      for (let i = 2; i < path.length; i += 2) g.lineTo(path[i],path[i+1]);
-      g.closePath();
-      if (outline) { g.lineWidth = 2; g.strokeStyle = outline; g.stroke(); }
-      g.fillStyle = fill; g.fill();
+    function shape(fill, outline, path, width = 1.5) {
+      const p = new Path2D(path);
+      if (outline) { g.lineWidth = width; g.strokeStyle = outline; g.stroke(p); }
+      g.fillStyle = fill; g.fill(p);
     }
-    const hot = g.createRadialGradient(0, 0, 2, 0, 0, 24);
-    hot.addColorStop(0, col + "dc"); hot.addColorStop(1, col + "00");
-    g.fillStyle = hot; g.fillRect(-24, -24, 48, 48);
+    const hot = g.createRadialGradient(0, 0, 1, 0, 0, 22);
+    hot.addColorStop(0, col + (bad ? "e5" : "ac")); hot.addColorStop(1, col + "00");
+    g.fillStyle = hot; g.fillRect(-22, -22, 44, 44);
+    const tail = g.createLinearGradient(-44, 0, 1, 0);
+    tail.addColorStop(0, col + "00"); tail.addColorStop(1, col + "ce");
     if (bad) {
-      shape(col + "b0", null, [-3,-7,-22,-5,-16,-3,-38,0,-15,3,-25,6,-3,7]);
-      shape("#240925", "#100618", [-21,-4,-8,-3,-2,-9,4,-7,9,0,4,7,-2,9,-8,3,-21,4,-11,0]);
-      shape(col, null, [-15,-1,-7,-4,-1,-8,4,-6,8,0,4,6,-1,8,-7,4,-15,1,-9,0]);
-      shape("#fff9e7", null, [-7,0,-1,-5,3,-5,7,0,3,5,-1,5]);
-      shape("#1c032d", null, [0,-4.6,2.8,0,0,4.6,-2.8,0]);
+      // A moving, bloodshot eye. The white and slit surround the exact
+      // collision point. Even a muted display distinguishes it from ash.
+      shape(tail, null, "M3 -7Q-11 -8 -26 -4L-18 -3L-49 3L-20 2L-29 8L-7 4L0 8Z");
+      shape("#180812", "#0a0409", "M-20 -5L-10 -4Q-2 -14 6 -6L11 1L6 1Q4 9 -7 6L-22 8L-12 3Z");
+      shape(col, null, "M-16 -1Q-3 -13 6 -5L8 2Q2 9 -7 5L-14 6L-8 3Z");
+      shape("#fff0d5", null, "M-8 0Q-1 -9 6 -2L7 1Q2 7 -4 4Z");
+      shape("#1c0316", null, "M0 -5Q5 -1 0 5Q-4 1 0 -5");
+      g.fillStyle = "#fff"; g.fillRect(-1.5, -2.5, 1.3, 1.3);
+      g.strokeStyle = col; g.lineWidth = .83; g.beginPath();
+      g.moveTo(5, -6); g.quadraticCurveTo(0, -11, -17, -8);
+      g.moveTo(6, 3); g.lineTo(-7, 8); g.stroke();
     } else if (kind === "ember") {
-      shape(col, "#8c2011", [7,0,3,-6,-15,-6,-11,-3,-27,1,-10,2,-18,8,2,6]);
-      shape("#ffed88", null, [5,0,0,-4,-15,1,-1,4]);
+      shape(tail, null, "M5 0L-2 -6L-26 -8L-19 -3L-47 2L-16 4L-28 11L-4 6Z");
+      shape("#ac2610", "#ff822a", "M6 0L3 -5L-7 -7L-5 -4L-16 1L-7 2L-10 7L1 5Z");
+      shape("#ffda75", null, "M4 0L0 -4L-2 -1L-11 1L-1 3Z");
     } else {
-      const heavy = kind === "return" || kind === "spike", r = heavy ? 6.1 : 4.7;
-      shape(col, "#21130a", [8,0,-4,-r,-2,-1.6,-16,-1.6,-22,-4,-20,0,-22,4,-16,1.6,-2,1.6,-4,r]);
-      shape("#ffffe9", null, [7,0,-1,-2,-18,0,-1,2]);
-      if (kind === "return" || kind === "frost") shape(col, null, [-5,0,-12,-6,-9,0,-12,6]);
+      const heavy = kind === "return" || kind === "spike";
+      shape(tail, null, "M1 -3L-45 -.5L-34 2L2 3Z");
+      shape("#392219", "#130c08", "M5 0L-15 -1.1L-22 -3L-19 0L-23 3L-16 1Z", 1.1);
+      shape(col, null, "M6 -.5L-18 -.8L-22 -2.5L-19 .5L-13 1Z");
+      shape(col, "#37150b", heavy ? "M8 0L-4 -5.7L-3 -2L-8 0L-4 4.6Z" : "M8 0L-3 -3.6L-2 -1L-7 0L-3 3Z", 1);
+      shape("#fff8da", null, "M8 0L-2 -2L-1 -.8L-18 0L-1 .7Z");
+      if (kind === "return" || kind === "frost") shape(col, null, "M-5 0L-13 -5L-10 0L-13 4Z");
     }
     missiles.set(kind, tile);
     return tile;
+  }
+  // Small broken coals share one baked light. The fleck at their center
+  // stays bright at phone scale, while the halo stays below enemy shots.
+  const coal = surface(72);
+  {
+    const g = coal.getContext("2d");
+    g.translate(36, 36);
+    const hot = g.createRadialGradient(0, 0, 1, 0, 0, 36);
+    hot.addColorStop(0, "#ff8c20dd"); hot.addColorStop(.41, "#df440555"); hot.addColorStop(1, "#8e110000");
+    g.fillStyle = hot; g.fillRect(-36, -36, 72, 72);
+    g.fillStyle = "#7d2909"; g.strokeStyle = "#ec5717"; g.lineWidth = 2.2;
+    const chip = new Path2D("M-7 1L-5 -6L2 -9L7 -2L5 6L-2 9Z");
+    g.fill(chip); g.stroke(chip);
+    g.fillStyle = "#ffa33c"; g.fill(new Path2D("M-6 1L0 -7L6 -2L1 6L-5 3Z"));
+    g.fillStyle = "#ffe8a0"; g.fill(new Path2D("M-5 -1L0 -6L3 -2L-3 2Z"));
+    g.fillStyle = "#ff992e"; g.fillRect(-9, -14, 2, 4); g.fillRect(9, 4, 2.5, 2);
   }
   function projectile(b, hostile) {
     const arc = b.kind === "ember" ? 40 * Math.sin(Math.PI * b.age / b.flight) : 0;
@@ -616,10 +743,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     ctx.scale(scale, scale);
     if (hostile && !settings.reduced) {
       const curve = Math.sin(b.wob) * 5;
-      ctx.beginPath(); ctx.moveTo(-5,-2);
-      ctx.quadraticCurveTo(-21, curve, -39, -curve);
-      ctx.quadraticCurveTo(-19, curve*1.5, -5, 4);
-      ctx.fillStyle = ink[b.kind] + "91"; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-4,-2);
+      ctx.bezierCurveTo(-17, -4 + curve, -21, -curve, -37, curve * .64);
+      ctx.bezierCurveTo(-24, 4 - curve, -19, curve, -4, 3);
+      ctx.fillStyle = ink[b.kind] + "71"; ctx.fill();
     }
     ctx.drawImage(missile(b.kind), -50, -25, 76, 50);
     ctx.restore();
@@ -640,9 +767,15 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       if (block.kind !== "rubble") continue;
       const x = block.c * TILE, y = block.r * TILE;
       shadow(x + 20, y + 34, 19);
-      drawSpr(IMG.rubble, x + 20, y + 20, TILE * 1.3, { alpha: 0.55 + 0.45 * block.hp / G.TERRAIN.rubbleHp });
+      drawSpr(IMG.rubble, x + 20, y + 20, TILE * 1.26,
+        { sx: block.c % 2 ? 1 : -1, rot: .23 * Math.sin(x+y), alpha: .55 + .45 * block.hp / G.TERRAIN.rubbleHp });
     }
-    if (!settings.reduced) for (const em of embers) { const tw2 = 0.35 + Math.sin(now / 300 + em.ph) * 0.2; ctx.fillStyle = `rgba(255,150,60,${tw2})`; ctx.fillRect(em.x - 1.2, em.y - 1.2, 2.4, 2.4); }
+    if (!settings.reduced) for (const em of embers) {
+      ctx.globalAlpha = .36 + Math.sin(clock * 2.3 + em.ph) * .21;
+      ctx.fillStyle = "#ec8f45"; ctx.fillRect(em.x, em.y, 1.32, 2.66);
+      ctx.fillStyle = "#b33611"; ctx.fillRect(em.x - .58, em.y + 2.1, 1, 1.7);
+    }
+    ctx.globalAlpha = 1;
     // Twelve notches mark the exact buff radius. Three stones answer on
     // each beat of the bar. Keep their glow below the red warning layer.
     const cActive = inCircle(player.x, player.y), placing = state === "build" && ui.selected;
@@ -650,16 +783,19 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     const combat = state === "wave", lit = placing || !combat || cActive;
     const beat = Math.floor(s.tick / G.BEAT) % 4;
     const accent = combat && !settings.reduced ? Math.exp(-(s.tick % G.BEAT) * .15) : 0;
-    circle(cw, ch, radius, "#090605b0", 5, placing ? "#ffd27616" : lit ? "#ffc04b0e" : "#cd973707");
-    circle(cw, ch, radius, placing ? "#ffda88d6" : lit ? "#edb85d9f" : "#ddad746e", placing ? 2.5 : 1.8);
-    circle(cw, ch, radius - 6, lit ? "#d2964954" : "#d2964938", 1);
+    circle(cw, ch, radius, "#090605c1", 4, placing ? "#ffd27616" : lit ? "#ffc04b09" : "#cd973705");
+    circle(cw, ch, radius, placing ? "#ffda88e9" : lit ? "#dcad69ae" : "#ddad746e", placing ? 2.5 : 1.6);
+    circle(cw, ch, radius - 5, lit ? "#d2964954" : "#d2964938", .9);
     ctx.save(); ctx.translate(cw, ch);
     for (let i = 0; i < 12; i++) {
       const hit = i % 4 === beat ? accent : 0;
       ctx.globalAlpha = (lit ? .53 : .32) + hit * .42;
       ctx.strokeStyle = "#ffcb77"; ctx.lineWidth = 1.6 + hit * 1.24;
       ctx.beginPath(); ctx.arc(0, 0, radius, -Math.PI/2 - .13, -Math.PI/2 + .13); ctx.stroke();
-      diamond(0, -radius, (i % 3 === 0 ? 3 : 1.95) + hit, "#ffe098", "#703918");
+      ctx.lineWidth = 1.35 + hit; ctx.beginPath();
+      ctx.moveTo(0, -radius - (i % 3 ? 3 : 6));
+      ctx.lineTo(0, -radius + (i % 3 ? 5 : 9) + hit * 5); ctx.stroke();
+      if (hit > .15) glow(0, -radius, 7 + hit * 4, "#ffc47896");
       ctx.rotate(tau / 12);
     }
     ctx.restore();
@@ -683,17 +819,17 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (grid[r][c] !== "f") continue;
       const x = c * TILE + 20, y = r * TILE + 20;
-      glow(x, y, 47, "#a7c5e778");
-      for (let i = 0; i < 5; i++) {
-        const a = c + i * 2.73 + (settings.reduced ? 0 : clock * 0.53);
-        glow(x + Math.sin(a) * 19, y + Math.cos(a * 1.3) * 14, 25, "#cbddfa4f");
-      }
+      const t = settings.reduced ? 0 : clock * .54;
+      ctx.globalAlpha = .58;
+      ctx.drawImage(mist, x - 51, y - 40, 102, 80);
+      ctx.globalAlpha = .32;
+      ctx.drawImage(mist, x - 59 + 15 * Math.sin(c + t), y - 39 + 11 * Math.cos(r + t), 118, 78);
+      ctx.globalAlpha = 1;
     }
     for (const a of shards) {
       ctx.globalAlpha = Math.min(1, 24 - a.age);
-      const size = (a.value > 1 ? 4.5 : 3) + 0.55 * Math.sin(a.t);
-      glow(a.x, a.y, size * 3, "#ff6d23ad");
-      diamond(a.x, a.y, size, "#ffc061", "#f07733");
+      const r = (a.value > 1 ? 18 : 12.6) + (settings.reduced ? 0 : 1.4 * Math.sin(a.t));
+      ctx.drawImage(coal, a.x - r, a.y - r, r * 2, r * 2);
       ctx.globalAlpha = 1;
     }
     // towers
@@ -718,16 +854,16 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       const spasm = !settings.reduced && !settings.subdued && t > 0.08 && t < 0.45 ? 1 - t / 0.45 : 0;
       const rotJ = Math.sin(t * 55) * 0.16 * spasm, xJ = Math.sin(t * 61) * 1.8 * spasm;
       const k = dSmooth((t - 0.35) / Math.max(0.05, dur - 0.35));
-      const sy = 1 - 0.42 * k, rot = d.fallSide * 1.35 * Math.pow(k, 1.3) + rotJ, sinkY = 7 * k, sc = d.r * 3.4;
+      const sy = 1 - 0.42 * k, rot = d.fallSide * 1.35 * Math.pow(k, 1.3) + rotJ, sinkY = 7 * k, sc = scaleOf(d);
       const poolK = 0.3 + 0.7 * Math.min(1, t / (dur * 0.8));
-      impact.pool(jx, jy + sc * .28, sc * .53 * poolK, .74);
+      impact.pool(jx, jy + sc * .28, sc * .53 * poolK, .8, d);
       shadow(jx, jy + sc * 0.42, sc * 0.5);
       let al = 0.98; if (d.type === "wraith") al *= 1 - 0.45 * k;
       al *= 1 - (lastFalls.length ? 0.9 : 0.42) * k;
       drawSpr(IMG[d.type], jx + xJ, jy + sinkY, sc, { rot, alpha: al, sy, sx: 1 + (1 - sy) * 0.35 });
       if (k < .57) {
         ctx.save(); ctx.translate(jx + xJ, jy + sinkY); ctx.rotate(rot); ctx.scale(1, sy);
-        ctx.globalAlpha = 1 - k / .57; eyes(d.type, false, sc, false, false); ctx.restore();
+        ctx.globalAlpha = 1 - k / .57; eyes(d.type, sc, false, false); ctx.restore();
       }
     }
     for (const c of corpses) {
@@ -736,9 +872,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       const sink = c.t > 3.6 ? (c.t - 3.6) * 6 : 0;
       const al = 0.58 * dClamp01(4 - c.t);
       const csy = c.sy || 1;
-      impact.pool(c.x, c.y + c.s * .25, c.s * .56, .62);
+      impact.pool(c.x, c.y + c.s * .25, c.s * .56, .61, c);
       shadow(c.x, c.y + c.s * 0.42, c.s * 0.5);
-      drawSpr(IMG[c.type], c.x, c.y + sink - jerk * 2, c.s * 0.94, { rot, alpha: al, sy: csy, sx: 1 + (1 - csy) * 0.35 });
+      const sc = c.s / 3.4 * stature[c.type] * (compact && c.s < 100 ? 1.07 : 1);
+      drawSpr(IMG[c.type], c.x, c.y + sink - jerk * 2, sc * 0.97, { rot, alpha: al, sy: csy, sx: 1 + (1 - csy) * 0.35 });
     }
     for (const t of towers) {
       const gold = inCircle(t.x, t.y);
@@ -774,8 +911,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     }
     for (const r of rings) {
       const k = r.t / r.duration;
-      ctx.globalAlpha = 1 - k;
-      circle(r.x, r.y, settings.reduced ? r.r : r.r * (1 - (1 - k) ** 2), r.color, 3);
+      ctx.globalAlpha = (1 - k) * .81;
+      const distance = settings.reduced ? r.r : r.r * (1 - (1 - k) ** 2);
+      circle(r.x, r.y, distance, r.color, 1 + 1.45 * (1 - k));
     }
     ctx.globalAlpha = 1;
     for (const e of enemies) monster(s, e);
@@ -792,7 +930,18 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       ctx.lineTo(mx, my); ctx.lineTo(z.x2, z.y2); ctx.stroke();
     }
     // particles & texts
-    for (const p of parts) { const la = 1 - p.t / p.life; if (p.wisp) { ctx.globalAlpha = la * 0.15; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 3.4, 0, 6.283); ctx.fill(); } ctx.globalAlpha = la; ctx.fillStyle = p.color; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
+    for (const p of parts) {
+      const life = 1 - p.t / p.life;
+      ctx.globalAlpha = life;
+      ctx.fillStyle = settings.subdued && p.color === "#c93b2e" ? "#ce9753" : p.color;
+      // Fragments follow their impulse and taper off in flight.
+      const dx = p.vx * .04, dy = p.vy * .04;
+      ctx.beginPath();
+      ctx.moveTo(p.x + dx, p.y + dy);
+      ctx.lineTo(p.x - p.size * .47, p.y + p.size * .35);
+      ctx.lineTo(p.x - dx * .49, p.y - dy * .36);
+      ctx.lineTo(p.x + p.size * .48, p.y - p.size * .28); ctx.closePath(); ctx.fill();
+    }
     ctx.globalAlpha = 1;
     impact.strikes(s); impact.letter();
     preview(s, ui);

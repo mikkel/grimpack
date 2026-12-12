@@ -2,7 +2,7 @@
 
 **[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Try seed 100](https://mikkel.github.io/grimpack/?seed=100&mode=vigil) · [Balance results](docs/BALANCE.md)
 
-![A grave-knight faces Vesper and her six bells in the cathedral](assets/choir/vigil.webp)
+![The hooded grave-knight stands between the dead and a row of bone spires. A horned figure holds the bell overhead.](assets/title-art.jpg)
 
 *Crack the seal. Raise your towers. Silence the bells.*
 
@@ -31,7 +31,7 @@ the beat, and you can steer each strike.
    arena or tap Knell when an enemy appears. Nearby shots vanish. Hold your
    aim on a target for the next three strikes, or let them find the nearest
    visible foe. Gather ash, dash through monsters and counter attacks to
-   recharge. Three gold diamonds under the knight mean it's full.
+   recharge. Three gold marks under the knight mean it's full.
 4. **Watch for gold.** Once a night a trail leads to a distant brazier.
    Reach it in time to blast the horde, clear enemy shots, refresh your
    dash and earn 12 ash. It's fine to skip it if the way back looks bad.
@@ -125,7 +125,7 @@ returning player's cached controls in step with the combat engine.
 | [cards.js](cards.js) | Drafting, eligibility, previews, stacking and effective stats |
 | [engine.js](engine.js), [ritual.js](ritual.js) | The 60 Hz run, counters, Knell, Grasp and encounter timing |
 | [cathedral.js](cathedral.js), [physics.js](physics.js) | Floor generation, visibility, routes and Matter.js bodies |
-| [arena.js](arena.js), [grasp.js](grasp.js), [impact.js](impact.js) | Painted creatures, attack warnings, motion and hit effects |
+| [paint.js](paint.js), [arena.js](arena.js), [grasp.js](grasp.js), [impact.js](impact.js) | Painted creatures, attack warnings, motion and hit effects |
 | [score.js](score.js), [audio.js](audio.js) | Score, sound design, scheduling and mixing |
 | [game.js](game.js), [pack.js](pack.js), [index.html](index.html), [style.css](style.css) | Controls, pack tearing, menus, HUD and local records |
 | [tools](tools), [test](test) | Test players, simulations, browser checks, regression tests and art tools |
@@ -138,7 +138,9 @@ audio used [Nanoodle](https://nanoodle.com) and NanoGPT. See the
 [workflow graphs](graphs/), [asset manifest](assets/ASSETS.md) and
 [development log](DEVLOG.md).
 
-The [new paintings](docs/ART.md) were made with OpenAI image generation.
+The [art notes](docs/ART.md) describe how the original paintings move in
+combat. The Grasp, the apparitions of the choir and the ending scenes
+use artwork made for Grimpack with OpenAI image generation.
 The [score and sound effects](docs/SOUND.md) combine a new arrangement,
 synthesized voices, the original effects and CC0 recordings from
 Versilian Studios' VSCO 2 Community Edition and VCSL. The sound notes

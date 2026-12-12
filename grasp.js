@@ -71,41 +71,72 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
     return (crawl + (h.length - crawl) * strike) * Math.min(1, k * 6);
   }
 
+  // The hand ploughs two ragged furrows in the stone. Work in lane space
+  // and clip the paint to the collision capsule, even at the rounded end.
+  // Fixed variation keeps the scratches pinned to the floor between frames.
+  const grooves = [];
+  const roll = GRIM.rng(3901);
+  for (let x = -8; x < GRIM.WORLD.w * 1.3; x += 7 + roll() * 13) {
+    grooves.push({ x, depth: .14 + roll() * .33, run: 4 + roll() * 26, width: 1.2 + roll() * 3 });
+  }
   function warning(h, tick) {
     const remain = h.tick - tick, k = 1 - remain / (h.tick - h.start);
     const now = settings.reduced ? 0 : tick / 60;
     const cut = remain <= BEAT;
-    const edge = cut ? "#87ffed" : "#ff5951";
+    const edge = cut ? "#92fce1" : "#ff7555";
     ctx.save(); place(h);
     const l = h.length, r = h.width, t = clamp(k);
     lane(h);
-    ctx.strokeStyle = "#1b0113dc"; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = "#130409f7"; ctx.lineWidth = 5.5; ctx.stroke();
     const gr = ctx.createLinearGradient(0, -r, 0, r);
-    gr.addColorStop(0, "#ff17335c"); gr.addColorStop(.51, "#4c011c8f"); gr.addColorStop(1, "#e6012f72");
+    gr.addColorStop(0, "#d5331aac"); gr.addColorStop(.11, "#9d0d0bb0");
+    gr.addColorStop(.52, "#310309aa"); gr.addColorStop(.92, "#90060cb6"); gr.addColorStop(1, "#ec3317ac");
     ctx.fillStyle = gr; ctx.fill();
-    ctx.strokeStyle = "#ff6856"; ctx.lineWidth = 2.2; ctx.stroke();
-    // Opposing chevrons become a bright double seam on the counter beat.
+    ctx.strokeStyle = edge; ctx.lineWidth = cut ? 2.45 : 1.85; ctx.stroke();
     ctx.save(); ctx.clip();
     for (const side of [-1, 1]) {
       const y = r * side;
-      ctx.strokeStyle = edge; ctx.lineWidth = cut ? 2.7 : 1.4;
-      ctx.beginPath();
-      for (let x = -33 + ((now * 58) % 36); x < l; x += 36) {
-        ctx.moveTo(x - 8, y * .72); ctx.lineTo(x, y); ctx.lineTo(x - 13, y);
+      ctx.fillStyle = "#1c02099c"; ctx.beginPath();
+      for (const {x, depth, run, width} of grooves) {
+        if (x > l + r) break;
+        const u = side === 1 ? x : x + 9;
+        ctx.moveTo(u, y); ctx.lineTo(u - run, y * (1 - depth)); ctx.lineTo(u + width, y);
       }
-      ctx.stroke();
-      ctx.fillStyle = cut ? "#8af9e6cd" : "#ffe4bcaa";
-      ctx.fillRect(0, y - (side > 0 ? 4.85 : -2.85), l * t, 2);
+      ctx.fill();
+      // The closing edge still shows elapsed time without color.
+      ctx.strokeStyle = cut ? "#baf7dfd4" : "#ff997697";
+      ctx.lineWidth = cut ? 2.12 : 1.33; ctx.beginPath();
+      ctx.moveTo(0, y * .82);
+      for (let x = 8; x < l * t; x += 11) ctx.lineTo(x, y * (.84 + .054 * Math.sin(x * .13 + side)));
+      ctx.lineTo(l*t, y * .82); ctx.stroke();
+      ctx.strokeStyle = cut ? "#79b68f78" : "#cd271aa2"; ctx.lineWidth = 1.14;
+      for (let i = 0; i < 3; i++) {
+        const offset = y * (.21 + i * .21);
+        ctx.beginPath(); ctx.moveTo(0, offset);
+        const shiver = Math.sin(i * 1.73 + now * 4) * 8;
+        ctx.bezierCurveTo(l * .32, offset * 1.43 + shiver, l * .75, offset * .9 - shiver, l + r * .27, offset * .2);
+        ctx.stroke();
+      }
     }
-    ctx.fillStyle = cut ? "#ff466b44" : "#ff194638";
-    ctx.fillRect(0, -r, l * t, 2 * r);
     ctx.restore();
-    // The last mark is a tooth. The hand itself only closes at zero.
+    // The eye at the end opens as the strike approaches.
     ctx.save(); ctx.translate(l, 0);
-    ctx.lineWidth = 3; ctx.strokeStyle = edge; ctx.beginPath();
+    ctx.lineWidth = 2.45; ctx.strokeStyle = edge; ctx.beginPath();
     ctx.arc(0, 0, r - 5, -Math.PI / 2, -Math.PI / 2 + tau * t); ctx.stroke();
-    ctx.fillStyle = "#ffdbb8"; ctx.beginPath(); ctx.moveTo(-8, -13); ctx.lineTo(12, 0);
-    ctx.lineTo(-8, 13); ctx.lineTo(-1, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.rotate(-Math.atan2(h.dy, h.dx));
+    if (settings.subdued) {
+      ctx.fillStyle = edge;
+      ctx.fillRect(-1.5,-11,3,14); ctx.fillRect(-1.5,6,3,3);
+    } else {
+      ctx.scale(1, settings.reduced ? 1 : .21 + t * .79);
+      ctx.fillStyle = "#0c0107"; ctx.strokeStyle = "#e95532"; ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(0,-20,18,0);
+      ctx.quadraticCurveTo(0,21,-18,0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cut ? edge : "#ffb474";
+      ctx.beginPath(); ctx.ellipse(0, 0, 7.9, 8.4, 0, 0, tau); ctx.fill();
+      ctx.fillStyle = "#220209"; ctx.beginPath(); ctx.ellipse(0,0,2.2,7.4,0,0,tau); ctx.fill();
+    }
+    ctx.restore();
     const tip = approach(h, remain);
     limb(tip, remain <= 10 ? 2 : k > .32 ? 1 : 0, cut ? .98 : .91, now, "#ff2823");
     ctx.restore();

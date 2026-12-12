@@ -64,40 +64,62 @@ window.GrimImpact = function (ctx, settings, tools) {
     ctx.globalAlpha = 1;
   }
 
-  // Reuse a handful of rough-edged stains. They do not add scene nodes or
-  // high-frequency noise over a moving enemy.
+  // Broken edges, small runs and flecks in the wet paint. The six marks
+  // are reused, never sampled from the combat random stream.
   function stain(i) {
     if (stains[i]) return stains[i];
-    const tile = stains[i] = surface(120), g = tile.getContext("2d");
+    const tile = stains[i] = surface(144), g = tile.getContext("2d");
     const rng = GRIM.rng(5123 + i);
-    g.translate(60, 60); g.rotate(rng() * tau); g.scale(1.18, .84);
-    g.fillStyle = i === 0 ? "#660411" : "#630513";
-    g.beginPath();
-    for (let j = 0; j < 43; j++) {
-      const a = j / 43 * tau, r = 17 + 14 * rng();
-      g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    g.translate(72, 72); g.rotate(rng() * tau); g.scale(1.11, .89);
+    for (let layer = 0; layer < 3; layer++) {
+      g.fillStyle = ["#700611cf", "#4d0007f0", "#210207b5"][layer];
+      g.beginPath();
+      for (let j = 0; j < 67; j++) {
+        const a = j / 67 * tau;
+        const r = 26 - 6 * layer + 4 * Math.sin(a * 5 + i) + 4 * Math.sin(a * 7) + 14 * rng() ** 2;
+        g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      g.closePath(); g.fill();
     }
-    g.closePath(); g.fill();
-    for (let j = 0; j < 31; j++) {
-      const a = rng() * tau, r = 21 + rng() * 25, size = 1.3 + rng() * 3;
-      g.fillStyle = j % 2 ? "#810816e3" : "#42000bf5";
-      g.beginPath(); g.ellipse(Math.cos(a)*r, Math.sin(a)*r, size, size*.61, a, 0, tau); g.fill();
+    for (let j = 0; j < 76; j++) {
+      const a = rng() * tau, r = 32 + rng() * 29, size = .6 + rng() ** 2 * 4.2;
+      g.fillStyle = j % 2 ? "#990a12ec" : "#42000bf5";
+      g.beginPath(); g.ellipse(Math.cos(a)*r, Math.sin(a)*r, size, size*.59, a, 0, tau); g.fill();
     }
-    g.fillStyle = "#2c020ac9";
-    g.beginPath(); g.ellipse(-2, 0, 18, 13, 0, 0, tau); g.fill();
+    for (let j = 0; j < 33; j++) {
+      const x = rng() * 54 - 27, y = rng() * 32 - 16;
+      g.fillStyle = j % 5 ? "#a3141570" : "#e67c445a";
+      g.fillRect(x, y, .9 + rng() ** 2 * 7, .9 + rng() * .85);
+    }
     return tile;
   }
-  function pool(x, y, r, alpha, g = ctx) {
-    if (settings.subdued) return;
-    const tile = stain(Math.abs(Math.floor(x * 11 + y * 7)) % 6);
+  // Remember the first contact. Knockback used to change which stain was
+  // drawn on every frame, making a moving body flicker as it slid.
+  const contacts = new WeakMap();
+  function pool(x, y, r, alpha, body, g = ctx) {
+    if (settings.subdued || r <= 0) return;
+    let mark = body && contacts.get(body);
+    if (!mark) {
+      mark = { x, y, tile: stain(Math.abs(Math.floor(x * 11 + y * 7)) % 6) };
+      if (body) contacts.set(body, mark);
+    }
     g.globalAlpha = clamp(alpha);
-    g.drawImage(tile, x - r * 1.92, y - r * 1.31, r * 3.84, r * 2.62);
+    if (body && !settings.reduced && Math.hypot(x - mark.x, y - mark.y) > 5) {
+      // The first blot stays put. A narrow smear follows the fall.
+      g.drawImage(mark.tile, mark.x - r * 1.19, mark.y - r * .82, r * 2.38, r * 1.64);
+      const dx = x - mark.x, dy = y - mark.y, length = Math.hypot(dx, dy);
+      const nx = -dy * r / length, ny = dx * r / length;
+      g.fillStyle = "#51030cc7"; g.beginPath();
+      g.moveTo(mark.x - nx*.32, mark.y - ny*.32); g.lineTo(x - nx*.47, y - ny*.47);
+      g.lineTo(x + nx*.47, y + ny*.47); g.lineTo(mark.x + nx*.32, mark.y + ny*.32); g.closePath(); g.fill();
+    }
+    g.drawImage(mark.tile, x - r * 1.95, y - r * 1.29, r * 3.9, r * 2.58);
     g.globalAlpha = 1;
   }
   function floor(decals, g) {
     for (let i = 0; i < decals.length; i++) {
       const d = decals[i];
-      pool(d.x, d.y, d.r, d.a * (.5 + .96 * i / decals.length), g);
+      pool(d.x, d.y, d.r * 1.12, d.a * (.57 + 1.15 * i / decals.length), null, g);
     }
   }
 
@@ -206,29 +228,31 @@ window.GrimImpact = function (ctx, settings, tools) {
     ctx.fill();
   }
   function star(x, y, a, r, color) {
-    for (let i = 0; i < 6; i++) {
-      const angle = a + tau * i / 6;
-      lines(x, y, angle, r * (i % 3 ? .46 : 1), i % 3 ? 4 : 7, color);
+    // A chipped, directional flash. Most splinters continue through the
+    // impact. Two short ones peel back toward the source.
+    for (let i = 0; i < 7; i++) {
+      const angle = a + (i < 5 ? (i - 2) * .58 : Math.PI + (i - 5.5) * .84);
+      const long = i === 2 || i === 6;
+      lines(x, y, angle, r * (long ? 1.18 : .32 + .22 * Math.cos(i * 1.33)), long ? 4 : 2.3, color);
     }
-    glow(x, y, r, color + "8b");
-    circle(x, y, 2.1, null, 0, "#fff9e2");
+    glow(x, y, r, color + "82");
+    circle(x, y, 1.76, null, 0, "#fff9e2");
   }
-
   function sigil(x, y, radius, color, age, spikes) {
     const reduced = settings.reduced, f = reduced ? 1 : ease(age * 1.73);
     const r = (.31 + .69 * f) * radius;
     ctx.save(); ctx.translate(x, y);
-    circle(0, 0, r, color, 2 + (1 - f) * 5, color + "13");
-    circle(0, 0, r * .935, color + "b0", 1);
+    circle(0, 0, r, color, 1.3 + (1 - f) * 4, color + "0d");
     ctx.rotate(reduced ? 0 : age * .53);
-    const l = (1 - age) * 14;
+    const l = (1 - age) * 13;
     for (let i = 0; i < spikes; i++) {
       ctx.rotate(tau / spikes);
-      const big = !(i % 3);
-      lines(r - l * (big ? 1.91 : .69), 0, 0, big ? l * 3.5 : l * 1.27, big ? 6 : 2.2, color);
+      const big = !(i % 3), fracture = Math.sin(i * 2.351) * 2.57;
+      lines(r - l * (big ? 1.81 : .53), 0, fracture * .104, l * (big ? 3 : .92) + fracture, big ? 3.7 : 1.76, color);
       if (big) {
-        ctx.strokeStyle = color + "cf"; ctx.lineWidth = 1.45; ctx.beginPath();
-        ctx.moveTo(r + 2, -7); ctx.lineTo(r - 10, 0); ctx.lineTo(r + 2, 7); ctx.stroke();
+        ctx.strokeStyle = color + "be"; ctx.lineWidth = 1.28;
+        ctx.beginPath(); ctx.arc(0,0,r*.944 + fracture,-.22,.05); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0,0,r + 2 + fracture,-.03,.31); ctx.stroke();
       }
     }
     ctx.restore();
@@ -256,10 +280,13 @@ window.GrimImpact = function (ctx, settings, tools) {
     const mx = (x + fromX) * .5, my = Math.min(y, fromY) - 75;
     ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
     const spread = settings.reduced ? 3 : 2 + 12 * g;
-    ctx.fillStyle = "#ffe6a978";
-    ctx.beginPath(); ctx.moveTo(x - spread * .5, y); ctx.lineTo(x - spread * 2, -7);
-    ctx.lineTo(x + spread * 2, -7); ctx.lineTo(x + spread * .5, y); ctx.fill();
-    ctx.fillStyle = "#fffdee"; ctx.fillRect(x - spread * .22, -1, spread * .44, y);
+    ctx.fillStyle = "#f6b15551";
+    ctx.beginPath(); ctx.moveTo(x - spread * .5, y); ctx.lineTo(x - spread * 1.6, -7);
+    ctx.lineTo(x + spread * 1.3, -7); ctx.lineTo(x + spread * .5, y); ctx.fill();
+    for (let i = -1; i <= 1; i++) {
+      const dx = spread * i;
+      lines(x + dx*.22, y, -Math.PI/2 + i*.012, y+32, spread * (i ? .19 : .53), i ? "#f7b755" : "#fffbed");
+    }
     star(x, y, -.29, (d.n === 3 ? 73 : 54) * g, "#ffe4a7");
     circle(x, y, GRIM.KNELL.echoRadius * f, "#fff3bc", 2.65, "#ffb53330");
     ctx.restore();
@@ -303,7 +330,7 @@ window.GrimImpact = function (ctx, settings, tools) {
           stroke(d, f, g, d.kind === "counter" || d.winter ? "#5bfaff" : "#ffcb62");
           break;
         case "knell":
-          sigil(x, y, d.radius, "#ffdf94", k, 36); glow(x, y, d.radius * f + 4, "#ffbe3c78");
+          sigil(x, y, d.radius, "#ffdf94", k, 36); glow(x, y, d.radius * f + 4, "#ffac3954");
           if (IMG.sunBell.width && !reduced) {
             drawSpr(IMG.sunBell, x, y - 57 - 29 * f, 49, { rot: Math.sin(k * 11) * .58 });
           }
@@ -349,11 +376,15 @@ window.GrimImpact = function (ctx, settings, tools) {
   // A spectre appears in the paving behind the living. Cache a feathered
   // version of each portrait. A change of focus never masks a shot.
   function face(n) {
-    if (!IMG.visions?.naturalWidth) return;
     if (images.has(n)) return images.get(n);
-    const tile = surface(708, 472), g = tile.getContext("2d"), art = IMG.visions;
-    const a = art.naturalWidth / 2, b = art.naturalHeight / 2;
-    g.drawImage(art, (n % 2) * a + 1, Math.floor(n / 2) * b + 1, a - 2, b - 2, 0, 0, tile.width, tile.height);
+    const art = n === 1 ? IMG.abbotArt : n === 2 ? IMG.vesperArt : IMG.visions;
+    if (!art?.naturalWidth) return;
+    const tile = surface(708, 472), g = tile.getContext("2d");
+    // During a procession the face looming in the floor belongs to the
+    // same boss that will climb out of it. The choir haunts low health.
+    if (n === 1) g.drawImage(art, 222, 71, 345, 230, 0, 0, 708, 472);
+    else if (n === 2) g.drawImage(art, 200, 46, 372, 248, 0, 0, 708, 472);
+    else g.drawImage(art, 1, 1, art.naturalWidth / 2 - 2, art.naturalHeight / 2 - 2, 0, 0, 708, 472);
     g.globalCompositeOperation = "destination-in";
     g.translate(354, 236); g.scale(1.5, 1);
     const edge = g.createRadialGradient(0, 0, 38, 0, 0, 236);

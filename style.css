@@ -49,9 +49,10 @@ kbd {font:700 11px/1 var(--body);border:1px solid #ffffff35;border-radius:3px;pa
 /* The menu sits in the shadow of the nave. */
 #title-screen {isolation:isolate;position:relative;min-height:100dvh;overflow:hidden;background:#07080a;display:flex;align-items:center}
 .title-art,.title-shade,#sparks {position:absolute;pointer-events:none;z-index:-1}
-.title-art {height:100%;width:min(100%,203dvh);mask-image:linear-gradient(90deg,transparent,#000 19%);object-fit:cover;object-position:76% 21%;right:0;top:0;animation:swell 27s ease-in-out alternate infinite}
+.title-art {height:100%;width:clamp(60vw,108dvh,84vw);mask-image:linear-gradient(90deg,transparent,#000 24%);
+  object-fit:cover;object-position:50% 13%;right:-5%;top:0;animation:swell 27s ease-in-out alternate infinite}
 .title-shade {inset:0;background:
-  linear-gradient(90deg,#07060786 3%,#09070996 27%,#0a060a64 38%,transparent 63%),
+  linear-gradient(90deg,#07080a 8%,#07080af7 25%,#09080acc 36%,#0a070744 51%,transparent 66%),
   linear-gradient(0deg,#020203e0,transparent 18%,transparent 84%,#04060972),radial-gradient(ellipse at 66% 42%,transparent 34%,#0405089c 88%)}
 #sparks {inset:0;overflow:hidden}
 #sparks i {position:absolute;bottom:-10px;width:var(--size);height:calc(1.5 * var(--size));border-radius:80%;background:#ffc472;box-shadow:0 0 6px 1px #fb5719;animation:rise var(--life) linear var(--offset) infinite}
@@ -122,7 +123,7 @@ kbd {font:700 11px/1 var(--body);border:1px solid #ffffff35;border-radius:3px;pa
 }
 @media(orientation:portrait),(max-width:650px) and (min-height:491px) {
   #title-screen {align-items:end}
-  .title-art{mask-image:linear-gradient(#000 75%,transparent);top:0;right:0;width:100%;height:64%;object-position:94% 13%}
+  .title-art{mask-image:linear-gradient(#000 75%,transparent);top:0;right:0;width:100%;height:65%;object-position:51% 18%}
   .title-shade{background:linear-gradient(0deg,#08090b 0%,#08090bf7 32%,#08090b6b 63%,#08090b10 75%,#06060977)}
   .title-menu{padding:0 14px max(26px,5vh);margin:0;width:100%;max-width:none}
   .title-menu .wordmark{font-size:min(15.3vw,100px);filter:drop-shadow(0 2px 5px #100805)}
@@ -277,13 +278,13 @@ canvas:focus-visible {outline-color:#a08553;outline-offset:1px}
 #fight-panel .track {height:6px;background:#33291e}
 #apparition {position:relative;min-height:0;max-height:234px;flex:1;isolation:isolate;overflow:hidden;margin-block:auto;
   mask-image:linear-gradient(transparent,#000 7%,#000 90%,transparent)}
-/* A fixed crop of just one cell. Keep the eyes in the strip even when
-   several active synergies borrow height from the portrait. */
-#portrait {--eyes:30%;position:absolute;top:var(--eyes);width:100%;aspect-ratio:3/2;translate:0 calc(-1 * var(--eyes));
-  background:url(assets/choir/visions.webp) 100% 100% / 200% 200% no-repeat}
-#portrait[data-face=abbot] {background-position:100% 0;--eyes:44%}
-#portrait[data-face=vesper] {background-position:0 100%;--eyes:25%}
-#portrait[data-face=choir] {background-position:0 0;--eyes:37%}
+/* Pin the eyes to the same spot even if the synergy list leaves only
+   a narrow strip. The bosses look out of their own arena paintings. */
+#portrait {--eyes:29%;position:absolute;top:var(--eyes);width:100%;aspect-ratio:3/2;translate:0 calc(-1 * var(--eyes));
+  background:#040303 url(assets/hero.jpg) 54% 4% / 163% auto no-repeat}
+#portrait[data-face=abbot] {background:#080808 url(assets/abbot.jpg) 54% 11% / 146% auto no-repeat;--eyes:40%}
+#portrait[data-face=vesper] {background:#060404 url(assets/boss.jpg) 50% 9% / 162% auto no-repeat;--eyes:40%}
+#portrait[data-face=choir] {background:url(assets/choir/visions.webp) 0 0 / 200% 200% no-repeat;--eyes:37%}
 #meter {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#f7d29f;
   min-height:21px;font-size:14px;font-weight:700;border-top:1px solid #65533560;padding-top:10px}
 #meter.urgent {color:#ff8f78}

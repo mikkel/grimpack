@@ -1,8 +1,9 @@
 # Asset manifest
 
-The [Choir of Teeth illustration notes](../docs/ART.md) cover the new
-WebP files in `choir/`. For instruments, effects and recording credits,
-see the [sound notes](../docs/SOUND.md).
+The [art notes](../docs/ART.md) map the original paintings to the current
+game and explain how each figure moves. They also list the additional
+Choir of Teeth illustrations. For instruments, effects and recording
+credits, see the [sound notes](../docs/SOUND.md).
 
 ## Original Nanoodle and NanoGPT artwork
 

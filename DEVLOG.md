@@ -750,3 +750,20 @@ get first use of the connection. Begin still works while the cover is
 loading. The pack starts fetching its card faces while the seal is intact.
 Engraved symbols stand in for missing pictures. The choices, prices and
 combat rules stay the same.
+
+### v21.1.0 — Iron and bone
+
+Grimpack has its old cover, scarred paving and armored grave-knight
+back. The old cutouts lost some of the darkest paint from the figures.
+Tracing the original paintings kept the Abbot’s black vestments, the
+gaps between the Husk’s ribs and Vesper’s hanging chains. The six towers
+now use the pictures on their cards.
+
+The [moving parts](paint.js) include the knight’s boots and cloak, the
+Abbot’s staff and bell, and Vesper’s arms. A second exposure on load
+gives metal the same gleam in browsers without canvas filters. Small
+marks on the floor catch the beat. The Grasp rakes red grooves in the
+stone and opens an eye where the hand will close.
+
+The warnings use the same collision boundaries and timing. Combat,
+shop prices, seeded runs and the live score are unchanged.

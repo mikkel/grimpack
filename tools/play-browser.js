@@ -177,9 +177,23 @@ async function handsOn(browser, width, height, touch, tear) {
 
 async function motion(browser) {
   const p = await page(browser, 1280, 720, false, "seed=100", "reduce");
-  const stride = /\/choir\/knight\.webp/;
-  let loads = 0;
-  p.on("request", req => { if (stride.test(req.url())) loads++; });
+  // The same painting supplies both the resting pose and the articulated
+  // gait. Watch actual draws so a settings toggle cannot strand a player
+  // with a frozen knight or fetch a second cast over the network.
+  await p.evaluate(() => {
+    const g = document.getElementById("game").getContext("2d");
+    const draw = g.drawImage;
+    const parts = new WeakSet();
+    window.posesForTest = { still: 0, moving: 0 };
+    g.drawImage = function (tile, ...rest) {
+      if (tile.rig) {
+        posesForTest.still++;
+        parts.add(tile.rig.fixed);
+      }
+      if (parts.has(tile)) posesForTest.moving++;
+      return draw.call(this, tile, ...rest);
+    };
+  });
   await p.click("#btn-start");
   assert.ok(await p.locator("body.reduced").count());
   await p.keyboard.press("f");
@@ -188,24 +202,27 @@ async function motion(browser) {
   await p.waitForSelector("#pack-modal", {state:"hidden"});
   await p.mouse.click(...await point(p,480,260));
   await p.click("#btn-begin");
-  await p.waitForFunction(()=>runForTest.tick > 5);
+  await p.waitForFunction(()=>runForTest.tick > 5 && posesForTest.still > 0);
   await p.keyboard.press("p");
   assert.ok(await p.isChecked("#setting-subdued"));
   assert.ok(await p.isChecked("#setting-reduced"));
-  assert.equal(loads,0);
+  const first = await p.evaluate(() => posesForTest);
+  assert.ok(first.still > 0);
+  assert.equal(first.moving, 0);
   const paused = await p.evaluate(()=>runForTest.tick);
-  const sheet = p.waitForRequest(stride);
+  let artLoads = 0;
+  p.on("request", req => { if (/\.(webp|jpg)(\?|$)/.test(req.url())) artLoads++; });
   await p.uncheck("#setting-reduced");
-  await sheet;
   assert.ok(await p.isChecked("#setting-subdued"));
   assert.equal(await p.locator("body.reduced").count(),0);
   await p.check("#setting-reduced");
   await p.uncheck("#setting-reduced");
-  assert.equal(loads,1);
+  assert.equal(artLoads, 0);
   assert.equal(await p.evaluate(()=>runForTest.tick),paused);
   await p.click("#resume");
   await p.keyboard.press("Space");
   await p.waitForFunction(()=>runForTest.stats.dashes===1);
+  await p.waitForFunction(()=>posesForTest.moving > 0);
   await p.waitForSelector("#btn-knell:enabled");
   await p.mouse.move(...await point(p,300,380));
   await p.mouse.down({button:"left"});

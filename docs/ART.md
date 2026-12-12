@@ -1,16 +1,56 @@
-# Choir of Teeth art
+# Drawing Grimpack
 
-The knight's red cloak, gold bolts and white chevron give you three ways to find
-your character in a fight. Incoming shots have an eye with a slit pupil.
-Turquoise marks the moment a dash can cut the Grasp. The marks and the hit
-test use the same line with rounded ends, so stepping clear of the red shape
-works even when a fingertip is still moving.
+The light on the knight’s visor, the arrow overhead and the narrow dash
+ring identify the player. Incoming shots carry a slit pupil. Loose ash
+looks like a coal with one bright fleck. The red gouges of the Grasp turn
+turquoise on the last beat. Their outer edge follows the same rounded
+line that [the combat code](../ritual.js) tests.
 
-## Production artwork
+## Paintings in the game
 
-The new illustrations were generated with OpenAI image generation for this
-game and encoded as WebP. The original card illustrations, pack and their
-credits are in the [earlier asset manifest](../assets/ASSETS.md).
+The [original artwork](../assets/ASSETS.md) supplies the cover, stone,
+characters and towers. The same illustration appears on a tower card
+and on the floor after you play it.
+
+| Subject | Source |
+| --- | --- |
+| Cover and floor | [Title](../assets/title-art.jpg) and [worn stone](../assets/arena-v19.jpg) |
+| Grave-knight | [Armored figure](../assets/spr/spr-hero.webp) and [portrait](../assets/hero.jpg) |
+| First ranks | [Husk](../assets/husk.jpg), [cultist](../assets/cultist.jpg), [wraith](../assets/wraith.jpg) |
+| Heavy enemies | [Brute](../assets/brute.jpg) and [plague bearer](../assets/plague.jpg) |
+| Bosses | [Abbot](../assets/abbot.jpg) and [Vesper](../assets/boss.jpg) |
+| Towers | [Bone Spire](../assets/tower-bone.jpg), [Grave Bell](../assets/tower-bell.jpg), [Soul Pyre](../assets/tower-pyre.jpg), [Frost Obelisk](../assets/tower-frost.jpg), [Gallows Tree](../assets/tower-gallows.jpg), [Font](../assets/tower-font.jpg) |
+| Walls and obstacles | [Stone](../assets/wall.jpg), [rubble](../assets/spr/spr-rubble.webp) and [barricades](../assets/spr/spr-barricade.webp) |
+
+### Putting the paintings in motion
+
+Black runs all the way from the background into the folds of a robe.
+[The painter](../paint.js) clips to a traced outline so that removing the
+background preserves those shadows. On load it lights the cutout, reduces
+it in steps and separates the moving pieces at their pivots. A step lifts
+the trailing foot. The Abbot’s bell swings from his moving staff. The
+first glint of an attack and the last light in a fallen enemy’s eyes
+travel with the body.
+
+Outlines and pivots use source pixels. The knight is 512 pixels square,
+the two bosses are 768 and each other monster and tower is 640. If you
+replace a painting, check its outline and joints in `paint.js`, then
+check its eye coordinates and size in [the arena](../arena.js).
+The renderer can draw the game directly from a local folder without
+reading pixels back from a canvas.
+
+[The Grasp](../grasp.js) uses four poses from the hand sheet.
+[The effects layer](../impact.js) draws the incoming boss behind the
+fight, using a larger crop of the same painting. The choir appears
+when health runs low. Blood follows the first point of contact as a body
+slides. Six variations keep the stains from repeating in a crowd.
+
+## Choir of Teeth illustrations
+
+The following WebP illustrations were made for the game with OpenAI
+image generation. Version 21.1 uses the crypt, Grasp, choir and ending
+art. The first six sheets and paintings remain here for the history of
+version 21.0. They are no longer downloaded during play.
 
 | Game file | Pixels | Contents |
 | --- | ---: | --- |
@@ -24,13 +64,6 @@ credits are in the [earlier asset manifest](../assets/ASSETS.md).
 | [grasp.webp](../assets/choir/grasp.webp) | 848×424 | Four stages of the hand reaching out of the cathedral. |
 | [visions.webp](../assets/choir/visions.webp) | 1536×1024 | Choir, Abbot, Vesper and knight portraits. |
 | [judgement.webp](../assets/choir/judgement.webp) | 1056×704 | Defeat in the top panel and dawn in the bottom panel. |
-
-[The arena](../arena.js) decodes the transparent cast and prop sheets in
-row-major order. Every four-by-two sheet has square cells. Each pose uses
-its own pivot and eye locations. When replacing a sheet, check those against
-the new silhouettes. [The Grasp](../grasp.js) uses four unequal crops to fit
-the changing hand pose. [The effects layer](../impact.js) caches feathered
-portraits and puts apparitions in the floor, behind actors and warning marks.
 
 The two controls in Settings serve different purposes. **Reduce motion**
 cuts camera impulses, moving trails and the end-of-night hold. **Soften

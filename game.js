@@ -183,8 +183,8 @@
       '<div class="tips"><h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night, or spend ash to overcharge it. Each tower gains a new ability at level 4.</p>' +
       '<h3>Hold the circle</h3><p>Inside the ring, bolts hit 15% harder and fire 10% faster. Towers gain 30% damage or healing. Every ' + G.WORLD.deepenEvery + ' seconds the ring shrinks and the dead quicken.</p>' +
       '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. You fire at the nearest visible foe. To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
-      '<h3>Ring the Knell</h3><p>Start with one toll. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three strikes follow on the beat. Hold your aim to choose their prey. Each ash pickup charges the bell without spending your ash.</p>' +
-      '<h3>Turn the attack</h3><p>Dash through a shot to send it back, through a charging foe to interrupt, or across a blast as it hits. A counter recharges the bell and returns half a second of dash time.</p>' +
+      '<h3>Ring the Knell</h3><p>Start with one toll. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three strikes follow on the beat. Hold your aim to choose their prey. Collect the glowing coals to charge the bell. Three gold marks under the knight mean it’s ready. Ringing it costs no ash.</p>' +
+      '<h3>Turn the attack</h3><p>Enemy shots have a slit pupil. Dash through a shot to send it back, through a charging foe to interrupt, or across a blast as it hits. A counter recharges the bell and returns half a second of dash time.</p>' +
       '<h3>Escape the Grasp</h3><p>Leave the long red lane. It hits the monsters too. When the rim turns turquoise, dash across it to sever the hand. A nearby Knell can cut it at any time.</p>' +
       '<h3>Read the floor</h3><p>Step out of warning circles and charge lanes. Walls stop shots. Fog hides you from cultists and conceals enemies. Barricades catch enemy shots and hurt attackers. You can vault them and shoot over them.</p>' +
       '<h3>Chase the flame</h3><p>Touch the golden brazier to stun and damage the horde, clear enemy shots, refresh your dash and gain ' + G.WORLD.beaconAsh + ' ash. Gather loose ash for packs, upgrades and barricades. At dawn you keep half of what remains on the floor.</p>' +
@@ -268,7 +268,6 @@
         const input = $("setting-" + k);
         input.oninput = () => {
           settings[k === "mute" ? "muted" : k] = input.type === "checkbox" ? input.checked : Number(input.value);
-          if (run && k === "reduced") arena.prepare();
           if (run) soundtrack.open();
           saveSettings();
         };
@@ -366,7 +365,7 @@
     }
   }
   function buildPanel() {
-    arena.prepare(run.wave + 1);
+    arena.prepare();
     $("app").dataset.phase = "build";
     $("build-panel").hidden = false; $("fight-panel").hidden = true; $("touch-controls").hidden = true;
     forecast();
@@ -599,7 +598,7 @@
     const total = Object.values(run.stats.damage).reduce((a,b) => a+b, 0);
     const scene = won ? "won" : settings.subdued ? "quiet" : "lost";
     $("ending").dataset.scene = scene;
-    $("end-art").src = "assets/choir/" + (scene === "quiet" ? "vigil" : "judgement") + ".webp";
+    $("end-art").src = scene === "quiet" ? "assets/title-art.jpg" : "assets/choir/judgement.webp";
     text("end-title", won ? "Dawn, of a sort" : "The night takes you");
     text("end-kicker", run.diff.name + "  ·  Night " + run.wave + "  ·  Seed " + run.seed);
     const tips = {

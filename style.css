@@ -405,11 +405,17 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
 .gcard.flipped .inner {transform:rotateY(180deg)}
 .gcard .face {border:2px solid var(--rarity);border-radius:10px;overflow:hidden;color:var(--bone);backface-visibility:hidden;
   box-shadow:0 18px 35px #0009,0 0 16px color-mix(in srgb,var(--rarity) 17%,transparent)}
-.gcard .back {background:#141210 url(assets/card-back.jpg) center/cover;border-color:#a9814e}
+.gcard .back {background:url(assets/card-back.jpg) center/cover,
+  repeating-linear-gradient(45deg,#b9883921 0 1px,transparent 1px 18px),
+  repeating-linear-gradient(-45deg,#b9883921 0 1px,transparent 1px 18px),
+  radial-gradient(ellipse,#451c12,#100a09 78%);border-color:#a9814e}
 .gcard .front {transform:rotateY(180deg);background:radial-gradient(ellipse at top,color-mix(in srgb,var(--rarity) 21%,#110e0c),#141112 79%)}
 .gcard .front:after {position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--rarity) 50%,transparent);border-radius:5px;content:"";pointer-events:none}
-.gcard .art {position:relative;height:clamp(120px,21vh,185px);width:100%;min-height:0;mask-image:linear-gradient(#000 78%,transparent)}
-.gcard .art img {width:100%;height:100%;object-fit:contain;display:block;background:#070707}
+.gcard .art {position:relative;height:clamp(120px,21vh,185px);width:100%;min-height:0;mask-image:linear-gradient(#000 78%,transparent);
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--rarity) 15%,#180c08),#0c0908 73%)}
+.gcard .art svg {position:absolute;inset:0;margin:auto;width:85%;height:85%;stroke-width:1.15;color:var(--rarity)}
+.gcard .art img {position:relative;width:100%;height:100%;object-fit:contain;display:block;background:#070707;opacity:0}
+.gcard .art img.painted {opacity:1}
 .gcard .art kbd {position:absolute;left:12px;top:12px;background:#07070be6;font-size:13px}
 .gcard .cbody {flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px 17px;line-height:1.25;position:relative}
 .gcard .crar {font-weight:700;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--rarity)}

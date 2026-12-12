@@ -1,5 +1,5 @@
 /* Canvas, lighting and effects. The renderer never consumes game randomness. */
-window.GrimArena = function (cv, settings, retryArt) {
+window.GrimArena = function (cv, settings, retryArt, onCastReady) {
   "use strict";
   const G = window.GRIM, { WORLD, TILE, COLS, ROWS } = G, { w: W, h: H } = WORLD;
   const ctx = cv.getContext("2d", { alpha: false });
@@ -19,19 +19,23 @@ window.GrimArena = function (cv, settings, retryArt) {
     tile.width = w; tile.height = h;
     return tile;
   }
+  // The base cast, walls and towers must be recognizable before the
+  // extra poses and portraits start taking up download slots.
+  let deferredArt = [];
   function image(file, onload, high = false) {
     const i = new Image();
     if (high) i.fetchPriority = "high";
     i.onerror = retryArt;
     i.onload = () => onload(i);
-    i.src = file;
+    if (high || !deferredArt) i.src = file;
+    else deferredArt.push(() => { i.src = file; });
     return i;
   }
   const cast = ["hero", "husk", "cultist", "wraith", "brute", "plague", "abbot", "vesper"];
   const poses = ["stride1", "stride2", "stride3", "stride4", "fire", "lunge", "invoke", "kneel"];
   function atlas(file, names, high = false) {
     for (const name of names) if (!IMG[name]) IMG[name] = { alt: name, width: 0 };
-    image("assets/choir/" + file + ".webp", i => {
+    return image("assets/choir/" + file + ".webp", i => {
       const w = i.naturalWidth / 4, h = i.naturalHeight / 2;
       for (const [n, id] of names.entries()) {
         const hero = id === "hero" || poses.includes(id);
@@ -51,9 +55,21 @@ window.GrimArena = function (cv, settings, retryArt) {
     }, high);
   }
   IMG.arena = image("assets/choir/nave.webp", () => { groundMap = null; }, true);
-  atlas("crypt", ["slate", "tomb", "votive", "brazier", "flame", "gate", "maw", "sunBell"]);
-  atlas("congregation", cast, true);
-  atlas("reliquary", ["spire", "bell", "pyre", "frost", "gallows", "font", "barricade", "rubble"]);
+  atlas("crypt", ["slate", "tomb", "votive", "brazier", "flame", "gate", "maw", "sunBell"], true);
+  const actors = atlas("congregation", cast, true);
+  atlas("reliquary", ["spire", "bell", "pyre", "frost", "gallows", "font", "barricade", "rubble"], true);
+  // Even a hung request must let the rest of the game load. The
+  // renderer uses the same fallback markers while a retry is in flight.
+  function loadExtras() {
+    if (!deferredArt) return;
+    clearTimeout(deadline);
+    onCastReady?.();
+    for (const start of deferredArt) start();
+    deferredArt = null;
+  }
+  const deadline = setTimeout(loadExtras, 4000);
+  actors.addEventListener("load", loadExtras, { once: true });
+  actors.addEventListener("error", loadExtras, { once: true });
   let prepared = false;
   function prepare() {
     // Turning motion back on during a run may be the first time we need

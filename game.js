@@ -52,11 +52,26 @@
     else setTimeout(retry, 1500);
   }
   document.addEventListener("error", retryArt, true);
-  const arena = GrimArena(cv, settings, retryArt);
-
-  const soundtrack = GrimAudio(settings);
+  // Finish the cover before the offscreen game competes for bandwidth.
+  // Begin can always jump the queue, even if the cover request hangs.
+  let arena;
+  const soundtrack = GrimAudio(settings, { deferSamples: true });
   const sound = name => soundtrack.cue({ name });
   const music = () => soundtrack.sync(run, menu.open);
+  function preload() {
+    if (arena) return;
+    arena = GrimArena(cv, settings, retryArt, () => {
+      soundtrack.preload();
+      const foil = $("foil-strip");
+      foil.setAttribute("href", foil.dataset.href);
+    });
+  }
+  const cover = document.querySelector(".title-art");
+  if (cover.complete) preload();
+  else {
+    cover.addEventListener("load", preload, { once: true });
+    cover.addEventListener("error", preload, { once: true });
+  }
   function saveSettings() {
     document.body.classList.toggle("reduced", settings.reduced);
     for (const b of document.querySelectorAll(".sound-toggle")) {
@@ -125,6 +140,7 @@
     $("btn-start").querySelector("span").textContent = mode === "vigil" ? "Begin the Vigil" : "Begin Torment";
   }
   function start(seed) {
+    preload();
     // Begin is a user gesture. Let title controls respond without opening
     // an audio device on the first contact with the glass.
     soundtrack.open();

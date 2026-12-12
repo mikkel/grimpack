@@ -1,6 +1,6 @@
 /* Sample player, conductor and sound design. There is one audio clock.
    Combat never reads it. See docs/SOUND.md for the score and mix. */
-window.GrimAudio = function (settings) {
+window.GrimAudio = function (settings, options) {
   "use strict";
   const { STEP, rest, night } = GrimScore;
   const Audio = window.AudioContext || window.webkitAudioContext;
@@ -10,6 +10,7 @@ window.GrimAudio = function (settings) {
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const between = (lo, hi) => lo + (hi - lo) * Math.random();
   const banks = window.GrimSounds ||= [];
+  let deferred = !!options?.deferSamples;
   let ctx, master, score, detail, hook, off = true, loading = false, unavailable = !Audio;
   let mode = "", origin = 0, cursor = 0, ashStep = 0, killStep = 0, bowStep = 0;
   let lastTime = -1, threat = 0, crowd = 0;
@@ -18,13 +19,13 @@ window.GrimAudio = function (settings) {
   // Script tags work in a copy opened from disk as well as on Pages.
   // Keep the title and controls interactive while the instruments arrive.
   function load() {
-    if (loading || muted() || unavailable) return;
+    if (deferred || loading || muted() || unavailable) return;
     loading = true;
     for (const id of ["foley", "orchestra"]) {
       const add = retry => {
         const tag = document.createElement("script");
         tag.async = true;
-        tag.fetchPriority = id === "foley" ? "auto" : "low";
+        tag.fetchPriority = id === "foley" ? "high" : "low";
         tag.src = "assets/choir/" + id + ".js?v=1" + (retry ? "&retry=1" : "");
         tag.onload = decode;
         if (!retry) tag.onerror = () => {
@@ -530,5 +531,8 @@ window.GrimAudio = function (settings) {
         break;
     }
   }
-  return { sync, tick, cue, open };
+  // Opening the device and loading recordings are independent. If a
+  // player starts on a slow connection the synthesizer can play at once.
+  function preload() { deferred = false; load(); }
+  return { sync, tick, cue, open, preload };
 };

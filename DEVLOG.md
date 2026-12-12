@@ -742,3 +742,11 @@ second lands one beat after the first.
   runs. Adding deliberate counters brought that to 38. Combining those
   counters with the Knell reached 46. The stationary players won none.
   All 2,304 scripted runs ended in a victory or a defeat.
+
+### v21.0.1 — The first few seconds
+
+On slower connections, the cover, the playable floor and the cast now
+get first use of the connection. Begin still works while the cover is
+loading. The pack starts fetching its card faces while the seal is intact.
+Engraved symbols stand in for missing pictures. The choices, prices and
+combat rules stay the same.

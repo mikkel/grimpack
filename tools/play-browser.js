@@ -73,6 +73,10 @@ async function handsOn(browser, width, height, touch, tear) {
   const cover = p.locator("#pack-svg:visible,#pack-vid-wrap:visible").first();
   const id = await cover.getAttribute("id");
   if (tear === "svg") assert.equal(id, "pack-svg");
+  assert.ok(await p.isHidden("#pack-cards"));
+  assert.equal(await p.locator(".gcard:disabled img[src]").count(), 3);
+  await p.keyboard.press("2");
+  assert.equal(await p.evaluate(() => runForTest.collection.length), 0, "the sealed draft accepted a choice");
   await screen(p,"wrapper-" + name);
   if (tear === "drag" || tear === "svg") {
     const r = await cover.boundingBox();
@@ -87,6 +91,8 @@ async function handsOn(browser, width, height, touch, tear) {
     await p.touchscreen.tap(r.x + r.width/2, r.y + r.height/2);
   } else await p.keyboard.press("Space");
   await p.waitForSelector(".gcard:enabled");
+  await p.waitForFunction(() => [...document.querySelectorAll(".gcard img")].every(i =>
+    i.naturalWidth > 0 && i.classList.contains("painted")));
   await p.waitForTimeout(230);
   await fits(p,[".gcard:first-child",".gcard:last-child"]);
   await screen(p,"cards-" + name);

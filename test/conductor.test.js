@@ -8,8 +8,8 @@ const Score = require("../score.js");
 
 // A deterministic audio clock tests starts, cancellation and overload.
 // tools/hear-browser.js checks the decoded waveform in a real browser.
-function theatre() {
-  const sources = [], banks = [], table = {}, gains = [];
+function theatre(options) {
+  const sources = [], banks = [], table = {}, gains = [], requests = [];
   for (const name of ["foley","orchestra"]) {
     const window = {};
     vm.runInNewContext(fs.readFileSync(require.resolve("../assets/choir/" + name + ".js"),"utf8"), {window});
@@ -49,19 +49,32 @@ function theatre() {
   }
   const settings = {effects:.8, music:0, muted:false};
   const window = { AudioContext: Audio, GrimSounds: banks };
-  const document = {hidden:false, addEventListener(){}, createElement:()=>({}), head:{appendChild(){}}};
+  const document = {hidden:false, addEventListener(){}, createElement:()=>({}), head:{appendChild(tag){ requests.push(tag.src); }}};
   const scene = {window,document, GRIM:G, GrimEngine:Engine, GrimScore:Score, GrimRitual:{pressure:()=>0},
     atob, Uint8Array};
   vm.runInNewContext(fs.readFileSync(require.resolve("../audio.js"),"utf8"), scene);
-  const audio = window.GrimAudio(settings);
+  const audio = window.GrimAudio(settings,options);
   const run = {wave:1, phase:"wave", tick:0, waveTime:0, enemies:[{}], towers:[], bolts:[], blasts:[], hands:[],
     player:{hp:100,maxHp:100,x:480,y:320}, knell:{left:0,next:0}};
   audio.open(); audio.sync(run,false);
   function tick(n, time=n/60) {
     run.tick=n; run.waveTime=n/60; clock.currentTime=time; audio.tick(run);
   }
-  return {audio,run,tick,settings,gains,sources,clock, bells:()=>sources.filter(s=>s.key==="bell")};
+  return {audio,run,tick,settings,gains,sources,clock,requests, bells:()=>sources.filter(s=>s.key==="bell")};
 }
+
+test("the audio device can open before the cast loads without fetching banks twice", () => {
+  const {audio,run,clock,requests,settings}=theatre({deferSamples:true});
+  assert.equal(clock.state, "running");
+  assert.equal(requests.length, 0);
+  settings.muted=true;
+  audio.preload();
+  assert.equal(requests.length, 0);
+  settings.muted=false;
+  audio.sync(run,false);
+  audio.preload();
+  assert.deepEqual(requests.map(src=>src.split("?")[0]), ["assets/choir/foley.js","assets/choir/orchestra.js"]);
+});
 
 test("the answering bells keep time through video jitter and never double on a hit", async () => {
   const {audio,run,tick,bells,sources}=theatre();

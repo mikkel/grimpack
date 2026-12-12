@@ -253,6 +253,14 @@ window.GrimPack = function (settings, sound, onTake) {
     el.addEventListener("lostpointercapture", ev => { if (rip?.drag?.id === ev.pointerId) rip.drag = null; });
   }
 
+  // An engraved mark identifies a card while the painted face is loading
+  // or if the connection fails. The full effect is always readable.
+  const marks = {
+    spire: "tower", bell: "bell", pyre: "flame", frost: "moon", gallows: "skull", font: "heart",
+    hellfire: "flame", twin: "cards", cadence: "bell", pierce: "arrow", axe: "skull", chill: "moon",
+    storm: "dash", boots: "dash", chalice: "heart", magnet: "flame", ward: "wall", thorns: "tower",
+    brand: "skull", vial: "heart", draught: "dash", candle: "flame", seal: "cards",
+  };
   function card(pull, index) {
     const def = G.CARD[pull.id], rarity = G.RARITIES[pull.rarityIdx], fx = Cards.effect(run, pull);
     const el = document.createElement("button");
@@ -266,12 +274,18 @@ window.GrimPack = function (settings, sound, onTake) {
     el.style.setProperty("--rarity", rarity.color);
     el.style.setProperty("--tilt", (index - (run.pack.length - 1) / 2) * 3.4 + "deg");
     el.innerHTML = '<span class="inner"><span class="face back"></span><span class="face front">' +
-      '<span class="art"><img src="' + def.art + '" alt=""><kbd>' + (index+1) + '</kbd></span>' +
+      '<span class="art"><svg aria-hidden="true" viewBox="0 0 100 100">' +
+      '<path stroke="#94724c" stroke-width=".58" d="M50 2 98 50 50 98 2 50Z M50 6 94 50 50 94 6 50Z"/>' +
+      '<use x="27" y="27" width="46" height="46" href="#i-' + (marks[def.id] || "cards") + '"/></svg>' +
+      '<img fetchpriority="high" alt=""><kbd>' + (index+1) + '</kbd></span>' +
       '<span class="cbody"><span class="crar">' + rarity.name + ' · ' + type + '</span>' +
       '<span class="cname">' + def.name + '</span><span class="cstat">' + fx.text + '</span>' +
       (fx.tower ? '<span class="creach">' + Cards.towerReach(Cards.towerStats(fx.tower)) + '</span>' : '') +
       '<span class="cblurb">' + (match ? match.desc : def.blurb) + '</span>' +
       '<span class="pair' + (match ? ' matched' : '') + '">' + bonus + '</span></span></span></span>';
+    const painting = el.querySelector("img");
+    painting.onload = () => painting.classList.add("painted");
+    painting.src = def.art;
     el.onclick = () => select(index);
     return el;
   }
@@ -295,8 +309,8 @@ window.GrimPack = function (settings, sound, onTake) {
     tray.classList.toggle("instant", quick);
     tray.style.setProperty("--count", run.pack.length);
     run.pack.forEach((pull, i) => {
-      const el = card(pull, i); tray.appendChild(el);
       if (quick) return;
+      const el = tray.children[i];
       el.style.setProperty("--delay", i * 100 + "ms");
       later(() => {
         el.classList.add("flipped");
@@ -331,7 +345,10 @@ window.GrimPack = function (settings, sound, onTake) {
   function open(s) {
     if (!s.openPack()) return false;
     clear(); run = s; revealed = ready = chosen = false;
-    tray.replaceChildren(); tray.hidden = true; wrapper.hidden = false;
+    tray.hidden = true; wrapper.hidden = false;
+    // The draft is fixed as soon as the pack opens. Fetch the
+    // illustrations under the wrapper so the tear gives them a head start.
+    tray.replaceChildren(...run.pack.map(card));
     wrapper.classList.remove("snapshake");
     $("quick-reveal").hidden = false;
     $("pack-book").hidden = true;

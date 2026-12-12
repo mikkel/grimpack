@@ -99,10 +99,12 @@ silence between sounds. A calibration pulse before the first playable
 sample compensates for differences in decoder padding. The files are
 packed in [foley.js](../assets/choir/foley.js) and
 [orchestra.js](../assets/choir/orchestra.js) so the game can be opened
-directly from disk. With sound enabled, the page fetches the two scripts
-in the background. The Begin button opens the audio device. Decoding runs
-asynchronously. A small synthesized set covers essential feedback while
-the banks load.
+directly from disk. On a cold visit the cover painting loads first. Pressing
+Begin at any point opens the audio device and starts loading the arena if
+needed. With sound enabled, the two scripts start downloading as soon as
+the main character sheet arrives, fails or takes four seconds. Decoding runs
+asynchronously. A small synthesized set covers essential feedback while the
+banks load.
 
 ## Test
 

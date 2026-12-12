@@ -106,7 +106,7 @@
   // Two beats per second. Attacks use the simulation's integer clock,
   // even when the sound is muted or the audio device is asleep.
   const BEAT = 30;
-  const KNELL = { cost: 24, first: 16, dawn: 8, dash: 2, counter: 4,
+  const KNELL = { cost: 24, first: 24, dawn: 8, dash: 2, counter: 4,
     radius: 166, echoRadius: 64, echoes: 3, graceTicks: 8 };
   // Impact times in seconds. The long first breath teaches the dodge.
   // Leave the aisles to the bosses once they enter.
@@ -125,8 +125,10 @@
     { id: "stillair", name: "Still Air", desc: "No curse hangs over the cathedral." },
   ];
   const DIFFS = {
-    vigil:   { name: "Vigil", hp: 1, dmg: 1, speed: 1, luck: 0, dawnHeal: 9 },
-    torment: { name: "Torment", hp: 1.25, dmg: 1.21, speed: 1.07, luck: 6, dawnHeal: 6, vengeance: true },
+    vigil:   { name: "Vigil", hp: 1, dmg: 1, speed: 1, luck: 0, dawnHeal: 9,
+      shots: { hex: 248, echo: 165, chorus: 205, abbot: 152, vesper: 174, reflectRadius: 48 } },
+    torment: { name: "Torment", hp: 1.25, dmg: 1.21, speed: 1.07, luck: 6, dawnHeal: 6, vengeance: true,
+      shots: { hex: 267, echo: 198, chorus: 219, abbot: 175, vesper: 205, reflectRadius: 36 } },
   };
   const SYNERGIES = [
     { id: "thermal", name: "Thermal Shock", needs: ["pyre", "frost"], desc: "Chilled foes in fire take an extra burst of damage." },

@@ -17,6 +17,10 @@
     const d = clamp(x * hand.dx + y * hand.dy, 0, hand.length);
     return Math.hypot(x - d * hand.dx, y - d * hand.dy);
   }
+  function canToll(s) {
+    return s.phase === "wave" && s.knell.charge === KNELL.cost && !s.knell.left &&
+      !!(s.hands.length || s.enemies.length || s.ebolts.length || s.blasts.length);
+  }
 
   function create(s, { hurt, takeHit, shove, cue, floating, shake }) {
     const p = s.player;
@@ -131,8 +135,7 @@
     }
     function step(input) {
       while (cursor < plan.length && s.tick >= plan[cursor].start) reach(plan[cursor++]);
-      const ring = !!(input.knell && k.charge === KNELL.cost && !k.left &&
-        (s.hands.length || s.enemies.length || s.ebolts.length || s.blasts.length));
+      const ring = input.knell && canToll(s);
       if (ring) toll();
       if (k.left && s.tick >= k.next) answer();
       for (let i = s.hands.length - 1; i >= 0; i--) {
@@ -164,5 +167,5 @@
     const wounds = clamp((0.73 - p.hp / p.maxHp) / 0.63, 0, 1);
     return clamp(Math.min(0.62, near) + wounds * 0.58 + (s.boss ? 0.23 : 0) + Math.min(0.15, s.enemies.length / 90), 0, 1);
   }
-  return { create, nextBeat, distanceToReach, pressure };
+  return { create, nextBeat, distanceToReach, pressure, canToll };
 });

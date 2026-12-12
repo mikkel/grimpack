@@ -40,7 +40,9 @@
     const banner = msg => { if (emit) emit("banner", msg); };
     const sound = key => { if (emit) emit("sound", key); };
     const burst = (o, color, n) => { if (emit) emit("burst", { x: o.x, y: o.y, color, n }); };
-    const floating = (o, txt, color, offset = 35) => { if (emit) emit("text", { x: o.x, y: o.y - offset, txt, color }); };
+    const floating = (o, txt, color, offset = 35) => {
+      if (emit) emit("text", { x: o.x, y: o.y - (o.boss ? 2 * o.r + 14 : offset), txt, color, id: o.id });
+    };
     const ring = (o, r, color, duration = 0.4) => { if (emit) emit("ring", { x: o.x, y: o.y, r, color, duration }); };
     const shake = n => { if (emit) emit("shake", n); };
     // Cues carry a position and tick to both listeners. They consume no
@@ -212,7 +214,7 @@
       s.packsThisBuild = 0; s.beacon = null; s.result = null;
       if (omen("packrats")) s.bonusCards++;
       p.dashCd = p.dashT = p.fireCd = p.invuln = p.kx = p.ky = p.shieldCd = 0;
-      p.vx = p.vy = 0;
+      p.vx = p.vy = 0; p.firedAt = -100;
       for (const t of s.towers) t.cd = 0;
       nightStats = { wave: s.wave, hits: 0, hpLost: 0, startAsh: s.ashes, kills: 0, flame: false, perfect: false };
       schedule(); rite.begin(); emberTime = 4; flameTime = Math.round(spec.duration * 0.34);
@@ -283,7 +285,7 @@
       }
       const arrive = plan.arrive || Ritual.nextBeat(s.tick, 63, BEAT / 2);
       const delay = (arrive - s.tick) / HZ;
-      s.pending.push({ x, y, type: plan.type, elite: !!plan.elite, boss, arrive, delay, t: delay });
+      s.pending.push({ x, y, type: plan.type, ring: !!plan.ring, elite: !!plan.elite, boss, arrive, delay, t: delay });
       if (boss || plan.leader) cue(boss ? "procession" : "gate", { x, y }, { type: plan.type, delay, ring: plan.ring });
     }
     function spawn(gate) {
@@ -472,7 +474,8 @@
         if (b.t > 0) continue;
         if (b.volley) {
           const echo = b.kind === "echo";
-          for (const a of b.volley) enemyShot(b, a, echo ? 165 : 205, b.dmg, echo ? "echo" : "toll");
+          const speed = echo ? s.diff.shots.echo : s.diff.shots.chorus;
+          for (const a of b.volley) enemyShot(b, a, speed, b.dmg, echo ? "echo" : "toll");
           cue("answeringBell", b, { echo });
           burst(b, echo ? "#fd88da" : "#b9c6ff", 8);
           continue;
@@ -570,7 +573,7 @@
       const kind = { spire: "spike", pyre: "ember", frost: "frost", gallows: "spike", knight: "bolt", return: "return" }[type];
       s.bolts.push({
         x: from.x, y: from.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        target: e, kind, type, stats, pierce: stats.pierce || 0, hits: new Set(), trail: [],
+        target: e, kind, type, stats, pierce: stats.pierce || 0, hits: new Set(),
         end: { x, y }, flight: Math.hypot(x - from.x, y - from.y) / speed, age: 0,
       });
       return angle;
@@ -684,8 +687,6 @@
           const a = Math.atan2(b.target.y - b.y, b.target.x - b.x);
           b.vx = Math.cos(a) * b.stats.boltSpeed; b.vy = Math.sin(a) * b.stats.boltSpeed;
         }
-        b.trail.unshift({ x: b.x, y: b.y });
-        if (b.trail.length > 3) b.trail.pop();
         b.x += b.vx * dt; b.y += b.vy * dt; b.age += dt;
         if (b.kind === "ember") {
           // The arc is visual. Land on the intended patch of ground even
@@ -714,7 +715,7 @@
           damageBlock(cover, b.dmg); b.dead = true;
           burst(b, "#e7c9ff", 4); continue;
         }
-        if (dist(p, b) < (p.dashT > 0 ? 48 : p.r + b.r)) {
+        if (dist(p, b) < (p.dashT > 0 ? s.diff.shots.reflectRadius : p.r + b.r)) {
           b.dead = true;
           if (p.dashT > 0) {
             burst(b, "#e7c9ff", 6);
@@ -776,7 +777,7 @@
         cue("inhale", e, { delay: e.tollCd, type: e.type });
       }
       if (e.tollCd < 1e-8) {
-        for (const a of e.volley) enemyShot(e, a, vesper ? 174 : 152, (vesper ? 13 : 11) * s.diff.dmg, "toll");
+        for (const a of e.volley) enemyShot(e, a, s.diff.shots[e.type], (vesper ? 13 : 11) * s.diff.dmg, "toll");
         e.volley = null; e.tollCd = gap * (e.enraged ? 0.8 : 1);
         cue("volley", e, { type: e.type }); shake(3);
       }
@@ -807,7 +808,7 @@
         cue("chant", e, { delay: e.fireT });
       }
       if (e.fireT < 1e-8) {
-        enemyShot(e, e.aimAngle, 248, e.dmg, "hex");
+        enemyShot(e, e.aimAngle, s.diff.shots.hex, e.dmg, "hex");
         cue("hex", e);
         e.fireT = 2.35; e.aimAngle = null; burst(e, "#c09df4", 4);
       }

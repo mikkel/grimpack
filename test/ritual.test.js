@@ -6,9 +6,9 @@ const Ritual = require("../ritual.js");
 const Engine = require("../engine.js");
 const bot = require("../tools/bot.js");
 
-function room(seed = 100) {
+function room(seed = 100, difficulty = "vigil") {
   const cues = [];
-  const s = Engine.create({ seed, emit(type, data) { if (type === "cue") cues.push(data); } });
+  const s = Engine.create({ seed, difficulty, emit(type, data) { if (type === "cue") cues.push(data); } });
   bot.build(s, "kite");
   s.player.fireCd = s.towers[0].cd = 1000;
   return { s, p: s.player, cues };
@@ -48,9 +48,11 @@ test("the first toll is immediate, shields the same tick and answers three times
 test("collecting ash charges without spending it, idle time and a premature cast do not", () => {
   const { s,p,cues }=room();
   assert.equal(s.knell.charge,G.KNELL.first);
+  assert.equal(G.KNELL.first,G.KNELL.cost,"every run opens with one free toll");
   ticks(s,9,{knell:true});
   assert.equal(s.stats.knells,0);
-  const needed = G.KNELL.cost - G.KNELL.first;
+  s.knell.charge = G.KNELL.dawn;
+  const needed = G.KNELL.cost - G.KNELL.dawn;
   for(let i=0;i<needed+1;i++) s.shards.push({ x:p.x,y:p.y,age:0,t:0,value:3 });
   const before=s.ashes;
   s.step();
@@ -80,6 +82,17 @@ test("a volley gives one counter reward per dash but every projectile can return
   assert.equal(s.stats.damage.Reflected,e.maxHp);
   assert.equal(p.hp,100);
   assert.equal(cues.filter(c=>c.name==="counter").length,1);
+});
+
+test("a glancing dash gets more leeway in Vigil, a direct parry works in both modes", () => {
+  for (const difficulty of ["vigil","torment"]) {
+    const {s,p}=room(71,difficulty);
+    s.ebolts.push(shot(p),shot({x:p.x,y:p.y+40}));
+    s.step({x:1,dash:true});
+    assert.equal(s.stats.deflections,difficulty==="vigil" ? 2 : 1);
+    assert.equal(s.stats.counters,1);
+    assert.equal(p.hp,p.maxHp);
+  }
 });
 
 test("the Grasp has rounded ends, a fixed deadline and no lingering damage", () => {

@@ -6,7 +6,7 @@
 })(globalThis, function (G, Cards) {
   "use strict";
   const profiles = ["stand", "orbit", "kite", "packs", "roam", "knight", "ranger", "towers", "casual", "apprentice", "fortify",
-    "pilgrim", "ringer", "sentinel", "counter"];
+    "pilgrim", "ringer", "sentinel", "counter", "patient", "duelist", "beadle"];
   const spots = [[480,260],[555,320],[405,320],[405,248],[555,248],[480,420],[405,388],[555,388]];
   const rank = { bell: 10, pyre: 9, spire: 8, gallows: 10, frost: 8, font: 7, hellfire: 8, twin: 8,
     cadence: 6, pierce: 5, axe: 5, chill: 4, storm: 5, boots: 4, chalice: 7, magnet: 4, ward: 7, thorns: 5,
@@ -76,6 +76,7 @@
 
   function steer(s, profile) {
     if (profile === "stand") return {};
+    if (profile === "beadle") return { knell: s.enemies.length >= 3 && s.knell.charge === G.KNELL.cost };
     const p = s.player, t = s.waveTime;
     const simple = profile === "orbit" || profile === "casual";
     let mx = 480 + Math.cos(t * 1.26) * 98 - p.x, my = 312 + Math.sin(t * 1.26) * 98 - p.y;
@@ -107,7 +108,7 @@
       }
     }
     let knell = false;
-    if (["ringer","pilgrim","sentinel","counter"].includes(profile)) {
+    if (["ringer","pilgrim","sentinel","counter","patient","duelist"].includes(profile)) {
       const ready = s.knell.charge === G.KNELL.cost && !s.knell.left;
       const nearby = s.enemies.filter(e => Math.hypot(e.x - p.x, e.y - p.y) < 152).length;
       const exposed = s.ebolts.some(b => Math.hypot(b.x - p.x, b.y - p.y) < 88);
@@ -116,16 +117,16 @@
         const dist = Math.min(h.length, Math.max(0, rx * h.dx + ry * h.dy));
         return h.tick - s.tick <= G.BEAT && Math.hypot(rx - dist * h.dx, ry - dist * h.dy) < h.width + 20;
       });
-      if (profile === "counter") danger ||= threatened || exposed;
+      if (["counter","patient","duelist"].includes(profile)) danger ||= threatened || exposed;
       if (profile === "pilgrim") knell = ready && (s.enemies.length >= 4 || !!s.boss);
       else if (profile === "ringer") knell = ready && !!s.enemies.length;
-      else knell = ready && (nearby >= 3 || ((exposed || threatened || gap < 65) && p.dashCd > 0.1)
+      else knell = profile !== "duelist" && ready && (nearby >= 3 || ((exposed || threatened || gap < 65) && p.dashCd > 0.1)
         || (s.boss && (nearby || s.boss.enraged)) || (s.tail && s.enemies.length > 1));
     }
     const a = Math.round(Math.atan2(my, mx) / (Math.PI / 4)) * Math.PI / 4;
     return { x: Math.round(Math.cos(a)), y: Math.round(Math.sin(a)), dash: !knell && (gap < 38 || danger), knell };
   }
 
-  const interval = style => ["casual","apprentice","pilgrim"].includes(style) ? 17 : 10;
+  const interval = style => ["casual","apprentice","pilgrim","patient"].includes(style) ? 17 : 10;
   return { build, decide, steer, interval, profiles };
 });

@@ -1,0 +1,2153 @@
+{
+  "digest": "872aa5318034059093e59cfa589094376a759af04b79944b26f7e263161b600e",
+  "quick": false,
+  "seconds": 1,
+  "player": "particle6",
+  "mode": "torment",
+  "original": {
+    "recovered": false,
+    "forecasts": 77525,
+    "scored": 75296,
+    "metrics": {
+      "still": {
+        "mean": 98.619,
+        "median": 93.012,
+        "within32": 11898
+      },
+      "velocity": {
+        "mean": 150.108,
+        "median": 143.297,
+        "within32": 8903
+      },
+      "fittedLead": {
+        "mean": 96.85,
+        "median": 90.746,
+        "within32": 12072
+      },
+      "learned": {
+        "mean": 71.307,
+        "median": 59.554,
+        "within32": 20901
+      }
+    },
+    "bySeed": [
+      {
+        "seed": 93021,
+        "samples": 1539,
+        "still": 108.821,
+        "velocity": 159.719,
+        "fittedLead": 106.455,
+        "learned": 77.998
+      },
+      {
+        "seed": 93022,
+        "samples": 1252,
+        "still": 110.957,
+        "velocity": 161.448,
+        "fittedLead": 107.815,
+        "learned": 72.464
+      },
+      {
+        "seed": 93023,
+        "samples": 1200,
+        "still": 106.909,
+        "velocity": 150.515,
+        "fittedLead": 102.986,
+        "learned": 63.735
+      },
+      {
+        "seed": 93024,
+        "samples": 1402,
+        "still": 99.406,
+        "velocity": 157.035,
+        "fittedLead": 98.831,
+        "learned": 77.886
+      },
+      {
+        "seed": 93025,
+        "samples": 1378,
+        "still": 106.397,
+        "velocity": 152.005,
+        "fittedLead": 103.066,
+        "learned": 70.645
+      },
+      {
+        "seed": 93026,
+        "samples": 1192,
+        "still": 91.44,
+        "velocity": 157.364,
+        "fittedLead": 91.529,
+        "learned": 70.419
+      },
+      {
+        "seed": 93027,
+        "samples": 1426,
+        "still": 89.689,
+        "velocity": 148.343,
+        "fittedLead": 89.261,
+        "learned": 74.847
+      },
+      {
+        "seed": 93028,
+        "samples": 1067,
+        "still": 92.281,
+        "velocity": 144.668,
+        "fittedLead": 90.525,
+        "learned": 67.435
+      },
+      {
+        "seed": 93029,
+        "samples": 916,
+        "still": 90.715,
+        "velocity": 149.108,
+        "fittedLead": 90.337,
+        "learned": 74.113
+      },
+      {
+        "seed": 93030,
+        "samples": 794,
+        "still": 88.802,
+        "velocity": 130.314,
+        "fittedLead": 86.946,
+        "learned": 65.319
+      },
+      {
+        "seed": 93031,
+        "samples": 1281,
+        "still": 111.949,
+        "velocity": 163.996,
+        "fittedLead": 109.523,
+        "learned": 80.557
+      },
+      {
+        "seed": 93032,
+        "samples": 1234,
+        "still": 93.263,
+        "velocity": 151.016,
+        "fittedLead": 92.916,
+        "learned": 69.479
+      },
+      {
+        "seed": 93033,
+        "samples": 1367,
+        "still": 106.253,
+        "velocity": 158.156,
+        "fittedLead": 103.463,
+        "learned": 71.957
+      },
+      {
+        "seed": 93034,
+        "samples": 1137,
+        "still": 98.354,
+        "velocity": 150.377,
+        "fittedLead": 96.005,
+        "learned": 68.741
+      },
+      {
+        "seed": 93035,
+        "samples": 1496,
+        "still": 97.775,
+        "velocity": 150.03,
+        "fittedLead": 95.864,
+        "learned": 72.214
+      },
+      {
+        "seed": 93036,
+        "samples": 1223,
+        "still": 85.973,
+        "velocity": 136.458,
+        "fittedLead": 85.053,
+        "learned": 70.671
+      },
+      {
+        "seed": 93037,
+        "samples": 1199,
+        "still": 99.603,
+        "velocity": 150.592,
+        "fittedLead": 97.341,
+        "learned": 65.968
+      },
+      {
+        "seed": 93038,
+        "samples": 961,
+        "still": 92.825,
+        "velocity": 146.345,
+        "fittedLead": 92.036,
+        "learned": 66.378
+      },
+      {
+        "seed": 93039,
+        "samples": 1028,
+        "still": 96.172,
+        "velocity": 140.684,
+        "fittedLead": 94.358,
+        "learned": 72.966
+      },
+      {
+        "seed": 93040,
+        "samples": 857,
+        "still": 102.913,
+        "velocity": 160.301,
+        "fittedLead": 101.85,
+        "learned": 75.275
+      },
+      {
+        "seed": 93041,
+        "samples": 996,
+        "still": 93.348,
+        "velocity": 141.548,
+        "fittedLead": 91.34,
+        "learned": 66.515
+      },
+      {
+        "seed": 93042,
+        "samples": 1220,
+        "still": 103.255,
+        "velocity": 149.82,
+        "fittedLead": 99.726,
+        "learned": 64.39
+      },
+      {
+        "seed": 93043,
+        "samples": 1216,
+        "still": 107.043,
+        "velocity": 156.393,
+        "fittedLead": 104.569,
+        "learned": 65.96
+      },
+      {
+        "seed": 93044,
+        "samples": 1370,
+        "still": 99.362,
+        "velocity": 137.913,
+        "fittedLead": 96.273,
+        "learned": 67.583
+      },
+      {
+        "seed": 93045,
+        "samples": 323,
+        "still": 83.921,
+        "velocity": 135.081,
+        "fittedLead": 82.91,
+        "learned": 62.871
+      },
+      {
+        "seed": 93046,
+        "samples": 1402,
+        "still": 102.027,
+        "velocity": 151.791,
+        "fittedLead": 99.726,
+        "learned": 71.328
+      },
+      {
+        "seed": 93047,
+        "samples": 336,
+        "still": 47.885,
+        "velocity": 70.721,
+        "fittedLead": 47.427,
+        "learned": 45.014
+      },
+      {
+        "seed": 93048,
+        "samples": 1141,
+        "still": 85.242,
+        "velocity": 130.158,
+        "fittedLead": 84.427,
+        "learned": 66.044
+      },
+      {
+        "seed": 93049,
+        "samples": 1479,
+        "still": 113.963,
+        "velocity": 166.887,
+        "fittedLead": 111.169,
+        "learned": 82.04
+      },
+      {
+        "seed": 93050,
+        "samples": 1290,
+        "still": 107.468,
+        "velocity": 167.818,
+        "fittedLead": 106.312,
+        "learned": 70.543
+      },
+      {
+        "seed": 93051,
+        "samples": 1410,
+        "still": 109.046,
+        "velocity": 164.695,
+        "fittedLead": 106.852,
+        "learned": 81.931
+      },
+      {
+        "seed": 93052,
+        "samples": 1234,
+        "still": 96.975,
+        "velocity": 150.051,
+        "fittedLead": 95.411,
+        "learned": 70.955
+      },
+      {
+        "seed": 93053,
+        "samples": 1299,
+        "still": 112.007,
+        "velocity": 165.036,
+        "fittedLead": 109.333,
+        "learned": 76.069
+      },
+      {
+        "seed": 93054,
+        "samples": 1097,
+        "still": 96.336,
+        "velocity": 149.392,
+        "fittedLead": 94.514,
+        "learned": 67.124
+      },
+      {
+        "seed": 93055,
+        "samples": 1303,
+        "still": 108.114,
+        "velocity": 162.584,
+        "fittedLead": 106.083,
+        "learned": 71.189
+      },
+      {
+        "seed": 93056,
+        "samples": 1163,
+        "still": 91.789,
+        "velocity": 145.471,
+        "fittedLead": 90.837,
+        "learned": 64.81
+      },
+      {
+        "seed": 93057,
+        "samples": 1465,
+        "still": 105.989,
+        "velocity": 151.974,
+        "fittedLead": 103.029,
+        "learned": 73.766
+      },
+      {
+        "seed": 93058,
+        "samples": 1336,
+        "still": 97.167,
+        "velocity": 138.67,
+        "fittedLead": 94.019,
+        "learned": 69.832
+      },
+      {
+        "seed": 93059,
+        "samples": 946,
+        "still": 79.843,
+        "velocity": 125.959,
+        "fittedLead": 79.798,
+        "learned": 68.016
+      },
+      {
+        "seed": 93060,
+        "samples": 1047,
+        "still": 88.147,
+        "velocity": 140.368,
+        "fittedLead": 86.987,
+        "learned": 71.311
+      },
+      {
+        "seed": 93061,
+        "samples": 1207,
+        "still": 102.872,
+        "velocity": 162.179,
+        "fittedLead": 102.226,
+        "learned": 81.05
+      },
+      {
+        "seed": 93062,
+        "samples": 1190,
+        "still": 101.539,
+        "velocity": 160.822,
+        "fittedLead": 100.156,
+        "learned": 79.799
+      },
+      {
+        "seed": 93063,
+        "samples": 1319,
+        "still": 95.828,
+        "velocity": 157.137,
+        "fittedLead": 94.997,
+        "learned": 71.834
+      },
+      {
+        "seed": 93064,
+        "samples": 1349,
+        "still": 108.909,
+        "velocity": 162.735,
+        "fittedLead": 106.545,
+        "learned": 74.506
+      },
+      {
+        "seed": 93065,
+        "samples": 1284,
+        "still": 90.241,
+        "velocity": 142.926,
+        "fittedLead": 89.655,
+        "learned": 72.903
+      },
+      {
+        "seed": 93066,
+        "samples": 1306,
+        "still": 96.421,
+        "velocity": 152.247,
+        "fittedLead": 95.378,
+        "learned": 74.549
+      },
+      {
+        "seed": 93067,
+        "samples": 1017,
+        "still": 96.594,
+        "velocity": 145.465,
+        "fittedLead": 94.903,
+        "learned": 74.322
+      },
+      {
+        "seed": 93068,
+        "samples": 1076,
+        "still": 92.961,
+        "velocity": 149.247,
+        "fittedLead": 93.123,
+        "learned": 74.17
+      },
+      {
+        "seed": 93069,
+        "samples": 1194,
+        "still": 107.716,
+        "velocity": 150.539,
+        "fittedLead": 103.576,
+        "learned": 70.303
+      },
+      {
+        "seed": 93070,
+        "samples": 983,
+        "still": 95.791,
+        "velocity": 151.483,
+        "fittedLead": 95.533,
+        "learned": 69.342
+      },
+      {
+        "seed": 93071,
+        "samples": 1346,
+        "still": 110.805,
+        "velocity": 170.985,
+        "fittedLead": 109.068,
+        "learned": 78.734
+      },
+      {
+        "seed": 93072,
+        "samples": 1257,
+        "still": 97.998,
+        "velocity": 153.224,
+        "fittedLead": 96.619,
+        "learned": 69.461
+      },
+      {
+        "seed": 93073,
+        "samples": 1181,
+        "still": 99.875,
+        "velocity": 152.049,
+        "fittedLead": 98.26,
+        "learned": 71.202
+      },
+      {
+        "seed": 93074,
+        "samples": 1207,
+        "still": 94.945,
+        "velocity": 140.552,
+        "fittedLead": 92.088,
+        "learned": 61.505
+      },
+      {
+        "seed": 93075,
+        "samples": 1175,
+        "still": 96.421,
+        "velocity": 156.242,
+        "fittedLead": 95.907,
+        "learned": 70.67
+      },
+      {
+        "seed": 93076,
+        "samples": 982,
+        "still": 92.91,
+        "velocity": 149.74,
+        "fittedLead": 93.207,
+        "learned": 77.107
+      },
+      {
+        "seed": 93077,
+        "samples": 1302,
+        "still": 90.347,
+        "velocity": 140.209,
+        "fittedLead": 89.338,
+        "learned": 72.052
+      },
+      {
+        "seed": 93078,
+        "samples": 1157,
+        "still": 94.746,
+        "velocity": 133.085,
+        "fittedLead": 91.841,
+        "learned": 62.456
+      },
+      {
+        "seed": 93079,
+        "samples": 1124,
+        "still": 84.488,
+        "velocity": 130.273,
+        "fittedLead": 83.51,
+        "learned": 69.788
+      },
+      {
+        "seed": 93080,
+        "samples": 1035,
+        "still": 90.567,
+        "velocity": 139.741,
+        "fittedLead": 89.036,
+        "learned": 68.086
+      },
+      {
+        "seed": 93081,
+        "samples": 1159,
+        "still": 85.885,
+        "velocity": 127.617,
+        "fittedLead": 83.855,
+        "learned": 62.983
+      },
+      {
+        "seed": 93082,
+        "samples": 1218,
+        "still": 104.722,
+        "velocity": 160.8,
+        "fittedLead": 102.329,
+        "learned": 71.279
+      },
+      {
+        "seed": 93083,
+        "samples": 1251,
+        "still": 101.324,
+        "velocity": 145.452,
+        "fittedLead": 98.413,
+        "learned": 70.818
+      },
+      {
+        "seed": 93084,
+        "samples": 955,
+        "still": 96.259,
+        "velocity": 144.204,
+        "fittedLead": 94.547,
+        "learned": 68.726
+      }
+    ],
+    "byCampaign": {
+      "scored": 64,
+      "still": {
+        "mean": 97.337,
+        "learnedCloser": 64
+      },
+      "velocity": {
+        "mean": 148.434,
+        "learnedCloser": 64
+      },
+      "fittedLead": {
+        "mean": 95.641,
+        "learnedCloser": 64
+      },
+      "learned": {
+        "mean": 70.688
+      }
+    },
+    "records": [
+      [
+        93021,
+        10,
+        11,
+        "",
+        138,
+        309
+      ],
+      [
+        93022,
+        10,
+        6,
+        "",
+        87,
+        283
+      ],
+      [
+        93023,
+        10,
+        6,
+        "",
+        96,
+        285
+      ],
+      [
+        93024,
+        10,
+        27,
+        "",
+        378,
+        310
+      ],
+      [
+        93025,
+        10,
+        5,
+        "",
+        86,
+        305
+      ],
+      [
+        93026,
+        10,
+        25,
+        "",
+        434,
+        313
+      ],
+      [
+        93027,
+        10,
+        22,
+        "",
+        389,
+        307
+      ],
+      [
+        93028,
+        10,
+        18,
+        "",
+        252,
+        297
+      ],
+      [
+        93029,
+        8,
+        32,
+        "Brute",
+        486,
+        240
+      ],
+      [
+        93030,
+        6,
+        6,
+        "Last light",
+        82,
+        176
+      ],
+      [
+        93031,
+        10,
+        7,
+        "",
+        87,
+        312
+      ],
+      [
+        93032,
+        10,
+        18,
+        "",
+        225,
+        312
+      ],
+      [
+        93033,
+        10,
+        12,
+        "",
+        184,
+        283
+      ],
+      [
+        93034,
+        10,
+        7,
+        "",
+        120,
+        298
+      ],
+      [
+        93035,
+        10,
+        22,
+        "",
+        321,
+        316
+      ],
+      [
+        93036,
+        10,
+        30,
+        "",
+        496,
+        314
+      ],
+      [
+        93037,
+        10,
+        16,
+        "",
+        205,
+        283
+      ],
+      [
+        93038,
+        10,
+        9,
+        "",
+        124,
+        283
+      ],
+      [
+        93039,
+        10,
+        29,
+        "",
+        434,
+        305
+      ],
+      [
+        93040,
+        10,
+        10,
+        "",
+        139,
+        304
+      ],
+      [
+        93041,
+        10,
+        4,
+        "",
+        65,
+        299
+      ],
+      [
+        93042,
+        10,
+        3,
+        "",
+        64,
+        283
+      ],
+      [
+        93043,
+        10,
+        6,
+        "",
+        81,
+        282
+      ],
+      [
+        93044,
+        10,
+        9,
+        "",
+        138,
+        297
+      ],
+      [
+        93045,
+        3,
+        15,
+        "Plague blast",
+        202,
+        85
+      ],
+      [
+        93046,
+        10,
+        13,
+        "",
+        211,
+        300
+      ],
+      [
+        93047,
+        4,
+        13,
+        "The Abbot · slam",
+        163,
+        121
+      ],
+      [
+        93048,
+        10,
+        29,
+        "",
+        394,
+        300
+      ],
+      [
+        93049,
+        10,
+        21,
+        "",
+        332,
+        310
+      ],
+      [
+        93050,
+        10,
+        9,
+        "",
+        141,
+        298
+      ],
+      [
+        93051,
+        10,
+        14,
+        "",
+        232,
+        303
+      ],
+      [
+        93052,
+        10,
+        10,
+        "",
+        102,
+        317
+      ],
+      [
+        93053,
+        10,
+        4,
+        "",
+        60,
+        294
+      ],
+      [
+        93054,
+        10,
+        15,
+        "",
+        267,
+        294
+      ],
+      [
+        93055,
+        10,
+        7,
+        "",
+        115,
+        296
+      ],
+      [
+        93056,
+        10,
+        9,
+        "",
+        132,
+        301
+      ],
+      [
+        93057,
+        10,
+        9,
+        "",
+        126,
+        307
+      ],
+      [
+        93058,
+        10,
+        19,
+        "",
+        281,
+        295
+      ],
+      [
+        93059,
+        10,
+        18,
+        "",
+        253,
+        312
+      ],
+      [
+        93060,
+        8,
+        13,
+        "Last light",
+        185,
+        241
+      ],
+      [
+        93061,
+        10,
+        25,
+        "",
+        347,
+        301
+      ],
+      [
+        93062,
+        9,
+        39,
+        "Vesper, Mother of Bells · slam",
+        674,
+        311
+      ],
+      [
+        93063,
+        10,
+        30,
+        "",
+        389,
+        295
+      ],
+      [
+        93064,
+        10,
+        6,
+        "",
+        93,
+        289
+      ],
+      [
+        93065,
+        10,
+        21,
+        "",
+        317,
+        310
+      ],
+      [
+        93066,
+        10,
+        25,
+        "",
+        389,
+        310
+      ],
+      [
+        93067,
+        10,
+        16,
+        "",
+        231,
+        291
+      ],
+      [
+        93068,
+        10,
+        15,
+        "",
+        203,
+        299
+      ],
+      [
+        93069,
+        10,
+        4,
+        "",
+        52,
+        282
+      ],
+      [
+        93070,
+        10,
+        8,
+        "",
+        108,
+        295
+      ],
+      [
+        93071,
+        10,
+        9,
+        "",
+        148,
+        299
+      ],
+      [
+        93072,
+        10,
+        12,
+        "",
+        177,
+        295
+      ],
+      [
+        93073,
+        10,
+        14,
+        "",
+        233,
+        298
+      ],
+      [
+        93074,
+        10,
+        10,
+        "",
+        152,
+        285
+      ],
+      [
+        93075,
+        10,
+        15,
+        "",
+        207,
+        297
+      ],
+      [
+        93076,
+        10,
+        16,
+        "",
+        225,
+        292
+      ],
+      [
+        93077,
+        10,
+        31,
+        "",
+        501,
+        324
+      ],
+      [
+        93078,
+        10,
+        16,
+        "",
+        227,
+        299
+      ],
+      [
+        93079,
+        10,
+        11,
+        "",
+        136,
+        303
+      ],
+      [
+        93080,
+        10,
+        18,
+        "",
+        302,
+        295
+      ],
+      [
+        93081,
+        10,
+        22,
+        "",
+        365,
+        304
+      ],
+      [
+        93082,
+        10,
+        15,
+        "",
+        232,
+        290
+      ],
+      [
+        93083,
+        10,
+        8,
+        "",
+        115,
+        290
+      ],
+      [
+        93084,
+        10,
+        18,
+        "",
+        240,
+        294
+      ]
+    ]
+  },
+  "mobile": {
+    "recovered": true,
+    "forecasts": 81855,
+    "scored": 79339,
+    "metrics": {
+      "still": {
+        "mean": 108.03,
+        "median": 98.776,
+        "within32": 6530
+      },
+      "velocity": {
+        "mean": 162.659,
+        "median": 153.405,
+        "within32": 4038
+      },
+      "fittedLead": {
+        "mean": 105.624,
+        "median": 96.991,
+        "within32": 6750
+      },
+      "learned": {
+        "mean": 72.353,
+        "median": 61.319,
+        "within32": 20341
+      }
+    },
+    "bySeed": [
+      {
+        "seed": 93021,
+        "samples": 1514,
+        "still": 114.673,
+        "velocity": 171.272,
+        "fittedLead": 112.954,
+        "learned": 80.737
+      },
+      {
+        "seed": 93022,
+        "samples": 1273,
+        "still": 112.972,
+        "velocity": 162.141,
+        "fittedLead": 109.24,
+        "learned": 73.841
+      },
+      {
+        "seed": 93023,
+        "samples": 1204,
+        "still": 106.947,
+        "velocity": 151.471,
+        "fittedLead": 103.311,
+        "learned": 63.356
+      },
+      {
+        "seed": 93024,
+        "samples": 1383,
+        "still": 112.817,
+        "velocity": 181.342,
+        "fittedLead": 112.239,
+        "learned": 84.242
+      },
+      {
+        "seed": 93025,
+        "samples": 1396,
+        "still": 110.018,
+        "velocity": 163.493,
+        "fittedLead": 106.985,
+        "learned": 69.49
+      },
+      {
+        "seed": 93026,
+        "samples": 1254,
+        "still": 98.896,
+        "velocity": 160.901,
+        "fittedLead": 97.638,
+        "learned": 70.405
+      },
+      {
+        "seed": 93027,
+        "samples": 1394,
+        "still": 105.989,
+        "velocity": 169.239,
+        "fittedLead": 104.275,
+        "learned": 76.944
+      },
+      {
+        "seed": 93028,
+        "samples": 1125,
+        "still": 108.163,
+        "velocity": 162.535,
+        "fittedLead": 106.276,
+        "learned": 69.328
+      },
+      {
+        "seed": 93029,
+        "samples": 1319,
+        "still": 108.424,
+        "velocity": 172.597,
+        "fittedLead": 107.2,
+        "learned": 81.666
+      },
+      {
+        "seed": 93030,
+        "samples": 1495,
+        "still": 106.845,
+        "velocity": 172.566,
+        "fittedLead": 105.797,
+        "learned": 71.569
+      },
+      {
+        "seed": 93031,
+        "samples": 1356,
+        "still": 111.706,
+        "velocity": 169.37,
+        "fittedLead": 109.431,
+        "learned": 74.393
+      },
+      {
+        "seed": 93032,
+        "samples": 1134,
+        "still": 106.294,
+        "velocity": 159.5,
+        "fittedLead": 104.231,
+        "learned": 74.192
+      },
+      {
+        "seed": 93033,
+        "samples": 1351,
+        "still": 112.459,
+        "velocity": 156.906,
+        "fittedLead": 108.279,
+        "learned": 73.358
+      },
+      {
+        "seed": 93034,
+        "samples": 1158,
+        "still": 104.024,
+        "velocity": 158.893,
+        "fittedLead": 102.313,
+        "learned": 68.017
+      },
+      {
+        "seed": 93035,
+        "samples": 1472,
+        "still": 114.32,
+        "velocity": 166.52,
+        "fittedLead": 110.772,
+        "learned": 78.64
+      },
+      {
+        "seed": 93036,
+        "samples": 1335,
+        "still": 102.408,
+        "velocity": 168.774,
+        "fittedLead": 101.223,
+        "learned": 71.471
+      },
+      {
+        "seed": 93037,
+        "samples": 1159,
+        "still": 105.017,
+        "velocity": 154.028,
+        "fittedLead": 102.397,
+        "learned": 65.136
+      },
+      {
+        "seed": 93038,
+        "samples": 964,
+        "still": 103.52,
+        "velocity": 157.863,
+        "fittedLead": 102.268,
+        "learned": 65.712
+      },
+      {
+        "seed": 93039,
+        "samples": 1031,
+        "still": 106.486,
+        "velocity": 158.766,
+        "fittedLead": 103.916,
+        "learned": 66.736
+      },
+      {
+        "seed": 93040,
+        "samples": 1101,
+        "still": 100.639,
+        "velocity": 159.364,
+        "fittedLead": 98.835,
+        "learned": 64.584
+      },
+      {
+        "seed": 93041,
+        "samples": 1022,
+        "still": 103.49,
+        "velocity": 156.26,
+        "fittedLead": 100.679,
+        "learned": 70.094
+      },
+      {
+        "seed": 93042,
+        "samples": 1246,
+        "still": 105.103,
+        "velocity": 152.481,
+        "fittedLead": 101.721,
+        "learned": 63.995
+      },
+      {
+        "seed": 93043,
+        "samples": 1230,
+        "still": 110.948,
+        "velocity": 153.708,
+        "fittedLead": 107.131,
+        "learned": 69.586
+      },
+      {
+        "seed": 93044,
+        "samples": 1289,
+        "still": 109.18,
+        "velocity": 160.978,
+        "fittedLead": 105.995,
+        "learned": 71.187
+      },
+      {
+        "seed": 93045,
+        "samples": 1271,
+        "still": 105.254,
+        "velocity": 164.167,
+        "fittedLead": 103.365,
+        "learned": 71.912
+      },
+      {
+        "seed": 93046,
+        "samples": 1394,
+        "still": 110.079,
+        "velocity": 162.704,
+        "fittedLead": 107.23,
+        "learned": 72.277
+      },
+      {
+        "seed": 93047,
+        "samples": 1202,
+        "still": 108.75,
+        "velocity": 166.168,
+        "fittedLead": 106.3,
+        "learned": 69.142
+      },
+      {
+        "seed": 93048,
+        "samples": 1114,
+        "still": 100.532,
+        "velocity": 156.737,
+        "fittedLead": 98.625,
+        "learned": 69.959
+      },
+      {
+        "seed": 93049,
+        "samples": 1499,
+        "still": 121.304,
+        "velocity": 178.707,
+        "fittedLead": 118.922,
+        "learned": 87.053
+      },
+      {
+        "seed": 93050,
+        "samples": 1271,
+        "still": 106.367,
+        "velocity": 166.422,
+        "fittedLead": 104.841,
+        "learned": 71.214
+      },
+      {
+        "seed": 93051,
+        "samples": 1451,
+        "still": 108.761,
+        "velocity": 170.629,
+        "fittedLead": 107.098,
+        "learned": 82.252
+      },
+      {
+        "seed": 93052,
+        "samples": 1273,
+        "still": 106.387,
+        "velocity": 167.668,
+        "fittedLead": 104.5,
+        "learned": 71.344
+      },
+      {
+        "seed": 93053,
+        "samples": 1354,
+        "still": 116.067,
+        "velocity": 165.768,
+        "fittedLead": 112.493,
+        "learned": 80.356
+      },
+      {
+        "seed": 93054,
+        "samples": 1182,
+        "still": 103.864,
+        "velocity": 158.872,
+        "fittedLead": 101.461,
+        "learned": 65.097
+      },
+      {
+        "seed": 93055,
+        "samples": 1335,
+        "still": 100.175,
+        "velocity": 163.085,
+        "fittedLead": 98.767,
+        "learned": 68.343
+      },
+      {
+        "seed": 93056,
+        "samples": 1170,
+        "still": 106.611,
+        "velocity": 159.462,
+        "fittedLead": 103.972,
+        "learned": 70.849
+      },
+      {
+        "seed": 93057,
+        "samples": 1398,
+        "still": 115.209,
+        "velocity": 161.359,
+        "fittedLead": 111.272,
+        "learned": 75.079
+      },
+      {
+        "seed": 93058,
+        "samples": 1277,
+        "still": 113.908,
+        "velocity": 155.407,
+        "fittedLead": 109.064,
+        "learned": 68.103
+      },
+      {
+        "seed": 93059,
+        "samples": 1069,
+        "still": 105.491,
+        "velocity": 163.987,
+        "fittedLead": 103.546,
+        "learned": 71.057
+      },
+      {
+        "seed": 93060,
+        "samples": 1296,
+        "still": 107.128,
+        "velocity": 157.829,
+        "fittedLead": 104.15,
+        "learned": 68.656
+      },
+      {
+        "seed": 93061,
+        "samples": 1258,
+        "still": 110.762,
+        "velocity": 173.683,
+        "fittedLead": 109.645,
+        "learned": 73.871
+      },
+      {
+        "seed": 93062,
+        "samples": 1191,
+        "still": 103.653,
+        "velocity": 155.379,
+        "fittedLead": 100.99,
+        "learned": 70.122
+      },
+      {
+        "seed": 93063,
+        "samples": 1248,
+        "still": 100.719,
+        "velocity": 164.037,
+        "fittedLead": 99.908,
+        "learned": 72.4
+      },
+      {
+        "seed": 93064,
+        "samples": 1341,
+        "still": 109.401,
+        "velocity": 155.547,
+        "fittedLead": 106.002,
+        "learned": 73.318
+      },
+      {
+        "seed": 93065,
+        "samples": 1219,
+        "still": 112.084,
+        "velocity": 169.917,
+        "fittedLead": 110.28,
+        "learned": 79.683
+      },
+      {
+        "seed": 93066,
+        "samples": 1292,
+        "still": 111.835,
+        "velocity": 167.462,
+        "fittedLead": 109.339,
+        "learned": 73.815
+      },
+      {
+        "seed": 93067,
+        "samples": 972,
+        "still": 104.492,
+        "velocity": 159.432,
+        "fittedLead": 102.764,
+        "learned": 73.899
+      },
+      {
+        "seed": 93068,
+        "samples": 1046,
+        "still": 105.697,
+        "velocity": 163.628,
+        "fittedLead": 103.927,
+        "learned": 69.139
+      },
+      {
+        "seed": 93069,
+        "samples": 1269,
+        "still": 114.488,
+        "velocity": 163.776,
+        "fittedLead": 111.15,
+        "learned": 68.768
+      },
+      {
+        "seed": 93070,
+        "samples": 1201,
+        "still": 107.815,
+        "velocity": 172.763,
+        "fittedLead": 107.18,
+        "learned": 76.641
+      },
+      {
+        "seed": 93071,
+        "samples": 1488,
+        "still": 110.749,
+        "velocity": 172.313,
+        "fittedLead": 108.587,
+        "learned": 74.217
+      },
+      {
+        "seed": 93072,
+        "samples": 1214,
+        "still": 106.11,
+        "velocity": 162.534,
+        "fittedLead": 103.713,
+        "learned": 69.314
+      },
+      {
+        "seed": 93073,
+        "samples": 1168,
+        "still": 100.265,
+        "velocity": 164.041,
+        "fittedLead": 100.3,
+        "learned": 71.276
+      },
+      {
+        "seed": 93074,
+        "samples": 1262,
+        "still": 110.405,
+        "velocity": 147.673,
+        "fittedLead": 105.362,
+        "learned": 66.541
+      },
+      {
+        "seed": 93075,
+        "samples": 1130,
+        "still": 100.69,
+        "velocity": 164.508,
+        "fittedLead": 100.466,
+        "learned": 74.936
+      },
+      {
+        "seed": 93076,
+        "samples": 880,
+        "still": 110.555,
+        "velocity": 156.636,
+        "fittedLead": 108.433,
+        "learned": 75.376
+      },
+      {
+        "seed": 93077,
+        "samples": 1311,
+        "still": 110.167,
+        "velocity": 159.033,
+        "fittedLead": 106.527,
+        "learned": 77.372
+      },
+      {
+        "seed": 93078,
+        "samples": 1262,
+        "still": 113.368,
+        "velocity": 159.058,
+        "fittedLead": 108.577,
+        "learned": 62.951
+      },
+      {
+        "seed": 93079,
+        "samples": 1153,
+        "still": 105.225,
+        "velocity": 164.344,
+        "fittedLead": 103.692,
+        "learned": 75.761
+      },
+      {
+        "seed": 93080,
+        "samples": 944,
+        "still": 101.397,
+        "velocity": 141.018,
+        "fittedLead": 98.224,
+        "learned": 68.878
+      },
+      {
+        "seed": 93081,
+        "samples": 1114,
+        "still": 106.832,
+        "velocity": 149.059,
+        "fittedLead": 103.396,
+        "learned": 68.577
+      },
+      {
+        "seed": 93082,
+        "samples": 1227,
+        "still": 105.268,
+        "velocity": 159.173,
+        "fittedLead": 102.896,
+        "learned": 72.281
+      },
+      {
+        "seed": 93083,
+        "samples": 1393,
+        "still": 112.32,
+        "velocity": 164.049,
+        "fittedLead": 109.223,
+        "learned": 75.897
+      },
+      {
+        "seed": 93084,
+        "samples": 995,
+        "still": 103.832,
+        "velocity": 150.068,
+        "fittedLead": 100.987,
+        "learned": 65.895
+      }
+    ],
+    "byCampaign": {
+      "scored": 64,
+      "still": {
+        "mean": 107.74,
+        "learnedCloser": 64
+      },
+      "velocity": {
+        "mean": 162.173,
+        "learnedCloser": 64
+      },
+      "fittedLead": {
+        "mean": 105.348,
+        "learnedCloser": 64
+      },
+      "learned": {
+        "mean": 72.067
+      }
+    },
+    "records": [
+      [
+        93021,
+        10,
+        13,
+        "",
+        206,
+        309
+      ],
+      [
+        93022,
+        10,
+        3,
+        "",
+        51,
+        280
+      ],
+      [
+        93023,
+        10,
+        11,
+        "",
+        180,
+        284
+      ],
+      [
+        93024,
+        10,
+        27,
+        "",
+        378,
+        305
+      ],
+      [
+        93025,
+        10,
+        9,
+        "",
+        120,
+        300
+      ],
+      [
+        93026,
+        10,
+        15,
+        "",
+        290,
+        303
+      ],
+      [
+        93027,
+        10,
+        9,
+        "",
+        154,
+        302
+      ],
+      [
+        93028,
+        10,
+        13,
+        "",
+        184,
+        287
+      ],
+      [
+        93029,
+        10,
+        5,
+        "",
+        81,
+        311
+      ],
+      [
+        93030,
+        10,
+        6,
+        "",
+        90,
+        311
+      ],
+      [
+        93031,
+        10,
+        15,
+        "",
+        201,
+        300
+      ],
+      [
+        93032,
+        10,
+        12,
+        "",
+        179,
+        299
+      ],
+      [
+        93033,
+        10,
+        7,
+        "",
+        118,
+        284
+      ],
+      [
+        93034,
+        10,
+        14,
+        "",
+        236,
+        288
+      ],
+      [
+        93035,
+        10,
+        12,
+        "",
+        188,
+        302
+      ],
+      [
+        93036,
+        10,
+        13,
+        "",
+        255,
+        310
+      ],
+      [
+        93037,
+        10,
+        12,
+        "",
+        223,
+        289
+      ],
+      [
+        93038,
+        10,
+        8,
+        "",
+        119,
+        284
+      ],
+      [
+        93039,
+        10,
+        3,
+        "",
+        37,
+        288
+      ],
+      [
+        93040,
+        10,
+        7,
+        "",
+        129,
+        300
+      ],
+      [
+        93041,
+        10,
+        2,
+        "",
+        24,
+        289
+      ],
+      [
+        93042,
+        10,
+        8,
+        "",
+        114,
+        286
+      ],
+      [
+        93043,
+        10,
+        12,
+        "",
+        145,
+        282
+      ],
+      [
+        93044,
+        10,
+        3,
+        "",
+        35,
+        288
+      ],
+      [
+        93045,
+        10,
+        14,
+        "",
+        191,
+        295
+      ],
+      [
+        93046,
+        10,
+        16,
+        "",
+        297,
+        298
+      ],
+      [
+        93047,
+        10,
+        6,
+        "",
+        88,
+        311
+      ],
+      [
+        93048,
+        10,
+        6,
+        "",
+        77,
+        296
+      ],
+      [
+        93049,
+        10,
+        20,
+        "",
+        326,
+        311
+      ],
+      [
+        93050,
+        10,
+        14,
+        "",
+        232,
+        295
+      ],
+      [
+        93051,
+        10,
+        20,
+        "",
+        307,
+        301
+      ],
+      [
+        93052,
+        10,
+        11,
+        "",
+        165,
+        313
+      ],
+      [
+        93053,
+        10,
+        8,
+        "",
+        131,
+        290
+      ],
+      [
+        93054,
+        10,
+        8,
+        "",
+        123,
+        287
+      ],
+      [
+        93055,
+        10,
+        21,
+        "",
+        347,
+        302
+      ],
+      [
+        93056,
+        10,
+        8,
+        "",
+        118,
+        288
+      ],
+      [
+        93057,
+        10,
+        6,
+        "",
+        104,
+        299
+      ],
+      [
+        93058,
+        10,
+        5,
+        "",
+        93,
+        282
+      ],
+      [
+        93059,
+        10,
+        1,
+        "",
+        10,
+        290
+      ],
+      [
+        93060,
+        10,
+        10,
+        "",
+        153,
+        301
+      ],
+      [
+        93061,
+        10,
+        15,
+        "",
+        205,
+        302
+      ],
+      [
+        93062,
+        10,
+        19,
+        "",
+        260,
+        308
+      ],
+      [
+        93063,
+        10,
+        21,
+        "",
+        360,
+        288
+      ],
+      [
+        93064,
+        10,
+        13,
+        "",
+        186,
+        285
+      ],
+      [
+        93065,
+        10,
+        18,
+        "",
+        297,
+        306
+      ],
+      [
+        93066,
+        10,
+        9,
+        "",
+        155,
+        310
+      ],
+      [
+        93067,
+        10,
+        8,
+        "",
+        141,
+        292
+      ],
+      [
+        93068,
+        10,
+        12,
+        "",
+        191,
+        291
+      ],
+      [
+        93069,
+        10,
+        3,
+        "",
+        31,
+        281
+      ],
+      [
+        93070,
+        10,
+        16,
+        "",
+        260,
+        299
+      ],
+      [
+        93071,
+        10,
+        26,
+        "",
+        384,
+        304
+      ],
+      [
+        93072,
+        10,
+        9,
+        "",
+        148,
+        288
+      ],
+      [
+        93073,
+        10,
+        8,
+        "",
+        134,
+        296
+      ],
+      [
+        93074,
+        10,
+        10,
+        "",
+        137,
+        281
+      ],
+      [
+        93075,
+        10,
+        17,
+        "",
+        270,
+        294
+      ],
+      [
+        93076,
+        10,
+        7,
+        "",
+        108,
+        288
+      ],
+      [
+        93077,
+        10,
+        27,
+        "",
+        441,
+        303
+      ],
+      [
+        93078,
+        10,
+        8,
+        "",
+        125,
+        283
+      ],
+      [
+        93079,
+        10,
+        12,
+        "",
+        189,
+        297
+      ],
+      [
+        93080,
+        10,
+        10,
+        "",
+        159,
+        299
+      ],
+      [
+        93081,
+        10,
+        9,
+        "",
+        132,
+        290
+      ],
+      [
+        93082,
+        10,
+        16,
+        "",
+        252,
+        291
+      ],
+      [
+        93083,
+        10,
+        9,
+        "",
+        137,
+        296
+      ],
+      [
+        93084,
+        10,
+        8,
+        "",
+        98,
+        286
+      ]
+    ]
+  }
+}

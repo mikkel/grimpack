@@ -56,7 +56,7 @@ async function handsOn(browser, width, height, touch, tear) {
   const p = await page(browser, width, height, touch, "seed=0&mode=torment");
   const press = async selector => touch ? p.tap(selector) : p.click(selector);
   const name = width + "x" + height;
-  await fits(p, ["#btn-start","#diff-vigil","#btn-guide","#title-settings"]);
+  await fits(p, ["#btn-start","#diff-vigil","#btn-guide","#title-settings","#btn-hunt","#btn-trailer"]);
   await screen(p,"intro-" + name);
   await press("#btn-records");
   assert.equal(await p.inputValue("#seed"),"0");
@@ -361,6 +361,7 @@ async function fullRun(browser, style, outcome, seed=100) {
           await p.waitForSelector("#menu[data-page=book][open]");
           firstReport = await p.textContent("#report-detail");
           assert.match(firstReport, /The Wake/);
+          assert.match(firstReport, /Hunting pack.*flanking run/);
           const dealt = await p.evaluate(() => {
             const name=GRIM.CARD[runForTest.towers[0].type].name;
             return Math.round(runForTest.stats.damage[name] || 0);
@@ -421,8 +422,26 @@ async function fullRun(browser, style, outcome, seed=100) {
         // only appears when the player already owns a card.
         assert.equal(checkedBook, await p.evaluate(() => runForTest.collection.length > 1));
         await p.waitForSelector("#end-screen[open]");
+        const duelLink = new URL(await p.getAttribute("#end-watch", "href"));
+        const played = await p.evaluate(() => [runForTest.seed, runForTest.difficulty, runForTest.horde, runForTest.wave]);
+        assert.match(duelLink.pathname, /\/hunt\/index\.html$/);
+        assert.deepEqual([+duelLink.searchParams.get("seed"),duelLink.searchParams.get("mode"),
+          duelLink.searchParams.get("horde") || "hunt",+(duelLink.searchParams.get("night") || 1)],played);
         await p.waitForFunction(() => document.querySelector("#end-art").naturalWidth > 0);
         await screen(p, style + "-end");
+        if(style==="stand" || style==="counter"){
+          const prev = p.viewportSize();
+          for(const [width,height] of [[320,568],[390,844],[844,390]]){
+            await p.setViewportSize({width,height});
+            await p.locator("#end-watch").scrollIntoViewIfNeeded();
+            await fits(p,["#end-watch"]);
+            assert.equal(await p.evaluate(()=>{
+              const box=document.getElementById("end-screen");
+              return box.scrollWidth>box.clientWidth+1;
+            }),false);
+          }
+          await p.setViewportSize(prev);
+        }
         await p.click("#end-book");
         await p.waitForSelector("#menu[data-page=book][open]");
         if (style === "counter") assert.match(await p.innerText("#menu .ledger"),/[1-9]\d* counters/);
@@ -432,6 +451,11 @@ async function fullRun(browser, style, outcome, seed=100) {
         const count = await p.evaluate(() => runForTest.wave);
         assert.equal(await p.locator("#report-night option").count(), count);
         assert.equal(await p.inputValue("#report-night"), String(count-1));
+        const summary = await p.innerText("#report-detail .pack-report");
+        assert.ok(summary.includes((await p.evaluate(() => runForTest.hunt.counts.pincer)) + " flanking run"));
+        const reads = await p.evaluate(() => runForTest.hunt.counts.reads);
+        assert.equal(summary.includes("recent sidesteps"),reads > 0);
+        if (reads) assert.ok(summary.includes("adjusted " + reads + " attack"));
         await screen(p, style + "-book");
         if (firstReport) {
           await p.selectOption("#report-night","0");
@@ -444,6 +468,9 @@ async function fullRun(browser, style, outcome, seed=100) {
         assert.equal(record.attempts, 1);
         assert.equal(record.wins, Number(outcome === "win"));
         assert.equal(record.lastSeed, seed);
+        assert.equal(record.lastHorde, "hunt");
+        assert.equal(record.lastNight, await p.evaluate(() => runForTest.wave));
+        assert.deepEqual(record.hunt, { runs: 1, wins: Number(outcome === "win") });
         if(outcome==="win")assert.equal(record.unbroken||0,+(await p.evaluate(()=>!runForTest.stats.stolen)));
         const kills = await p.evaluate(() => runForTest.kills);
         if (!url.startsWith("file:")) {

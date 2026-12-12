@@ -12,6 +12,7 @@
   const query = new URLSearchParams(location.search);
   const initialSeed = /^\d{1,10}$/.test(query.get("seed")) && +query.get("seed") <= 0xffffffff ? +query.get("seed") : null;
   let difficulty = query.get("mode") === "torment" ? "torment" : "vigil";
+  let horde = query.get("horde") === "classic" ? "classic" : "hunt";
   let run = null, startingSeed = initialSeed, journal = [], keys = new Set();
   const ui = { mouse: { x: 480, y: 240, inside: false }, selected: null, barrier: false, fps: 0 };
   const controls = { x: 0, y: 0, aim: null, dash: false, knell: false };
@@ -135,13 +136,35 @@
       if (!run.stats.stolen) r.unbroken = (Number(r.unbroken) || 0) + 1;
     }
     r.lastSeed = run.seed;
+    r.lastNight = run.wave;
+    r.lastHorde = run.horde;
+    // Keep earlier all-time records intact. Count new encounters with
+    // each pack separately so a switch to Classic is easy to compare.
+    const key = run.horde === "classic" ? "classic" : "hunt";
+    const previous = r[key];
+    const runs = Number.isSafeInteger(previous?.runs) ? previous.runs : 0;
+    const wins = Number.isSafeInteger(previous?.wins) ? previous.wins : 0;
+    r[key] = { runs: runs + 1, wins: wins + Number(run.phase === "win") };
     write("grimpack-records", records);
+  }
+  const huntPage = $("btn-hunt").href;
+  function watchSeed(seed, night = 1, pack = horde) {
+    if (seed == null) return huntPage;
+    const url = new URL(huntPage);
+    url.searchParams.set("seed", seed);
+    url.searchParams.set("mode", difficulty);
+    if (pack === "classic") url.searchParams.set("horde", "classic");
+    if (night > 1) url.searchParams.set("night", night);
+    return url.href;
   }
   function selectDiff(mode) {
     difficulty = mode;
+    $("btn-hunt").href = watchSeed(startingSeed);
+    text("pack-name", horde === "classic" ? "Classic monsters" : "Choir of Teeth");
     for (const id of ["vigil", "torment"]) $("diff-" + id).setAttribute("aria-pressed", id === mode);
     text("diff-detail", startingSeed != null ? "Cathedral seed " + startingSeed : mode === "vigil" ?
-      "Ten nights. Four fires. One grave-knight." : "Armored thieves. Fallen elites fire a last volley.");
+      "Ten nights. Four fires. One grave-knight." : horde === "classic" ?
+      "Armored thieves. Fallen elites fire a last volley." : "The pack learns your dodges. Thieves wear armor.");
     $("btn-start").querySelector("span").textContent = mode === "vigil" ? "Begin the Vigil" : "Begin Torment";
   }
   function start(seed) {
@@ -156,7 +179,8 @@
     ui.selected = null; ui.barrier = false; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
-    run = Engine.create({ seed, difficulty, emit });
+    run = Engine.create({ seed, difficulty, horde, emit });
+    $("app").dataset.horde = run.horde;
     startingSeed = null;
     $("title-screen").hidden = true; $("app").hidden = false;
     text("mode-name", run.diff.name); text("location", run.map.name + "  ·  " + run.seed);
@@ -174,11 +198,20 @@
     let content = '<h2>Records</h2><p>Completed nights and victories on this device.</p><div class="records">';
     for (const [id, diff] of Object.entries(G.DIFFS)) {
       const r = records[id];
+      const versus = (pack, name) => Number.isSafeInteger(pack?.runs) && Number.isSafeInteger(pack?.wins) ?
+        '<p>' + name + ' · ' + pack.wins + ' of ' + pack.runs + ' won</p>' : '';
       content += '<div><h3>' + diff.name + '</h3>' + (!r ? '<p>No runs yet</p>' :
         '<p>' + (+r.wins) + ' wins in ' + (+r.attempts) + ' runs</p><p>Best · ' + (+r.nights) + ' nights · ' + (+r.kills) + ' slain</p>' +
+        (r.hunt && r.classic ? versus(r.hunt, "Hunting pack") + versus(r.classic, "Classic pack") : '') +
         (r.time ? '<p>Fastest dawn · ' + fmt(r.time) + '</p><p>Unbroken · ' + (Number(r.unbroken) || 0) + '</p>' : '')) + '</div>';
     }
     content += '</div>';
+    const last = records[difficulty];
+    if (["hunt","classic"].includes(last?.lastHorde) && Number.isInteger(last.lastSeed) &&
+        Number.isInteger(last.lastNight) && last.lastNight >= 1 && last.lastNight <= 10)
+      content += '<p><a class="trials-link" id="last-duel" href="' +
+        watchSeed(last.lastSeed >>> 0, +last.lastNight, last.lastHorde) +
+        '">Watch the knight on your last ' + G.DIFFS[difficulty].name + ' seed →</a></p>';
     if (+legacy.nights) content += '<p class="muted">Earlier version · reached Night ' + (+legacy.nights) + ' · ' + (+legacy.wins) + ' wins</p>';
     return content + '<form id="seed-form"><label for="seed">Replay a cathedral seed</label><div><input id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Seed number" value="' +
       (startingSeed ?? (records[difficulty]?.lastSeed == null ? "" : records[difficulty].lastSeed >>> 0)) + '"><button class="action">Use seed</button></div></form>' +
@@ -188,6 +221,7 @@
     return '<h2>Field guide</h2><p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>' +
       '<div class="tips"><h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night, or spend ash to overcharge it. Each tower gains a new ability at level 4.</p>' +
       '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Wraiths fly over stone.</p>' +
+      (horde === "hunt" ? '<h3>Break the hunt</h3><p>A pair of copper fangs marks a flanker. A second hunter may hold back until you dash. Switch sides after a dodge, break sight behind stone or vanish into fog. Once a warning appears, the attack direction is fixed.</p>' : '') +
       '<h3>Keep a fire lit</h3><p>The gold path leads to a brazier. Kill the flame thief before it drains the fire. If all four go dark, the run ends. On Vigil, defeating the Abbot relights one. Win without ever losing a fire to earn an Unbroken victory.</p>' +
       '<h3>Set a trap</h3><p>A barricade chains to the nearest tower within ' + G.TERRAIN.chainRange + ' on a clear line. Cross a lane to hurt and slow enemies. The first chain also cracks a thief for a third of its health. Each trip wears down the wood. Start each night with at least one free barricade. Before the night starts, select Barricade and tap a new one to reclaim it.</p>' +
       '<p>In barricade mode, gold studs mark places where a chain can catch the thief. Try moving a tower if none appear. A busy lane can break the wall before the thief arrives.</p>' +
@@ -206,6 +240,7 @@
   }
   function settingsContent() {
     return '<h2>' + (run ? 'Paused' : 'Settings') + '</h2><div class="setting-list">' +
+      (run ? '' : '<label>Classic monsters<input id="setting-classic" type="checkbox" ' + (horde === "classic" ? 'checked' : '') + '></label>') +
       '<label>Mute all<input id="setting-mute" type="checkbox" ' + (settings.muted ? 'checked' : '') + '></label>' +
       ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
         '" type="range" min="0" max="1" step="0.05" value="' + Number(settings[k]) + '"></label>').join("") +
@@ -240,7 +275,9 @@
     });
     const watch = run.forecast.watch;
     const { damage, snares, saves, stolen } = run.stats;
-    formations.push({ night:run.wave, towers, fire:watch && corners[watch.id],
+    // The pack creates a separate set of counters at every dawn. Keep
+    // the right one with its defense, including a night lost in battle.
+    formations.push({ night:run.wave, towers, fire:watch && corners[watch.id], hunt:run.hunt?.counts,
       damage:{...damage}, snares, saves, stolen });
   }
   function defenseReport(i) {
@@ -262,7 +299,17 @@
         '<small>' + t.site + ' · ' + t.reach + '</small></span>' +
         (t.type === "font" ? '<span>Support</span>' : score(card.name)) + '</div>';
     }
-    return html + '<small>Opening lanes and share of all damage. Healing, marks and slows also help.</small>';
+    html += '<small>Opening lanes and share of all damage. Healing, marks and slows also help.</small>';
+    if (start.hunt) {
+      const h = start.hunt, count = (n, label) => n + ' ' + label + (n === 1 ? '' : 's');
+      html += '<div class="pack-report"><b>Hunting pack</b> · ' + count(h.pincer,'flanking run') + ' · ' +
+        (h.seals ? count(h.seals, 'attempt') + ' to close an exit · ' : '') +
+        count(h.screens,'attempted interception') + ' · ' + count(h.cuts,'attack') + ' aimed ahead · ' +
+        count(h.ambushes,'ambush site') + ' chosen' +
+        (h.reads ? '<br>The pack adjusted ' + count(h.reads,'attack') + ' to your recent sidesteps.' : '') +
+        '</div>';
+    }
+    return html;
   }
   function grimoire() {
     let html = '<h2>Grimoire</h2><p>' + run.diff.name + ' · ' + run.map.name + ' · Seed ' + run.seed + '</p>';
@@ -283,6 +330,16 @@
       pct(p.critC) + ' crit  ·  ' + pct(p.critM) + ' crit damage  ·  ' + p.speed + ' speed  ·  ' + p.collectR + ' reach<br>' +
       p.regen + ' HP/s  ·  ' + Math.round(live.dash) + ' dash damage  ·  ' + p.dashDelay + 's cooldown<br>' +
       battleStats() + '</div>';
+    if (run.hunt) {
+      const h = run.hunt.counts;
+      html += '<h3>The hunt</h3>' +
+        '<p>The pack trained against the ParticleGAN knight. Copper fangs mark flankers. Gold fangs mark hunters guarding a thief. Fog or stone breaks their view.</p>';
+      if (h) {
+        const m = run.hunt.memory;
+        if (m.samples >= 2 && Math.abs(m.side) > .27 && h.reads)
+          html += '<p>The dead have learned your sidestep. Try crossing the next warning in the opposite direction.</p>';
+      }
+    }
     if (formations.length) {
       html += '<section class="defense-report"><label>Defenses<select id="report-night">' +
         formations.map((f,i) => '<option value="' + i + '">' + "Night " + f.night + '</option>').reverse().join("") +
@@ -336,6 +393,14 @@
       choose.onchange = () => { $("report-detail").innerHTML = defenseReport(Number(choose.value)); };
     }
     if (page === "settings") {
+      if (!run) $("setting-classic").onchange = ev => {
+        horde = ev.target.checked ? "classic" : "hunt";
+        const url = new URL(location.href);
+        if (horde === "classic") url.searchParams.set("horde", "classic");
+        else url.searchParams.delete("horde");
+        try { history.replaceState(null, "", url.href); } catch { /* Direct file playback. */ }
+        selectDiff(difficulty);
+      };
       for (const k of ["mute","music","effects","fast","reduced","subdued"]) {
         const input = $("setting-" + k);
         input.oninput = () => {
@@ -374,6 +439,7 @@
   $("btn-share").onclick = async () => {
     const url = new URL(location.href);
     url.search = new URLSearchParams({seed:run.seed, mode:run.difficulty});
+    if (run.horde === "classic") url.searchParams.set("horde", "classic");
     url.hash = "";
     try {
       await navigator.clipboard.writeText(url.href);
@@ -579,6 +645,8 @@
   }
   function startWave() {
     if (!run || menu.open || !run.begin()) return;
+    sidestepsRead = 0;
+    lastRead = -Infinity;
     rememberDefenses();
     ui.selected = null; ui.barrier = false;
     clearInput(); resetClock(); $("app").dataset.phase = "wave";
@@ -594,6 +662,7 @@
   $("btn-barrier").onclick = toggleBarrier;
 
   // HUD and the transitions at dawn ------------------------------------
+  let sidestepsRead = 0, lastRead = -Infinity;
   // The bottom line is also visible on phones in landscape, where there
   // is no room for the side panel. Give committed attacks first refusal.
   function warning(ready) {
@@ -713,6 +782,17 @@
       else if (!run.beacon && ready && !run.stats.knells && run.wave <= 2) prompt = touch.matches ? "Tap Knell to repel the horde" : "Press E to repel the horde";
       else if (!run.beacon && run.wave < 3) prompt = "Gather ash to recharge the Knell";
       else if (!run.beacon && night === G.NIGHTS.length) prompt = ready ? "Save the Knell for a volley" : "Gather ash to recharge the Knell";
+      if (run.hunt && !run.beacon && !boss && run.waveTime > 5 && run.hunt.counts.pincer > 0 &&
+          run.enemies.some(e => !e.hiddenNow && e.task === "cut" && run.tick-e.jobAt < 48))
+        prompt = "Copper fangs · Watch your flank";
+      // A real change of aim triggered by a remembered sidestep. Never
+      // displace an urgent warning or cover a fresh dash at a brazier.
+      if (run.hunt && run.hunt.counts.reads > sidestepsRead) {
+        sidestepsRead = run.hunt.counts.reads;
+        if (run.tick - lastRead >= 360) lastRead = run.tick;
+      }
+      if (!run.beacon && run.tick - lastRead < 98)
+        prompt = "They read your dodge · Switch sides";
       if (k.left && !run.aim) prompt = touch.matches ? "Steer with the stick · Touch a target" : "Hold left click to aim the echoes";
       if (threat) {
         const side=corners[run.forecast.watch.id];
@@ -806,6 +886,9 @@
       run.stats.flames + ' golden flames<br>' + battleStats() + '</p><div class="leaders"><small>Top damage sources</small>' +
       top.map(([key, v]) => '<span>' + key + '<b>' + pct(v / total) + '</b></span>').join("") + '</div>';
     text("btn-again", "New " + run.diff.name.toLowerCase() + " run");
+    $("end-watch").href = watchSeed(run.seed, run.wave);
+    text("end-watch", "Watch the knight · Night " + run.wave);
+    $("end-watch").setAttribute("aria-label", "Watch the ParticleGAN knight on this seed from Night " + run.wave);
     $("btn-share").hidden = location.protocol === "file:";
     text("btn-share", "Copy seed link");
     $("share-fallback").hidden = true;

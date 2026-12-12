@@ -1,0 +1,10478 @@
+{
+  "digest": "872aa5318034059093e59cfa589094376a759af04b79944b26f7e263161b600e",
+  "quick": false,
+  "blocks": {
+    "common": [
+      93021,
+      64
+    ],
+    "extended": [
+      201600,
+      256
+    ]
+  },
+  "node": "v24.22.1",
+  "player": "particle6",
+  "recovered": true,
+  "weights": "2dd9823203cbe50ad00d3b4cc01e3ad2dfbfbe47803aa073be43de8c8c703814",
+  "policy": "71f7ba5c4fdf353589161dc5753ad683ba5f87904a7b5554c53c66f24dbcc782",
+  "rules": "2d1e9ccd3df1862c1e2733908d52457e033f060401237fd1fe374da974315632",
+  "games": 960,
+  "nights": 9597,
+  "timeouts": 0,
+  "outcomes": "83a7941ffef2db1cd4f34c784a4eb8902d2dd7b30141d0af4f191b53750d9e36",
+  "primary": {
+    "classic": {
+      "games": 320,
+      "won": 319,
+      "unbroken": 304,
+      "killed": 1,
+      "activeKills": 1,
+      "lights": 0,
+      "meanNights": 9.997,
+      "meanHits": 8.169,
+      "hitsPerMinute": 1.674,
+      "damagePerMinute": 26.247,
+      "meanFiresLost": 0.053,
+      "meanDuration": 292.716
+    },
+    "hunt": {
+      "games": 320,
+      "won": 318,
+      "unbroken": 292,
+      "killed": 2,
+      "activeKills": 2,
+      "lights": 0,
+      "meanNights": 9.984,
+      "meanHits": 9.538,
+      "hitsPerMinute": 1.948,
+      "damagePerMinute": 30.707,
+      "meanFiresLost": 0.084,
+      "meanDuration": 293.769
+    },
+    "noPredictor": {
+      "games": 320,
+      "won": 317,
+      "unbroken": 301,
+      "killed": 3,
+      "activeKills": 3,
+      "lights": 0,
+      "meanNights": 9.991,
+      "meanHits": 9.331,
+      "hitsPerMinute": 1.902,
+      "damagePerMinute": 29.484,
+      "meanFiresLost": 0.053,
+      "meanDuration": 294.328
+    },
+    "comparison": {
+      "classic": {
+        "kill": {
+          "huntOnly": 2,
+          "controlOnly": 1,
+          "both": 0,
+          "neither": 317,
+          "differencePoints": 0.313,
+          "exactP": 1
+        },
+        "activeKill": {
+          "huntOnly": 2,
+          "controlOnly": 1,
+          "both": 0,
+          "neither": 317,
+          "differencePoints": 0.313,
+          "exactP": 1
+        },
+        "anyLoss": {
+          "huntOnly": 2,
+          "controlOnly": 1,
+          "both": 0,
+          "neither": 317,
+          "differencePoints": 0.313,
+          "exactP": 1
+        },
+        "paired95": {
+          "draws": 4096,
+          "killPoints": {
+            "delta": 0.313,
+            "lo": -0.625,
+            "hi": 1.25
+          },
+          "lossPoints": {
+            "delta": 0.313,
+            "lo": -0.625,
+            "hi": 1.25
+          },
+          "hitsPerMinute": {
+            "delta": 0.274,
+            "lo": 0.175,
+            "hi": 0.371
+          },
+          "damagePerMinute": {
+            "delta": 4.46,
+            "lo": 2.862,
+            "hi": 6.096
+          }
+        }
+      },
+      "noPredictor": {
+        "kill": {
+          "huntOnly": 2,
+          "controlOnly": 3,
+          "both": 0,
+          "neither": 315,
+          "differencePoints": -0.312,
+          "exactP": 1
+        },
+        "activeKill": {
+          "huntOnly": 2,
+          "controlOnly": 3,
+          "both": 0,
+          "neither": 315,
+          "differencePoints": -0.312,
+          "exactP": 1
+        },
+        "anyLoss": {
+          "huntOnly": 2,
+          "controlOnly": 3,
+          "both": 0,
+          "neither": 315,
+          "differencePoints": -0.312,
+          "exactP": 1
+        },
+        "paired95": {
+          "draws": 4096,
+          "killPoints": {
+            "delta": -0.312,
+            "lo": -1.562,
+            "hi": 0.938
+          },
+          "lossPoints": {
+            "delta": -0.312,
+            "lo": -1.562,
+            "hi": 0.938
+          },
+          "hitsPerMinute": {
+            "delta": 0.046,
+            "lo": -0.057,
+            "hi": 0.145
+          },
+          "damagePerMinute": {
+            "delta": 1.224,
+            "lo": -0.448,
+            "hi": 2.815
+          }
+        }
+      }
+    }
+  },
+  "byMap": {
+    "The Colonnade": {
+      "classic": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 78,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 6.3,
+        "hitsPerMinute": 1.309,
+        "damagePerMinute": 20.776,
+        "meanFiresLost": 0.025,
+        "meanDuration": 288.688
+      },
+      "hunt": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 80,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 7.5,
+        "hitsPerMinute": 1.549,
+        "damagePerMinute": 24.062,
+        "meanFiresLost": 0,
+        "meanDuration": 290.463
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 79,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 6.9,
+        "hitsPerMinute": 1.422,
+        "damagePerMinute": 22.214,
+        "meanFiresLost": 0.013,
+        "meanDuration": 291.2
+      }
+    },
+    "The Crooked Choir": {
+      "classic": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 71,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 8.938,
+        "hitsPerMinute": 1.805,
+        "damagePerMinute": 27.641,
+        "meanFiresLost": 0.125,
+        "meanDuration": 297.063
+      },
+      "hunt": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 63,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 9.813,
+        "hitsPerMinute": 1.973,
+        "damagePerMinute": 30.377,
+        "meanFiresLost": 0.225,
+        "meanDuration": 298.375
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 79,
+        "unbroken": 69,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "meanNights": 9.988,
+        "meanHits": 9.75,
+        "hitsPerMinute": 1.961,
+        "damagePerMinute": 29.345,
+        "meanFiresLost": 0.138,
+        "meanDuration": 298.388
+      }
+    },
+    "The Cloister": {
+      "classic": {
+        "games": 80,
+        "won": 79,
+        "unbroken": 77,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "meanNights": 9.988,
+        "meanHits": 8.113,
+        "hitsPerMinute": 1.683,
+        "damagePerMinute": 26.985,
+        "meanFiresLost": 0.038,
+        "meanDuration": 289.275
+      },
+      "hunt": {
+        "games": 80,
+        "won": 78,
+        "unbroken": 73,
+        "killed": 2,
+        "activeKills": 2,
+        "lights": 0,
+        "meanNights": 9.938,
+        "meanHits": 11.25,
+        "hitsPerMinute": 2.327,
+        "damagePerMinute": 37.205,
+        "meanFiresLost": 0.063,
+        "meanDuration": 290.025
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 78,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 10.025,
+        "hitsPerMinute": 2.065,
+        "damagePerMinute": 32.454,
+        "meanFiresLost": 0.025,
+        "meanDuration": 291.25
+      }
+    },
+    "The Shattered Nave": {
+      "classic": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 78,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 9.325,
+        "hitsPerMinute": 1.891,
+        "damagePerMinute": 29.466,
+        "meanFiresLost": 0.025,
+        "meanDuration": 295.838
+      },
+      "hunt": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 76,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 9.588,
+        "hitsPerMinute": 1.942,
+        "damagePerMinute": 31.194,
+        "meanFiresLost": 0.05,
+        "meanDuration": 296.213
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 78,
+        "unbroken": 75,
+        "killed": 2,
+        "activeKills": 2,
+        "lights": 0,
+        "meanNights": 9.975,
+        "meanHits": 10.65,
+        "hitsPerMinute": 2.155,
+        "damagePerMinute": 33.845,
+        "meanFiresLost": 0.038,
+        "meanDuration": 296.475
+      }
+    }
+  },
+  "byNight": {
+    "classic": [
+      {
+        "night": 1,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.231,
+        "threat": 50.516,
+        "contact": 35.819,
+        "seconds": 17.808,
+        "tail": 1.371,
+        "quiet": 3.541,
+        "low": 97.588,
+        "dash": 3.378,
+        "knell": 1.763,
+        "moving": 64.787,
+        "still": 0
+      },
+      {
+        "night": 2,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.309,
+        "threat": 58.153,
+        "contact": 41.363,
+        "seconds": 19.201,
+        "tail": 1.395,
+        "quiet": 2.579,
+        "low": 99.144,
+        "dash": 4.116,
+        "knell": 1.428,
+        "moving": 66.188,
+        "still": 0
+      },
+      {
+        "night": 3,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.409,
+        "threat": 54.05,
+        "contact": 35.063,
+        "seconds": 22.12,
+        "tail": 1.296,
+        "quiet": 2.822,
+        "low": 100.681,
+        "dash": 5.022,
+        "knell": 1.731,
+        "moving": 65.322,
+        "still": 0
+      },
+      {
+        "night": 4,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.559,
+        "threat": 57.928,
+        "contact": 43.125,
+        "seconds": 24.869,
+        "tail": 1.331,
+        "quiet": 3.184,
+        "low": 101.656,
+        "dash": 5.266,
+        "knell": 2.059,
+        "moving": 62.85,
+        "still": 0
+      },
+      {
+        "night": 5,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.591,
+        "threat": 69.397,
+        "contact": 56.819,
+        "seconds": 28.773,
+        "tail": 0.324,
+        "quiet": 2.915,
+        "low": 101.2,
+        "dash": 7.459,
+        "knell": 2.663,
+        "moving": 72.769,
+        "still": 0
+      },
+      {
+        "night": 6,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.628,
+        "threat": 66.784,
+        "contact": 49.238,
+        "seconds": 29.832,
+        "tail": 1.491,
+        "quiet": 3.026,
+        "low": 103.203,
+        "dash": 7.122,
+        "knell": 3.1,
+        "moving": 65.516,
+        "still": 0
+      },
+      {
+        "night": 7,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.109,
+        "threat": 67.628,
+        "contact": 53.584,
+        "seconds": 30.614,
+        "tail": 0.622,
+        "quiet": 2.663,
+        "low": 100.884,
+        "dash": 8.316,
+        "knell": 4.078,
+        "moving": 69.609,
+        "still": 0
+      },
+      {
+        "night": 8,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.969,
+        "threat": 69.316,
+        "contact": 51.741,
+        "seconds": 33.037,
+        "tail": 0.86,
+        "quiet": 2.491,
+        "low": 103.134,
+        "dash": 8.544,
+        "knell": 4.166,
+        "moving": 66.359,
+        "still": 0
+      },
+      {
+        "night": 9,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.409,
+        "threat": 75.816,
+        "contact": 61.622,
+        "seconds": 37.496,
+        "tail": 1.129,
+        "quiet": 2.388,
+        "low": 99.703,
+        "dash": 10.163,
+        "knell": 5.363,
+        "moving": 66.859,
+        "still": 0
+      },
+      {
+        "night": 10,
+        "reached": 320,
+        "cleared": 319,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 1.953,
+        "threat": 76.716,
+        "contact": 63.516,
+        "seconds": 48.967,
+        "tail": 0.187,
+        "quiet": 2.751,
+        "low": 93.819,
+        "dash": 14.219,
+        "knell": 6.053,
+        "moving": 73.509,
+        "still": 0
+      }
+    ],
+    "hunt": [
+      {
+        "night": 1,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.259,
+        "threat": 50.994,
+        "contact": 36.816,
+        "seconds": 17.816,
+        "tail": 1.377,
+        "quiet": 3.466,
+        "low": 97.25,
+        "dash": 3.522,
+        "knell": 1.781,
+        "moving": 65.25,
+        "still": 0,
+        "orders": {
+          "cuts": 2.769,
+          "pincer": 9.219,
+          "seals": 9.013,
+          "screens": 0.634,
+          "volley": 3.009,
+          "delayed": 0.1,
+          "reads": 0.081,
+          "bends": 0,
+          "ambushes": 1.441,
+          "held": 0,
+          "escapes": 1.244,
+          "forecasts": 64.706,
+          "echoes": 0.675,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 7.734,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 2,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.35,
+        "threat": 58.409,
+        "contact": 41.641,
+        "seconds": 19.165,
+        "tail": 1.405,
+        "quiet": 2.561,
+        "low": 98.684,
+        "dash": 4.309,
+        "knell": 1.469,
+        "moving": 65.975,
+        "still": 0,
+        "orders": {
+          "cuts": 5.853,
+          "pincer": 6.541,
+          "seals": 6.356,
+          "screens": 0.409,
+          "volley": 7.225,
+          "delayed": 1.116,
+          "reads": 0.931,
+          "bends": 0,
+          "ambushes": 3.209,
+          "held": 0,
+          "escapes": 2.028,
+          "forecasts": 70.675,
+          "echoes": 1.578,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.137,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 3,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.447,
+        "threat": 54.778,
+        "contact": 36.634,
+        "seconds": 22.189,
+        "tail": 1.354,
+        "quiet": 2.819,
+        "low": 100.3,
+        "dash": 5.044,
+        "knell": 1.797,
+        "moving": 65.294,
+        "still": 0,
+        "orders": {
+          "cuts": 4.244,
+          "pincer": 12.584,
+          "seals": 12.488,
+          "screens": 0.878,
+          "volley": 2.928,
+          "delayed": 0.681,
+          "reads": 0.931,
+          "bends": 0,
+          "ambushes": 2.172,
+          "held": 4.4,
+          "escapes": 1.706,
+          "forecasts": 75.8,
+          "echoes": 1.534,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 4.647,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 4,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.588,
+        "threat": 57.328,
+        "contact": 43.069,
+        "seconds": 24.702,
+        "tail": 1.193,
+        "quiet": 3.116,
+        "low": 100.784,
+        "dash": 5.234,
+        "knell": 1.938,
+        "moving": 62.856,
+        "still": 0,
+        "orders": {
+          "cuts": 3.019,
+          "pincer": 11.684,
+          "seals": 11.463,
+          "screens": 0.819,
+          "volley": 2.438,
+          "delayed": 0.359,
+          "reads": 0.822,
+          "bends": 0,
+          "ambushes": 4.319,
+          "held": 1.159,
+          "escapes": 1.781,
+          "forecasts": 84.191,
+          "echoes": 2.938,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 7.869,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 5,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.709,
+        "threat": 70.003,
+        "contact": 57.872,
+        "seconds": 28.894,
+        "tail": 0.363,
+        "quiet": 2.99,
+        "low": 99.809,
+        "dash": 7.747,
+        "knell": 2.675,
+        "moving": 73.334,
+        "still": 0,
+        "orders": {
+          "cuts": 3.997,
+          "pincer": 15.034,
+          "seals": 14.9,
+          "screens": 0,
+          "volley": 2.634,
+          "delayed": 0.253,
+          "reads": 1.15,
+          "bends": 1.306,
+          "ambushes": 5.966,
+          "held": 1.316,
+          "escapes": 2.619,
+          "forecasts": 123.688,
+          "echoes": 3.947,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 9.081,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 6,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.9,
+        "threat": 69.516,
+        "contact": 53.041,
+        "seconds": 29.932,
+        "tail": 1.304,
+        "quiet": 2.87,
+        "low": 99.031,
+        "dash": 7.566,
+        "knell": 3.209,
+        "moving": 66.559,
+        "still": 0,
+        "orders": {
+          "cuts": 8.916,
+          "pincer": 22.897,
+          "seals": 22.616,
+          "screens": 1.691,
+          "volley": 4.716,
+          "delayed": 1.547,
+          "reads": 3.284,
+          "bends": 0,
+          "ambushes": 6.438,
+          "held": 3.025,
+          "escapes": 5.653,
+          "forecasts": 130.809,
+          "echoes": 4.466,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 14.203,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 7,
+        "reached": 320,
+        "cleared": 319,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 1.378,
+        "threat": 70.097,
+        "contact": 57.35,
+        "seconds": 30.472,
+        "tail": 0.531,
+        "quiet": 2.555,
+        "low": 96.681,
+        "dash": 8.588,
+        "knell": 4.106,
+        "moving": 70.084,
+        "still": 0,
+        "orders": {
+          "cuts": 9.578,
+          "pincer": 27.875,
+          "seals": 27.45,
+          "screens": 1.256,
+          "volley": 8.409,
+          "delayed": 1.578,
+          "reads": 3.469,
+          "bends": 0,
+          "ambushes": 10.891,
+          "held": 5.019,
+          "escapes": 7.053,
+          "forecasts": 133.809,
+          "echoes": 5.3,
+          "grasps": 0.869,
+          "dodges": 0,
+          "lunges": 13.344,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 8,
+        "reached": 319,
+        "cleared": 319,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.997,
+        "threat": 68.984,
+        "contact": 53.21,
+        "seconds": 33.44,
+        "tail": 1.16,
+        "quiet": 2.589,
+        "low": 101.461,
+        "dash": 8.68,
+        "knell": 4.16,
+        "moving": 66.172,
+        "still": 0,
+        "orders": {
+          "cuts": 8.787,
+          "pincer": 32.505,
+          "seals": 32.15,
+          "screens": 0.862,
+          "volley": 6.589,
+          "delayed": 1.812,
+          "reads": 3.075,
+          "bends": 0,
+          "ambushes": 7.433,
+          "held": 7.708,
+          "escapes": 5.558,
+          "forecasts": 144.853,
+          "echoes": 5.981,
+          "grasps": 0.665,
+          "dodges": 0,
+          "lunges": 11.931,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 9,
+        "reached": 319,
+        "cleared": 319,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.749,
+        "threat": 77.577,
+        "contact": 66.433,
+        "seconds": 38.231,
+        "tail": 1.645,
+        "quiet": 2.566,
+        "low": 94.743,
+        "dash": 10.89,
+        "knell": 5.865,
+        "moving": 67.881,
+        "still": 0,
+        "orders": {
+          "cuts": 12.082,
+          "pincer": 45.702,
+          "seals": 44.727,
+          "screens": 2.345,
+          "volley": 9.197,
+          "delayed": 3.019,
+          "reads": 4.42,
+          "bends": 0,
+          "ambushes": 7.147,
+          "held": 4.533,
+          "escapes": 10.332,
+          "forecasts": 186.163,
+          "echoes": 7.216,
+          "grasps": 0.9,
+          "dodges": 0,
+          "lunges": 26.828,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 10,
+        "reached": 319,
+        "cleared": 318,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 2.176,
+        "threat": 78.966,
+        "contact": 66.699,
+        "seconds": 49.31,
+        "tail": 0.179,
+        "quiet": 2.576,
+        "low": 90.875,
+        "dash": 14.906,
+        "knell": 6.213,
+        "moving": 74.15,
+        "still": 0,
+        "orders": {
+          "cuts": 11.74,
+          "pincer": 41.79,
+          "seals": 41.439,
+          "screens": 0,
+          "volley": 8.865,
+          "delayed": 2.085,
+          "reads": 4.799,
+          "bends": 1.749,
+          "ambushes": 9.552,
+          "held": 4.693,
+          "escapes": 5.787,
+          "forecasts": 241.273,
+          "echoes": 10.141,
+          "grasps": 0.853,
+          "dodges": 0,
+          "lunges": 22.639,
+          "pursuit": 0
+        }
+      }
+    ],
+    "noPredictor": [
+      {
+        "night": 1,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.278,
+        "threat": 50.863,
+        "contact": 36.675,
+        "seconds": 17.765,
+        "tail": 1.339,
+        "quiet": 3.452,
+        "low": 97.131,
+        "dash": 3.422,
+        "knell": 1.784,
+        "moving": 65.725,
+        "still": 0,
+        "orders": {
+          "cuts": 2.538,
+          "pincer": 9.691,
+          "seals": 9.513,
+          "screens": 0.706,
+          "volley": 3.031,
+          "delayed": 0.106,
+          "reads": 0.1,
+          "bends": 0,
+          "ambushes": 1.55,
+          "held": 0,
+          "escapes": 1.325,
+          "forecasts": 0,
+          "echoes": 0.656,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 7.931,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 2,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.359,
+        "threat": 58.241,
+        "contact": 41.256,
+        "seconds": 19.216,
+        "tail": 1.427,
+        "quiet": 2.535,
+        "low": 98.425,
+        "dash": 4.122,
+        "knell": 1.397,
+        "moving": 66.531,
+        "still": 0,
+        "orders": {
+          "cuts": 5.497,
+          "pincer": 6.828,
+          "seals": 6.691,
+          "screens": 0.469,
+          "volley": 7.309,
+          "delayed": 1.075,
+          "reads": 0.888,
+          "bends": 0,
+          "ambushes": 2.922,
+          "held": 0,
+          "escapes": 2.544,
+          "forecasts": 0,
+          "echoes": 1.588,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.638,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 3,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.416,
+        "threat": 54.681,
+        "contact": 35.909,
+        "seconds": 22.151,
+        "tail": 1.348,
+        "quiet": 2.771,
+        "low": 100.769,
+        "dash": 4.991,
+        "knell": 1.778,
+        "moving": 65.422,
+        "still": 0,
+        "orders": {
+          "cuts": 3.972,
+          "pincer": 13.072,
+          "seals": 12.909,
+          "screens": 0.897,
+          "volley": 3.003,
+          "delayed": 0.763,
+          "reads": 0.991,
+          "bends": 0,
+          "ambushes": 1.925,
+          "held": 4.256,
+          "escapes": 1.744,
+          "forecasts": 0,
+          "echoes": 1.578,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 4.756,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 4,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.603,
+        "threat": 57.416,
+        "contact": 43.272,
+        "seconds": 24.726,
+        "tail": 1.178,
+        "quiet": 3.176,
+        "low": 100.959,
+        "dash": 5.178,
+        "knell": 1.866,
+        "moving": 62.513,
+        "still": 0,
+        "orders": {
+          "cuts": 2.944,
+          "pincer": 12.378,
+          "seals": 12.122,
+          "screens": 0.841,
+          "volley": 2.466,
+          "delayed": 0.372,
+          "reads": 0.944,
+          "bends": 0,
+          "ambushes": 4.244,
+          "held": 1.353,
+          "escapes": 2.053,
+          "forecasts": 0,
+          "echoes": 2.984,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.059,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 5,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.697,
+        "threat": 69.678,
+        "contact": 57.175,
+        "seconds": 29.007,
+        "tail": 0.363,
+        "quiet": 3.022,
+        "low": 100.05,
+        "dash": 7.5,
+        "knell": 2.65,
+        "moving": 72.991,
+        "still": 0,
+        "orders": {
+          "cuts": 3.663,
+          "pincer": 15.463,
+          "seals": 15.256,
+          "screens": 0,
+          "volley": 2.613,
+          "delayed": 0.278,
+          "reads": 1.259,
+          "bends": 1.363,
+          "ambushes": 5.634,
+          "held": 1.531,
+          "escapes": 3.006,
+          "forecasts": 0,
+          "echoes": 4.113,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 9.453,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 6,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.863,
+        "threat": 68.988,
+        "contact": 52.403,
+        "seconds": 29.927,
+        "tail": 1.297,
+        "quiet": 3.017,
+        "low": 99.684,
+        "dash": 7.384,
+        "knell": 3.188,
+        "moving": 66.769,
+        "still": 0,
+        "orders": {
+          "cuts": 8.356,
+          "pincer": 24.347,
+          "seals": 24.088,
+          "screens": 1.775,
+          "volley": 5.106,
+          "delayed": 1.65,
+          "reads": 3.213,
+          "bends": 0,
+          "ambushes": 6.075,
+          "held": 3.028,
+          "escapes": 6.375,
+          "forecasts": 0,
+          "echoes": 4.444,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 14.209,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 7,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.188,
+        "threat": 70.078,
+        "contact": 57.113,
+        "seconds": 30.506,
+        "tail": 0.518,
+        "quiet": 2.6,
+        "low": 99.356,
+        "dash": 8.488,
+        "knell": 4.034,
+        "moving": 69.991,
+        "still": 0,
+        "orders": {
+          "cuts": 9.894,
+          "pincer": 30.366,
+          "seals": 29.934,
+          "screens": 1.413,
+          "volley": 8.941,
+          "delayed": 1.588,
+          "reads": 3.856,
+          "bends": 0,
+          "ambushes": 10.584,
+          "held": 5.344,
+          "escapes": 7.463,
+          "forecasts": 0,
+          "echoes": 5.253,
+          "grasps": 0.869,
+          "dodges": 0,
+          "lunges": 13.328,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 8,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.009,
+        "threat": 68.316,
+        "contact": 52.688,
+        "seconds": 33.385,
+        "tail": 1.1,
+        "quiet": 2.567,
+        "low": 102.503,
+        "dash": 8.509,
+        "knell": 4.106,
+        "moving": 66.163,
+        "still": 0,
+        "orders": {
+          "cuts": 8.763,
+          "pincer": 33.653,
+          "seals": 33.253,
+          "screens": 0.875,
+          "volley": 6.641,
+          "delayed": 1.656,
+          "reads": 3.2,
+          "bends": 0,
+          "ambushes": 7.059,
+          "held": 7.781,
+          "escapes": 5.541,
+          "forecasts": 0,
+          "echoes": 6.1,
+          "grasps": 0.691,
+          "dodges": 0,
+          "lunges": 11.734,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 9,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.888,
+        "threat": 77.966,
+        "contact": 66.55,
+        "seconds": 38.214,
+        "tail": 1.569,
+        "quiet": 2.494,
+        "low": 94.972,
+        "dash": 10.834,
+        "knell": 5.788,
+        "moving": 67.825,
+        "still": 0,
+        "orders": {
+          "cuts": 12.053,
+          "pincer": 47.897,
+          "seals": 46.906,
+          "screens": 2.463,
+          "volley": 9.759,
+          "delayed": 3.022,
+          "reads": 4.209,
+          "bends": 0,
+          "ambushes": 6.688,
+          "held": 4.897,
+          "escapes": 10.9,
+          "forecasts": 0,
+          "echoes": 7.316,
+          "grasps": 0.906,
+          "dodges": 0,
+          "lunges": 28.197,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 10,
+        "reached": 320,
+        "cleared": 317,
+        "killed": 3,
+        "activeKills": 3,
+        "lights": 0,
+        "hits": 2.031,
+        "threat": 79.003,
+        "contact": 67.269,
+        "seconds": 49.434,
+        "tail": 0.179,
+        "quiet": 2.504,
+        "low": 92.244,
+        "dash": 14.813,
+        "knell": 6.147,
+        "moving": 74.309,
+        "still": 0,
+        "orders": {
+          "cuts": 11.681,
+          "pincer": 45.441,
+          "seals": 45.144,
+          "screens": 0,
+          "volley": 9.594,
+          "delayed": 2.25,
+          "reads": 4.516,
+          "bends": 1.872,
+          "ambushes": 9,
+          "held": 5.409,
+          "escapes": 6.178,
+          "forecasts": 0,
+          "echoes": 10.181,
+          "grasps": 0.816,
+          "dodges": 0,
+          "lunges": 23.569,
+          "pursuit": 0
+        }
+      }
+    ]
+  },
+  "bySource": {
+    "classic": {
+      "Bell toll": {
+        "kills": 0,
+        "damage": 2479
+      },
+      "Bell volley": {
+        "kills": 0,
+        "damage": 321
+      },
+      "Brute": {
+        "kills": 0,
+        "damage": 5162
+      },
+      "Cultist": {
+        "kills": 0,
+        "damage": 512
+      },
+      "Cultist hex": {
+        "kills": 0,
+        "damage": 1013
+      },
+      "Elite’s echo": {
+        "kills": 0,
+        "damage": 5595
+      },
+      "Ember storm": {
+        "kills": 0,
+        "damage": 252
+      },
+      "Funeral wave": {
+        "kills": 0,
+        "damage": 1714
+      },
+      "Husk": {
+        "kills": 0,
+        "damage": 4227
+      },
+      "Plague bearer": {
+        "kills": 0,
+        "damage": 1508
+      },
+      "Plague blast": {
+        "kills": 0,
+        "damage": 3811
+      },
+      "The Abbot · slam": {
+        "kills": 0,
+        "damage": 594
+      },
+      "The Grasp": {
+        "kills": 0,
+        "damage": 4094
+      },
+      "Vesper, Mother of Bells · slam": {
+        "kills": 1,
+        "damage": 3774
+      },
+      "Wraith": {
+        "kills": 0,
+        "damage": 5920
+      }
+    },
+    "hunt": {
+      "Bell toll": {
+        "kills": 0,
+        "damage": 2287
+      },
+      "Bell volley": {
+        "kills": 0,
+        "damage": 498
+      },
+      "Brute": {
+        "kills": 0,
+        "damage": 6811
+      },
+      "Cultist": {
+        "kills": 0,
+        "damage": 741
+      },
+      "Cultist hex": {
+        "kills": 0,
+        "damage": 1141
+      },
+      "Elite’s echo": {
+        "kills": 1,
+        "damage": 5950
+      },
+      "Ember storm": {
+        "kills": 0,
+        "damage": 312
+      },
+      "Funeral wave": {
+        "kills": 0,
+        "damage": 1558
+      },
+      "Husk": {
+        "kills": 0,
+        "damage": 5562
+      },
+      "Plague bearer": {
+        "kills": 0,
+        "damage": 2362
+      },
+      "Plague blast": {
+        "kills": 0,
+        "damage": 5023
+      },
+      "The Abbot · slam": {
+        "kills": 0,
+        "damage": 902
+      },
+      "The Grasp": {
+        "kills": 0,
+        "damage": 4218
+      },
+      "Vesper, Mother of Bells · slam": {
+        "kills": 1,
+        "damage": 4344
+      },
+      "Wraith": {
+        "kills": 0,
+        "damage": 6402
+      }
+    },
+    "noPredictor": {
+      "Bell toll": {
+        "kills": 0,
+        "damage": 1870
+      },
+      "Bell volley": {
+        "kills": 0,
+        "damage": 322
+      },
+      "Brute": {
+        "kills": 0,
+        "damage": 6574
+      },
+      "Cultist": {
+        "kills": 0,
+        "damage": 873
+      },
+      "Cultist hex": {
+        "kills": 0,
+        "damage": 1125
+      },
+      "Elite’s echo": {
+        "kills": 0,
+        "damage": 6117
+      },
+      "Ember storm": {
+        "kills": 0,
+        "damage": 282
+      },
+      "Funeral wave": {
+        "kills": 0,
+        "damage": 1562
+      },
+      "Husk": {
+        "kills": 0,
+        "damage": 6039
+      },
+      "Plague bearer": {
+        "kills": 0,
+        "damage": 2366
+      },
+      "Plague blast": {
+        "kills": 0,
+        "damage": 4685
+      },
+      "The Abbot · slam": {
+        "kills": 0,
+        "damage": 726
+      },
+      "The Grasp": {
+        "kills": 1,
+        "damage": 3924
+      },
+      "Vesper, Mother of Bells · slam": {
+        "kills": 1,
+        "damage": 3750
+      },
+      "Wraith": {
+        "kills": 1,
+        "damage": 6067
+      }
+    }
+  },
+  "spotlight": [
+    9,
+    10,
+    6,
+    9,
+    6,
+    10,
+    7,
+    9,
+    9,
+    8,
+    10,
+    10,
+    6,
+    7,
+    7,
+    9,
+    8,
+    3,
+    3,
+    10,
+    5,
+    7,
+    9,
+    2,
+    4,
+    10,
+    10,
+    10,
+    9,
+    7,
+    9,
+    9,
+    10,
+    10,
+    10,
+    10,
+    10,
+    7,
+    7,
+    1,
+    7,
+    10,
+    7,
+    9,
+    10,
+    7,
+    9,
+    10,
+    4,
+    10,
+    10,
+    9,
+    9,
+    6,
+    10,
+    6,
+    9,
+    4,
+    9,
+    7,
+    4,
+    9,
+    9,
+    6,
+    4,
+    7,
+    6,
+    6,
+    10,
+    10,
+    5,
+    3,
+    10,
+    1,
+    10,
+    9,
+    7,
+    10,
+    10,
+    2,
+    7,
+    10,
+    7,
+    8,
+    6,
+    9,
+    7,
+    9,
+    10,
+    10,
+    9,
+    10,
+    10,
+    9,
+    9,
+    8,
+    7,
+    10,
+    10,
+    4,
+    9,
+    10,
+    8,
+    3,
+    9,
+    2,
+    6,
+    7,
+    7,
+    1,
+    9,
+    10,
+    7,
+    10,
+    9,
+    10,
+    10,
+    10,
+    10,
+    9,
+    7,
+    10,
+    7,
+    9,
+    7,
+    5,
+    10,
+    10,
+    8,
+    10,
+    10,
+    5,
+    8,
+    10,
+    8,
+    7,
+    6,
+    9,
+    9,
+    6,
+    10,
+    10,
+    10,
+    10,
+    8,
+    9,
+    7,
+    5,
+    4,
+    9,
+    10,
+    10,
+    9,
+    3,
+    6,
+    4,
+    4,
+    10,
+    9,
+    10,
+    3,
+    7,
+    3,
+    9,
+    4,
+    6,
+    3,
+    5,
+    3,
+    9,
+    8,
+    6,
+    10,
+    1,
+    9,
+    10,
+    9,
+    10,
+    9,
+    8,
+    7,
+    6,
+    10,
+    7,
+    10,
+    9,
+    10,
+    9,
+    10,
+    10,
+    10,
+    10,
+    6,
+    3,
+    10,
+    5,
+    10,
+    6,
+    10,
+    10,
+    2,
+    8,
+    10,
+    7,
+    9,
+    9,
+    5,
+    7,
+    6,
+    1,
+    7,
+    9,
+    10,
+    5,
+    8,
+    10,
+    7,
+    10,
+    5,
+    9,
+    10,
+    5,
+    10,
+    9,
+    4,
+    7,
+    10,
+    9,
+    7,
+    5,
+    7,
+    10,
+    3,
+    10,
+    7,
+    9,
+    1,
+    9,
+    1,
+    8,
+    2,
+    5,
+    1,
+    10,
+    9,
+    5,
+    8,
+    4,
+    10,
+    2,
+    10,
+    9,
+    9,
+    10,
+    7,
+    4,
+    3,
+    1,
+    10,
+    9,
+    10,
+    10,
+    7,
+    9,
+    7,
+    8,
+    9,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    2,
+    10,
+    5,
+    10,
+    10,
+    7,
+    8,
+    7,
+    10,
+    10,
+    9,
+    4,
+    4,
+    10,
+    6,
+    10,
+    3,
+    9,
+    7,
+    7,
+    9,
+    4,
+    8,
+    8,
+    10,
+    7,
+    7,
+    5,
+    8,
+    10,
+    10,
+    8,
+    9,
+    9,
+    8,
+    10,
+    9,
+    8,
+    9,
+    3,
+    6,
+    7,
+    6,
+    9,
+    10,
+    10,
+    9
+  ],
+  "recordFields": [
+    "seed",
+    "nightsCleared",
+    "hits",
+    "cause",
+    "damageTaken",
+    "seconds"
+  ],
+  "records": {
+    "classic": [
+      [
+        93021,
+        10,
+        9,
+        "",
+        135,
+        304
+      ],
+      [
+        93022,
+        10,
+        0,
+        "",
+        0,
+        285
+      ],
+      [
+        93023,
+        10,
+        3,
+        "",
+        41,
+        286
+      ],
+      [
+        93024,
+        10,
+        21,
+        "",
+        309,
+        306
+      ],
+      [
+        93025,
+        10,
+        5,
+        "",
+        91,
+        295
+      ],
+      [
+        93026,
+        10,
+        8,
+        "",
+        139,
+        297
+      ],
+      [
+        93027,
+        10,
+        6,
+        "",
+        98,
+        301
+      ],
+      [
+        93028,
+        10,
+        10,
+        "",
+        147,
+        288
+      ],
+      [
+        93029,
+        10,
+        7,
+        "",
+        108,
+        310
+      ],
+      [
+        93030,
+        10,
+        2,
+        "",
+        28,
+        314
+      ],
+      [
+        93031,
+        10,
+        16,
+        "",
+        242,
+        301
+      ],
+      [
+        93032,
+        10,
+        19,
+        "",
+        242,
+        301
+      ],
+      [
+        93033,
+        10,
+        8,
+        "",
+        125,
+        283
+      ],
+      [
+        93034,
+        10,
+        12,
+        "",
+        180,
+        286
+      ],
+      [
+        93035,
+        10,
+        17,
+        "",
+        274,
+        296
+      ],
+      [
+        93036,
+        10,
+        27,
+        "",
+        437,
+        318
+      ],
+      [
+        93037,
+        10,
+        6,
+        "",
+        81,
+        286
+      ],
+      [
+        93038,
+        10,
+        7,
+        "",
+        92,
+        285
+      ],
+      [
+        93039,
+        10,
+        3,
+        "",
+        41,
+        286
+      ],
+      [
+        93040,
+        10,
+        6,
+        "",
+        95,
+        298
+      ],
+      [
+        93041,
+        10,
+        6,
+        "",
+        88,
+        285
+      ],
+      [
+        93042,
+        10,
+        0,
+        "",
+        0,
+        282
+      ],
+      [
+        93043,
+        10,
+        13,
+        "",
+        204,
+        283
+      ],
+      [
+        93044,
+        10,
+        3,
+        "",
+        51,
+        291
+      ],
+      [
+        93045,
+        10,
+        6,
+        "",
+        73,
+        292
+      ],
+      [
+        93046,
+        10,
+        13,
+        "",
+        201,
+        297
+      ],
+      [
+        93047,
+        10,
+        5,
+        "",
+        68,
+        308
+      ],
+      [
+        93048,
+        10,
+        12,
+        "",
+        183,
+        292
+      ],
+      [
+        93049,
+        10,
+        11,
+        "",
+        141,
+        300
+      ],
+      [
+        93050,
+        10,
+        6,
+        "",
+        86,
+        288
+      ],
+      [
+        93051,
+        10,
+        5,
+        "",
+        87,
+        298
+      ],
+      [
+        93052,
+        10,
+        5,
+        "",
+        61,
+        308
+      ],
+      [
+        93053,
+        10,
+        4,
+        "",
+        71,
+        289
+      ],
+      [
+        93054,
+        10,
+        11,
+        "",
+        193,
+        283
+      ],
+      [
+        93055,
+        10,
+        16,
+        "",
+        254,
+        294
+      ],
+      [
+        93056,
+        10,
+        9,
+        "",
+        165,
+        293
+      ],
+      [
+        93057,
+        10,
+        4,
+        "",
+        74,
+        303
+      ],
+      [
+        93058,
+        10,
+        4,
+        "",
+        60,
+        285
+      ],
+      [
+        93059,
+        10,
+        0,
+        "",
+        0,
+        285
+      ],
+      [
+        93060,
+        10,
+        8,
+        "",
+        121,
+        304
+      ],
+      [
+        93061,
+        10,
+        14,
+        "",
+        240,
+        303
+      ],
+      [
+        93062,
+        10,
+        24,
+        "",
+        421,
+        321
+      ],
+      [
+        93063,
+        10,
+        15,
+        "",
+        231,
+        286
+      ],
+      [
+        93064,
+        10,
+        7,
+        "",
+        94,
+        290
+      ],
+      [
+        93065,
+        10,
+        7,
+        "",
+        114,
+        305
+      ],
+      [
+        93066,
+        10,
+        9,
+        "",
+        138,
+        307
+      ],
+      [
+        93067,
+        10,
+        12,
+        "",
+        181,
+        293
+      ],
+      [
+        93068,
+        10,
+        8,
+        "",
+        133,
+        287
+      ],
+      [
+        93069,
+        10,
+        5,
+        "",
+        68,
+        277
+      ],
+      [
+        93070,
+        10,
+        16,
+        "",
+        223,
+        298
+      ],
+      [
+        93071,
+        10,
+        13,
+        "",
+        237,
+        298
+      ],
+      [
+        93072,
+        10,
+        8,
+        "",
+        127,
+        285
+      ],
+      [
+        93073,
+        10,
+        3,
+        "",
+        40,
+        293
+      ],
+      [
+        93074,
+        10,
+        8,
+        "",
+        115,
+        279
+      ],
+      [
+        93075,
+        10,
+        12,
+        "",
+        175,
+        291
+      ],
+      [
+        93076,
+        10,
+        3,
+        "",
+        49,
+        291
+      ],
+      [
+        93077,
+        10,
+        13,
+        "",
+        214,
+        298
+      ],
+      [
+        93078,
+        10,
+        6,
+        "",
+        107,
+        282
+      ],
+      [
+        93079,
+        10,
+        18,
+        "",
+        267,
+        301
+      ],
+      [
+        93080,
+        10,
+        11,
+        "",
+        174,
+        291
+      ],
+      [
+        93081,
+        10,
+        6,
+        "",
+        91,
+        291
+      ],
+      [
+        93082,
+        10,
+        3,
+        "",
+        50,
+        289
+      ],
+      [
+        93083,
+        10,
+        14,
+        "",
+        272,
+        289
+      ],
+      [
+        93084,
+        10,
+        8,
+        "",
+        120,
+        288
+      ],
+      [
+        201600,
+        10,
+        6,
+        "",
+        74,
+        293
+      ],
+      [
+        201601,
+        10,
+        12,
+        "",
+        221,
+        286
+      ],
+      [
+        201602,
+        10,
+        3,
+        "",
+        41,
+        291
+      ],
+      [
+        201603,
+        10,
+        1,
+        "",
+        10,
+        280
+      ],
+      [
+        201604,
+        10,
+        7,
+        "",
+        117,
+        282
+      ],
+      [
+        201605,
+        10,
+        13,
+        "",
+        210,
+        313
+      ],
+      [
+        201606,
+        10,
+        2,
+        "",
+        28,
+        289
+      ],
+      [
+        201607,
+        10,
+        9,
+        "",
+        130,
+        299
+      ],
+      [
+        201608,
+        10,
+        4,
+        "",
+        81,
+        295
+      ],
+      [
+        201609,
+        10,
+        0,
+        "",
+        0,
+        278
+      ],
+      [
+        201610,
+        10,
+        7,
+        "",
+        122,
+        283
+      ],
+      [
+        201611,
+        10,
+        13,
+        "",
+        184,
+        300
+      ],
+      [
+        201612,
+        10,
+        5,
+        "",
+        65,
+        298
+      ],
+      [
+        201613,
+        10,
+        3,
+        "",
+        46,
+        289
+      ],
+      [
+        201614,
+        10,
+        10,
+        "",
+        138,
+        290
+      ],
+      [
+        201615,
+        10,
+        9,
+        "",
+        141,
+        283
+      ],
+      [
+        201616,
+        10,
+        9,
+        "",
+        148,
+        282
+      ],
+      [
+        201617,
+        10,
+        11,
+        "",
+        170,
+        300
+      ],
+      [
+        201618,
+        10,
+        5,
+        "",
+        68,
+        282
+      ],
+      [
+        201619,
+        10,
+        9,
+        "",
+        148,
+        294
+      ],
+      [
+        201620,
+        10,
+        8,
+        "",
+        112,
+        293
+      ],
+      [
+        201621,
+        10,
+        8,
+        "",
+        110,
+        307
+      ],
+      [
+        201622,
+        10,
+        7,
+        "",
+        112,
+        291
+      ],
+      [
+        201623,
+        10,
+        14,
+        "",
+        251,
+        291
+      ],
+      [
+        201624,
+        10,
+        9,
+        "",
+        129,
+        302
+      ],
+      [
+        201625,
+        10,
+        16,
+        "",
+        278,
+        307
+      ],
+      [
+        201626,
+        10,
+        5,
+        "",
+        94,
+        282
+      ],
+      [
+        201627,
+        10,
+        9,
+        "",
+        143,
+        285
+      ],
+      [
+        201628,
+        10,
+        7,
+        "",
+        123,
+        293
+      ],
+      [
+        201629,
+        10,
+        8,
+        "",
+        110,
+        303
+      ],
+      [
+        201630,
+        10,
+        3,
+        "",
+        41,
+        285
+      ],
+      [
+        201631,
+        10,
+        3,
+        "",
+        55,
+        282
+      ],
+      [
+        201632,
+        10,
+        3,
+        "",
+        38,
+        301
+      ],
+      [
+        201633,
+        10,
+        6,
+        "",
+        92,
+        295
+      ],
+      [
+        201634,
+        10,
+        3,
+        "",
+        53,
+        300
+      ],
+      [
+        201635,
+        10,
+        7,
+        "",
+        117,
+        282
+      ],
+      [
+        201636,
+        10,
+        9,
+        "",
+        159,
+        305
+      ],
+      [
+        201637,
+        10,
+        13,
+        "",
+        194,
+        290
+      ],
+      [
+        201638,
+        10,
+        7,
+        "",
+        105,
+        301
+      ],
+      [
+        201639,
+        10,
+        20,
+        "",
+        280,
+        300
+      ],
+      [
+        201640,
+        10,
+        5,
+        "",
+        73,
+        289
+      ],
+      [
+        201641,
+        10,
+        2,
+        "",
+        38,
+        282
+      ],
+      [
+        201642,
+        10,
+        0,
+        "",
+        0,
+        279
+      ],
+      [
+        201643,
+        10,
+        7,
+        "",
+        119,
+        294
+      ],
+      [
+        201644,
+        10,
+        7,
+        "",
+        104,
+        285
+      ],
+      [
+        201645,
+        10,
+        5,
+        "",
+        71,
+        280
+      ],
+      [
+        201646,
+        10,
+        14,
+        "",
+        243,
+        293
+      ],
+      [
+        201647,
+        10,
+        5,
+        "",
+        74,
+        294
+      ],
+      [
+        201648,
+        10,
+        6,
+        "",
+        82,
+        292
+      ],
+      [
+        201649,
+        10,
+        3,
+        "",
+        30,
+        297
+      ],
+      [
+        201650,
+        10,
+        14,
+        "",
+        202,
+        316
+      ],
+      [
+        201651,
+        10,
+        5,
+        "",
+        81,
+        286
+      ],
+      [
+        201652,
+        10,
+        10,
+        "",
+        180,
+        304
+      ],
+      [
+        201653,
+        10,
+        12,
+        "",
+        168,
+        309
+      ],
+      [
+        201654,
+        10,
+        13,
+        "",
+        163,
+        311
+      ],
+      [
+        201655,
+        10,
+        9,
+        "",
+        177,
+        309
+      ],
+      [
+        201656,
+        10,
+        7,
+        "",
+        117,
+        280
+      ],
+      [
+        201657,
+        10,
+        10,
+        "",
+        155,
+        286
+      ],
+      [
+        201658,
+        10,
+        6,
+        "",
+        94,
+        283
+      ],
+      [
+        201659,
+        10,
+        2,
+        "",
+        20,
+        293
+      ],
+      [
+        201660,
+        10,
+        16,
+        "",
+        257,
+        298
+      ],
+      [
+        201661,
+        10,
+        11,
+        "",
+        156,
+        305
+      ],
+      [
+        201662,
+        10,
+        14,
+        "",
+        229,
+        280
+      ],
+      [
+        201663,
+        10,
+        9,
+        "",
+        162,
+        301
+      ],
+      [
+        201664,
+        10,
+        4,
+        "",
+        75,
+        288
+      ],
+      [
+        201665,
+        10,
+        1,
+        "",
+        10,
+        280
+      ],
+      [
+        201666,
+        9,
+        21,
+        "Vesper, Mother of Bells · slam",
+        378,
+        288
+      ],
+      [
+        201667,
+        10,
+        4,
+        "",
+        73,
+        296
+      ],
+      [
+        201668,
+        10,
+        6,
+        "",
+        138,
+        286
+      ],
+      [
+        201669,
+        10,
+        3,
+        "",
+        54,
+        276
+      ],
+      [
+        201670,
+        10,
+        4,
+        "",
+        52,
+        283
+      ],
+      [
+        201671,
+        10,
+        9,
+        "",
+        146,
+        302
+      ],
+      [
+        201672,
+        10,
+        6,
+        "",
+        85,
+        284
+      ],
+      [
+        201673,
+        10,
+        10,
+        "",
+        188,
+        301
+      ],
+      [
+        201674,
+        10,
+        5,
+        "",
+        84,
+        297
+      ],
+      [
+        201675,
+        10,
+        13,
+        "",
+        192,
+        299
+      ],
+      [
+        201676,
+        10,
+        6,
+        "",
+        110,
+        295
+      ],
+      [
+        201677,
+        10,
+        3,
+        "",
+        45,
+        289
+      ],
+      [
+        201678,
+        10,
+        14,
+        "",
+        224,
+        290
+      ],
+      [
+        201679,
+        10,
+        15,
+        "",
+        299,
+        297
+      ],
+      [
+        201680,
+        10,
+        7,
+        "",
+        106,
+        285
+      ],
+      [
+        201681,
+        10,
+        11,
+        "",
+        177,
+        287
+      ],
+      [
+        201682,
+        10,
+        3,
+        "",
+        38,
+        290
+      ],
+      [
+        201683,
+        10,
+        6,
+        "",
+        79,
+        280
+      ],
+      [
+        201684,
+        10,
+        11,
+        "",
+        122,
+        317
+      ],
+      [
+        201685,
+        10,
+        13,
+        "",
+        205,
+        298
+      ],
+      [
+        201686,
+        10,
+        3,
+        "",
+        59,
+        287
+      ],
+      [
+        201687,
+        10,
+        10,
+        "",
+        149,
+        289
+      ],
+      [
+        201688,
+        10,
+        14,
+        "",
+        228,
+        299
+      ],
+      [
+        201689,
+        10,
+        7,
+        "",
+        110,
+        283
+      ],
+      [
+        201690,
+        10,
+        10,
+        "",
+        157,
+        283
+      ],
+      [
+        201691,
+        10,
+        7,
+        "",
+        116,
+        283
+      ],
+      [
+        201692,
+        10,
+        8,
+        "",
+        108,
+        290
+      ],
+      [
+        201693,
+        10,
+        7,
+        "",
+        136,
+        295
+      ],
+      [
+        201694,
+        10,
+        7,
+        "",
+        113,
+        297
+      ],
+      [
+        201695,
+        10,
+        8,
+        "",
+        140,
+        290
+      ],
+      [
+        201696,
+        10,
+        7,
+        "",
+        87,
+        292
+      ],
+      [
+        201697,
+        10,
+        10,
+        "",
+        161,
+        294
+      ],
+      [
+        201698,
+        10,
+        13,
+        "",
+        213,
+        292
+      ],
+      [
+        201699,
+        10,
+        10,
+        "",
+        190,
+        288
+      ],
+      [
+        201700,
+        10,
+        3,
+        "",
+        34,
+        295
+      ],
+      [
+        201701,
+        10,
+        8,
+        "",
+        134,
+        290
+      ],
+      [
+        201702,
+        10,
+        4,
+        "",
+        44,
+        290
+      ],
+      [
+        201703,
+        10,
+        4,
+        "",
+        73,
+        283
+      ],
+      [
+        201704,
+        10,
+        6,
+        "",
+        90,
+        285
+      ],
+      [
+        201705,
+        10,
+        7,
+        "",
+        99,
+        286
+      ],
+      [
+        201706,
+        10,
+        3,
+        "",
+        56,
+        290
+      ],
+      [
+        201707,
+        10,
+        4,
+        "",
+        68,
+        288
+      ],
+      [
+        201708,
+        10,
+        10,
+        "",
+        160,
+        295
+      ],
+      [
+        201709,
+        10,
+        2,
+        "",
+        20,
+        300
+      ],
+      [
+        201710,
+        10,
+        12,
+        "",
+        187,
+        305
+      ],
+      [
+        201711,
+        10,
+        47,
+        "",
+        698,
+        314
+      ],
+      [
+        201712,
+        10,
+        7,
+        "",
+        125,
+        281
+      ],
+      [
+        201713,
+        10,
+        19,
+        "",
+        301,
+        304
+      ],
+      [
+        201714,
+        10,
+        6,
+        "",
+        87,
+        312
+      ],
+      [
+        201715,
+        10,
+        5,
+        "",
+        92,
+        296
+      ],
+      [
+        201716,
+        10,
+        11,
+        "",
+        166,
+        284
+      ],
+      [
+        201717,
+        10,
+        5,
+        "",
+        73,
+        295
+      ],
+      [
+        201718,
+        10,
+        5,
+        "",
+        73,
+        287
+      ],
+      [
+        201719,
+        10,
+        3,
+        "",
+        44,
+        283
+      ],
+      [
+        201720,
+        10,
+        19,
+        "",
+        299,
+        311
+      ],
+      [
+        201721,
+        10,
+        4,
+        "",
+        55,
+        291
+      ],
+      [
+        201722,
+        10,
+        10,
+        "",
+        147,
+        294
+      ],
+      [
+        201723,
+        10,
+        14,
+        "",
+        228,
+        297
+      ],
+      [
+        201724,
+        10,
+        13,
+        "",
+        196,
+        291
+      ],
+      [
+        201725,
+        10,
+        16,
+        "",
+        266,
+        302
+      ],
+      [
+        201726,
+        10,
+        3,
+        "",
+        42,
+        296
+      ],
+      [
+        201727,
+        10,
+        5,
+        "",
+        86,
+        287
+      ],
+      [
+        201728,
+        10,
+        8,
+        "",
+        108,
+        286
+      ],
+      [
+        201729,
+        10,
+        7,
+        "",
+        103,
+        314
+      ],
+      [
+        201730,
+        10,
+        11,
+        "",
+        170,
+        290
+      ],
+      [
+        201731,
+        10,
+        5,
+        "",
+        87,
+        284
+      ],
+      [
+        201732,
+        10,
+        9,
+        "",
+        148,
+        294
+      ],
+      [
+        201733,
+        10,
+        13,
+        "",
+        193,
+        290
+      ],
+      [
+        201734,
+        10,
+        2,
+        "",
+        29,
+        295
+      ],
+      [
+        201735,
+        10,
+        8,
+        "",
+        136,
+        286
+      ],
+      [
+        201736,
+        10,
+        3,
+        "",
+        35,
+        279
+      ],
+      [
+        201737,
+        10,
+        16,
+        "",
+        229,
+        297
+      ],
+      [
+        201738,
+        10,
+        3,
+        "",
+        43,
+        292
+      ],
+      [
+        201739,
+        10,
+        15,
+        "",
+        246,
+        290
+      ],
+      [
+        201740,
+        10,
+        14,
+        "",
+        184,
+        282
+      ],
+      [
+        201741,
+        10,
+        4,
+        "",
+        63,
+        295
+      ],
+      [
+        201742,
+        10,
+        1,
+        "",
+        25,
+        284
+      ],
+      [
+        201743,
+        10,
+        5,
+        "",
+        85,
+        288
+      ],
+      [
+        201744,
+        10,
+        6,
+        "",
+        72,
+        289
+      ],
+      [
+        201745,
+        10,
+        4,
+        "",
+        70,
+        283
+      ],
+      [
+        201746,
+        10,
+        8,
+        "",
+        96,
+        298
+      ],
+      [
+        201747,
+        10,
+        5,
+        "",
+        97,
+        284
+      ],
+      [
+        201748,
+        10,
+        9,
+        "",
+        133,
+        289
+      ],
+      [
+        201749,
+        10,
+        5,
+        "",
+        59,
+        293
+      ],
+      [
+        201750,
+        10,
+        3,
+        "",
+        33,
+        290
+      ],
+      [
+        201751,
+        10,
+        7,
+        "",
+        132,
+        296
+      ],
+      [
+        201752,
+        10,
+        6,
+        "",
+        93,
+        300
+      ],
+      [
+        201753,
+        10,
+        8,
+        "",
+        119,
+        304
+      ],
+      [
+        201754,
+        10,
+        3,
+        "",
+        41,
+        282
+      ],
+      [
+        201755,
+        10,
+        2,
+        "",
+        43,
+        300
+      ],
+      [
+        201756,
+        10,
+        7,
+        "",
+        127,
+        305
+      ],
+      [
+        201757,
+        10,
+        19,
+        "",
+        315,
+        302
+      ],
+      [
+        201758,
+        10,
+        17,
+        "",
+        293,
+        290
+      ],
+      [
+        201759,
+        10,
+        5,
+        "",
+        86,
+        285
+      ],
+      [
+        201760,
+        10,
+        1,
+        "",
+        12,
+        288
+      ],
+      [
+        201761,
+        10,
+        8,
+        "",
+        103,
+        299
+      ],
+      [
+        201762,
+        10,
+        19,
+        "",
+        300,
+        309
+      ],
+      [
+        201763,
+        10,
+        5,
+        "",
+        87,
+        285
+      ],
+      [
+        201764,
+        10,
+        4,
+        "",
+        51,
+        286
+      ],
+      [
+        201765,
+        10,
+        1,
+        "",
+        22,
+        277
+      ],
+      [
+        201766,
+        10,
+        3,
+        "",
+        41,
+        281
+      ],
+      [
+        201767,
+        10,
+        4,
+        "",
+        55,
+        282
+      ],
+      [
+        201768,
+        10,
+        1,
+        "",
+        11,
+        278
+      ],
+      [
+        201769,
+        10,
+        8,
+        "",
+        140,
+        283
+      ],
+      [
+        201770,
+        10,
+        9,
+        "",
+        150,
+        293
+      ],
+      [
+        201771,
+        10,
+        11,
+        "",
+        169,
+        302
+      ],
+      [
+        201772,
+        10,
+        1,
+        "",
+        12,
+        286
+      ],
+      [
+        201773,
+        10,
+        9,
+        "",
+        162,
+        295
+      ],
+      [
+        201774,
+        10,
+        1,
+        "",
+        10,
+        290
+      ],
+      [
+        201775,
+        10,
+        10,
+        "",
+        152,
+        292
+      ],
+      [
+        201776,
+        10,
+        4,
+        "",
+        48,
+        289
+      ],
+      [
+        201777,
+        10,
+        12,
+        "",
+        161,
+        293
+      ],
+      [
+        201778,
+        10,
+        1,
+        "",
+        13,
+        288
+      ],
+      [
+        201779,
+        10,
+        10,
+        "",
+        151,
+        294
+      ],
+      [
+        201780,
+        10,
+        10,
+        "",
+        152,
+        303
+      ],
+      [
+        201781,
+        10,
+        11,
+        "",
+        206,
+        308
+      ],
+      [
+        201782,
+        10,
+        6,
+        "",
+        89,
+        301
+      ],
+      [
+        201783,
+        10,
+        6,
+        "",
+        109,
+        296
+      ],
+      [
+        201784,
+        10,
+        11,
+        "",
+        201,
+        291
+      ],
+      [
+        201785,
+        10,
+        8,
+        "",
+        101,
+        295
+      ],
+      [
+        201786,
+        10,
+        17,
+        "",
+        247,
+        285
+      ],
+      [
+        201787,
+        10,
+        9,
+        "",
+        138,
+        291
+      ],
+      [
+        201788,
+        10,
+        3,
+        "",
+        40,
+        293
+      ],
+      [
+        201789,
+        10,
+        10,
+        "",
+        166,
+        286
+      ],
+      [
+        201790,
+        10,
+        2,
+        "",
+        24,
+        275
+      ],
+      [
+        201791,
+        10,
+        2,
+        "",
+        45,
+        294
+      ],
+      [
+        201792,
+        10,
+        13,
+        "",
+        191,
+        303
+      ],
+      [
+        201793,
+        10,
+        0,
+        "",
+        0,
+        286
+      ],
+      [
+        201794,
+        10,
+        2,
+        "",
+        25,
+        298
+      ],
+      [
+        201795,
+        10,
+        9,
+        "",
+        133,
+        297
+      ],
+      [
+        201796,
+        10,
+        7,
+        "",
+        110,
+        281
+      ],
+      [
+        201797,
+        10,
+        14,
+        "",
+        237,
+        307
+      ],
+      [
+        201798,
+        10,
+        5,
+        "",
+        74,
+        286
+      ],
+      [
+        201799,
+        10,
+        0,
+        "",
+        0,
+        293
+      ],
+      [
+        201800,
+        10,
+        4,
+        "",
+        60,
+        279
+      ],
+      [
+        201801,
+        10,
+        7,
+        "",
+        103,
+        288
+      ],
+      [
+        201802,
+        10,
+        7,
+        "",
+        126,
+        299
+      ],
+      [
+        201803,
+        10,
+        7,
+        "",
+        141,
+        281
+      ],
+      [
+        201804,
+        10,
+        12,
+        "",
+        181,
+        291
+      ],
+      [
+        201805,
+        10,
+        0,
+        "",
+        0,
+        284
+      ],
+      [
+        201806,
+        10,
+        3,
+        "",
+        68,
+        278
+      ],
+      [
+        201807,
+        10,
+        1,
+        "",
+        17,
+        294
+      ],
+      [
+        201808,
+        10,
+        10,
+        "",
+        160,
+        309
+      ],
+      [
+        201809,
+        10,
+        1,
+        "",
+        13,
+        284
+      ],
+      [
+        201810,
+        10,
+        9,
+        "",
+        150,
+        291
+      ],
+      [
+        201811,
+        10,
+        4,
+        "",
+        59,
+        293
+      ],
+      [
+        201812,
+        10,
+        11,
+        "",
+        174,
+        316
+      ],
+      [
+        201813,
+        10,
+        16,
+        "",
+        260,
+        304
+      ],
+      [
+        201814,
+        10,
+        3,
+        "",
+        56,
+        288
+      ],
+      [
+        201815,
+        10,
+        3,
+        "",
+        37,
+        292
+      ],
+      [
+        201816,
+        10,
+        14,
+        "",
+        222,
+        301
+      ],
+      [
+        201817,
+        10,
+        21,
+        "",
+        318,
+        300
+      ],
+      [
+        201818,
+        10,
+        4,
+        "",
+        48,
+        286
+      ],
+      [
+        201819,
+        10,
+        13,
+        "",
+        226,
+        300
+      ],
+      [
+        201820,
+        10,
+        13,
+        "",
+        165,
+        296
+      ],
+      [
+        201821,
+        10,
+        2,
+        "",
+        23,
+        293
+      ],
+      [
+        201822,
+        10,
+        12,
+        "",
+        187,
+        287
+      ],
+      [
+        201823,
+        10,
+        14,
+        "",
+        212,
+        291
+      ],
+      [
+        201824,
+        10,
+        5,
+        "",
+        82,
+        278
+      ],
+      [
+        201825,
+        10,
+        7,
+        "",
+        81,
+        289
+      ],
+      [
+        201826,
+        10,
+        9,
+        "",
+        166,
+        303
+      ],
+      [
+        201827,
+        10,
+        6,
+        "",
+        100,
+        292
+      ],
+      [
+        201828,
+        10,
+        5,
+        "",
+        67,
+        299
+      ],
+      [
+        201829,
+        10,
+        12,
+        "",
+        178,
+        281
+      ],
+      [
+        201830,
+        10,
+        7,
+        "",
+        99,
+        288
+      ],
+      [
+        201831,
+        10,
+        9,
+        "",
+        162,
+        284
+      ],
+      [
+        201832,
+        10,
+        11,
+        "",
+        167,
+        300
+      ],
+      [
+        201833,
+        10,
+        15,
+        "",
+        236,
+        305
+      ],
+      [
+        201834,
+        10,
+        7,
+        "",
+        118,
+        297
+      ],
+      [
+        201835,
+        10,
+        2,
+        "",
+        24,
+        288
+      ],
+      [
+        201836,
+        10,
+        4,
+        "",
+        61,
+        286
+      ],
+      [
+        201837,
+        10,
+        16,
+        "",
+        234,
+        293
+      ],
+      [
+        201838,
+        10,
+        8,
+        "",
+        133,
+        296
+      ],
+      [
+        201839,
+        10,
+        6,
+        "",
+        105,
+        291
+      ],
+      [
+        201840,
+        10,
+        15,
+        "",
+        220,
+        299
+      ],
+      [
+        201841,
+        10,
+        19,
+        "",
+        273,
+        302
+      ],
+      [
+        201842,
+        10,
+        3,
+        "",
+        46,
+        294
+      ],
+      [
+        201843,
+        10,
+        13,
+        "",
+        197,
+        287
+      ],
+      [
+        201844,
+        10,
+        12,
+        "",
+        227,
+        307
+      ],
+      [
+        201845,
+        10,
+        29,
+        "",
+        446,
+        306
+      ],
+      [
+        201846,
+        10,
+        4,
+        "",
+        68,
+        298
+      ],
+      [
+        201847,
+        10,
+        5,
+        "",
+        70,
+        288
+      ],
+      [
+        201848,
+        10,
+        9,
+        "",
+        120,
+        293
+      ],
+      [
+        201849,
+        10,
+        4,
+        "",
+        69,
+        286
+      ],
+      [
+        201850,
+        10,
+        6,
+        "",
+        79,
+        292
+      ],
+      [
+        201851,
+        10,
+        15,
+        "",
+        225,
+        300
+      ],
+      [
+        201852,
+        10,
+        8,
+        "",
+        135,
+        288
+      ],
+      [
+        201853,
+        10,
+        9,
+        "",
+        163,
+        285
+      ],
+      [
+        201854,
+        10,
+        5,
+        "",
+        102,
+        287
+      ],
+      [
+        201855,
+        10,
+        11,
+        "",
+        196,
+        298
+      ]
+    ],
+    "hunt": [
+      [
+        93021,
+        10,
+        13,
+        "",
+        206,
+        309
+      ],
+      [
+        93022,
+        10,
+        3,
+        "",
+        51,
+        280
+      ],
+      [
+        93023,
+        10,
+        11,
+        "",
+        180,
+        284
+      ],
+      [
+        93024,
+        10,
+        27,
+        "",
+        378,
+        305
+      ],
+      [
+        93025,
+        10,
+        9,
+        "",
+        120,
+        300
+      ],
+      [
+        93026,
+        10,
+        15,
+        "",
+        290,
+        303
+      ],
+      [
+        93027,
+        10,
+        9,
+        "",
+        154,
+        302
+      ],
+      [
+        93028,
+        10,
+        13,
+        "",
+        184,
+        287
+      ],
+      [
+        93029,
+        10,
+        5,
+        "",
+        81,
+        311
+      ],
+      [
+        93030,
+        10,
+        6,
+        "",
+        90,
+        311
+      ],
+      [
+        93031,
+        10,
+        15,
+        "",
+        201,
+        300
+      ],
+      [
+        93032,
+        10,
+        12,
+        "",
+        179,
+        299
+      ],
+      [
+        93033,
+        10,
+        7,
+        "",
+        118,
+        284
+      ],
+      [
+        93034,
+        10,
+        14,
+        "",
+        236,
+        288
+      ],
+      [
+        93035,
+        10,
+        12,
+        "",
+        188,
+        302
+      ],
+      [
+        93036,
+        10,
+        13,
+        "",
+        255,
+        310
+      ],
+      [
+        93037,
+        10,
+        12,
+        "",
+        223,
+        289
+      ],
+      [
+        93038,
+        10,
+        8,
+        "",
+        119,
+        284
+      ],
+      [
+        93039,
+        10,
+        3,
+        "",
+        37,
+        288
+      ],
+      [
+        93040,
+        10,
+        7,
+        "",
+        129,
+        300
+      ],
+      [
+        93041,
+        10,
+        2,
+        "",
+        24,
+        289
+      ],
+      [
+        93042,
+        10,
+        8,
+        "",
+        114,
+        286
+      ],
+      [
+        93043,
+        10,
+        12,
+        "",
+        145,
+        282
+      ],
+      [
+        93044,
+        10,
+        3,
+        "",
+        35,
+        288
+      ],
+      [
+        93045,
+        10,
+        14,
+        "",
+        191,
+        295
+      ],
+      [
+        93046,
+        10,
+        16,
+        "",
+        297,
+        298
+      ],
+      [
+        93047,
+        10,
+        6,
+        "",
+        88,
+        311
+      ],
+      [
+        93048,
+        10,
+        6,
+        "",
+        77,
+        296
+      ],
+      [
+        93049,
+        10,
+        20,
+        "",
+        326,
+        311
+      ],
+      [
+        93050,
+        10,
+        14,
+        "",
+        232,
+        295
+      ],
+      [
+        93051,
+        10,
+        20,
+        "",
+        307,
+        301
+      ],
+      [
+        93052,
+        10,
+        11,
+        "",
+        165,
+        313
+      ],
+      [
+        93053,
+        10,
+        8,
+        "",
+        131,
+        290
+      ],
+      [
+        93054,
+        10,
+        8,
+        "",
+        123,
+        287
+      ],
+      [
+        93055,
+        10,
+        21,
+        "",
+        347,
+        302
+      ],
+      [
+        93056,
+        10,
+        8,
+        "",
+        118,
+        288
+      ],
+      [
+        93057,
+        10,
+        6,
+        "",
+        104,
+        299
+      ],
+      [
+        93058,
+        10,
+        5,
+        "",
+        93,
+        282
+      ],
+      [
+        93059,
+        10,
+        1,
+        "",
+        10,
+        290
+      ],
+      [
+        93060,
+        10,
+        10,
+        "",
+        153,
+        301
+      ],
+      [
+        93061,
+        10,
+        15,
+        "",
+        205,
+        302
+      ],
+      [
+        93062,
+        10,
+        19,
+        "",
+        260,
+        308
+      ],
+      [
+        93063,
+        10,
+        21,
+        "",
+        360,
+        288
+      ],
+      [
+        93064,
+        10,
+        13,
+        "",
+        186,
+        285
+      ],
+      [
+        93065,
+        10,
+        18,
+        "",
+        297,
+        306
+      ],
+      [
+        93066,
+        10,
+        9,
+        "",
+        155,
+        310
+      ],
+      [
+        93067,
+        10,
+        8,
+        "",
+        141,
+        292
+      ],
+      [
+        93068,
+        10,
+        12,
+        "",
+        191,
+        291
+      ],
+      [
+        93069,
+        10,
+        3,
+        "",
+        31,
+        281
+      ],
+      [
+        93070,
+        10,
+        16,
+        "",
+        260,
+        299
+      ],
+      [
+        93071,
+        10,
+        26,
+        "",
+        384,
+        304
+      ],
+      [
+        93072,
+        10,
+        9,
+        "",
+        148,
+        288
+      ],
+      [
+        93073,
+        10,
+        8,
+        "",
+        134,
+        296
+      ],
+      [
+        93074,
+        10,
+        10,
+        "",
+        137,
+        281
+      ],
+      [
+        93075,
+        10,
+        17,
+        "",
+        270,
+        294
+      ],
+      [
+        93076,
+        10,
+        7,
+        "",
+        108,
+        288
+      ],
+      [
+        93077,
+        10,
+        27,
+        "",
+        441,
+        303
+      ],
+      [
+        93078,
+        10,
+        8,
+        "",
+        125,
+        283
+      ],
+      [
+        93079,
+        10,
+        12,
+        "",
+        189,
+        297
+      ],
+      [
+        93080,
+        10,
+        10,
+        "",
+        159,
+        299
+      ],
+      [
+        93081,
+        10,
+        9,
+        "",
+        132,
+        290
+      ],
+      [
+        93082,
+        10,
+        16,
+        "",
+        252,
+        291
+      ],
+      [
+        93083,
+        10,
+        9,
+        "",
+        137,
+        296
+      ],
+      [
+        93084,
+        10,
+        8,
+        "",
+        98,
+        286
+      ],
+      [
+        201600,
+        10,
+        3,
+        "",
+        49,
+        290
+      ],
+      [
+        201601,
+        10,
+        10,
+        "",
+        159,
+        287
+      ],
+      [
+        201602,
+        10,
+        8,
+        "",
+        122,
+        294
+      ],
+      [
+        201603,
+        10,
+        7,
+        "",
+        101,
+        284
+      ],
+      [
+        201604,
+        10,
+        8,
+        "",
+        135,
+        285
+      ],
+      [
+        201605,
+        10,
+        19,
+        "",
+        294,
+        319
+      ],
+      [
+        201606,
+        10,
+        8,
+        "",
+        134,
+        293
+      ],
+      [
+        201607,
+        10,
+        6,
+        "",
+        80,
+        292
+      ],
+      [
+        201608,
+        10,
+        6,
+        "",
+        102,
+        292
+      ],
+      [
+        201609,
+        10,
+        2,
+        "",
+        23,
+        279
+      ],
+      [
+        201610,
+        10,
+        13,
+        "",
+        192,
+        292
+      ],
+      [
+        201611,
+        10,
+        6,
+        "",
+        96,
+        302
+      ],
+      [
+        201612,
+        10,
+        13,
+        "",
+        155,
+        305
+      ],
+      [
+        201613,
+        10,
+        7,
+        "",
+        155,
+        294
+      ],
+      [
+        201614,
+        10,
+        7,
+        "",
+        108,
+        291
+      ],
+      [
+        201615,
+        10,
+        6,
+        "",
+        86,
+        287
+      ],
+      [
+        201616,
+        10,
+        12,
+        "",
+        182,
+        284
+      ],
+      [
+        201617,
+        10,
+        5,
+        "",
+        86,
+        300
+      ],
+      [
+        201618,
+        10,
+        2,
+        "",
+        36,
+        283
+      ],
+      [
+        201619,
+        10,
+        11,
+        "",
+        233,
+        290
+      ],
+      [
+        201620,
+        10,
+        16,
+        "",
+        260,
+        306
+      ],
+      [
+        201621,
+        10,
+        8,
+        "",
+        153,
+        301
+      ],
+      [
+        201622,
+        10,
+        14,
+        "",
+        234,
+        294
+      ],
+      [
+        201623,
+        10,
+        22,
+        "",
+        401,
+        304
+      ],
+      [
+        201624,
+        10,
+        12,
+        "",
+        188,
+        304
+      ],
+      [
+        201625,
+        10,
+        25,
+        "",
+        376,
+        312
+      ],
+      [
+        201626,
+        10,
+        6,
+        "",
+        102,
+        292
+      ],
+      [
+        201627,
+        10,
+        9,
+        "",
+        167,
+        286
+      ],
+      [
+        201628,
+        10,
+        4,
+        "",
+        65,
+        298
+      ],
+      [
+        201629,
+        10,
+        8,
+        "",
+        100,
+        304
+      ],
+      [
+        201630,
+        10,
+        6,
+        "",
+        82,
+        287
+      ],
+      [
+        201631,
+        10,
+        11,
+        "",
+        194,
+        286
+      ],
+      [
+        201632,
+        10,
+        11,
+        "",
+        211,
+        298
+      ],
+      [
+        201633,
+        10,
+        6,
+        "",
+        86,
+        304
+      ],
+      [
+        201634,
+        10,
+        10,
+        "",
+        172,
+        305
+      ],
+      [
+        201635,
+        10,
+        8,
+        "",
+        104,
+        282
+      ],
+      [
+        201636,
+        10,
+        11,
+        "",
+        169,
+        304
+      ],
+      [
+        201637,
+        10,
+        13,
+        "",
+        204,
+        290
+      ],
+      [
+        201638,
+        10,
+        4,
+        "",
+        69,
+        307
+      ],
+      [
+        201639,
+        10,
+        14,
+        "",
+        194,
+        297
+      ],
+      [
+        201640,
+        10,
+        6,
+        "",
+        100,
+        290
+      ],
+      [
+        201641,
+        10,
+        0,
+        "",
+        0,
+        282
+      ],
+      [
+        201642,
+        10,
+        2,
+        "",
+        35,
+        281
+      ],
+      [
+        201643,
+        10,
+        13,
+        "",
+        197,
+        298
+      ],
+      [
+        201644,
+        10,
+        5,
+        "",
+        73,
+        287
+      ],
+      [
+        201645,
+        10,
+        4,
+        "",
+        68,
+        283
+      ],
+      [
+        201646,
+        10,
+        13,
+        "",
+        208,
+        296
+      ],
+      [
+        201647,
+        10,
+        9,
+        "",
+        206,
+        296
+      ],
+      [
+        201648,
+        10,
+        9,
+        "",
+        151,
+        293
+      ],
+      [
+        201649,
+        10,
+        8,
+        "",
+        123,
+        297
+      ],
+      [
+        201650,
+        10,
+        18,
+        "",
+        247,
+        315
+      ],
+      [
+        201651,
+        10,
+        5,
+        "",
+        93,
+        285
+      ],
+      [
+        201652,
+        10,
+        9,
+        "",
+        158,
+        301
+      ],
+      [
+        201653,
+        10,
+        10,
+        "",
+        143,
+        307
+      ],
+      [
+        201654,
+        10,
+        11,
+        "",
+        172,
+        314
+      ],
+      [
+        201655,
+        10,
+        14,
+        "",
+        194,
+        308
+      ],
+      [
+        201656,
+        10,
+        11,
+        "",
+        157,
+        284
+      ],
+      [
+        201657,
+        10,
+        16,
+        "",
+        270,
+        293
+      ],
+      [
+        201658,
+        10,
+        9,
+        "",
+        132,
+        280
+      ],
+      [
+        201659,
+        10,
+        3,
+        "",
+        59,
+        296
+      ],
+      [
+        201660,
+        10,
+        6,
+        "",
+        100,
+        298
+      ],
+      [
+        201661,
+        10,
+        7,
+        "",
+        106,
+        305
+      ],
+      [
+        201662,
+        10,
+        16,
+        "",
+        276,
+        281
+      ],
+      [
+        201663,
+        10,
+        10,
+        "",
+        198,
+        302
+      ],
+      [
+        201664,
+        10,
+        7,
+        "",
+        116,
+        288
+      ],
+      [
+        201665,
+        10,
+        6,
+        "",
+        109,
+        282
+      ],
+      [
+        201666,
+        10,
+        19,
+        "",
+        298,
+        300
+      ],
+      [
+        201667,
+        10,
+        7,
+        "",
+        95,
+        293
+      ],
+      [
+        201668,
+        10,
+        5,
+        "",
+        108,
+        283
+      ],
+      [
+        201669,
+        10,
+        4,
+        "",
+        51,
+        280
+      ],
+      [
+        201670,
+        10,
+        8,
+        "",
+        135,
+        288
+      ],
+      [
+        201671,
+        10,
+        10,
+        "",
+        165,
+        305
+      ],
+      [
+        201672,
+        10,
+        0,
+        "",
+        0,
+        285
+      ],
+      [
+        201673,
+        10,
+        3,
+        "",
+        54,
+        300
+      ],
+      [
+        201674,
+        10,
+        11,
+        "",
+        191,
+        301
+      ],
+      [
+        201675,
+        10,
+        13,
+        "",
+        192,
+        308
+      ],
+      [
+        201676,
+        10,
+        13,
+        "",
+        218,
+        291
+      ],
+      [
+        201677,
+        10,
+        8,
+        "",
+        111,
+        291
+      ],
+      [
+        201678,
+        10,
+        10,
+        "",
+        156,
+        281
+      ],
+      [
+        201679,
+        10,
+        15,
+        "",
+        241,
+        294
+      ],
+      [
+        201680,
+        10,
+        6,
+        "",
+        92,
+        286
+      ],
+      [
+        201681,
+        10,
+        12,
+        "",
+        202,
+        287
+      ],
+      [
+        201682,
+        10,
+        6,
+        "",
+        82,
+        288
+      ],
+      [
+        201683,
+        10,
+        5,
+        "",
+        80,
+        285
+      ],
+      [
+        201684,
+        10,
+        12,
+        "",
+        179,
+        314
+      ],
+      [
+        201685,
+        10,
+        15,
+        "",
+        218,
+        298
+      ],
+      [
+        201686,
+        10,
+        6,
+        "",
+        89,
+        287
+      ],
+      [
+        201687,
+        10,
+        20,
+        "",
+        340,
+        292
+      ],
+      [
+        201688,
+        10,
+        6,
+        "",
+        88,
+        293
+      ],
+      [
+        201689,
+        10,
+        7,
+        "",
+        95,
+        282
+      ],
+      [
+        201690,
+        10,
+        2,
+        "",
+        26,
+        285
+      ],
+      [
+        201691,
+        10,
+        5,
+        "",
+        87,
+        285
+      ],
+      [
+        201692,
+        10,
+        6,
+        "",
+        96,
+        289
+      ],
+      [
+        201693,
+        10,
+        18,
+        "",
+        287,
+        296
+      ],
+      [
+        201694,
+        10,
+        6,
+        "",
+        85,
+        300
+      ],
+      [
+        201695,
+        10,
+        9,
+        "",
+        163,
+        292
+      ],
+      [
+        201696,
+        10,
+        9,
+        "",
+        114,
+        294
+      ],
+      [
+        201697,
+        10,
+        8,
+        "",
+        127,
+        294
+      ],
+      [
+        201698,
+        10,
+        14,
+        "",
+        221,
+        297
+      ],
+      [
+        201699,
+        10,
+        14,
+        "",
+        219,
+        295
+      ],
+      [
+        201700,
+        10,
+        6,
+        "",
+        98,
+        297
+      ],
+      [
+        201701,
+        10,
+        8,
+        "",
+        148,
+        287
+      ],
+      [
+        201702,
+        10,
+        7,
+        "",
+        103,
+        290
+      ],
+      [
+        201703,
+        10,
+        4,
+        "",
+        70,
+        294
+      ],
+      [
+        201704,
+        10,
+        10,
+        "",
+        152,
+        290
+      ],
+      [
+        201705,
+        10,
+        16,
+        "",
+        253,
+        288
+      ],
+      [
+        201706,
+        10,
+        4,
+        "",
+        61,
+        294
+      ],
+      [
+        201707,
+        10,
+        7,
+        "",
+        104,
+        288
+      ],
+      [
+        201708,
+        10,
+        13,
+        "",
+        187,
+        307
+      ],
+      [
+        201709,
+        10,
+        6,
+        "",
+        75,
+        294
+      ],
+      [
+        201710,
+        10,
+        8,
+        "",
+        165,
+        304
+      ],
+      [
+        201711,
+        10,
+        42,
+        "",
+        616,
+        319
+      ],
+      [
+        201712,
+        10,
+        8,
+        "",
+        124,
+        283
+      ],
+      [
+        201713,
+        10,
+        28,
+        "",
+        450,
+        298
+      ],
+      [
+        201714,
+        10,
+        11,
+        "",
+        179,
+        317
+      ],
+      [
+        201715,
+        10,
+        3,
+        "",
+        54,
+        293
+      ],
+      [
+        201716,
+        10,
+        12,
+        "",
+        186,
+        292
+      ],
+      [
+        201717,
+        10,
+        8,
+        "",
+        118,
+        296
+      ],
+      [
+        201718,
+        10,
+        10,
+        "",
+        152,
+        281
+      ],
+      [
+        201719,
+        10,
+        4,
+        "",
+        49,
+        285
+      ],
+      [
+        201720,
+        10,
+        19,
+        "",
+        288,
+        310
+      ],
+      [
+        201721,
+        10,
+        2,
+        "",
+        26,
+        294
+      ],
+      [
+        201722,
+        10,
+        9,
+        "",
+        139,
+        297
+      ],
+      [
+        201723,
+        10,
+        22,
+        "",
+        363,
+        300
+      ],
+      [
+        201724,
+        10,
+        15,
+        "",
+        208,
+        297
+      ],
+      [
+        201725,
+        10,
+        18,
+        "",
+        279,
+        305
+      ],
+      [
+        201726,
+        10,
+        3,
+        "",
+        65,
+        299
+      ],
+      [
+        201727,
+        10,
+        11,
+        "",
+        156,
+        287
+      ],
+      [
+        201728,
+        10,
+        6,
+        "",
+        91,
+        291
+      ],
+      [
+        201729,
+        10,
+        10,
+        "",
+        156,
+        313
+      ],
+      [
+        201730,
+        10,
+        10,
+        "",
+        158,
+        290
+      ],
+      [
+        201731,
+        10,
+        0,
+        "",
+        0,
+        281
+      ],
+      [
+        201732,
+        10,
+        10,
+        "",
+        188,
+        286
+      ],
+      [
+        201733,
+        10,
+        7,
+        "",
+        116,
+        297
+      ],
+      [
+        201734,
+        10,
+        4,
+        "",
+        61,
+        298
+      ],
+      [
+        201735,
+        10,
+        3,
+        "",
+        36,
+        284
+      ],
+      [
+        201736,
+        10,
+        2,
+        "",
+        24,
+        280
+      ],
+      [
+        201737,
+        10,
+        8,
+        "",
+        129,
+        290
+      ],
+      [
+        201738,
+        10,
+        8,
+        "",
+        130,
+        296
+      ],
+      [
+        201739,
+        10,
+        14,
+        "",
+        201,
+        298
+      ],
+      [
+        201740,
+        10,
+        12,
+        "",
+        209,
+        284
+      ],
+      [
+        201741,
+        10,
+        1,
+        "",
+        17,
+        291
+      ],
+      [
+        201742,
+        10,
+        2,
+        "",
+        33,
+        291
+      ],
+      [
+        201743,
+        10,
+        6,
+        "",
+        81,
+        288
+      ],
+      [
+        201744,
+        10,
+        3,
+        "",
+        48,
+        291
+      ],
+      [
+        201745,
+        10,
+        5,
+        "",
+        55,
+        287
+      ],
+      [
+        201746,
+        10,
+        8,
+        "",
+        122,
+        300
+      ],
+      [
+        201747,
+        10,
+        2,
+        "",
+        28,
+        287
+      ],
+      [
+        201748,
+        10,
+        19,
+        "",
+        331,
+        295
+      ],
+      [
+        201749,
+        10,
+        3,
+        "",
+        46,
+        288
+      ],
+      [
+        201750,
+        10,
+        2,
+        "",
+        34,
+        289
+      ],
+      [
+        201751,
+        9,
+        20,
+        "Vesper, Mother of Bells · slam",
+        343,
+        299
+      ],
+      [
+        201752,
+        10,
+        15,
+        "",
+        254,
+        303
+      ],
+      [
+        201753,
+        10,
+        13,
+        "",
+        199,
+        309
+      ],
+      [
+        201754,
+        10,
+        2,
+        "",
+        28,
+        283
+      ],
+      [
+        201755,
+        10,
+        1,
+        "",
+        14,
+        302
+      ],
+      [
+        201756,
+        10,
+        3,
+        "",
+        49,
+        304
+      ],
+      [
+        201757,
+        10,
+        20,
+        "",
+        343,
+        312
+      ],
+      [
+        201758,
+        10,
+        14,
+        "",
+        233,
+        292
+      ],
+      [
+        201759,
+        10,
+        4,
+        "",
+        71,
+        284
+      ],
+      [
+        201760,
+        10,
+        5,
+        "",
+        67,
+        292
+      ],
+      [
+        201761,
+        10,
+        10,
+        "",
+        152,
+        298
+      ],
+      [
+        201762,
+        10,
+        16,
+        "",
+        287,
+        306
+      ],
+      [
+        201763,
+        10,
+        16,
+        "",
+        242,
+        288
+      ],
+      [
+        201764,
+        10,
+        6,
+        "",
+        105,
+        293
+      ],
+      [
+        201765,
+        10,
+        1,
+        "",
+        12,
+        278
+      ],
+      [
+        201766,
+        10,
+        2,
+        "",
+        33,
+        284
+      ],
+      [
+        201767,
+        10,
+        7,
+        "",
+        118,
+        283
+      ],
+      [
+        201768,
+        10,
+        3,
+        "",
+        33,
+        277
+      ],
+      [
+        201769,
+        10,
+        5,
+        "",
+        71,
+        282
+      ],
+      [
+        201770,
+        10,
+        10,
+        "",
+        177,
+        294
+      ],
+      [
+        201771,
+        10,
+        11,
+        "",
+        143,
+        306
+      ],
+      [
+        201772,
+        10,
+        4,
+        "",
+        52,
+        288
+      ],
+      [
+        201773,
+        10,
+        4,
+        "",
+        75,
+        294
+      ],
+      [
+        201774,
+        10,
+        0,
+        "",
+        0,
+        285
+      ],
+      [
+        201775,
+        10,
+        13,
+        "",
+        232,
+        299
+      ],
+      [
+        201776,
+        10,
+        7,
+        "",
+        92,
+        284
+      ],
+      [
+        201777,
+        10,
+        12,
+        "",
+        202,
+        286
+      ],
+      [
+        201778,
+        10,
+        3,
+        "",
+        48,
+        287
+      ],
+      [
+        201779,
+        10,
+        15,
+        "",
+        256,
+        301
+      ],
+      [
+        201780,
+        10,
+        12,
+        "",
+        198,
+        297
+      ],
+      [
+        201781,
+        10,
+        13,
+        "",
+        213,
+        313
+      ],
+      [
+        201782,
+        10,
+        9,
+        "",
+        164,
+        304
+      ],
+      [
+        201783,
+        10,
+        7,
+        "",
+        119,
+        294
+      ],
+      [
+        201784,
+        10,
+        7,
+        "",
+        123,
+        290
+      ],
+      [
+        201785,
+        10,
+        8,
+        "",
+        129,
+        308
+      ],
+      [
+        201786,
+        10,
+        12,
+        "",
+        178,
+        292
+      ],
+      [
+        201787,
+        10,
+        15,
+        "",
+        246,
+        299
+      ],
+      [
+        201788,
+        10,
+        7,
+        "",
+        118,
+        293
+      ],
+      [
+        201789,
+        10,
+        9,
+        "",
+        131,
+        292
+      ],
+      [
+        201790,
+        10,
+        2,
+        "",
+        29,
+        278
+      ],
+      [
+        201791,
+        10,
+        8,
+        "",
+        113,
+        285
+      ],
+      [
+        201792,
+        10,
+        9,
+        "",
+        120,
+        302
+      ],
+      [
+        201793,
+        10,
+        3,
+        "",
+        40,
+        285
+      ],
+      [
+        201794,
+        10,
+        6,
+        "",
+        107,
+        299
+      ],
+      [
+        201795,
+        10,
+        2,
+        "",
+        29,
+        292
+      ],
+      [
+        201796,
+        10,
+        9,
+        "",
+        159,
+        285
+      ],
+      [
+        201797,
+        10,
+        17,
+        "",
+        266,
+        303
+      ],
+      [
+        201798,
+        10,
+        21,
+        "",
+        293,
+        290
+      ],
+      [
+        201799,
+        10,
+        9,
+        "",
+        112,
+        294
+      ],
+      [
+        201800,
+        10,
+        3,
+        "",
+        36,
+        285
+      ],
+      [
+        201801,
+        10,
+        3,
+        "",
+        65,
+        291
+      ],
+      [
+        201802,
+        10,
+        8,
+        "",
+        147,
+        304
+      ],
+      [
+        201803,
+        10,
+        7,
+        "",
+        125,
+        281
+      ],
+      [
+        201804,
+        10,
+        14,
+        "",
+        211,
+        294
+      ],
+      [
+        201805,
+        10,
+        3,
+        "",
+        65,
+        285
+      ],
+      [
+        201806,
+        10,
+        6,
+        "",
+        85,
+        285
+      ],
+      [
+        201807,
+        10,
+        5,
+        "",
+        71,
+        296
+      ],
+      [
+        201808,
+        10,
+        10,
+        "",
+        137,
+        313
+      ],
+      [
+        201809,
+        10,
+        1,
+        "",
+        13,
+        287
+      ],
+      [
+        201810,
+        10,
+        10,
+        "",
+        178,
+        291
+      ],
+      [
+        201811,
+        10,
+        4,
+        "",
+        52,
+        292
+      ],
+      [
+        201812,
+        10,
+        3,
+        "",
+        36,
+        304
+      ],
+      [
+        201813,
+        10,
+        15,
+        "",
+        208,
+        299
+      ],
+      [
+        201814,
+        10,
+        4,
+        "",
+        63,
+        291
+      ],
+      [
+        201815,
+        10,
+        11,
+        "",
+        143,
+        298
+      ],
+      [
+        201816,
+        10,
+        11,
+        "",
+        133,
+        303
+      ],
+      [
+        201817,
+        10,
+        20,
+        "",
+        303,
+        303
+      ],
+      [
+        201818,
+        10,
+        8,
+        "",
+        149,
+        292
+      ],
+      [
+        201819,
+        10,
+        13,
+        "",
+        209,
+        292
+      ],
+      [
+        201820,
+        10,
+        12,
+        "",
+        161,
+        297
+      ],
+      [
+        201821,
+        10,
+        7,
+        "",
+        116,
+        295
+      ],
+      [
+        201822,
+        10,
+        11,
+        "",
+        190,
+        289
+      ],
+      [
+        201823,
+        10,
+        16,
+        "",
+        232,
+        293
+      ],
+      [
+        201824,
+        10,
+        4,
+        "",
+        87,
+        280
+      ],
+      [
+        201825,
+        10,
+        3,
+        "",
+        45,
+        289
+      ],
+      [
+        201826,
+        10,
+        12,
+        "",
+        179,
+        300
+      ],
+      [
+        201827,
+        6,
+        12,
+        "Elite’s echo",
+        198,
+        166
+      ],
+      [
+        201828,
+        10,
+        5,
+        "",
+        66,
+        306
+      ],
+      [
+        201829,
+        10,
+        13,
+        "",
+        211,
+        287
+      ],
+      [
+        201830,
+        10,
+        8,
+        "",
+        101,
+        288
+      ],
+      [
+        201831,
+        10,
+        3,
+        "",
+        45,
+        286
+      ],
+      [
+        201832,
+        10,
+        12,
+        "",
+        206,
+        303
+      ],
+      [
+        201833,
+        10,
+        16,
+        "",
+        243,
+        303
+      ],
+      [
+        201834,
+        10,
+        14,
+        "",
+        245,
+        299
+      ],
+      [
+        201835,
+        10,
+        4,
+        "",
+        68,
+        290
+      ],
+      [
+        201836,
+        10,
+        5,
+        "",
+        67,
+        285
+      ],
+      [
+        201837,
+        10,
+        11,
+        "",
+        164,
+        293
+      ],
+      [
+        201838,
+        10,
+        12,
+        "",
+        226,
+        298
+      ],
+      [
+        201839,
+        10,
+        6,
+        "",
+        101,
+        293
+      ],
+      [
+        201840,
+        10,
+        10,
+        "",
+        150,
+        298
+      ],
+      [
+        201841,
+        10,
+        16,
+        "",
+        263,
+        292
+      ],
+      [
+        201842,
+        10,
+        4,
+        "",
+        77,
+        292
+      ],
+      [
+        201843,
+        10,
+        3,
+        "",
+        36,
+        285
+      ],
+      [
+        201844,
+        10,
+        20,
+        "",
+        292,
+        307
+      ],
+      [
+        201845,
+        10,
+        25,
+        "",
+        383,
+        298
+      ],
+      [
+        201846,
+        10,
+        8,
+        "",
+        109,
+        302
+      ],
+      [
+        201847,
+        10,
+        14,
+        "",
+        237,
+        295
+      ],
+      [
+        201848,
+        10,
+        8,
+        "",
+        108,
+        296
+      ],
+      [
+        201849,
+        10,
+        15,
+        "",
+        238,
+        290
+      ],
+      [
+        201850,
+        10,
+        5,
+        "",
+        77,
+        297
+      ],
+      [
+        201851,
+        10,
+        9,
+        "",
+        142,
+        303
+      ],
+      [
+        201852,
+        10,
+        16,
+        "",
+        236,
+        290
+      ],
+      [
+        201853,
+        10,
+        10,
+        "",
+        137,
+        291
+      ],
+      [
+        201854,
+        10,
+        7,
+        "",
+        137,
+        292
+      ],
+      [
+        201855,
+        10,
+        12,
+        "",
+        175,
+        300
+      ]
+    ],
+    "noPredictor": [
+      [
+        93021,
+        10,
+        10,
+        "",
+        161,
+        312
+      ],
+      [
+        93022,
+        10,
+        6,
+        "",
+        81,
+        282
+      ],
+      [
+        93023,
+        10,
+        5,
+        "",
+        76,
+        283
+      ],
+      [
+        93024,
+        10,
+        17,
+        "",
+        247,
+        300
+      ],
+      [
+        93025,
+        10,
+        2,
+        "",
+        26,
+        301
+      ],
+      [
+        93026,
+        10,
+        18,
+        "",
+        267,
+        304
+      ],
+      [
+        93027,
+        10,
+        7,
+        "",
+        105,
+        303
+      ],
+      [
+        93028,
+        10,
+        13,
+        "",
+        176,
+        288
+      ],
+      [
+        93029,
+        10,
+        18,
+        "",
+        297,
+        311
+      ],
+      [
+        93030,
+        10,
+        14,
+        "",
+        202,
+        312
+      ],
+      [
+        93031,
+        10,
+        14,
+        "",
+        235,
+        299
+      ],
+      [
+        93032,
+        10,
+        13,
+        "",
+        207,
+        300
+      ],
+      [
+        93033,
+        10,
+        11,
+        "",
+        155,
+        287
+      ],
+      [
+        93034,
+        10,
+        15,
+        "",
+        263,
+        295
+      ],
+      [
+        93035,
+        10,
+        14,
+        "",
+        212,
+        307
+      ],
+      [
+        93036,
+        10,
+        16,
+        "",
+        231,
+        311
+      ],
+      [
+        93037,
+        10,
+        9,
+        "",
+        139,
+        285
+      ],
+      [
+        93038,
+        10,
+        6,
+        "",
+        82,
+        283
+      ],
+      [
+        93039,
+        10,
+        5,
+        "",
+        84,
+        289
+      ],
+      [
+        93040,
+        10,
+        5,
+        "",
+        63,
+        300
+      ],
+      [
+        93041,
+        10,
+        11,
+        "",
+        143,
+        284
+      ],
+      [
+        93042,
+        10,
+        1,
+        "",
+        17,
+        286
+      ],
+      [
+        93043,
+        10,
+        5,
+        "",
+        86,
+        285
+      ],
+      [
+        93044,
+        10,
+        8,
+        "",
+        116,
+        296
+      ],
+      [
+        93045,
+        10,
+        15,
+        "",
+        187,
+        291
+      ],
+      [
+        93046,
+        10,
+        13,
+        "",
+        219,
+        301
+      ],
+      [
+        93047,
+        10,
+        6,
+        "",
+        76,
+        315
+      ],
+      [
+        93048,
+        10,
+        9,
+        "",
+        129,
+        297
+      ],
+      [
+        93049,
+        10,
+        22,
+        "",
+        356,
+        305
+      ],
+      [
+        93050,
+        10,
+        9,
+        "",
+        145,
+        288
+      ],
+      [
+        93051,
+        10,
+        12,
+        "",
+        220,
+        304
+      ],
+      [
+        93052,
+        10,
+        5,
+        "",
+        65,
+        312
+      ],
+      [
+        93053,
+        10,
+        6,
+        "",
+        83,
+        289
+      ],
+      [
+        93054,
+        10,
+        10,
+        "",
+        145,
+        287
+      ],
+      [
+        93055,
+        10,
+        16,
+        "",
+        248,
+        299
+      ],
+      [
+        93056,
+        10,
+        6,
+        "",
+        85,
+        290
+      ],
+      [
+        93057,
+        10,
+        9,
+        "",
+        120,
+        305
+      ],
+      [
+        93058,
+        10,
+        7,
+        "",
+        90,
+        284
+      ],
+      [
+        93059,
+        10,
+        5,
+        "",
+        83,
+        283
+      ],
+      [
+        93060,
+        10,
+        4,
+        "",
+        66,
+        300
+      ],
+      [
+        93061,
+        10,
+        17,
+        "",
+        263,
+        309
+      ],
+      [
+        93062,
+        10,
+        28,
+        "",
+        417,
+        321
+      ],
+      [
+        93063,
+        10,
+        17,
+        "",
+        271,
+        289
+      ],
+      [
+        93064,
+        10,
+        13,
+        "",
+        231,
+        289
+      ],
+      [
+        93065,
+        10,
+        11,
+        "",
+        151,
+        313
+      ],
+      [
+        93066,
+        10,
+        4,
+        "",
+        54,
+        306
+      ],
+      [
+        93067,
+        10,
+        13,
+        "",
+        181,
+        289
+      ],
+      [
+        93068,
+        10,
+        12,
+        "",
+        221,
+        287
+      ],
+      [
+        93069,
+        10,
+        1,
+        "",
+        11,
+        281
+      ],
+      [
+        93070,
+        10,
+        13,
+        "",
+        183,
+        297
+      ],
+      [
+        93071,
+        10,
+        17,
+        "",
+        243,
+        303
+      ],
+      [
+        93072,
+        10,
+        7,
+        "",
+        83,
+        284
+      ],
+      [
+        93073,
+        10,
+        13,
+        "",
+        229,
+        298
+      ],
+      [
+        93074,
+        10,
+        3,
+        "",
+        43,
+        279
+      ],
+      [
+        93075,
+        10,
+        13,
+        "",
+        184,
+        292
+      ],
+      [
+        93076,
+        10,
+        11,
+        "",
+        164,
+        290
+      ],
+      [
+        93077,
+        10,
+        20,
+        "",
+        325,
+        307
+      ],
+      [
+        93078,
+        10,
+        6,
+        "",
+        86,
+        284
+      ],
+      [
+        93079,
+        10,
+        8,
+        "",
+        148,
+        301
+      ],
+      [
+        93080,
+        10,
+        10,
+        "",
+        172,
+        292
+      ],
+      [
+        93081,
+        10,
+        4,
+        "",
+        67,
+        291
+      ],
+      [
+        93082,
+        10,
+        6,
+        "",
+        101,
+        289
+      ],
+      [
+        93083,
+        10,
+        10,
+        "",
+        168,
+        295
+      ],
+      [
+        93084,
+        10,
+        7,
+        "",
+        98,
+        290
+      ],
+      [
+        201600,
+        10,
+        12,
+        "",
+        186,
+        297
+      ],
+      [
+        201601,
+        10,
+        13,
+        "",
+        214,
+        286
+      ],
+      [
+        201602,
+        10,
+        6,
+        "",
+        80,
+        297
+      ],
+      [
+        201603,
+        10,
+        3,
+        "",
+        39,
+        283
+      ],
+      [
+        201604,
+        10,
+        16,
+        "",
+        265,
+        286
+      ],
+      [
+        201605,
+        10,
+        11,
+        "",
+        155,
+        313
+      ],
+      [
+        201606,
+        10,
+        5,
+        "",
+        74,
+        293
+      ],
+      [
+        201607,
+        10,
+        2,
+        "",
+        40,
+        292
+      ],
+      [
+        201608,
+        10,
+        14,
+        "",
+        231,
+        305
+      ],
+      [
+        201609,
+        10,
+        1,
+        "",
+        24,
+        279
+      ],
+      [
+        201610,
+        10,
+        11,
+        "",
+        213,
+        284
+      ],
+      [
+        201611,
+        10,
+        10,
+        "",
+        165,
+        300
+      ],
+      [
+        201612,
+        10,
+        14,
+        "",
+        209,
+        310
+      ],
+      [
+        201613,
+        10,
+        7,
+        "",
+        127,
+        292
+      ],
+      [
+        201614,
+        10,
+        7,
+        "",
+        103,
+        291
+      ],
+      [
+        201615,
+        10,
+        8,
+        "",
+        117,
+        289
+      ],
+      [
+        201616,
+        10,
+        6,
+        "",
+        74,
+        281
+      ],
+      [
+        201617,
+        10,
+        6,
+        "",
+        86,
+        306
+      ],
+      [
+        201618,
+        10,
+        1,
+        "",
+        10,
+        283
+      ],
+      [
+        201619,
+        10,
+        12,
+        "",
+        193,
+        290
+      ],
+      [
+        201620,
+        10,
+        20,
+        "",
+        324,
+        305
+      ],
+      [
+        201621,
+        10,
+        10,
+        "",
+        168,
+        310
+      ],
+      [
+        201622,
+        10,
+        14,
+        "",
+        247,
+        292
+      ],
+      [
+        201623,
+        10,
+        6,
+        "",
+        96,
+        292
+      ],
+      [
+        201624,
+        10,
+        7,
+        "",
+        125,
+        310
+      ],
+      [
+        201625,
+        10,
+        12,
+        "",
+        201,
+        308
+      ],
+      [
+        201626,
+        10,
+        5,
+        "",
+        101,
+        282
+      ],
+      [
+        201627,
+        10,
+        14,
+        "",
+        188,
+        290
+      ],
+      [
+        201628,
+        10,
+        8,
+        "",
+        138,
+        293
+      ],
+      [
+        201629,
+        10,
+        6,
+        "",
+        94,
+        300
+      ],
+      [
+        201630,
+        10,
+        2,
+        "",
+        27,
+        287
+      ],
+      [
+        201631,
+        10,
+        8,
+        "",
+        113,
+        283
+      ],
+      [
+        201632,
+        10,
+        11,
+        "",
+        170,
+        301
+      ],
+      [
+        201633,
+        10,
+        7,
+        "",
+        128,
+        304
+      ],
+      [
+        201634,
+        10,
+        16,
+        "",
+        227,
+        311
+      ],
+      [
+        201635,
+        10,
+        10,
+        "",
+        165,
+        281
+      ],
+      [
+        201636,
+        10,
+        15,
+        "",
+        213,
+        303
+      ],
+      [
+        201637,
+        10,
+        11,
+        "",
+        145,
+        290
+      ],
+      [
+        201638,
+        10,
+        1,
+        "",
+        14,
+        305
+      ],
+      [
+        201639,
+        10,
+        12,
+        "",
+        158,
+        297
+      ],
+      [
+        201640,
+        10,
+        4,
+        "",
+        78,
+        289
+      ],
+      [
+        201641,
+        10,
+        6,
+        "",
+        118,
+        281
+      ],
+      [
+        201642,
+        10,
+        3,
+        "",
+        41,
+        281
+      ],
+      [
+        201643,
+        10,
+        17,
+        "",
+        301,
+        295
+      ],
+      [
+        201644,
+        10,
+        7,
+        "",
+        93,
+        290
+      ],
+      [
+        201645,
+        10,
+        5,
+        "",
+        70,
+        285
+      ],
+      [
+        201646,
+        10,
+        10,
+        "",
+        159,
+        297
+      ],
+      [
+        201647,
+        10,
+        5,
+        "",
+        101,
+        297
+      ],
+      [
+        201648,
+        10,
+        4,
+        "",
+        61,
+        296
+      ],
+      [
+        201649,
+        10,
+        11,
+        "",
+        183,
+        296
+      ],
+      [
+        201650,
+        9,
+        27,
+        "Vesper, Mother of Bells · slam",
+        457,
+        309
+      ],
+      [
+        201651,
+        10,
+        13,
+        "",
+        225,
+        299
+      ],
+      [
+        201652,
+        10,
+        11,
+        "",
+        193,
+        299
+      ],
+      [
+        201653,
+        10,
+        10,
+        "",
+        195,
+        305
+      ],
+      [
+        201654,
+        10,
+        15,
+        "",
+        211,
+        313
+      ],
+      [
+        201655,
+        10,
+        15,
+        "",
+        223,
+        310
+      ],
+      [
+        201656,
+        10,
+        9,
+        "",
+        162,
+        286
+      ],
+      [
+        201657,
+        10,
+        7,
+        "",
+        124,
+        291
+      ],
+      [
+        201658,
+        10,
+        8,
+        "",
+        113,
+        287
+      ],
+      [
+        201659,
+        10,
+        4,
+        "",
+        73,
+        294
+      ],
+      [
+        201660,
+        10,
+        10,
+        "",
+        158,
+        301
+      ],
+      [
+        201661,
+        10,
+        16,
+        "",
+        223,
+        308
+      ],
+      [
+        201662,
+        10,
+        17,
+        "",
+        279,
+        281
+      ],
+      [
+        201663,
+        10,
+        15,
+        "",
+        195,
+        306
+      ],
+      [
+        201664,
+        10,
+        4,
+        "",
+        62,
+        285
+      ],
+      [
+        201665,
+        10,
+        1,
+        "",
+        11,
+        279
+      ],
+      [
+        201666,
+        10,
+        15,
+        "",
+        281,
+        294
+      ],
+      [
+        201667,
+        10,
+        18,
+        "",
+        239,
+        294
+      ],
+      [
+        201668,
+        10,
+        6,
+        "",
+        111,
+        281
+      ],
+      [
+        201669,
+        10,
+        3,
+        "",
+        43,
+        278
+      ],
+      [
+        201670,
+        10,
+        25,
+        "",
+        385,
+        298
+      ],
+      [
+        201671,
+        10,
+        21,
+        "",
+        350,
+        310
+      ],
+      [
+        201672,
+        10,
+        4,
+        "",
+        69,
+        286
+      ],
+      [
+        201673,
+        10,
+        11,
+        "",
+        159,
+        303
+      ],
+      [
+        201674,
+        10,
+        16,
+        "",
+        266,
+        299
+      ],
+      [
+        201675,
+        10,
+        8,
+        "",
+        83,
+        311
+      ],
+      [
+        201676,
+        10,
+        12,
+        "",
+        188,
+        296
+      ],
+      [
+        201677,
+        10,
+        3,
+        "",
+        43,
+        293
+      ],
+      [
+        201678,
+        10,
+        16,
+        "",
+        258,
+        285
+      ],
+      [
+        201679,
+        10,
+        9,
+        "",
+        146,
+        291
+      ],
+      [
+        201680,
+        10,
+        4,
+        "",
+        66,
+        289
+      ],
+      [
+        201681,
+        10,
+        15,
+        "",
+        254,
+        291
+      ],
+      [
+        201682,
+        10,
+        2,
+        "",
+        23,
+        292
+      ],
+      [
+        201683,
+        10,
+        6,
+        "",
+        74,
+        285
+      ],
+      [
+        201684,
+        10,
+        8,
+        "",
+        104,
+        318
+      ],
+      [
+        201685,
+        10,
+        18,
+        "",
+        282,
+        298
+      ],
+      [
+        201686,
+        10,
+        4,
+        "",
+        71,
+        287
+      ],
+      [
+        201687,
+        10,
+        17,
+        "",
+        297,
+        293
+      ],
+      [
+        201688,
+        10,
+        11,
+        "",
+        169,
+        294
+      ],
+      [
+        201689,
+        10,
+        7,
+        "",
+        124,
+        278
+      ],
+      [
+        201690,
+        10,
+        0,
+        "",
+        0,
+        284
+      ],
+      [
+        201691,
+        10,
+        8,
+        "",
+        118,
+        285
+      ],
+      [
+        201692,
+        10,
+        5,
+        "",
+        94,
+        289
+      ],
+      [
+        201693,
+        10,
+        8,
+        "",
+        119,
+        296
+      ],
+      [
+        201694,
+        10,
+        6,
+        "",
+        85,
+        301
+      ],
+      [
+        201695,
+        10,
+        5,
+        "",
+        68,
+        287
+      ],
+      [
+        201696,
+        10,
+        1,
+        "",
+        17,
+        295
+      ],
+      [
+        201697,
+        10,
+        14,
+        "",
+        209,
+        293
+      ],
+      [
+        201698,
+        10,
+        13,
+        "",
+        202,
+        294
+      ],
+      [
+        201699,
+        10,
+        6,
+        "",
+        99,
+        285
+      ],
+      [
+        201700,
+        10,
+        4,
+        "",
+        47,
+        298
+      ],
+      [
+        201701,
+        10,
+        7,
+        "",
+        119,
+        285
+      ],
+      [
+        201702,
+        10,
+        11,
+        "",
+        154,
+        290
+      ],
+      [
+        201703,
+        10,
+        1,
+        "",
+        21,
+        292
+      ],
+      [
+        201704,
+        10,
+        5,
+        "",
+        69,
+        288
+      ],
+      [
+        201705,
+        10,
+        16,
+        "",
+        250,
+        284
+      ],
+      [
+        201706,
+        10,
+        4,
+        "",
+        61,
+        295
+      ],
+      [
+        201707,
+        10,
+        13,
+        "",
+        235,
+        292
+      ],
+      [
+        201708,
+        10,
+        13,
+        "",
+        214,
+        302
+      ],
+      [
+        201709,
+        10,
+        16,
+        "",
+        255,
+        302
+      ],
+      [
+        201710,
+        10,
+        19,
+        "",
+        298,
+        305
+      ],
+      [
+        201711,
+        9,
+        48,
+        "Wraith",
+        739,
+        286
+      ],
+      [
+        201712,
+        10,
+        4,
+        "",
+        58,
+        284
+      ],
+      [
+        201713,
+        10,
+        23,
+        "",
+        388,
+        302
+      ],
+      [
+        201714,
+        10,
+        17,
+        "",
+        252,
+        309
+      ],
+      [
+        201715,
+        10,
+        8,
+        "",
+        92,
+        290
+      ],
+      [
+        201716,
+        10,
+        9,
+        "",
+        121,
+        293
+      ],
+      [
+        201717,
+        10,
+        6,
+        "",
+        78,
+        295
+      ],
+      [
+        201718,
+        10,
+        5,
+        "",
+        85,
+        280
+      ],
+      [
+        201719,
+        10,
+        4,
+        "",
+        53,
+        284
+      ],
+      [
+        201720,
+        10,
+        13,
+        "",
+        220,
+        308
+      ],
+      [
+        201721,
+        10,
+        1,
+        "",
+        17,
+        292
+      ],
+      [
+        201722,
+        10,
+        8,
+        "",
+        114,
+        294
+      ],
+      [
+        201723,
+        10,
+        20,
+        "",
+        349,
+        297
+      ],
+      [
+        201724,
+        10,
+        15,
+        "",
+        223,
+        291
+      ],
+      [
+        201725,
+        10,
+        14,
+        "",
+        275,
+        310
+      ],
+      [
+        201726,
+        10,
+        6,
+        "",
+        114,
+        296
+      ],
+      [
+        201727,
+        10,
+        12,
+        "",
+        177,
+        293
+      ],
+      [
+        201728,
+        10,
+        4,
+        "",
+        58,
+        291
+      ],
+      [
+        201729,
+        10,
+        15,
+        "",
+        231,
+        310
+      ],
+      [
+        201730,
+        10,
+        11,
+        "",
+        159,
+        291
+      ],
+      [
+        201731,
+        10,
+        1,
+        "",
+        24,
+        282
+      ],
+      [
+        201732,
+        10,
+        10,
+        "",
+        153,
+        285
+      ],
+      [
+        201733,
+        10,
+        11,
+        "",
+        203,
+        300
+      ],
+      [
+        201734,
+        10,
+        4,
+        "",
+        56,
+        300
+      ],
+      [
+        201735,
+        10,
+        5,
+        "",
+        98,
+        288
+      ],
+      [
+        201736,
+        10,
+        4,
+        "",
+        78,
+        280
+      ],
+      [
+        201737,
+        10,
+        5,
+        "",
+        80,
+        286
+      ],
+      [
+        201738,
+        10,
+        11,
+        "",
+        169,
+        295
+      ],
+      [
+        201739,
+        10,
+        15,
+        "",
+        236,
+        296
+      ],
+      [
+        201740,
+        10,
+        10,
+        "",
+        135,
+        281
+      ],
+      [
+        201741,
+        10,
+        2,
+        "",
+        25,
+        294
+      ],
+      [
+        201742,
+        10,
+        0,
+        "",
+        0,
+        290
+      ],
+      [
+        201743,
+        10,
+        3,
+        "",
+        50,
+        288
+      ],
+      [
+        201744,
+        10,
+        3,
+        "",
+        47,
+        289
+      ],
+      [
+        201745,
+        10,
+        3,
+        "",
+        70,
+        283
+      ],
+      [
+        201746,
+        10,
+        11,
+        "",
+        163,
+        302
+      ],
+      [
+        201747,
+        10,
+        5,
+        "",
+        61,
+        285
+      ],
+      [
+        201748,
+        10,
+        17,
+        "",
+        267,
+        302
+      ],
+      [
+        201749,
+        10,
+        8,
+        "",
+        150,
+        290
+      ],
+      [
+        201750,
+        10,
+        9,
+        "",
+        162,
+        294
+      ],
+      [
+        201751,
+        10,
+        8,
+        "",
+        110,
+        298
+      ],
+      [
+        201752,
+        10,
+        19,
+        "",
+        256,
+        303
+      ],
+      [
+        201753,
+        10,
+        10,
+        "",
+        167,
+        302
+      ],
+      [
+        201754,
+        10,
+        2,
+        "",
+        45,
+        283
+      ],
+      [
+        201755,
+        10,
+        4,
+        "",
+        59,
+        305
+      ],
+      [
+        201756,
+        10,
+        7,
+        "",
+        134,
+        306
+      ],
+      [
+        201757,
+        10,
+        30,
+        "",
+        498,
+        310
+      ],
+      [
+        201758,
+        10,
+        8,
+        "",
+        123,
+        284
+      ],
+      [
+        201759,
+        10,
+        2,
+        "",
+        29,
+        285
+      ],
+      [
+        201760,
+        10,
+        3,
+        "",
+        57,
+        289
+      ],
+      [
+        201761,
+        10,
+        16,
+        "",
+        222,
+        309
+      ],
+      [
+        201762,
+        10,
+        17,
+        "",
+        221,
+        304
+      ],
+      [
+        201763,
+        10,
+        7,
+        "",
+        112,
+        284
+      ],
+      [
+        201764,
+        10,
+        8,
+        "",
+        127,
+        289
+      ],
+      [
+        201765,
+        10,
+        3,
+        "",
+        44,
+        277
+      ],
+      [
+        201766,
+        10,
+        5,
+        "",
+        52,
+        284
+      ],
+      [
+        201767,
+        10,
+        8,
+        "",
+        103,
+        285
+      ],
+      [
+        201768,
+        10,
+        1,
+        "",
+        10,
+        278
+      ],
+      [
+        201769,
+        10,
+        11,
+        "",
+        156,
+        281
+      ],
+      [
+        201770,
+        10,
+        9,
+        "",
+        125,
+        294
+      ],
+      [
+        201771,
+        10,
+        8,
+        "",
+        122,
+        305
+      ],
+      [
+        201772,
+        10,
+        2,
+        "",
+        47,
+        285
+      ],
+      [
+        201773,
+        10,
+        6,
+        "",
+        106,
+        297
+      ],
+      [
+        201774,
+        10,
+        1,
+        "",
+        10,
+        288
+      ],
+      [
+        201775,
+        10,
+        17,
+        "",
+        296,
+        298
+      ],
+      [
+        201776,
+        10,
+        8,
+        "",
+        121,
+        290
+      ],
+      [
+        201777,
+        10,
+        6,
+        "",
+        92,
+        284
+      ],
+      [
+        201778,
+        10,
+        2,
+        "",
+        21,
+        290
+      ],
+      [
+        201779,
+        9,
+        15,
+        "The Grasp",
+        234,
+        290
+      ],
+      [
+        201780,
+        10,
+        9,
+        "",
+        139,
+        303
+      ],
+      [
+        201781,
+        10,
+        14,
+        "",
+        225,
+        302
+      ],
+      [
+        201782,
+        10,
+        7,
+        "",
+        119,
+        303
+      ],
+      [
+        201783,
+        10,
+        6,
+        "",
+        90,
+        292
+      ],
+      [
+        201784,
+        10,
+        18,
+        "",
+        307,
+        293
+      ],
+      [
+        201785,
+        10,
+        9,
+        "",
+        136,
+        303
+      ],
+      [
+        201786,
+        10,
+        8,
+        "",
+        118,
+        288
+      ],
+      [
+        201787,
+        10,
+        13,
+        "",
+        233,
+        298
+      ],
+      [
+        201788,
+        10,
+        7,
+        "",
+        112,
+        291
+      ],
+      [
+        201789,
+        10,
+        8,
+        "",
+        111,
+        296
+      ],
+      [
+        201790,
+        10,
+        5,
+        "",
+        82,
+        283
+      ],
+      [
+        201791,
+        10,
+        3,
+        "",
+        36,
+        294
+      ],
+      [
+        201792,
+        10,
+        6,
+        "",
+        105,
+        303
+      ],
+      [
+        201793,
+        10,
+        6,
+        "",
+        91,
+        294
+      ],
+      [
+        201794,
+        10,
+        5,
+        "",
+        76,
+        299
+      ],
+      [
+        201795,
+        10,
+        8,
+        "",
+        141,
+        294
+      ],
+      [
+        201796,
+        10,
+        8,
+        "",
+        120,
+        285
+      ],
+      [
+        201797,
+        10,
+        7,
+        "",
+        104,
+        311
+      ],
+      [
+        201798,
+        10,
+        9,
+        "",
+        125,
+        286
+      ],
+      [
+        201799,
+        10,
+        6,
+        "",
+        85,
+        291
+      ],
+      [
+        201800,
+        10,
+        0,
+        "",
+        0,
+        286
+      ],
+      [
+        201801,
+        10,
+        5,
+        "",
+        70,
+        293
+      ],
+      [
+        201802,
+        10,
+        8,
+        "",
+        126,
+        301
+      ],
+      [
+        201803,
+        10,
+        9,
+        "",
+        140,
+        284
+      ],
+      [
+        201804,
+        10,
+        6,
+        "",
+        81,
+        295
+      ],
+      [
+        201805,
+        10,
+        0,
+        "",
+        0,
+        285
+      ],
+      [
+        201806,
+        10,
+        2,
+        "",
+        42,
+        284
+      ],
+      [
+        201807,
+        10,
+        2,
+        "",
+        23,
+        293
+      ],
+      [
+        201808,
+        10,
+        14,
+        "",
+        182,
+        314
+      ],
+      [
+        201809,
+        10,
+        3,
+        "",
+        38,
+        285
+      ],
+      [
+        201810,
+        10,
+        13,
+        "",
+        197,
+        292
+      ],
+      [
+        201811,
+        10,
+        10,
+        "",
+        143,
+        293
+      ],
+      [
+        201812,
+        10,
+        10,
+        "",
+        156,
+        306
+      ],
+      [
+        201813,
+        10,
+        8,
+        "",
+        107,
+        303
+      ],
+      [
+        201814,
+        10,
+        8,
+        "",
+        144,
+        294
+      ],
+      [
+        201815,
+        10,
+        11,
+        "",
+        158,
+        300
+      ],
+      [
+        201816,
+        10,
+        11,
+        "",
+        192,
+        300
+      ],
+      [
+        201817,
+        10,
+        22,
+        "",
+        338,
+        301
+      ],
+      [
+        201818,
+        10,
+        5,
+        "",
+        82,
+        286
+      ],
+      [
+        201819,
+        10,
+        9,
+        "",
+        153,
+        304
+      ],
+      [
+        201820,
+        10,
+        18,
+        "",
+        244,
+        303
+      ],
+      [
+        201821,
+        10,
+        10,
+        "",
+        131,
+        298
+      ],
+      [
+        201822,
+        10,
+        8,
+        "",
+        111,
+        287
+      ],
+      [
+        201823,
+        10,
+        15,
+        "",
+        203,
+        305
+      ],
+      [
+        201824,
+        10,
+        5,
+        "",
+        65,
+        280
+      ],
+      [
+        201825,
+        10,
+        4,
+        "",
+        62,
+        289
+      ],
+      [
+        201826,
+        10,
+        10,
+        "",
+        169,
+        303
+      ],
+      [
+        201827,
+        10,
+        11,
+        "",
+        175,
+        295
+      ],
+      [
+        201828,
+        10,
+        7,
+        "",
+        121,
+        300
+      ],
+      [
+        201829,
+        10,
+        5,
+        "",
+        82,
+        280
+      ],
+      [
+        201830,
+        10,
+        5,
+        "",
+        73,
+        289
+      ],
+      [
+        201831,
+        10,
+        4,
+        "",
+        66,
+        283
+      ],
+      [
+        201832,
+        10,
+        18,
+        "",
+        310,
+        303
+      ],
+      [
+        201833,
+        10,
+        13,
+        "",
+        211,
+        308
+      ],
+      [
+        201834,
+        10,
+        13,
+        "",
+        189,
+        299
+      ],
+      [
+        201835,
+        10,
+        5,
+        "",
+        67,
+        294
+      ],
+      [
+        201836,
+        10,
+        8,
+        "",
+        110,
+        289
+      ],
+      [
+        201837,
+        10,
+        11,
+        "",
+        144,
+        296
+      ],
+      [
+        201838,
+        10,
+        9,
+        "",
+        98,
+        297
+      ],
+      [
+        201839,
+        10,
+        7,
+        "",
+        98,
+        296
+      ],
+      [
+        201840,
+        10,
+        9,
+        "",
+        138,
+        303
+      ],
+      [
+        201841,
+        10,
+        13,
+        "",
+        176,
+        293
+      ],
+      [
+        201842,
+        10,
+        2,
+        "",
+        28,
+        288
+      ],
+      [
+        201843,
+        10,
+        2,
+        "",
+        28,
+        283
+      ],
+      [
+        201844,
+        10,
+        12,
+        "",
+        208,
+        308
+      ],
+      [
+        201845,
+        10,
+        28,
+        "",
+        438,
+        307
+      ],
+      [
+        201846,
+        10,
+        6,
+        "",
+        95,
+        297
+      ],
+      [
+        201847,
+        10,
+        10,
+        "",
+        178,
+        293
+      ],
+      [
+        201848,
+        10,
+        8,
+        "",
+        119,
+        300
+      ],
+      [
+        201849,
+        10,
+        2,
+        "",
+        34,
+        288
+      ],
+      [
+        201850,
+        10,
+        7,
+        "",
+        114,
+        300
+      ],
+      [
+        201851,
+        10,
+        7,
+        "",
+        89,
+        302
+      ],
+      [
+        201852,
+        10,
+        11,
+        "",
+        142,
+        288
+      ],
+      [
+        201853,
+        10,
+        4,
+        "",
+        54,
+        284
+      ],
+      [
+        201854,
+        10,
+        17,
+        "",
+        227,
+        294
+      ],
+      [
+        201855,
+        10,
+        12,
+        "",
+        172,
+        296
+      ]
+    ]
+  },
+  "lastNightMovingPct": {
+    "classic": [
+      76,
+      72,
+      75,
+      75,
+      80,
+      73,
+      77,
+      66,
+      70,
+      78,
+      75,
+      77,
+      79,
+      76,
+      73,
+      70,
+      75,
+      71,
+      76,
+      72,
+      81,
+      71,
+      67,
+      80,
+      75,
+      75,
+      72,
+      71,
+      81,
+      66,
+      80,
+      70,
+      80,
+      72,
+      74,
+      70,
+      75,
+      76,
+      75,
+      82,
+      75,
+      72,
+      70,
+      80,
+      73,
+      73,
+      72,
+      73,
+      73,
+      70,
+      72,
+      64,
+      77,
+      65,
+      74,
+      73,
+      65,
+      78,
+      74,
+      68,
+      70,
+      73,
+      72,
+      74,
+      79,
+      76,
+      72,
+      71,
+      75,
+      79,
+      75,
+      68,
+      76,
+      75,
+      77,
+      78,
+      70,
+      79,
+      70,
+      73,
+      73,
+      73,
+      72,
+      71,
+      78,
+      77,
+      78,
+      81,
+      66,
+      75,
+      73,
+      72,
+      76,
+      66,
+      81,
+      73,
+      75,
+      75,
+      72,
+      71,
+      76,
+      68,
+      70,
+      72,
+      66,
+      70,
+      63,
+      66,
+      78,
+      76,
+      64,
+      69,
+      81,
+      77,
+      77,
+      76,
+      78,
+      81,
+      73,
+      79,
+      77,
+      77,
+      68,
+      73,
+      76,
+      71,
+      75,
+      67,
+      72,
+      70,
+      78,
+      79,
+      79,
+      77,
+      74,
+      69,
+      70,
+      77,
+      79,
+      69,
+      72,
+      78,
+      64,
+      82,
+      74,
+      70,
+      71,
+      64,
+      75,
+      78,
+      72,
+      74,
+      74,
+      68,
+      73,
+      71,
+      71,
+      71,
+      81,
+      77,
+      73,
+      76,
+      74,
+      83,
+      66,
+      71,
+      70,
+      80,
+      69,
+      73,
+      75,
+      70,
+      71,
+      75,
+      75,
+      80,
+      68,
+      78,
+      77,
+      73,
+      75,
+      72,
+      78,
+      74,
+      73,
+      70,
+      77,
+      77,
+      81,
+      76,
+      66,
+      77,
+      79,
+      81,
+      73,
+      67,
+      73,
+      71,
+      76,
+      76,
+      76,
+      75,
+      77,
+      75,
+      72,
+      69,
+      77,
+      75,
+      69,
+      72,
+      72,
+      70,
+      77,
+      71,
+      74,
+      78,
+      71,
+      79,
+      69,
+      74,
+      74,
+      81,
+      73,
+      72,
+      71,
+      80,
+      78,
+      72,
+      72,
+      67,
+      64,
+      72,
+      75,
+      68,
+      75,
+      73,
+      69,
+      85,
+      76,
+      74,
+      71,
+      80,
+      69,
+      78,
+      71,
+      73,
+      76,
+      76,
+      82,
+      73,
+      75,
+      79,
+      76,
+      76,
+      62,
+      78,
+      65,
+      68,
+      69,
+      73,
+      76,
+      85,
+      69,
+      60,
+      64,
+      77,
+      74,
+      72,
+      72,
+      72,
+      68,
+      79,
+      72,
+      74,
+      73,
+      67,
+      73,
+      77,
+      77,
+      76,
+      74,
+      77,
+      71,
+      79,
+      65,
+      67,
+      76,
+      70,
+      65,
+      69,
+      75,
+      69,
+      68,
+      77,
+      78,
+      69,
+      77,
+      65,
+      69,
+      74,
+      73,
+      71,
+      79,
+      73,
+      80,
+      73,
+      65,
+      79,
+      77,
+      75,
+      72,
+      73,
+      73,
+      71,
+      67,
+      72,
+      77,
+      72,
+      74,
+      77
+    ],
+    "hunt": [
+      76,
+      76,
+      78,
+      74,
+      80,
+      73,
+      79,
+      63,
+      76,
+      74,
+      76,
+      71,
+      68,
+      72,
+      85,
+      68,
+      76,
+      75,
+      72,
+      75,
+      81,
+      76,
+      72,
+      84,
+      75,
+      80,
+      73,
+      61,
+      82,
+      65,
+      72,
+      78,
+      87,
+      78,
+      77,
+      78,
+      76,
+      81,
+      79,
+      80,
+      68,
+      73,
+      76,
+      69,
+      76,
+      71,
+      74,
+      72,
+      73,
+      80,
+      74,
+      75,
+      75,
+      74,
+      74,
+      65,
+      72,
+      75,
+      79,
+      72,
+      73,
+      67,
+      75,
+      75,
+      69,
+      72,
+      78,
+      75,
+      79,
+      83,
+      70,
+      75,
+      81,
+      74,
+      80,
+      77,
+      78,
+      71,
+      81,
+      74,
+      79,
+      77,
+      71,
+      76,
+      78,
+      80,
+      75,
+      79,
+      72,
+      76,
+      71,
+      73,
+      72,
+      67,
+      75,
+      75,
+      73,
+      81,
+      76,
+      64,
+      74,
+      65,
+      68,
+      75,
+      65,
+      72,
+      67,
+      73,
+      70,
+      79,
+      72,
+      69,
+      76,
+      78,
+      83,
+      76,
+      79,
+      76,
+      73,
+      79,
+      78,
+      83,
+      73,
+      70,
+      81,
+      75,
+      73,
+      74,
+      76,
+      80,
+      80,
+      77,
+      76,
+      78,
+      73,
+      74,
+      71,
+      74,
+      81,
+      70,
+      68,
+      76,
+      68,
+      81,
+      72,
+      68,
+      73,
+      62,
+      70,
+      73,
+      73,
+      73,
+      72,
+      72,
+      75,
+      78,
+      78,
+      74,
+      78,
+      76,
+      76,
+      79,
+      69,
+      81,
+      74,
+      74,
+      73,
+      74,
+      80,
+      81,
+      81,
+      70,
+      71,
+      70,
+      75,
+      79,
+      70,
+      78,
+      79,
+      74,
+      75,
+      73,
+      74,
+      72,
+      70,
+      70,
+      74,
+      77,
+      79,
+      79,
+      79,
+      74,
+      73,
+      76,
+      75,
+      69,
+      75,
+      71,
+      73,
+      77,
+      75,
+      68,
+      73,
+      73,
+      63,
+      72,
+      71,
+      68,
+      69,
+      72,
+      75,
+      72,
+      84,
+      76,
+      82,
+      67,
+      74,
+      78,
+      70,
+      72,
+      71,
+      76,
+      71,
+      64,
+      71,
+      77,
+      72,
+      69,
+      72,
+      66,
+      73,
+      77,
+      81,
+      77,
+      78,
+      76,
+      74,
+      81,
+      80,
+      77,
+      71,
+      68,
+      75,
+      72,
+      75,
+      73,
+      79,
+      70,
+      79,
+      75,
+      81,
+      75,
+      80,
+      70,
+      73,
+      78,
+      64,
+      73,
+      67,
+      73,
+      80,
+      83,
+      66,
+      60,
+      68,
+      74,
+      71,
+      78,
+      74,
+      68,
+      76,
+      78,
+      74,
+      76,
+      76,
+      70,
+      64,
+      73,
+      72,
+      78,
+      71,
+      83,
+      75,
+      78,
+      72,
+      69,
+      75,
+      69,
+      72,
+      78,
+      80,
+      62,
+      71,
+      74,
+      77,
+      72,
+      82,
+      70,
+      69,
+      71,
+      83,
+      66,
+      74,
+      72,
+      75,
+      70,
+      67,
+      80,
+      73,
+      69,
+      70,
+      65,
+      68,
+      79,
+      73,
+      74,
+      70,
+      77,
+      77,
+      72
+    ],
+    "noPredictor": [
+      81,
+      72,
+      76,
+      77,
+      73,
+      75,
+      74,
+      65,
+      78,
+      74,
+      73,
+      81,
+      77,
+      76,
+      82,
+      74,
+      74,
+      72,
+      73,
+      70,
+      81,
+      72,
+      70,
+      82,
+      72,
+      78,
+      72,
+      67,
+      82,
+      67,
+      82,
+      73,
+      85,
+      79,
+      77,
+      70,
+      77,
+      73,
+      75,
+      72,
+      65,
+      71,
+      79,
+      83,
+      73,
+      73,
+      75,
+      71,
+      74,
+      83,
+      75,
+      79,
+      77,
+      76,
+      74,
+      76,
+      66,
+      72,
+      78,
+      68,
+      65,
+      79,
+      79,
+      80,
+      78,
+      79,
+      78,
+      70,
+      79,
+      76,
+      74,
+      75,
+      78,
+      72,
+      79,
+      78,
+      73,
+      83,
+      82,
+      77,
+      72,
+      75,
+      74,
+      74,
+      87,
+      73,
+      78,
+      79,
+      75,
+      78,
+      78,
+      73,
+      76,
+      72,
+      75,
+      77,
+      77,
+      76,
+      77,
+      69,
+      76,
+      69,
+      67,
+      77,
+      75,
+      68,
+      68,
+      75,
+      77,
+      78,
+      66,
+      69,
+      77,
+      74,
+      85,
+      85,
+      79,
+      83,
+      73,
+      75,
+      72,
+      83,
+      75,
+      75,
+      71,
+      72,
+      80,
+      75,
+      75,
+      74,
+      81,
+      71,
+      80,
+      79,
+      68,
+      69,
+      66,
+      76,
+      78,
+      72,
+      70,
+      78,
+      68,
+      85,
+      72,
+      71,
+      71,
+      68,
+      73,
+      78,
+      67,
+      72,
+      74,
+      69,
+      75,
+      74,
+      78,
+      76,
+      77,
+      77,
+      77,
+      73,
+      66,
+      79,
+      69,
+      69,
+      71,
+      77,
+      78,
+      81,
+      81,
+      68,
+      69,
+      70,
+      77,
+      80,
+      73,
+      81,
+      74,
+      73,
+      78,
+      74,
+      71,
+      78,
+      77,
+      68,
+      74,
+      76,
+      73,
+      75,
+      74,
+      77,
+      66,
+      73,
+      68,
+      70,
+      76,
+      68,
+      74,
+      82,
+      74,
+      77,
+      75,
+      80,
+      74,
+      75,
+      73,
+      69,
+      70,
+      66,
+      70,
+      70,
+      84,
+      75,
+      77,
+      70,
+      70,
+      70,
+      72,
+      72,
+      75,
+      74,
+      67,
+      69,
+      76,
+      82,
+      76,
+      77,
+      72,
+      68,
+      74,
+      75,
+      78,
+      76,
+      81,
+      82,
+      75,
+      85,
+      77,
+      82,
+      73,
+      78,
+      67,
+      74,
+      73,
+      69,
+      81,
+      78,
+      80,
+      72,
+      77,
+      82,
+      76,
+      74,
+      67,
+      79,
+      65,
+      73,
+      71,
+      75,
+      80,
+      85,
+      66,
+      63,
+      68,
+      76,
+      72,
+      73,
+      67,
+      76,
+      71,
+      82,
+      68,
+      74,
+      71,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      76,
+      76,
+      76,
+      70,
+      72,
+      75,
+      69,
+      68,
+      75,
+      80,
+      68,
+      68,
+      75,
+      73,
+      70,
+      78,
+      68,
+      71,
+      67,
+      72,
+      74,
+      73,
+      71,
+      80,
+      69,
+      69,
+      80,
+      72,
+      71,
+      69,
+      76,
+      68,
+      78,
+      71,
+      72,
+      74,
+      72,
+      77,
+      68
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-/* A test player. This file is never loaded by the game.
+/* A test player, also used in the optional spectator.
    Reconsider tower positions against the marked approaches each dawn.
    In combat, compare short moves, dashes and a bell using visible threats.
    No save states, peeking at the spawn list or second tries. */
@@ -344,6 +344,15 @@
     const len = Math.hypot(a.x, a.y) || 1;
     return { ...a, dx: a.x / len, dy: a.y / len };
   });
+  // A 40px passage leaves 8px to spare. At contact the polygonal body
+  // can sit a fraction closer to a wall than the planner's 16px circle.
+  // A slight turn off the wall can fit where both a straight step and
+  // a 45-degree turn fail. These are ordinary analog-stick directions.
+  const turns = Array.from({ length: 64 }, (_, i) => {
+    const x = Math.cos((i * Math.PI) / 32),
+      y = Math.sin((i * Math.PI) / 32);
+    return { x, y, dx: x, dy: y };
+  }).filter((_, i) => i % 8);
   function sight(s) {
     const p = s.player,
       enemies = [],
@@ -452,10 +461,12 @@
     const chase = s.beacon && (w.greed > 0.62 || gap(p, s.beacon) < 201) && near < 3;
     const away = gap(p, center) > 215 && !defend;
     const dest = defend ? watch : chase ? s.beacon : away ? center : null;
-    const goal = dest && s.map.route(p, dest)[0];
+    const route = dest && s.map.route(p, dest);
+    const goal = route && route[0];
     let winner,
+      canMove = false,
       best = -Infinity;
-    function option(a, jump) {
+    function option(a, jump, escape = false) {
       let x = p.x,
         y = p.y,
         travel = 0;
@@ -466,6 +477,8 @@
         if (!s.map.open(p.x + a.dx * d, p.y + a.dy * d, 16, true)) break;
         travel = d;
       }
+      if (escape && !travel) return;
+      if (travel && (a.x || a.y)) canMove = true;
       x += a.dx * travel;
       y += a.dy * travel;
       const dest = { x, y },
@@ -543,6 +556,20 @@
     for (const a of moves) {
       option(a, false);
       if (dash && (a.x || a.y)) option(a, true);
+    }
+    // Preserve the original eight-way policy for the archived studies.
+    if (options.recover && !canMove) {
+      best = -Infinity;
+      for (const a of turns) option(a, false, true);
+    }
+    // If stopping beats every full stride, also score a short step to
+    // a nearby turn. Otherwise the next stride can overshoot the corner
+    // by more than the remaining walk and the knight will wait forever.
+    if (options.recover && route?.length > 1 && !winner.x && !winner.y) {
+      const far = p.speed * period;
+      const x = (goal.x - p.x) / far,
+        y = (goal.y - p.y) / far;
+      if (x * x + y * y < 1) option({ x, y, dx: x, dy: y }, false, true);
     }
     return winner;
   }

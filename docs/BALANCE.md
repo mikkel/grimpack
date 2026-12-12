@@ -1,5 +1,9 @@
 # Grimpack v22 · Testing a defense
 
+These results describe **Classic monsters**. The [v23 hunt](HUNT.md)
+tests the new pack against the frozen ParticleGAN knight. The tower
+comparison below continues to use its original encounters.
+
 [Compare the towers](https://mikkel.github.io/grimpack/strategy/) · [Play the game](https://mikkel.github.io/grimpack/) · [Download the results](run-reports/v22-balance.json) · [Previous version](https://github.com/mikkel/grimpack/blob/dc81590/docs/BALANCE.md)
 
 ## What a good position buys you
@@ -260,11 +264,16 @@ paths and armor. Its original scores belong to the older rules.
 
 ## Reproduce the results
 
-Use Node.js v24.22.1 for the closest match. The simulation, audit and replay
-work with a plain Node checkout. Run these commands from the repository
-root.
+Use Node.js v24.22.1. For exact file comparisons and the historical
+player training below, start in a separate checkout of
+[the v22 release](https://github.com/mikkel/grimpack/tree/1a6d066).
+From the current checkout, run `node tools/formations.js` to replay
+the archived examples under Classic rules, or pass `--classic` to
+`tools/playsim.js` and `tools/sim.js`.
 
 ```sh
+git worktree add --detach ../grimpack-v22 1a6d066
+cd ../grimpack-v22
 mkdir -p runs
 node tools/openings.js
 node tools/playsim.js 1 torment trained 69641
@@ -290,7 +299,7 @@ floating-point differences can change a run on a different runtime.
 
 ### Optional offline training
 
-The game itself needs no Python or model. For the search we used Python
+The v22 game itself needs no Python or model. For the search we used Python
 3.12.16, PyTorch 2.15.0 on CPU, NumPy 2.5.5 and
 [ParticleGAN 0.16.0](https://github.com/HyperGAN/ParticleGAN/tree/0ee34a042146c8cfda9e0200783870b6b33eee83).
 The `unified_v17` recipe used 256 particles, batches of 128, 12 latent

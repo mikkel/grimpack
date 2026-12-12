@@ -1,0 +1,35 @@
+{
+  "math": "6e7c4e861cd611d4b5477735296c109e4ad75a3eadf2eb136b088e65aa9777cc",
+  "receipts": [
+    {
+      "browser": "chromium",
+      "version": "160.0.8195.19",
+      "digest": "872aa5318034059093e59cfa589094376a759af04b79944b26f7e263161b600e",
+      "policy": "71f7ba5c4fdf353589161dc5753ad683ba5f87904a7b5554c53c66f24dbcc782",
+      "offset": 0,
+      "pairs": 320,
+      "games": 640,
+      "records": "eff78d7ab46ae0fc6126c26ebbff4c895a87f52f22a0bc2d9512be52e937ac18"
+    },
+    {
+      "browser": "firefox",
+      "version": "162.0",
+      "digest": "872aa5318034059093e59cfa589094376a759af04b79944b26f7e263161b600e",
+      "policy": "71f7ba5c4fdf353589161dc5753ad683ba5f87904a7b5554c53c66f24dbcc782",
+      "offset": 0,
+      "pairs": 320,
+      "games": 640,
+      "records": "eff78d7ab46ae0fc6126c26ebbff4c895a87f52f22a0bc2d9512be52e937ac18"
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "digest": "872aa5318034059093e59cfa589094376a759af04b79944b26f7e263161b600e",
+      "policy": "71f7ba5c4fdf353589161dc5753ad683ba5f87904a7b5554c53c66f24dbcc782",
+      "offset": 0,
+      "pairs": 320,
+      "games": 640,
+      "records": "eff78d7ab46ae0fc6126c26ebbff4c895a87f52f22a0bc2d9512be52e937ac18"
+    }
+  ]
+}

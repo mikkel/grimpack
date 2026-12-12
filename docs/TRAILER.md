@@ -1,22 +1,24 @@
 # A night in the cathedral
 
 [Watch the 55-second trailer](https://mikkel.github.io/grimpack/trailer/) or
-[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=22.0.0).
+[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=23.0.0).
 On a slow connection, [request the smaller version](https://mikkel.github.io/grimpack/trailer/?lite=1).
 The 16 MB WebM plays at 960×720 and 30 fps. The 68 MB MP4 plays at
 1440×1080 and 60 fps. The page prefers WebM when the browser supports
 it and requests reduced data, or when it cannot play the MP4.
 
 Four cuts show four different **Torment** campaigns. Each chapter’s
-**Play seed** link opens the same map from Night 1. Your cards and the
-fires you save will change how the later nights unfold.
+**Play seed** link opens the same map from Night 1 with the classic
+monsters used in the recording. Your cards and the fires you save will
+change how the later nights unfold. To see the new pack in action, try
+[the live hunt](https://mikkel.github.io/grimpack/hunt/).
 
 | Film time | Start of clip | Map | Watch for |
 | --- | --- | --- | --- |
-| 0:00 | Night 4 at 9 s | [The Shattered Nave · 3010](https://mikkel.github.io/grimpack/?seed=3010&mode=torment) | The knight dashes through the thief’s armor and rings the Knell as it drains the northeast fire. |
-| 0:10 | Night 5 at 12.5 s | [The Crooked Choir · 0](https://mikkel.github.io/grimpack/?seed=0&mode=torment) | The Abbot’s expanding wave stops behind cover as the Grasp crosses the aisle. |
-| 0:20 | Night 9 at 18.5 s | [The Cloister · 1](https://mikkel.github.io/grimpack/?seed=1&mode=torment) | The Grasp closes in from two sides. Saint’s Candle brings the knight back. |
-| 0:32 | Night 10 at 25.25 s | [The Colonnade · 100](https://mikkel.github.io/grimpack/?seed=100&mode=torment) | Vesper calls a second chorus from the four gates. Watch the gaps between the volleys. |
+| 0:00 | Night 4 at 9 s | [The Shattered Nave · 3010](https://mikkel.github.io/grimpack/?seed=3010&mode=torment&horde=classic) | The knight dashes through the thief’s armor and rings the Knell as it drains the northeast fire. |
+| 0:10 | Night 5 at 12.5 s | [The Crooked Choir · 0](https://mikkel.github.io/grimpack/?seed=0&mode=torment&horde=classic) | The Abbot’s expanding wave stops behind cover as the Grasp crosses the aisle. |
+| 0:20 | Night 9 at 18.5 s | [The Cloister · 1](https://mikkel.github.io/grimpack/?seed=1&mode=torment&horde=classic) | The Grasp closes in from two sides. Saint’s Candle brings the knight back. |
+| 0:32 | Night 10 at 25.25 s | [The Colonnade · 100](https://mikkel.github.io/grimpack/?seed=100&mode=torment&horde=classic) | Vesper calls a second chorus from the four gates. Watch the gaps between the volleys. |
 
 ## Where the footage comes from
 

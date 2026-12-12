@@ -109,7 +109,7 @@ async function check(browser) {
     assert.equal(await chapter.getAttribute("aria-current"), "time");
     assert.equal(
       await page.locator(".seed").evaluate((a) => a.href),
-      new URL("../?seed=" + seed + "&mode=torment", url).href,
+      new URL("../?seed=" + seed + "&mode=torment&horde=classic", url).href,
     );
     console.log("Playing from", time, "s on seed", seed);
     time += duration;
@@ -123,6 +123,9 @@ async function check(browser) {
   await page.waitForSelector("#title-screen:not([inert]) #btn-start:enabled");
   assert.equal(await page.locator("#diff-torment").getAttribute("aria-pressed"), "true");
   assert.match(await page.locator("#diff-detail").innerText(), /seed 100$/);
+  assert.equal(await page.locator("#pack-name").textContent(),"Classic monsters");
+  await page.locator("#btn-start").tap();
+  assert.equal(await page.locator("#app").getAttribute("data-horde"),"classic");
   assert.deepEqual(errors, []);
   console.log("End, replay link and game menu OK");
 }

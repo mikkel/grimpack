@@ -1,0 +1,62 @@
+{
+  "player": "particle6",
+  "horde": "classic",
+  "mode": "torment",
+  "splits": {
+    "train": [
+      120372,
+      64
+    ],
+    "validation": [
+      88140,
+      16
+    ],
+    "test": [
+      84107,
+      16
+    ]
+  },
+  "observations": {
+    "train": 79555,
+    "validation": 19769,
+    "test": 19109
+  },
+  "epoch": 8,
+  "sha256": "9e0ff8053e8f6c87aa31bf184f275f1f77219403d2d6c369ad8338c2d8c36dc8",
+  "modelSha256": "d23fda70b9c2514cbd845bd4f03206fa25bf319e2f5679c78e5a8178a59540a9",
+  "features": 64,
+  "seconds": [
+    0.5,
+    1,
+    1.5
+  ],
+  "meanDistancePixels": {
+    "still": [
+      60.605,
+      96.294,
+      122.159
+    ],
+    "velocity": [
+      72.202,
+      143.273,
+      215.405
+    ],
+    "fittedLead": [
+      57.388,
+      94.145,
+      121.066
+    ],
+    "learned": [
+      46.287,
+      67.694,
+      83.848
+    ]
+  },
+  "leadScale": [
+    0.2739163041114807,
+    0.14560215175151825,
+    0.0753418505191803
+  ],
+  "testedParityRows": 190,
+  "maxParityErrorPixels": 4.6e-05
+}

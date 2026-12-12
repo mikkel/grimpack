@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100c0b">
+<title>The Hunt · Grimpack</title>
+<meta name="description" content="Watch the ParticleGAN knight fight a pack trained to catch it. Switch to the classic horde on the same seed or play the cathedral yourself.">
+<meta property="og:image" content="https://mikkel.github.io/grimpack/assets/title-art.jpg">
+<link rel="icon" href="assets/pack.jpg">
+<link rel="stylesheet" href="hunt/watch.css?v=23.0.0">
+<script defer src="hunt/math.js?v=23.0.0"></script>
+<script defer src="balance.js?v=23.0.0"></script>
+<script defer src="cards.js?v=23.0.0"></script>
+<script defer src="assets/matter.min.js?v=1"></script>
+<script defer src="cathedral.js?v=23.0.0"></script>
+<script defer src="physics.js?v=23.0.0"></script>
+<script defer src="ritual.js?v=23.0.0"></script>
+<script defer src="procession.js?v=23.0.0"></script>
+<script defer src="tracking.js?v=23.0.0"></script>
+<script defer src="hunt-tracker.js?v=23.0.0"></script>
+<script defer src="hunt-policy.js?v=23.0.0"></script>
+<script defer src="hunt.js?v=23.0.0"></script>
+<script defer src="engine.js?v=23.0.0"></script>
+<script defer src="score.js?v=23.0.0"></script>
+<script defer src="audio.js?v=23.0.0"></script>
+<script defer src="grasp.js?v=23.0.0"></script>
+<script defer src="impact.js?v=23.0.0"></script>
+<script defer src="paint.js?v=23.0.0"></script>
+<script defer src="crossing.js?v=23.0.0"></script>
+<script defer src="arena.js?v=23.0.0"></script>
+<script defer src="tools/bot.js?v=23.0.0"></script>
+<script defer src="tools/tactician.js?v=23.0.0"></script>
+<script defer src="hunt/knight.js?v=23.0.0"></script>
+<script defer src="hunt/duel.js?v=23.0.0"></script>
+<script defer src="hunt/ledger.js?v=23.0.0"></script>
+<script defer src="hunt/watch.js?v=23.0.0"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="icons">
+  <symbol id="eye" viewBox="0 0 26 22"><path d="M1 11Q13 -2 25 11Q13 24 1 11ZM5 7 3 3M13 4V0M21 7 23 3M13 18V22"/><path fill="currentColor" d="m13 7 2 4-2 4-2-4Z"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2ZM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M6 4v6h6M6 10a8 8 0 1 1-1 6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7 4v16M17 4v16"/></symbol>
+</svg>
+<main>
+  <header>
+    <a class="brand" href="index.html" aria-label="Back to Grimpack">Grim<span>pack</span></a>
+    <h1><svg aria-hidden="true"><use href="#eye"/></svg> The Hunt</h1>
+    <a id="challenge" href="index.html?mode=torment">Play this seed <span aria-hidden="true">→</span></a>
+  </header>
+  <noscript>Enable JavaScript to watch both games.</noscript>
+  <div id="fault" role="alert" hidden></div>
+  <div id="stage">
+    <section class="field" aria-label="Selected fight">
+      <div class="scene">
+        <div class="scene-info">
+          <b id="chapter">Night 1</b>
+          <span id="place"></span>
+          <button id="step" title="Pause and step one sixth of a second (→)" aria-label="Pause and advance one sixth of a second" aria-keyshortcuts="ArrowRight">
+            <span id="clock">0:00</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4v16l12-8Z"/><path stroke-width="3" d="M21 4v16"/></svg>
+          </button>
+        </div>
+        <div class="painting">
+          <canvas id="duel" width="960" height="640" aria-label="ParticleGAN knight defending the cathedral"></canvas>
+          <div id="curtain" role="status" hidden><small id="overline"></small><strong id="verdict"></strong><span id="result"></span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="toggle" aria-label="Pause" title="Pause (Space)"><svg><use href="#pause"/></svg></button>
+        <button id="replay" aria-label="Restart this night" title="Restart this night"><svg><use href="#again"/></svg></button>
+        <select id="speed" aria-label="Playback speed" title="Playback speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <select id="jump" aria-label="Go to night" title="Play all previous nights at full speed"></select>
+        <button id="vision" aria-label="Show pack prediction" aria-pressed="true" title="Show the pack’s prediction"><svg><use href="#eye"/></svg><span>Prediction</span></button>
+        <button id="audio" aria-label="Sound" aria-pressed="false" title="Enable sound at normal speed"><svg viewBox="0 0 24 24"><use href="#sound"/><path id="slash" d="M3 3 21 21"/></svg></button>
+      </div>
+    </section>
+    <aside aria-label="Duel details">
+      <div class="intro">
+        <img src="assets/hero.jpg" width="62" height="62" alt="">
+        <div><small>The grave-knight</small><h2>ParticleGAN</h2></div>
+      </div>
+      <p class="how">One knight fights two packs on the same seed. Tap a pack to switch views.</p>
+      <div class="choices" role="group" aria-label="Watch a pack">
+        <button id="hunt" aria-pressed="true">
+          <strong>Hunting pack</strong><span id="hunt-state"></span>
+          <span class="health"><i id="hunt-meter"></i></span>
+          <span id="hunt-hp"></span><span id="hunt-hits"></span>
+        </button>
+        <button id="classic" aria-pressed="false">
+          <strong>Classic pack</strong><span id="classic-state"></span>
+          <span class="health"><i id="classic-meter"></i></span>
+          <span id="classic-hp"></span><span id="classic-hits"></span>
+        </button>
+      </div>
+      <section class="telltale">
+        <div class="call"><small id="observed">Pack tactics</small>
+          <button id="pin" disabled title="Follow a prediction to see how close it was" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#eye"/></svg><span id="pin-caption">Test the eye</span>
+          </button>
+        </div>
+        <h3 id="decision">Watching the gates</h3>
+        <p id="readout">The dead need a clear view to predict the knight’s next move.</p>
+        <div id="moves"><span>Leads <b id="led">0</b></span><span>Flanks <b id="pins">0</b></span><span>Holds <b id="holds">0</b></span></div>
+      </section>
+      <form id="match">
+        <label>Seed<input id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" autocomplete="off" value="464361"></label>
+        <label>Difficulty<select id="mode"><option value="torment">Torment</option><option value="vigil">Vigil</option></select></label>
+        <button type="submit">Start</button>
+      </form>
+    </aside>
+  </div>
+  <footer>
+    <p><svg aria-hidden="true"><use href="#eye"/></svg> The eye marks a one-second forecast. Tap the clock to step through the hunt.</p>
+    <nav aria-label="More about the hunt">
+      <a id="show-clip" href="hunt/duel.mp4?v=23.0.0" data-small="hunt/small.webm?v=23.0.0"><svg aria-hidden="true"><use href="#play"/></svg>Split-screen replay</a>
+      <a id="browse" href="https://mikkel.github.io/grimpack/hunt/#trials" data-source="docs/run-reports/v23-mobile.json?v=23.0.0">Torment trials</a>
+      <a href="https://github.com/mikkel/grimpack/blob/main/docs/HUNT.md">Training &amp; results <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+</main>
+<dialog id="trials-window" aria-labelledby="trials-title">
+  <div class="ledger">
+    <div class="ledger-head">
+      <div><small>The ParticleGAN knight</small><h2 id="trials-title">Torment trials</h2></div>
+      <button id="leave-trials" aria-label="Close trials" autofocus>×</button>
+    </div>
+    <p id="ledger-state" role="status">Opening the records…</p>
+    <div id="trial-body" hidden>
+      <div class="filters">
+        <label>Cathedral<select id="trial-map"><option value="">All cathedrals</option></select></label>
+        <label>Sort fights<select id="trial-sort">
+          <option value="fall">Hunt kills first</option><option value="hunt">Most hunt hits</option>
+          <option value="few">Fewest hunt hits</option><option value="lead">Hunt hit lead</option>
+          <option value="behind">Classic hit lead</option><option value="seed">Seed number</option>
+        </select></label>
+      </div>
+      <table aria-label="Simulation results">
+        <thead><tr><th scope="col">Pack</th><th scope="col">Knight<br>killed</th><th scope="col">Last fire<br>lost</th><th scope="col">Knight<br>won</th><th scope="col">Hits per<br>run</th></tr></thead>
+        <tbody id="trial-totals"></tbody>
+      </table>
+      <p class="ledger-hint">Watch the first defeat or the night with the most hits if both knights won. Live results can vary by browser.</p>
+      <ol id="trial-list"></ol>
+      <div class="ledger-pages">
+        <button id="prev-page" aria-label="Previous fights">←</button>
+        <span id="trial-page" aria-live="polite"></span>
+        <button id="next-page" aria-label="Next fights">→</button>
+      </div>
+    </div>
+    <a class="sources" href="https://github.com/mikkel/grimpack/blob/main/docs/HUNT.md">Training and full results ↗</a>
+  </div>
+</dialog>
+<dialog id="replay-window" aria-labelledby="clip-title">
+  <div><h2 id="clip-title" hidden>Recorded duels</h2>
+    <button id="two-packs" aria-pressed="true" data-poster="hunt/duel.jpg?v=23.0.0">Two packs</button>
+    <button id="one-hex" aria-pressed="false" data-poster="hunt/hex.jpg?v=23.0.0" data-src="hunt/hex.mp4?v=23.0.0" data-small="hunt/hex.webm?v=23.0.0" data-source="hunt/hex.vtt?v=23.0.0">One hex</button>
+    <button id="dismiss" aria-label="Close replay" autofocus>×</button>
+  </div>
+  <video id="clip" controls playsinline preload="none" aria-label="Hunting pack above and Classic pack below">
+    <track kind="captions" srclang="en" label="English" data-src="hunt/sounds.vtt?v=23.0.0">
+  </video>
+  <p id="clip-desc">Hunting pack above, Classic below. Same seed and knight.</p>
+  <nav aria-label="Replay actions">
+    <a id="inspect-cast" href="hunt/index.html?seed=464361&amp;mode=torment&amp;night=7&amp;tick=1142">Inspect the cast</a>
+    <a id="clip-file" href="hunt/duel.mp4?v=23.0.0">Open MP4</a>
+  </nav>
+</dialog>
+</body>
+</html>

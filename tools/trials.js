@@ -38,13 +38,27 @@ const options = {
   sortie: { motion: "pilgrim", layout: "core", noWalls: true },
 };
 
-function play({ id, seed, diff = "torment", profile = "planner", policy, config = {}, trace = false }) {
+function play(
+  {
+    id,
+    seed,
+    diff = "torment",
+    profile = "planner",
+    policy,
+    config = {},
+    horde = "hunt",
+    monsterWeights,
+    prediction,
+    trace = false,
+  },
+  observe,
+) {
   const old = B.profiles.includes(profile);
   if (!old && !Object.hasOwn(options, profile)) throw Error("Unknown profile " + profile);
   const controller = old
     ? { interval: B.interval(profile), build: (s) => B.build(s, profile), steer: (s) => B.steer(s, profile) }
     : T.create({ ...options[profile], ...config, weights: policy });
-  const s = E.create({ seed, difficulty: diff }),
+  const s = E.create({ seed, difficulty: diff, horde, monsterWeights, prediction }),
     nights = [];
   const p = s.player;
   let aim = 0;
@@ -88,6 +102,7 @@ function play({ id, seed, diff = "torment", profile = "planner", policy, config 
       actual = 0,
       moving = 0;
     while (s.phase === "wave" && s.tick < 160 * E.HZ) {
+      if (observe) observe(s);
       if (s.tick % controller.interval === 0) {
         cmd = controller.steer(s);
         if (cmd.aim) aim++;
@@ -171,6 +186,7 @@ function play({ id, seed, diff = "torment", profile = "planner", policy, config 
       ash: s.ashes,
       cleared: s.phase === "build" || s.phase === "win",
     });
+    if (s.hunt) n.hunt = { ...s.hunt.counts };
     if (trace) {
       n.dmg = dmg;
       n.hurt = hurt;

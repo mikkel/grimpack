@@ -266,6 +266,21 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (e.aimAngle != null || e.windT > 0) {
       const tint = e.type === "brute" ? "#ff8446" : ghost ? "#c8eaff" : "#e279ff";
       circle(e.x, e.y, e.r + 8, tint, 2.45, null, dClamp01(wind));
+    } else if (e.jobAt != null && s.tick - e.jobAt < 48 && !e.staggerT && !e.chargeT) {
+      // Copper fangs mark a flanking run. Keep the silhouette separate
+      // from health bars, elite diamonds and attack telegraphs.
+      ctx.save();
+      ctx.translate(e.x, e.y + e.r * .8);
+      ctx.globalAlpha = Math.min(1, (48 - (s.tick - e.jobAt)) / 12);
+      ctx.lineWidth = 1.6; ctx.strokeStyle = "#1f0907";
+      ctx.fillStyle = e.task === "guard" ? "#ffd884" : "#fe9453";
+      for (const side of [-1,1]) {
+        ctx.save();ctx.scale(side,1);ctx.beginPath();
+        ctx.moveTo(3,1);ctx.lineTo(11,2);ctx.lineTo(16,-3);
+        ctx.lineTo(12,7);ctx.lineTo(5,12);ctx.lineTo(7,6);
+        ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+      }
+      ctx.restore();
     }
     if (e.burnT > 0) glow(e.x, e.y + e.r, e.r * 1.3, "#ff6102c0");
     if (e.chillT > 0) {
@@ -456,6 +471,62 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
       if (e.volley) for (const a of e.volley) line(e, a, 225, 1, "#f59995");
     }
+  }
+  // Pausing the spectator reveals the short waypoints of active flankers.
+  // These are movement orders, separate from the solid attack warnings.
+  function orderArrow(e) {
+    const o = e.order, dx = o.x - e.x, dy = o.y - e.y;
+    const span = Math.hypot(dx,dy);
+    ctx.save();
+    ctx.translate(e.x,e.y);
+    ctx.rotate(Math.atan2(dy,dx));
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.fillStyle = o.role === "guard" ? "#ffe698" : "#ff984e";
+    ctx.setLineDash([6,5]);
+    ctx.beginPath();
+    ctx.moveTo(Math.min(16,span-15),0);ctx.lineTo(span-7,0);
+    ctx.lineWidth = 6;ctx.strokeStyle = "#1e0908";ctx.stroke();
+    ctx.lineWidth = 3;ctx.strokeStyle = ctx.fillStyle;ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(span,0);ctx.lineTo(span-16,-9);ctx.lineTo(span-12,0);
+    ctx.lineTo(span-16,9);ctx.closePath();
+    ctx.lineWidth = 2;ctx.strokeStyle = "#1e0908";ctx.stroke();ctx.fill();
+    ctx.restore();
+  }
+  // A single pinned prediction can be checked against the knight's
+  // actual path, including turns made after breaking line of sight.
+  function trail(mark) {
+    const first = mark.path[0];
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(first.x,first.y);
+    for (const p of mark.path) ctx.lineTo(p.x,p.y);
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.lineWidth = 8;ctx.strokeStyle = "#090907ca";ctx.stroke();
+    ctx.lineWidth = 3;ctx.strokeStyle = "#9fdfed";ctx.stroke();
+    diamond(first.x,first.y,7,"#c4f6ff","#16130f");
+    ctx.restore();
+  }
+  // Only the spectator can ask to see the pack's estimate. This is the
+  // actual one-second forecast used for pursuit and expires on lost sight.
+  function prediction(p, point) {
+    ctx.save();
+    const x=point.x,y=point.y;
+    ctx.lineWidth=2;
+    ctx.strokeStyle="#ffb979";
+    ctx.setLineDash([4,7]);
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(x,y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.translate(x,y);
+    ctx.beginPath();ctx.moveTo(-16,0);ctx.quadraticCurveTo(0,-18,16,0);
+    ctx.quadraticCurveTo(0,18,-16,0);ctx.closePath();
+    ctx.fillStyle="#250c0aea";ctx.fill();ctx.stroke();
+    diamond(0,0,5,"#ffcf8d");
+    for(const a of [-1,1]) {
+      ctx.beginPath();ctx.moveTo(0,a*11);ctx.lineTo(0,a*17);ctx.stroke();
+    }
+    ctx.restore();
   }
   function sparkPath(beacon) {
     const age = WORLD.beaconSeconds - beacon.t;
@@ -1027,6 +1098,24 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     ctx.globalAlpha = 1;
     for (const e of enemies) if (e !== s.thief) monster(s, e);
     if (s.thief) monster(s,s.thief);
+    if (ui.orders) for (const e of ui.orders) orderArrow(e);
+    if (ui.casting) {
+      // The paused spectator can pick out a cultist's two fixed rays
+      // among other warnings. Never draw the mark for a hidden caster.
+      const e = ui.casting;
+      ctx.save();ctx.translate(e.x,e.y);ctx.beginPath();
+      for (let i=0;i<4;i++) {
+        const a=i*Math.PI/2;
+        ctx.moveTo(30*Math.cos(a-.51),30*Math.sin(a-.51));
+        ctx.arc(0,0,30,a-.51,a+.51);
+        ctx.moveTo(30*Math.cos(a),30*Math.sin(a));ctx.lineTo(37*Math.cos(a),37*Math.sin(a));
+      }
+      ctx.lineWidth=7;ctx.strokeStyle="#120804db";ctx.stroke();
+      ctx.lineWidth=3.5;ctx.strokeStyle="#ffcf7f";ctx.stroke();
+      ctx.restore();
+    }
+    if (ui.pin) trail(ui.pin);
+    else if (ui.scout && s.phase==="wave" && s.hunt?.forecast) prediction(player,s.hunt.forecast);
     impact.trails(s, trails);
     const D = knight(s, inFogAt(player.x, player.y), cActive);
     for (const b of bolts) projectile(b, false);
@@ -1056,6 +1145,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     impact.strikes(s); impact.letter();
     if (combat) crossing.drain(s,compact);
     preview(s, ui, plan);
+    if (ui.pin) prediction(player,ui.pin.point);
     ctx.restore();
     impact.veil(s);
     if (state === "dying" && dying) {

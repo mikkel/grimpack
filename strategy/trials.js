@@ -51,12 +51,12 @@ const profiles = {
   "pilot-uniform": ["Early random", "Transfer the best fresh random candidate from the earlier rules."],
 };
 const corners = ["NW", "NE", "SW", "SE"];
-const floorURL = (seed, mode) => "./?seed=" + seed + "&mode=" + mode;
+const floorURL = (seed, mode) => "./?seed=" + seed + "&mode=" + mode + "&horde=classic";
 const result = (value) => (value === "U" ? "Unbroken" : value === "W" ? "Won" : "Fell on Night " + (+value + 1));
 const symbol = (value) => (value === "U" ? "★" : value === "W" ? "✓" : String(+value + 1));
 const label = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 const read = (file) =>
-  fetch("docs/run-reports/v22-" + file + ".json?v=22.0.0").then((res) => {
+  fetch("docs/run-reports/v22-" + file + ".json?v=23.0.0").then((res) => {
     if (!res.ok) throw Error("Cannot read " + file);
     return res.json();
   });
@@ -64,7 +64,7 @@ const read = (file) =>
 // Rebuild just the visible formation. Removed rubble must stay gone or
 // its old shadow will block a shot or redirect the opening approach.
 function restore(seed, difficulty, night, plan) {
-  const s = GrimEngine.create({ seed, difficulty }),
+  const s = GrimEngine.create({ seed, difficulty, horde:"classic" }),
     map = s.map;
   const rocks = new Map(plan.rocks);
   for (const [key, b] of map.blocks) {

@@ -797,3 +797,45 @@ it won 61 of 64 games, including 30 Unbroken. With the same player
 building only near the center, those figures fell to 47 and four.
 [Compare their towers](https://mikkel.github.io/grimpack/strategy/)
 or start on one of the same 64 seeds.
+
+## v23 (2026-12-12) — The hunt
+
+The dead practiced against [particle6](docs/HUNT.md), the knight that
+came out of the ParticleGAN branch of the v22 player search. A small
+network learned to predict its movement from what the monsters could
+see. We then ran full campaigns to decide when to surround the knight,
+lead an attack, guard the thief or hold off for a second strike.
+
+A promising kill in the third night turned out to be a knight stuck
+against a corner. We fixed two ways the test player could get stuck
+and kept the original as a separate opponent. From there, the pack
+had to fight both. Kills against the knight that could turn through
+a tight gap counted twice in final selection.
+
+The winner was another ParticleGAN proposal, `particle15`. A particularly
+close fight in the Cloister hinged on a cultist changing its aim by
+8.4°. [Watch the cast at quarter speed](https://mikkel.github.io/grimpack/hunt/#hex).
+In the lower fight we gave that one cast its original aim, then let
+the knight and the pack react to the change.
+
+On 320 independent Torment seeds, the hunters dealt 17% more damage
+per minute against the mobile knight than Classic did. The knight
+still won 318 times. Against the original controller the hunters
+dealt 8% more damage per minute. They scored one more kill than Classic
+in each comparison. The [3,840-game study](docs/HUNT.md#results-on-new-seeds)
+found no clear increase in kill rate.
+
+[Watch the hunt](https://mikkel.github.io/grimpack/hunt/). The two
+games share a seed. Each knight is free to move and draft differently.
+Switch between them, step through a night or pin the pack's prediction
+and see where the knight actually went. The [Torment trials](https://mikkel.github.io/grimpack/hunt/#trials)
+include all four cathedrals. Every seed has a link to play it yourself.
+The spectator uses the same angle and distance calculations as the
+training games. On one test seed, browser rounding alone had changed
+which way a fight ended.
+
+Copper fangs mark a flanker. Gold fangs mark a guard. The dead can
+learn which way you sidestep across an attack. The Grimoire counts
+their attempts to use it against you. Open **Settings** on the title
+screen for **Classic monsters**. The tower comparisons and trailer
+still launch the original encounters.

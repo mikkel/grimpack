@@ -9,25 +9,29 @@
 <meta property="og:title" content="GRIMPACK — Choir of Teeth">
 <meta property="og:description" content="One grave-knight, ten nights and a fresh pack at dawn. Can you silence the Mother of Bells?">
 <meta property="og:image" content="https://mikkel.github.io/grimpack/assets/title-art.jpg">
-<link rel="stylesheet" href="style.css?v=22.0.0">
+<link rel="stylesheet" href="style.css?v=23.0.0">
 <link rel="icon" href="assets/pack.jpg">
-<script defer src="balance.js?v=22.0.0"></script>
-<script defer src="cards.js?v=22.0.0"></script>
+<script defer src="balance.js?v=23.0.0"></script>
+<script defer src="cards.js?v=23.0.0"></script>
 <script defer src="assets/matter.min.js?v=1"></script>
-<script defer src="cathedral.js?v=22.0.0"></script>
-<script defer src="physics.js?v=22.0.0"></script>
-<script defer src="ritual.js?v=22.0.0"></script>
-<script defer src="procession.js?v=22.0.0"></script>
-<script defer src="engine.js?v=22.0.0"></script>
-<script defer src="score.js?v=22.0.0"></script>
-<script defer src="audio.js?v=22.0.0"></script>
-<script defer src="grasp.js?v=22.0.0"></script>
-<script defer src="impact.js?v=22.0.0"></script>
-<script defer src="paint.js?v=22.0.0"></script>
-<script defer src="crossing.js?v=22.0.0"></script>
-<script defer src="arena.js?v=22.0.0"></script>
-<script defer src="pack.js?v=22.0.0"></script>
-<script defer src="game.js?v=22.0.0"></script>
+<script defer src="cathedral.js?v=23.0.0"></script>
+<script defer src="physics.js?v=23.0.0"></script>
+<script defer src="ritual.js?v=23.0.0"></script>
+<script defer src="procession.js?v=23.0.0"></script>
+<script defer src="tracking.js?v=23.0.0"></script>
+<script defer src="hunt-tracker.js?v=23.0.0"></script>
+<script defer src="hunt-policy.js?v=23.0.0"></script>
+<script defer src="hunt.js?v=23.0.0"></script>
+<script defer src="engine.js?v=23.0.0"></script>
+<script defer src="score.js?v=23.0.0"></script>
+<script defer src="audio.js?v=23.0.0"></script>
+<script defer src="grasp.js?v=23.0.0"></script>
+<script defer src="impact.js?v=23.0.0"></script>
+<script defer src="paint.js?v=23.0.0"></script>
+<script defer src="crossing.js?v=23.0.0"></script>
+<script defer src="arena.js?v=23.0.0"></script>
+<script defer src="pack.js?v=23.0.0"></script>
+<script defer src="game.js?v=23.0.0"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -55,7 +59,10 @@
   <div class="title-shade"></div>
   <div id="sparks" aria-hidden="true"></div>
   <div class="corner-controls">
-    <a id="btn-trailer" class="icon-btn" href="trailer/index.html?v=22.0.0" aria-label="Watch the gameplay trailer">
+    <a id="btn-hunt" class="icon-btn" href="hunt/index.html?v=23.0.0" aria-label="Watch the hunt against the ParticleGAN knight">
+      <svg viewBox="0 0 26 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 11Q13 -2 25 11Q13 24 1 11ZM5 7 3 3M13 4V0M21 7 23 3M13 18V22"/><path fill="currentColor" d="m13 7 2 4-2 4-2-4Z"/></svg><span><span>Watch the </span>hunt</span>
+    </a>
+    <a id="btn-trailer" class="icon-btn" href="trailer/index.html?v=23.0.0" aria-label="Watch the gameplay trailer">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>Trailer
     </a>
     <button class="icon-btn sound-toggle" title="Mute (M)" aria-label="Mute"><svg><use href="#i-audio"/></svg></button>
@@ -77,7 +84,7 @@
     <h1 class="wordmark" aria-label="Grimpack">Grim<span>pack</span></h1>
     <p class="tagline">Crack the seal. Raise your towers. Silence the bells.</p>
     <div class="mode-select">
-      <div class="rule"><span>Choir of Teeth</span></div>
+      <div class="rule"><span id="pack-name">Choir of Teeth</span></div>
       <div class="diff-row" role="group" aria-label="Difficulty">
         <button id="diff-vigil" class="mode" aria-pressed="true"><svg><use href="#i-moon"/></svg><span>Vigil<small>Standard</small></span></button>
         <button id="diff-torment" class="mode" aria-pressed="false"><svg><use href="#i-skull"/></svg><span>Torment<small>Hard</small></span></button>
@@ -198,7 +205,10 @@
   <p id="end-kicker" class="eyebrow"></p>
   <h2 id="end-title"></h2>
   <div id="end-stats"></div>
-  <button id="end-book" class="text-btn"><svg><use href="#i-book"/></svg>Review build <kbd>G</kbd></button>
+  <div class="run-review">
+    <button id="end-book" class="text-btn"><svg><use href="#i-book"/></svg>Review build <kbd>G</kbd></button>
+    <a id="end-watch" class="text-btn" aria-label="Watch the ParticleGAN knight play this seed">Watch this seed</a>
+  </div>
   <button id="btn-again" class="primary">Another Vigil</button>
   <div class="end-links"><button id="btn-same" class="text-btn">Retry this seed</button><button id="btn-share" class="text-btn">Copy seed link</button><button id="btn-title" class="text-btn">Main menu</button></div>
   <input id="share-fallback" aria-label="Seed link" readonly hidden>

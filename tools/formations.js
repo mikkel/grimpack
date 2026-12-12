@@ -35,7 +35,7 @@ function replay({ profile, policy }, seed, difficulty) {
         interval: basic.interval(profile),
       }
     : T.create({ ...options[profile], weights: policy });
-  const s = Engine.create({ seed, difficulty }),
+  const s = Engine.create({ seed, difficulty, horde: "classic" }),
     nights = [];
   for (let night = 1; night <= G.NIGHTS.length; night++) {
     player.build(s);
@@ -66,8 +66,14 @@ function replay({ profile, policy }, seed, difficulty) {
 
 function run(report) {
   const { entries, selected } = roster(players, prior);
-  assert.equal(report.digest, fingerprint());
-  assert.equal(players.digest, report.digest);
+  const rules = fingerprint();
+  const archive = report.digest === players.digest;
+  if (archive) assert.deepEqual(report, require("../docs/run-reports/v22-balance.json"));
+  else {
+    assert.equal(report.horde, "classic");
+    assert.equal(report.digest, rules);
+    assert.equal(players.digest, report.playersDigest);
+  }
   assert.equal(selected, report.selected);
   const samples = names.map((name, i) => {
     const seed = Array.from({ length: report.count }, (_, j) => report.seed + j).find(
@@ -87,8 +93,12 @@ function run(report) {
       }
       console.error(item.seed, item.name, diff, entries.length, "verified");
     }
-  assert.equal(fingerprint(), report.digest);
-  return { digest: report.digest, samples };
+  assert.equal(fingerprint(), rules);
+  const output = { digest: report.digest, samples };
+  // An archived digest is valid only for the exact same plans. Even
+  // a single changed tower, health value or turn fails this replay.
+  if (archive) assert.deepEqual(output, require("../docs/run-reports/v22-plans.json"));
+  return output;
 }
 if (require.main === module) {
   const file = process.argv[2] || path.join(__dirname, "../docs/run-reports/v22-balance.json");

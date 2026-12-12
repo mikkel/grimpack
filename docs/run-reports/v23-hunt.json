@@ -1,0 +1,11130 @@
+{
+  "digest": "872aa5318034059093e59cfa589094376a759af04b79944b26f7e263161b600e",
+  "quick": false,
+  "blocks": {
+    "common": [
+      93021,
+      64
+    ],
+    "extended": [
+      201600,
+      256
+    ]
+  },
+  "node": "v24.22.1",
+  "player": "particle6",
+  "recovered": false,
+  "weights": "2dd9823203cbe50ad00d3b4cc01e3ad2dfbfbe47803aa073be43de8c8c703814",
+  "policy": "71f7ba5c4fdf353589161dc5753ad683ba5f87904a7b5554c53c66f24dbcc782",
+  "rules": "16dacb41e9e435722d6906862474782a8e3f7d5a06759e90de59e9c269ede2c0",
+  "games": 2880,
+  "nights": 25739,
+  "timeouts": 0,
+  "outcomes": "9dd5fca8afec8a13bdd7505b39ff90ba34f9bebce13782d5c8169a408de181d1",
+  "primary": {
+    "classic": {
+      "games": 320,
+      "won": 300,
+      "unbroken": 185,
+      "killed": 20,
+      "activeKills": 19,
+      "lights": 0,
+      "meanNights": 9.791,
+      "meanHits": 13.884,
+      "hitsPerMinute": 2.845,
+      "damagePerMinute": 43.05,
+      "meanFiresLost": 0.566,
+      "meanDuration": 292.781
+    },
+    "hunt": {
+      "games": 320,
+      "won": 296,
+      "unbroken": 179,
+      "killed": 21,
+      "activeKills": 18,
+      "lights": 3,
+      "meanNights": 9.716,
+      "meanHits": 15.066,
+      "hitsPerMinute": 3.099,
+      "damagePerMinute": 46.358,
+      "meanFiresLost": 0.641,
+      "meanDuration": 291.706
+    },
+    "noPredictor": {
+      "games": 320,
+      "won": 293,
+      "unbroken": 164,
+      "killed": 23,
+      "activeKills": 19,
+      "lights": 4,
+      "meanNights": 9.713,
+      "meanHits": 14.994,
+      "hitsPerMinute": 3.082,
+      "damagePerMinute": 46.36,
+      "meanFiresLost": 0.684,
+      "meanDuration": 291.941
+    },
+    "comparison": {
+      "classic": {
+        "kill": {
+          "huntOnly": 16,
+          "controlOnly": 15,
+          "both": 5,
+          "neither": 284,
+          "differencePoints": 0.313,
+          "exactP": 1
+        },
+        "activeKill": {
+          "huntOnly": 14,
+          "controlOnly": 15,
+          "both": 4,
+          "neither": 287,
+          "differencePoints": -0.312,
+          "exactP": 1
+        },
+        "anyLoss": {
+          "huntOnly": 19,
+          "controlOnly": 15,
+          "both": 5,
+          "neither": 281,
+          "differencePoints": 1.25,
+          "exactP": 0.60759
+        },
+        "paired95": {
+          "draws": 4096,
+          "killPoints": {
+            "delta": 0.313,
+            "lo": -3.125,
+            "hi": 3.75
+          },
+          "lossPoints": {
+            "delta": 1.25,
+            "lo": -2.5,
+            "hi": 4.688
+          },
+          "hitsPerMinute": {
+            "delta": 0.253,
+            "lo": 0.079,
+            "hi": 0.431
+          },
+          "damagePerMinute": {
+            "delta": 3.309,
+            "lo": 0.668,
+            "hi": 5.966
+          }
+        }
+      },
+      "noPredictor": {
+        "kill": {
+          "huntOnly": 15,
+          "controlOnly": 17,
+          "both": 6,
+          "neither": 282,
+          "differencePoints": -0.625,
+          "exactP": 0.86005
+        },
+        "activeKill": {
+          "huntOnly": 13,
+          "controlOnly": 14,
+          "both": 5,
+          "neither": 288,
+          "differencePoints": -0.312,
+          "exactP": 1
+        },
+        "anyLoss": {
+          "huntOnly": 17,
+          "controlOnly": 20,
+          "both": 7,
+          "neither": 276,
+          "differencePoints": -0.937,
+          "exactP": 0.74283
+        },
+        "paired95": {
+          "draws": 4096,
+          "killPoints": {
+            "delta": -0.625,
+            "lo": -4.062,
+            "hi": 2.813
+          },
+          "lossPoints": {
+            "delta": -0.937,
+            "lo": -4.687,
+            "hi": 2.813
+          },
+          "hitsPerMinute": {
+            "delta": 0.017,
+            "lo": -0.155,
+            "hi": 0.19
+          },
+          "damagePerMinute": {
+            "delta": -0.002,
+            "lo": -2.638,
+            "hi": 2.609
+          }
+        }
+      }
+    }
+  },
+  "byMap": {
+    "The Colonnade": {
+      "classic": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 71,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 10.538,
+        "hitsPerMinute": 2.146,
+        "damagePerMinute": 32.372,
+        "meanFiresLost": 0.113,
+        "meanDuration": 294.588
+      },
+      "hunt": {
+        "games": 80,
+        "won": 80,
+        "unbroken": 71,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "meanNights": 10,
+        "meanHits": 10.963,
+        "hitsPerMinute": 2.223,
+        "damagePerMinute": 32.302,
+        "meanFiresLost": 0.125,
+        "meanDuration": 295.825
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 78,
+        "unbroken": 66,
+        "killed": 2,
+        "activeKills": 1,
+        "lights": 0,
+        "meanNights": 9.913,
+        "meanHits": 10.988,
+        "hitsPerMinute": 2.248,
+        "damagePerMinute": 33.847,
+        "meanFiresLost": 0.188,
+        "meanDuration": 293.25
+      }
+    },
+    "The Crooked Choir": {
+      "classic": {
+        "games": 80,
+        "won": 67,
+        "unbroken": 17,
+        "killed": 13,
+        "activeKills": 12,
+        "lights": 0,
+        "meanNights": 9.313,
+        "meanHits": 18.313,
+        "hitsPerMinute": 3.838,
+        "damagePerMinute": 56.819,
+        "meanFiresLost": 1.2,
+        "meanDuration": 286.25
+      },
+      "hunt": {
+        "games": 80,
+        "won": 62,
+        "unbroken": 16,
+        "killed": 16,
+        "activeKills": 13,
+        "lights": 2,
+        "meanNights": 9.1,
+        "meanHits": 20.488,
+        "hitsPerMinute": 4.382,
+        "damagePerMinute": 63.748,
+        "meanFiresLost": 1.313,
+        "meanDuration": 280.513
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 64,
+        "unbroken": 17,
+        "killed": 14,
+        "activeKills": 13,
+        "lights": 2,
+        "meanNights": 9.313,
+        "meanHits": 19.2,
+        "hitsPerMinute": 4.008,
+        "damagePerMinute": 59.455,
+        "meanFiresLost": 1.275,
+        "meanDuration": 287.425
+      }
+    },
+    "The Cloister": {
+      "classic": {
+        "games": 80,
+        "won": 77,
+        "unbroken": 53,
+        "killed": 3,
+        "activeKills": 3,
+        "lights": 0,
+        "meanNights": 9.938,
+        "meanHits": 11.725,
+        "hitsPerMinute": 2.41,
+        "damagePerMinute": 37.605,
+        "meanFiresLost": 0.438,
+        "meanDuration": 291.863
+      },
+      "hunt": {
+        "games": 80,
+        "won": 77,
+        "unbroken": 49,
+        "killed": 2,
+        "activeKills": 2,
+        "lights": 1,
+        "meanNights": 9.925,
+        "meanHits": 13.663,
+        "hitsPerMinute": 2.799,
+        "damagePerMinute": 43.908,
+        "meanFiresLost": 0.538,
+        "meanDuration": 292.838
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 77,
+        "unbroken": 41,
+        "killed": 2,
+        "activeKills": 2,
+        "lights": 1,
+        "meanNights": 9.938,
+        "meanHits": 13.975,
+        "hitsPerMinute": 2.855,
+        "damagePerMinute": 43.742,
+        "meanFiresLost": 0.663,
+        "meanDuration": 293.663
+      }
+    },
+    "The Shattered Nave": {
+      "classic": {
+        "games": 80,
+        "won": 76,
+        "unbroken": 44,
+        "killed": 4,
+        "activeKills": 4,
+        "lights": 0,
+        "meanNights": 9.913,
+        "meanHits": 14.963,
+        "hitsPerMinute": 3.008,
+        "damagePerMinute": 45.707,
+        "meanFiresLost": 0.513,
+        "meanDuration": 298.425
+      },
+      "hunt": {
+        "games": 80,
+        "won": 77,
+        "unbroken": 43,
+        "killed": 3,
+        "activeKills": 3,
+        "lights": 0,
+        "meanNights": 9.838,
+        "meanHits": 15.15,
+        "hitsPerMinute": 3.054,
+        "damagePerMinute": 46.351,
+        "meanFiresLost": 0.588,
+        "meanDuration": 297.65
+      },
+      "noPredictor": {
+        "games": 80,
+        "won": 74,
+        "unbroken": 40,
+        "killed": 5,
+        "activeKills": 3,
+        "lights": 1,
+        "meanNights": 9.688,
+        "meanHits": 15.813,
+        "hitsPerMinute": 3.233,
+        "damagePerMinute": 48.661,
+        "meanFiresLost": 0.613,
+        "meanDuration": 293.425
+      }
+    }
+  },
+  "byNight": {
+    "classic": [
+      {
+        "night": 1,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.503,
+        "threat": 51.194,
+        "contact": 38.369,
+        "seconds": 18.764,
+        "tail": 1.741,
+        "quiet": 3.683,
+        "low": 94.734,
+        "dash": 3.359,
+        "knell": 1.481,
+        "moving": 44.284,
+        "still": 0
+      },
+      {
+        "night": 2,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.797,
+        "threat": 60.191,
+        "contact": 45.675,
+        "seconds": 19.864,
+        "tail": 1.574,
+        "quiet": 2.705,
+        "low": 91.728,
+        "dash": 4.409,
+        "knell": 1.419,
+        "moving": 43.284,
+        "still": 2
+      },
+      {
+        "night": 3,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.175,
+        "threat": 56.981,
+        "contact": 40.722,
+        "seconds": 22.601,
+        "tail": 1.511,
+        "quiet": 2.983,
+        "low": 88.347,
+        "dash": 4.988,
+        "knell": 1.678,
+        "moving": 46.419,
+        "still": 4
+      },
+      {
+        "night": 4,
+        "reached": 320,
+        "cleared": 317,
+        "killed": 3,
+        "activeKills": 2,
+        "lights": 0,
+        "hits": 1.213,
+        "threat": 61.344,
+        "contact": 47.672,
+        "seconds": 25.058,
+        "tail": 1.36,
+        "quiet": 2.821,
+        "low": 86.763,
+        "dash": 5.672,
+        "knell": 1.994,
+        "moving": 48.541,
+        "still": 0
+      },
+      {
+        "night": 5,
+        "reached": 317,
+        "cleared": 314,
+        "killed": 3,
+        "activeKills": 3,
+        "lights": 0,
+        "hits": 1.319,
+        "threat": 70.375,
+        "contact": 57.82,
+        "seconds": 30.25,
+        "tail": 0.272,
+        "quiet": 2.988,
+        "low": 85.442,
+        "dash": 7.921,
+        "knell": 2.776,
+        "moving": 59.088,
+        "still": 0
+      },
+      {
+        "night": 6,
+        "reached": 314,
+        "cleared": 313,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 1.121,
+        "threat": 69.567,
+        "contact": 53.815,
+        "seconds": 30.128,
+        "tail": 1.532,
+        "quiet": 2.713,
+        "low": 90.557,
+        "dash": 7.443,
+        "knell": 3.14,
+        "moving": 55.85,
+        "still": 0
+      },
+      {
+        "night": 7,
+        "reached": 313,
+        "cleared": 312,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 1.61,
+        "threat": 70.195,
+        "contact": 57.677,
+        "seconds": 30.713,
+        "tail": 0.64,
+        "quiet": 2.551,
+        "low": 90.581,
+        "dash": 8.489,
+        "knell": 3.952,
+        "moving": 58.259,
+        "still": 1
+      },
+      {
+        "night": 8,
+        "reached": 312,
+        "cleared": 311,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 1.635,
+        "threat": 71.247,
+        "contact": 55.272,
+        "seconds": 33.248,
+        "tail": 0.882,
+        "quiet": 2.436,
+        "low": 90.442,
+        "dash": 8.971,
+        "knell": 4.224,
+        "moving": 59.135,
+        "still": 0
+      },
+      {
+        "night": 9,
+        "reached": 311,
+        "cleared": 306,
+        "killed": 5,
+        "activeKills": 5,
+        "lights": 0,
+        "hits": 2.212,
+        "threat": 77.238,
+        "contact": 63.723,
+        "seconds": 37.686,
+        "tail": 1.098,
+        "quiet": 2.51,
+        "low": 86.141,
+        "dash": 10.235,
+        "knell": 5.469,
+        "moving": 57.588,
+        "still": 0
+      },
+      {
+        "night": 10,
+        "reached": 306,
+        "cleared": 300,
+        "killed": 6,
+        "activeKills": 6,
+        "lights": 0,
+        "hits": 2.585,
+        "threat": 78.114,
+        "contact": 66.042,
+        "seconds": 50.091,
+        "tail": 0.164,
+        "quiet": 2.803,
+        "low": 84.003,
+        "dash": 14.67,
+        "knell": 6.219,
+        "moving": 66.327,
+        "still": 0
+      }
+    ],
+    "hunt": [
+      {
+        "night": 1,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.481,
+        "threat": 50.447,
+        "contact": 38.741,
+        "seconds": 18.638,
+        "tail": 1.773,
+        "quiet": 3.65,
+        "low": 94.941,
+        "dash": 3.375,
+        "knell": 1.506,
+        "moving": 46.419,
+        "still": 0,
+        "orders": {
+          "cuts": 2.153,
+          "pincer": 9.072,
+          "seals": 8.353,
+          "screens": 0.625,
+          "volley": 2.838,
+          "delayed": 0.084,
+          "reads": 0.047,
+          "bends": 0,
+          "ambushes": 1.966,
+          "held": 0,
+          "escapes": 1.369,
+          "forecasts": 66.763,
+          "echoes": 0.628,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 7.938,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 2,
+        "reached": 320,
+        "cleared": 319,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 0.878,
+        "threat": 60.3,
+        "contact": 45.984,
+        "seconds": 19.833,
+        "tail": 1.553,
+        "quiet": 2.714,
+        "low": 91.116,
+        "dash": 4.419,
+        "knell": 1.466,
+        "moving": 44.903,
+        "still": 7,
+        "orders": {
+          "cuts": 4.834,
+          "pincer": 6.484,
+          "seals": 5.806,
+          "screens": 0.528,
+          "volley": 7.45,
+          "delayed": 0.994,
+          "reads": 0.659,
+          "bends": 0,
+          "ambushes": 3.047,
+          "held": 0,
+          "escapes": 2.106,
+          "forecasts": 68.688,
+          "echoes": 1.378,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.709,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 3,
+        "reached": 319,
+        "cleared": 318,
+        "killed": 1,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.138,
+        "threat": 57.386,
+        "contact": 41.755,
+        "seconds": 22.593,
+        "tail": 1.463,
+        "quiet": 2.912,
+        "low": 88.038,
+        "dash": 5.144,
+        "knell": 1.746,
+        "moving": 48.458,
+        "still": 2,
+        "orders": {
+          "cuts": 3.379,
+          "pincer": 11.853,
+          "seals": 11.191,
+          "screens": 1.185,
+          "volley": 2.821,
+          "delayed": 0.596,
+          "reads": 0.799,
+          "bends": 0,
+          "ambushes": 2.26,
+          "held": 4.044,
+          "escapes": 1.668,
+          "forecasts": 74.426,
+          "echoes": 1.498,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 4.881,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 4,
+        "reached": 318,
+        "cleared": 315,
+        "killed": 3,
+        "activeKills": 3,
+        "lights": 0,
+        "hits": 1.393,
+        "threat": 60.648,
+        "contact": 47.711,
+        "seconds": 24.921,
+        "tail": 1.242,
+        "quiet": 2.868,
+        "low": 84.437,
+        "dash": 5.579,
+        "knell": 1.959,
+        "moving": 49.421,
+        "still": 2,
+        "orders": {
+          "cuts": 2.764,
+          "pincer": 11.469,
+          "seals": 10.676,
+          "screens": 0.972,
+          "volley": 2.635,
+          "delayed": 0.292,
+          "reads": 0.796,
+          "bends": 0,
+          "ambushes": 4.101,
+          "held": 1.17,
+          "escapes": 1.909,
+          "forecasts": 82.563,
+          "echoes": 2.783,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.676,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 5,
+        "reached": 315,
+        "cleared": 313,
+        "killed": 2,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 1.378,
+        "threat": 71.216,
+        "contact": 59.263,
+        "seconds": 30.399,
+        "tail": 0.288,
+        "quiet": 2.975,
+        "low": 83.435,
+        "dash": 7.99,
+        "knell": 2.765,
+        "moving": 59.203,
+        "still": 0,
+        "orders": {
+          "cuts": 3.53,
+          "pincer": 13.502,
+          "seals": 12.911,
+          "screens": 0,
+          "volley": 2.606,
+          "delayed": 0.27,
+          "reads": 0.949,
+          "bends": 1.086,
+          "ambushes": 4.768,
+          "held": 1.279,
+          "escapes": 2.267,
+          "forecasts": 120.095,
+          "echoes": 3.711,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.794,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 6,
+        "reached": 313,
+        "cleared": 311,
+        "killed": 2,
+        "activeKills": 1,
+        "lights": 0,
+        "hits": 1.38,
+        "threat": 71.291,
+        "contact": 56.243,
+        "seconds": 30.302,
+        "tail": 1.409,
+        "quiet": 2.683,
+        "low": 86.904,
+        "dash": 7.744,
+        "knell": 3.176,
+        "moving": 56.69,
+        "still": 0,
+        "orders": {
+          "cuts": 7.93,
+          "pincer": 23.054,
+          "seals": 22.169,
+          "screens": 1.978,
+          "volley": 4.792,
+          "delayed": 1.342,
+          "reads": 2.863,
+          "bends": 0,
+          "ambushes": 6.304,
+          "held": 3.054,
+          "escapes": 6.246,
+          "forecasts": 129.272,
+          "echoes": 4.339,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 15,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 7,
+        "reached": 311,
+        "cleared": 308,
+        "killed": 2,
+        "activeKills": 2,
+        "lights": 1,
+        "hits": 1.717,
+        "threat": 71.225,
+        "contact": 59.273,
+        "seconds": 30.562,
+        "tail": 0.52,
+        "quiet": 2.552,
+        "low": 88.54,
+        "dash": 8.595,
+        "knell": 4.122,
+        "moving": 59.495,
+        "still": 1,
+        "orders": {
+          "cuts": 9.222,
+          "pincer": 27.392,
+          "seals": 26.206,
+          "screens": 1.81,
+          "volley": 8.505,
+          "delayed": 1.588,
+          "reads": 3.408,
+          "bends": 0,
+          "ambushes": 10.759,
+          "held": 4.392,
+          "escapes": 7.122,
+          "forecasts": 132.977,
+          "echoes": 5.148,
+          "grasps": 0.92,
+          "dodges": 0,
+          "lunges": 12.611,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 8,
+        "reached": 308,
+        "cleared": 308,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.685,
+        "threat": 70.805,
+        "contact": 56.406,
+        "seconds": 33.601,
+        "tail": 1.12,
+        "quiet": 2.45,
+        "low": 91.808,
+        "dash": 9.149,
+        "knell": 4.256,
+        "moving": 59.058,
+        "still": 1,
+        "orders": {
+          "cuts": 8.289,
+          "pincer": 32.5,
+          "seals": 31.458,
+          "screens": 1.354,
+          "volley": 6.484,
+          "delayed": 1.666,
+          "reads": 2.899,
+          "bends": 0,
+          "ambushes": 7.334,
+          "held": 7.292,
+          "escapes": 5.763,
+          "forecasts": 142.828,
+          "echoes": 5.89,
+          "grasps": 0.649,
+          "dodges": 0,
+          "lunges": 12.666,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 9,
+        "reached": 308,
+        "cleared": 301,
+        "killed": 5,
+        "activeKills": 5,
+        "lights": 2,
+        "hits": 2.617,
+        "threat": 79.019,
+        "contact": 68.727,
+        "seconds": 38.114,
+        "tail": 1.586,
+        "quiet": 2.522,
+        "low": 83.36,
+        "dash": 10.922,
+        "knell": 5.776,
+        "moving": 60.162,
+        "still": 0,
+        "orders": {
+          "cuts": 12.269,
+          "pincer": 46.286,
+          "seals": 44.221,
+          "screens": 3.14,
+          "volley": 9.987,
+          "delayed": 2.942,
+          "reads": 4.688,
+          "bends": 0,
+          "ambushes": 7.614,
+          "held": 5.016,
+          "escapes": 10.295,
+          "forecasts": 182.581,
+          "echoes": 6.964,
+          "grasps": 0.812,
+          "dodges": 0,
+          "lunges": 27.688,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 10,
+        "reached": 301,
+        "cleared": 296,
+        "killed": 5,
+        "activeKills": 5,
+        "lights": 0,
+        "hits": 2.841,
+        "threat": 80.053,
+        "contact": 69.498,
+        "seconds": 50.653,
+        "tail": 0.137,
+        "quiet": 2.673,
+        "low": 82.508,
+        "dash": 15.452,
+        "knell": 6.462,
+        "moving": 67.425,
+        "still": 0,
+        "orders": {
+          "cuts": 11.887,
+          "pincer": 42.615,
+          "seals": 41.561,
+          "screens": 0,
+          "volley": 9.96,
+          "delayed": 2.282,
+          "reads": 4.033,
+          "bends": 1.787,
+          "ambushes": 8.94,
+          "held": 4.907,
+          "escapes": 5.894,
+          "forecasts": 243.993,
+          "echoes": 9.814,
+          "grasps": 0.864,
+          "dodges": 0,
+          "lunges": 24.701,
+          "pursuit": 0
+        }
+      }
+    ],
+    "noPredictor": [
+      {
+        "night": 1,
+        "reached": 320,
+        "cleared": 320,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.581,
+        "threat": 50.563,
+        "contact": 39.153,
+        "seconds": 18.527,
+        "tail": 1.72,
+        "quiet": 3.67,
+        "low": 93.841,
+        "dash": 3.381,
+        "knell": 1.513,
+        "moving": 45.603,
+        "still": 0,
+        "orders": {
+          "cuts": 1.956,
+          "pincer": 9.403,
+          "seals": 8.55,
+          "screens": 0.734,
+          "volley": 3.003,
+          "delayed": 0.106,
+          "reads": 0.034,
+          "bends": 0,
+          "ambushes": 2.081,
+          "held": 0,
+          "escapes": 1.944,
+          "forecasts": 0,
+          "echoes": 0.634,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.209,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 2,
+        "reached": 320,
+        "cleared": 319,
+        "killed": 1,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 0.922,
+        "threat": 59.478,
+        "contact": 45.375,
+        "seconds": 19.873,
+        "tail": 1.603,
+        "quiet": 2.807,
+        "low": 90.184,
+        "dash": 4.456,
+        "knell": 1.384,
+        "moving": 41.872,
+        "still": 5,
+        "orders": {
+          "cuts": 3.822,
+          "pincer": 6.5,
+          "seals": 5.741,
+          "screens": 0.625,
+          "volley": 7.138,
+          "delayed": 0.966,
+          "reads": 0.6,
+          "bends": 0,
+          "ambushes": 2.675,
+          "held": 0,
+          "escapes": 2.331,
+          "forecasts": 0,
+          "echoes": 1.325,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.747,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 3,
+        "reached": 319,
+        "cleared": 319,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.038,
+        "threat": 56.539,
+        "contact": 40.718,
+        "seconds": 22.742,
+        "tail": 1.49,
+        "quiet": 3.065,
+        "low": 88.746,
+        "dash": 4.997,
+        "knell": 1.693,
+        "moving": 47.031,
+        "still": 2,
+        "orders": {
+          "cuts": 3.138,
+          "pincer": 11.69,
+          "seals": 10.893,
+          "screens": 1.107,
+          "volley": 2.771,
+          "delayed": 0.646,
+          "reads": 0.621,
+          "bends": 0,
+          "ambushes": 1.987,
+          "held": 3.743,
+          "escapes": 1.9,
+          "forecasts": 0,
+          "echoes": 1.323,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 4.991,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 4,
+        "reached": 319,
+        "cleared": 315,
+        "killed": 3,
+        "activeKills": 2,
+        "lights": 1,
+        "hits": 1.326,
+        "threat": 60.85,
+        "contact": 47.799,
+        "seconds": 24.928,
+        "tail": 1.289,
+        "quiet": 2.828,
+        "low": 85.088,
+        "dash": 5.536,
+        "knell": 1.9,
+        "moving": 48.245,
+        "still": 1,
+        "orders": {
+          "cuts": 2.433,
+          "pincer": 11.088,
+          "seals": 10.251,
+          "screens": 1.05,
+          "volley": 2.737,
+          "delayed": 0.288,
+          "reads": 0.787,
+          "bends": 0,
+          "ambushes": 4.107,
+          "held": 1.097,
+          "escapes": 2.238,
+          "forecasts": 0,
+          "echoes": 2.63,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.295,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 5,
+        "reached": 315,
+        "cleared": 313,
+        "killed": 2,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.235,
+        "threat": 70.721,
+        "contact": 58.578,
+        "seconds": 30.436,
+        "tail": 0.26,
+        "quiet": 2.963,
+        "low": 85.025,
+        "dash": 7.895,
+        "knell": 2.651,
+        "moving": 59,
+        "still": 2,
+        "orders": {
+          "cuts": 3.21,
+          "pincer": 13.463,
+          "seals": 12.943,
+          "screens": 0,
+          "volley": 2.562,
+          "delayed": 0.267,
+          "reads": 0.927,
+          "bends": 1.019,
+          "ambushes": 4.651,
+          "held": 1.467,
+          "escapes": 2.743,
+          "forecasts": 0,
+          "echoes": 3.559,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 8.587,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 6,
+        "reached": 313,
+        "cleared": 310,
+        "killed": 2,
+        "activeKills": 2,
+        "lights": 1,
+        "hits": 1.377,
+        "threat": 71.514,
+        "contact": 56.217,
+        "seconds": 30.156,
+        "tail": 1.339,
+        "quiet": 2.663,
+        "low": 86.882,
+        "dash": 7.696,
+        "knell": 3.252,
+        "moving": 57.371,
+        "still": 0,
+        "orders": {
+          "cuts": 7.882,
+          "pincer": 25.572,
+          "seals": 24.76,
+          "screens": 2.3,
+          "volley": 5.105,
+          "delayed": 1.55,
+          "reads": 2.732,
+          "bends": 0,
+          "ambushes": 6.313,
+          "held": 3.326,
+          "escapes": 6.431,
+          "forecasts": 0,
+          "echoes": 4.47,
+          "grasps": 0,
+          "dodges": 0,
+          "lunges": 15.236,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 7,
+        "reached": 310,
+        "cleared": 310,
+        "killed": 0,
+        "activeKills": 0,
+        "lights": 0,
+        "hits": 1.761,
+        "threat": 71.713,
+        "contact": 59.871,
+        "seconds": 30.691,
+        "tail": 0.577,
+        "quiet": 2.473,
+        "low": 89.158,
+        "dash": 8.513,
+        "knell": 3.984,
+        "moving": 59.361,
+        "still": 0,
+        "orders": {
+          "cuts": 9.142,
+          "pincer": 28.455,
+          "seals": 27.419,
+          "screens": 1.839,
+          "volley": 8.865,
+          "delayed": 1.661,
+          "reads": 3.6,
+          "bends": 0,
+          "ambushes": 10.658,
+          "held": 5.265,
+          "escapes": 7.168,
+          "forecasts": 0,
+          "echoes": 5.042,
+          "grasps": 0.894,
+          "dodges": 0,
+          "lunges": 13.481,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 8,
+        "reached": 310,
+        "cleared": 307,
+        "killed": 1,
+        "activeKills": 1,
+        "lights": 2,
+        "hits": 1.603,
+        "threat": 70.874,
+        "contact": 56.748,
+        "seconds": 33.575,
+        "tail": 1.138,
+        "quiet": 2.427,
+        "low": 90.11,
+        "dash": 8.942,
+        "knell": 4.213,
+        "moving": 58.635,
+        "still": 0,
+        "orders": {
+          "cuts": 8.419,
+          "pincer": 33.032,
+          "seals": 31.955,
+          "screens": 1.384,
+          "volley": 6.716,
+          "delayed": 1.816,
+          "reads": 2.877,
+          "bends": 0,
+          "ambushes": 6.506,
+          "held": 7.552,
+          "escapes": 5.89,
+          "forecasts": 0,
+          "echoes": 5.935,
+          "grasps": 0.597,
+          "dodges": 0,
+          "lunges": 12.794,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 9,
+        "reached": 307,
+        "cleared": 302,
+        "killed": 5,
+        "activeKills": 5,
+        "lights": 0,
+        "hits": 2.638,
+        "threat": 79.537,
+        "contact": 68.951,
+        "seconds": 38.321,
+        "tail": 1.663,
+        "quiet": 2.522,
+        "low": 81.14,
+        "dash": 10.847,
+        "knell": 5.808,
+        "moving": 59.925,
+        "still": 0,
+        "orders": {
+          "cuts": 12.322,
+          "pincer": 48.779,
+          "seals": 46.638,
+          "screens": 3.28,
+          "volley": 10.433,
+          "delayed": 3.192,
+          "reads": 4.821,
+          "bends": 0,
+          "ambushes": 7.248,
+          "held": 5.176,
+          "escapes": 10.912,
+          "forecasts": 0,
+          "echoes": 6.935,
+          "grasps": 0.818,
+          "dodges": 0,
+          "lunges": 28.919,
+          "pursuit": 0
+        }
+      },
+      {
+        "night": 10,
+        "reached": 302,
+        "cleared": 293,
+        "killed": 9,
+        "activeKills": 9,
+        "lights": 0,
+        "hits": 2.947,
+        "threat": 80.305,
+        "contact": 69.391,
+        "seconds": 50.341,
+        "tail": 0.173,
+        "quiet": 2.603,
+        "low": 78.805,
+        "dash": 15.242,
+        "knell": 6.46,
+        "moving": 67.5,
+        "still": 0,
+        "orders": {
+          "cuts": 11.712,
+          "pincer": 45.666,
+          "seals": 44.656,
+          "screens": 0,
+          "volley": 10.06,
+          "delayed": 2.394,
+          "reads": 4.639,
+          "bends": 1.768,
+          "ambushes": 8.483,
+          "held": 5.454,
+          "escapes": 7.103,
+          "forecasts": 0,
+          "echoes": 9.672,
+          "grasps": 0.818,
+          "dodges": 0,
+          "lunges": 24.192,
+          "pursuit": 0
+        }
+      }
+    ]
+  },
+  "bySource": {
+    "classic": {
+      "Bell toll": {
+        "kills": 0,
+        "damage": 3348
+      },
+      "Bell volley": {
+        "kills": 0,
+        "damage": 579
+      },
+      "Brute": {
+        "kills": 3,
+        "damage": 9027
+      },
+      "Cultist": {
+        "kills": 1,
+        "damage": 820
+      },
+      "Cultist hex": {
+        "kills": 0,
+        "damage": 3135
+      },
+      "Elite’s echo": {
+        "kills": 0,
+        "damage": 7615
+      },
+      "Ember storm": {
+        "kills": 0,
+        "damage": 822
+      },
+      "Funeral wave": {
+        "kills": 0,
+        "damage": 1204
+      },
+      "Husk": {
+        "kills": 2,
+        "damage": 6877
+      },
+      "Plague bearer": {
+        "kills": 4,
+        "damage": 2162
+      },
+      "Plague blast": {
+        "kills": 2,
+        "damage": 5796
+      },
+      "The Abbot · slam": {
+        "kills": 2,
+        "damage": 1760
+      },
+      "The Grasp": {
+        "kills": 0,
+        "damage": 8559
+      },
+      "Vesper, Mother of Bells · slam": {
+        "kills": 4,
+        "damage": 4236
+      },
+      "Wraith": {
+        "kills": 2,
+        "damage": 11282
+      }
+    },
+    "hunt": {
+      "Bell toll": {
+        "kills": 0,
+        "damage": 3264
+      },
+      "Bell volley": {
+        "kills": 0,
+        "damage": 592
+      },
+      "Brute": {
+        "kills": 4,
+        "damage": 8442
+      },
+      "Cultist": {
+        "kills": 0,
+        "damage": 1025
+      },
+      "Cultist hex": {
+        "kills": 0,
+        "damage": 2845
+      },
+      "Elite’s echo": {
+        "kills": 1,
+        "damage": 7776
+      },
+      "Ember storm": {
+        "kills": 0,
+        "damage": 717
+      },
+      "Funeral wave": {
+        "kills": 1,
+        "damage": 1626
+      },
+      "Husk": {
+        "kills": 2,
+        "damage": 9516
+      },
+      "Plague bearer": {
+        "kills": 0,
+        "damage": 3514
+      },
+      "Plague blast": {
+        "kills": 4,
+        "damage": 6767
+      },
+      "The Abbot · slam": {
+        "kills": 1,
+        "damage": 1650
+      },
+      "The Grasp": {
+        "kills": 1,
+        "damage": 8371
+      },
+      "Vesper, Mother of Bells · slam": {
+        "kills": 4,
+        "damage": 4386
+      },
+      "Wraith": {
+        "kills": 3,
+        "damage": 11632
+      }
+    },
+    "noPredictor": {
+      "Bell toll": {
+        "kills": 1,
+        "damage": 2778
+      },
+      "Bell volley": {
+        "kills": 0,
+        "damage": 653
+      },
+      "Brute": {
+        "kills": 5,
+        "damage": 8797
+      },
+      "Cultist": {
+        "kills": 0,
+        "damage": 1308
+      },
+      "Cultist hex": {
+        "kills": 2,
+        "damage": 2918
+      },
+      "Elite’s echo": {
+        "kills": 2,
+        "damage": 8020
+      },
+      "Ember storm": {
+        "kills": 0,
+        "damage": 816
+      },
+      "Funeral wave": {
+        "kills": 1,
+        "damage": 1874
+      },
+      "Husk": {
+        "kills": 1,
+        "damage": 8435
+      },
+      "Plague bearer": {
+        "kills": 0,
+        "damage": 3747
+      },
+      "Plague blast": {
+        "kills": 2,
+        "damage": 6923
+      },
+      "The Abbot · slam": {
+        "kills": 1,
+        "damage": 1364
+      },
+      "The Grasp": {
+        "kills": 2,
+        "damage": 8284
+      },
+      "Vesper, Mother of Bells · slam": {
+        "kills": 5,
+        "damage": 4416
+      },
+      "Wraith": {
+        "kills": 1,
+        "damage": 11851
+      }
+    }
+  },
+  "transfer": {
+    "torment": {
+      "particle": {
+        "classic": {
+          "games": 64,
+          "won": 60,
+          "unbroken": 36,
+          "killed": 4,
+          "activeKills": 4,
+          "lights": 0,
+          "meanNights": 9.813,
+          "meanHits": 15.688,
+          "hitsPerMinute": 3.192,
+          "damagePerMinute": 48.723,
+          "meanFiresLost": 0.625,
+          "meanDuration": 294.875
+        },
+        "hunt": {
+          "games": 64,
+          "won": 58,
+          "unbroken": 34,
+          "killed": 4,
+          "activeKills": 3,
+          "lights": 2,
+          "meanNights": 9.656,
+          "meanHits": 15.031,
+          "hitsPerMinute": 3.117,
+          "damagePerMinute": 46.56,
+          "meanFiresLost": 0.781,
+          "meanDuration": 289.344
+        },
+        "noPredictor": {
+          "games": 64,
+          "won": 57,
+          "unbroken": 33,
+          "killed": 4,
+          "activeKills": 2,
+          "lights": 3,
+          "meanNights": 9.453,
+          "meanHits": 16.969,
+          "hitsPerMinute": 3.576,
+          "damagePerMinute": 53.675,
+          "meanFiresLost": 0.781,
+          "meanDuration": 284.719
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 2,
+              "controlOnly": 2,
+              "both": 2,
+              "neither": 58,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 1,
+              "controlOnly": 2,
+              "both": 2,
+              "neither": 59,
+              "differencePoints": -1.562,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 4,
+              "controlOnly": 2,
+              "both": 2,
+              "neither": 56,
+              "differencePoints": 3.125,
+              "exactP": 0.6875
+            }
+          },
+          "noPredictor": {
+            "kill": {
+              "huntOnly": 4,
+              "controlOnly": 4,
+              "both": 0,
+              "neither": 56,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 3,
+              "controlOnly": 2,
+              "both": 0,
+              "neither": 59,
+              "differencePoints": 1.563,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 5,
+              "controlOnly": 6,
+              "both": 1,
+              "neither": 52,
+              "differencePoints": -1.562,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "uniform": {
+        "classic": {
+          "games": 64,
+          "won": 62,
+          "unbroken": 27,
+          "killed": 0,
+          "activeKills": 0,
+          "lights": 2,
+          "meanNights": 9.938,
+          "meanHits": 9.313,
+          "hitsPerMinute": 1.865,
+          "damagePerMinute": 27.31,
+          "meanFiresLost": 0.953,
+          "meanDuration": 299.578
+        },
+        "hunt": {
+          "games": 64,
+          "won": 61,
+          "unbroken": 28,
+          "killed": 2,
+          "activeKills": 2,
+          "lights": 1,
+          "meanNights": 9.828,
+          "meanHits": 11.328,
+          "hitsPerMinute": 2.289,
+          "damagePerMinute": 33.433,
+          "meanFiresLost": 0.953,
+          "meanDuration": 296.953
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 2,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 62,
+              "differencePoints": 3.125,
+              "exactP": 0.5
+            },
+            "activeKill": {
+              "huntOnly": 2,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 62,
+              "differencePoints": 3.125,
+              "exactP": 0.5
+            },
+            "anyLoss": {
+              "huntOnly": 2,
+              "controlOnly": 1,
+              "both": 1,
+              "neither": 60,
+              "differencePoints": 1.563,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "field": {
+        "classic": {
+          "games": 64,
+          "won": 23,
+          "unbroken": 15,
+          "killed": 41,
+          "activeKills": 41,
+          "lights": 0,
+          "meanNights": 7.594,
+          "meanHits": 27.484,
+          "hitsPerMinute": 7.211,
+          "damagePerMinute": 101.092,
+          "meanFiresLost": 0.375,
+          "meanDuration": 228.672
+        },
+        "hunt": {
+          "games": 64,
+          "won": 13,
+          "unbroken": 8,
+          "killed": 50,
+          "activeKills": 50,
+          "lights": 1,
+          "meanNights": 6.906,
+          "meanHits": 26.813,
+          "hitsPerMinute": 7.782,
+          "damagePerMinute": 106.445,
+          "meanFiresLost": 0.547,
+          "meanDuration": 206.734
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 15,
+              "controlOnly": 6,
+              "both": 35,
+              "neither": 8,
+              "differencePoints": 14.063,
+              "exactP": 0.078354
+            },
+            "activeKill": {
+              "huntOnly": 15,
+              "controlOnly": 6,
+              "both": 35,
+              "neither": 8,
+              "differencePoints": 14.063,
+              "exactP": 0.078354
+            },
+            "anyLoss": {
+              "huntOnly": 15,
+              "controlOnly": 5,
+              "both": 36,
+              "neither": 8,
+              "differencePoints": 15.625,
+              "exactP": 0.041389
+            }
+          }
+        }
+      },
+      "counter": {
+        "classic": {
+          "games": 64,
+          "won": 3,
+          "unbroken": 0,
+          "killed": 47,
+          "activeKills": 47,
+          "lights": 14,
+          "meanNights": 5.25,
+          "meanHits": 19.703,
+          "hitsPerMinute": 7.875,
+          "damagePerMinute": 100.616,
+          "meanFiresLost": 2.047,
+          "meanDuration": 150.125
+        },
+        "hunt": {
+          "games": 64,
+          "won": 1,
+          "unbroken": 0,
+          "killed": 55,
+          "activeKills": 55,
+          "lights": 8,
+          "meanNights": 5.172,
+          "meanHits": 19.906,
+          "hitsPerMinute": 7.957,
+          "damagePerMinute": 103.05,
+          "meanFiresLost": 1.906,
+          "meanDuration": 150.109
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 15,
+              "controlOnly": 7,
+              "both": 40,
+              "neither": 2,
+              "differencePoints": 12.5,
+              "exactP": 0.1338
+            },
+            "activeKill": {
+              "huntOnly": 15,
+              "controlOnly": 7,
+              "both": 40,
+              "neither": 2,
+              "differencePoints": 12.5,
+              "exactP": 0.1338
+            },
+            "anyLoss": {
+              "huntOnly": 2,
+              "controlOnly": 0,
+              "both": 61,
+              "neither": 1,
+              "differencePoints": 3.125,
+              "exactP": 0.5
+            }
+          }
+        }
+      },
+      "pilgrim": {
+        "classic": {
+          "games": 64,
+          "won": 0,
+          "unbroken": 0,
+          "killed": 64,
+          "activeKills": 64,
+          "lights": 0,
+          "meanNights": 2.5,
+          "meanHits": 11.938,
+          "hitsPerMinute": 10.594,
+          "damagePerMinute": 119.875,
+          "meanFiresLost": 0.734,
+          "meanDuration": 67.609
+        },
+        "hunt": {
+          "games": 64,
+          "won": 0,
+          "unbroken": 0,
+          "killed": 64,
+          "activeKills": 64,
+          "lights": 0,
+          "meanNights": 2.375,
+          "meanHits": 12,
+          "hitsPerMinute": 11.217,
+          "damagePerMinute": 128.442,
+          "meanFiresLost": 0.828,
+          "meanDuration": 64.188
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 64,
+              "neither": 0,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 64,
+              "neither": 0,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 64,
+              "neither": 0,
+              "differencePoints": 0,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "core": {
+        "classic": {
+          "games": 64,
+          "won": 39,
+          "unbroken": 3,
+          "killed": 2,
+          "activeKills": 2,
+          "lights": 23,
+          "meanNights": 8.594,
+          "meanHits": 9.641,
+          "hitsPerMinute": 2.273,
+          "damagePerMinute": 31.878,
+          "meanFiresLost": 2.531,
+          "meanDuration": 254.531
+        },
+        "hunt": {
+          "games": 64,
+          "won": 39,
+          "unbroken": 8,
+          "killed": 2,
+          "activeKills": 2,
+          "lights": 23,
+          "meanNights": 8.422,
+          "meanHits": 9.859,
+          "hitsPerMinute": 2.383,
+          "damagePerMinute": 33.782,
+          "meanFiresLost": 2.359,
+          "meanDuration": 248.234
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 1,
+              "controlOnly": 1,
+              "both": 1,
+              "neither": 61,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 1,
+              "controlOnly": 1,
+              "both": 1,
+              "neither": 61,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 6,
+              "controlOnly": 6,
+              "both": 19,
+              "neither": 33,
+              "differencePoints": 0,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "stack": {
+        "classic": {
+          "games": 64,
+          "won": 35,
+          "unbroken": 3,
+          "killed": 3,
+          "activeKills": 2,
+          "lights": 26,
+          "meanNights": 8.172,
+          "meanHits": 10.969,
+          "hitsPerMinute": 2.721,
+          "damagePerMinute": 36.963,
+          "meanFiresLost": 2.813,
+          "meanDuration": 241.891
+        },
+        "hunt": {
+          "games": 64,
+          "won": 23,
+          "unbroken": 3,
+          "killed": 2,
+          "activeKills": 2,
+          "lights": 39,
+          "meanNights": 7.828,
+          "meanHits": 11.031,
+          "hitsPerMinute": 2.869,
+          "damagePerMinute": 39.627,
+          "meanFiresLost": 3.219,
+          "meanDuration": 230.688
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 2,
+              "controlOnly": 3,
+              "both": 0,
+              "neither": 59,
+              "differencePoints": -1.562,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 2,
+              "controlOnly": 2,
+              "both": 0,
+              "neither": 60,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 20,
+              "controlOnly": 8,
+              "both": 21,
+              "neither": 15,
+              "differencePoints": 18.75,
+              "exactP": 0.035698
+            }
+          }
+        }
+      },
+      "novice": {
+        "classic": {
+          "games": 64,
+          "won": 3,
+          "unbroken": 1,
+          "killed": 61,
+          "activeKills": 61,
+          "lights": 0,
+          "meanNights": 4.781,
+          "meanHits": 26.109,
+          "hitsPerMinute": 11.083,
+          "damagePerMinute": 143.44,
+          "meanFiresLost": 0.406,
+          "meanDuration": 141.344
+        },
+        "hunt": {
+          "games": 64,
+          "won": 2,
+          "unbroken": 2,
+          "killed": 62,
+          "activeKills": 61,
+          "lights": 0,
+          "meanNights": 4.578,
+          "meanHits": 24.75,
+          "hitsPerMinute": 11.289,
+          "damagePerMinute": 143.554,
+          "meanFiresLost": 0.453,
+          "meanDuration": 131.547
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 2,
+              "controlOnly": 1,
+              "both": 60,
+              "neither": 1,
+              "differencePoints": 1.563,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 2,
+              "controlOnly": 2,
+              "both": 59,
+              "neither": 1,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 2,
+              "controlOnly": 1,
+              "both": 60,
+              "neither": 1,
+              "differencePoints": 1.563,
+              "exactP": 1
+            }
+          }
+        }
+      }
+    },
+    "vigil": {
+      "particle": {
+        "classic": {
+          "games": 64,
+          "won": 64,
+          "unbroken": 54,
+          "killed": 0,
+          "activeKills": 0,
+          "lights": 0,
+          "meanNights": 10,
+          "meanHits": 6.484,
+          "hitsPerMinute": 1.344,
+          "damagePerMinute": 17.764,
+          "meanFiresLost": 0.188,
+          "meanDuration": 289.469
+        },
+        "hunt": {
+          "games": 64,
+          "won": 64,
+          "unbroken": 53,
+          "killed": 0,
+          "activeKills": 0,
+          "lights": 0,
+          "meanNights": 10,
+          "meanHits": 6.328,
+          "hitsPerMinute": 1.311,
+          "damagePerMinute": 17.277,
+          "meanFiresLost": 0.188,
+          "meanDuration": 289.703
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "uniform": {
+        "classic": {
+          "games": 64,
+          "won": 64,
+          "unbroken": 54,
+          "killed": 0,
+          "activeKills": 0,
+          "lights": 0,
+          "meanNights": 10,
+          "meanHits": 3.453,
+          "hitsPerMinute": 0.716,
+          "damagePerMinute": 8.751,
+          "meanFiresLost": 0.172,
+          "meanDuration": 289.469
+        },
+        "hunt": {
+          "games": 64,
+          "won": 64,
+          "unbroken": 53,
+          "killed": 0,
+          "activeKills": 0,
+          "lights": 0,
+          "meanNights": 10,
+          "meanHits": 3.703,
+          "hitsPerMinute": 0.77,
+          "damagePerMinute": 9.851,
+          "meanFiresLost": 0.203,
+          "meanDuration": 288.641
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "field": {
+        "classic": {
+          "games": 64,
+          "won": 63,
+          "unbroken": 59,
+          "killed": 1,
+          "activeKills": 1,
+          "lights": 0,
+          "meanNights": 9.984,
+          "meanHits": 12.063,
+          "hitsPerMinute": 2.492,
+          "damagePerMinute": 32.284,
+          "meanFiresLost": 0.063,
+          "meanDuration": 290.453
+        },
+        "hunt": {
+          "games": 64,
+          "won": 63,
+          "unbroken": 61,
+          "killed": 1,
+          "activeKills": 1,
+          "lights": 0,
+          "meanNights": 9.984,
+          "meanHits": 12.453,
+          "hitsPerMinute": 2.569,
+          "damagePerMinute": 32.63,
+          "meanFiresLost": 0.031,
+          "meanDuration": 290.875
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 1,
+              "controlOnly": 1,
+              "both": 0,
+              "neither": 62,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 1,
+              "controlOnly": 1,
+              "both": 0,
+              "neither": 62,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 1,
+              "controlOnly": 1,
+              "both": 0,
+              "neither": 62,
+              "differencePoints": 0,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "counter": {
+        "classic": {
+          "games": 64,
+          "won": 61,
+          "unbroken": 27,
+          "killed": 3,
+          "activeKills": 3,
+          "lights": 0,
+          "meanNights": 9.859,
+          "meanHits": 13.281,
+          "hitsPerMinute": 2.778,
+          "damagePerMinute": 35.754,
+          "meanFiresLost": 0.781,
+          "meanDuration": 286.859
+        },
+        "hunt": {
+          "games": 64,
+          "won": 57,
+          "unbroken": 27,
+          "killed": 6,
+          "activeKills": 6,
+          "lights": 1,
+          "meanNights": 9.828,
+          "meanHits": 13.922,
+          "hitsPerMinute": 2.893,
+          "damagePerMinute": 37.308,
+          "meanFiresLost": 0.828,
+          "meanDuration": 288.703
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 5,
+              "controlOnly": 2,
+              "both": 1,
+              "neither": 56,
+              "differencePoints": 4.688,
+              "exactP": 0.45313
+            },
+            "activeKill": {
+              "huntOnly": 5,
+              "controlOnly": 2,
+              "both": 1,
+              "neither": 56,
+              "differencePoints": 4.688,
+              "exactP": 0.45313
+            },
+            "anyLoss": {
+              "huntOnly": 6,
+              "controlOnly": 2,
+              "both": 1,
+              "neither": 55,
+              "differencePoints": 6.25,
+              "exactP": 0.28906
+            }
+          }
+        }
+      },
+      "pilgrim": {
+        "classic": {
+          "games": 64,
+          "won": 9,
+          "unbroken": 3,
+          "killed": 55,
+          "activeKills": 55,
+          "lights": 0,
+          "meanNights": 6.297,
+          "meanHits": 21.688,
+          "hitsPerMinute": 7.109,
+          "damagePerMinute": 84.133,
+          "meanFiresLost": 0.906,
+          "meanDuration": 183.047
+        },
+        "hunt": {
+          "games": 64,
+          "won": 8,
+          "unbroken": 4,
+          "killed": 56,
+          "activeKills": 56,
+          "lights": 0,
+          "meanNights": 6.391,
+          "meanHits": 21.406,
+          "hitsPerMinute": 6.877,
+          "damagePerMinute": 80.566,
+          "meanFiresLost": 0.844,
+          "meanDuration": 186.766
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 4,
+              "controlOnly": 3,
+              "both": 52,
+              "neither": 5,
+              "differencePoints": 1.563,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 4,
+              "controlOnly": 3,
+              "both": 52,
+              "neither": 5,
+              "differencePoints": 1.563,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 4,
+              "controlOnly": 3,
+              "both": 52,
+              "neither": 5,
+              "differencePoints": 1.563,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "core": {
+        "classic": {
+          "games": 64,
+          "won": 64,
+          "unbroken": 27,
+          "killed": 0,
+          "activeKills": 0,
+          "lights": 0,
+          "meanNights": 10,
+          "meanHits": 4.844,
+          "hitsPerMinute": 0.997,
+          "damagePerMinute": 12.248,
+          "meanFiresLost": 1.141,
+          "meanDuration": 291.625
+        },
+        "hunt": {
+          "games": 64,
+          "won": 63,
+          "unbroken": 23,
+          "killed": 0,
+          "activeKills": 0,
+          "lights": 1,
+          "meanNights": 9.953,
+          "meanHits": 4.75,
+          "hitsPerMinute": 0.98,
+          "damagePerMinute": 11.74,
+          "meanFiresLost": 1.188,
+          "meanDuration": 290.922
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 0,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 64,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 1,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 63,
+              "differencePoints": 1.563,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "stack": {
+        "classic": {
+          "games": 64,
+          "won": 62,
+          "unbroken": 21,
+          "killed": 1,
+          "activeKills": 0,
+          "lights": 1,
+          "meanNights": 9.875,
+          "meanHits": 5.172,
+          "hitsPerMinute": 1.076,
+          "damagePerMinute": 13.279,
+          "meanFiresLost": 1.516,
+          "meanDuration": 288.328
+        },
+        "hunt": {
+          "games": 64,
+          "won": 62,
+          "unbroken": 22,
+          "killed": 1,
+          "activeKills": 1,
+          "lights": 1,
+          "meanNights": 9.938,
+          "meanHits": 5.047,
+          "hitsPerMinute": 1.043,
+          "damagePerMinute": 12.832,
+          "meanFiresLost": 1.422,
+          "meanDuration": 290.344
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 1,
+              "controlOnly": 1,
+              "both": 0,
+              "neither": 62,
+              "differencePoints": 0,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 1,
+              "controlOnly": 0,
+              "both": 0,
+              "neither": 63,
+              "differencePoints": 1.563,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 2,
+              "controlOnly": 2,
+              "both": 0,
+              "neither": 60,
+              "differencePoints": 0,
+              "exactP": 1
+            }
+          }
+        }
+      },
+      "novice": {
+        "classic": {
+          "games": 64,
+          "won": 59,
+          "unbroken": 54,
+          "killed": 4,
+          "activeKills": 4,
+          "lights": 1,
+          "meanNights": 9.75,
+          "meanHits": 26.344,
+          "hitsPerMinute": 5.5,
+          "damagePerMinute": 67.967,
+          "meanFiresLost": 0.203,
+          "meanDuration": 287.375
+        },
+        "hunt": {
+          "games": 64,
+          "won": 59,
+          "unbroken": 48,
+          "killed": 5,
+          "activeKills": 5,
+          "lights": 0,
+          "meanNights": 9.766,
+          "meanHits": 26.875,
+          "hitsPerMinute": 5.579,
+          "damagePerMinute": 69.277,
+          "meanFiresLost": 0.25,
+          "meanDuration": 289.031
+        },
+        "comparison": {
+          "classic": {
+            "kill": {
+              "huntOnly": 4,
+              "controlOnly": 3,
+              "both": 1,
+              "neither": 56,
+              "differencePoints": 1.563,
+              "exactP": 1
+            },
+            "activeKill": {
+              "huntOnly": 4,
+              "controlOnly": 3,
+              "both": 1,
+              "neither": 56,
+              "differencePoints": 1.563,
+              "exactP": 1
+            },
+            "anyLoss": {
+              "huntOnly": 4,
+              "controlOnly": 4,
+              "both": 1,
+              "neither": 55,
+              "differencePoints": 0,
+              "exactP": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "recordFields": [
+    "seed",
+    "nightsCleared",
+    "hits",
+    "cause",
+    "damageTaken",
+    "seconds"
+  ],
+  "records": {
+    "classic": [
+      [
+        93021,
+        10,
+        8,
+        "",
+        142,
+        316
+      ],
+      [
+        93022,
+        10,
+        13,
+        "",
+        167,
+        294
+      ],
+      [
+        93023,
+        10,
+        3,
+        "",
+        38,
+        283
+      ],
+      [
+        93024,
+        10,
+        27,
+        "",
+        377,
+        308
+      ],
+      [
+        93025,
+        10,
+        4,
+        "",
+        56,
+        303
+      ],
+      [
+        93026,
+        8,
+        24,
+        "Brute",
+        407,
+        254
+      ],
+      [
+        93027,
+        10,
+        9,
+        "",
+        173,
+        313
+      ],
+      [
+        93028,
+        10,
+        7,
+        "",
+        126,
+        290
+      ],
+      [
+        93029,
+        4,
+        16,
+        "Wraith",
+        199,
+        114
+      ],
+      [
+        93030,
+        10,
+        10,
+        "",
+        159,
+        312
+      ],
+      [
+        93031,
+        10,
+        16,
+        "",
+        275,
+        310
+      ],
+      [
+        93032,
+        10,
+        24,
+        "",
+        339,
+        300
+      ],
+      [
+        93033,
+        10,
+        11,
+        "",
+        177,
+        289
+      ],
+      [
+        93034,
+        10,
+        15,
+        "",
+        251,
+        293
+      ],
+      [
+        93035,
+        10,
+        11,
+        "",
+        144,
+        305
+      ],
+      [
+        93036,
+        10,
+        17,
+        "",
+        254,
+        303
+      ],
+      [
+        93037,
+        10,
+        19,
+        "",
+        327,
+        292
+      ],
+      [
+        93038,
+        10,
+        9,
+        "",
+        123,
+        287
+      ],
+      [
+        93039,
+        10,
+        22,
+        "",
+        331,
+        311
+      ],
+      [
+        93040,
+        10,
+        13,
+        "",
+        183,
+        300
+      ],
+      [
+        93041,
+        10,
+        5,
+        "",
+        72,
+        290
+      ],
+      [
+        93042,
+        10,
+        3,
+        "",
+        52,
+        283
+      ],
+      [
+        93043,
+        10,
+        12,
+        "",
+        175,
+        287
+      ],
+      [
+        93044,
+        10,
+        8,
+        "",
+        114,
+        296
+      ],
+      [
+        93045,
+        10,
+        16,
+        "",
+        227,
+        302
+      ],
+      [
+        93046,
+        10,
+        14,
+        "",
+        255,
+        299
+      ],
+      [
+        93047,
+        10,
+        19,
+        "",
+        269,
+        318
+      ],
+      [
+        93048,
+        10,
+        20,
+        "",
+        348,
+        307
+      ],
+      [
+        93049,
+        10,
+        28,
+        "",
+        426,
+        308
+      ],
+      [
+        93050,
+        10,
+        5,
+        "",
+        87,
+        289
+      ],
+      [
+        93051,
+        10,
+        11,
+        "",
+        181,
+        302
+      ],
+      [
+        93052,
+        10,
+        9,
+        "",
+        103,
+        320
+      ],
+      [
+        93053,
+        10,
+        17,
+        "",
+        274,
+        292
+      ],
+      [
+        93054,
+        10,
+        13,
+        "",
+        195,
+        286
+      ],
+      [
+        93055,
+        10,
+        21,
+        "",
+        314,
+        300
+      ],
+      [
+        93056,
+        10,
+        23,
+        "",
+        356,
+        318
+      ],
+      [
+        93057,
+        10,
+        4,
+        "",
+        78,
+        307
+      ],
+      [
+        93058,
+        10,
+        15,
+        "",
+        224,
+        289
+      ],
+      [
+        93059,
+        10,
+        12,
+        "",
+        165,
+        294
+      ],
+      [
+        93060,
+        10,
+        26,
+        "",
+        380,
+        304
+      ],
+      [
+        93061,
+        10,
+        40,
+        "",
+        584,
+        307
+      ],
+      [
+        93062,
+        9,
+        39,
+        "Vesper, Mother of Bells · slam",
+        588,
+        301
+      ],
+      [
+        93063,
+        10,
+        31,
+        "",
+        471,
+        299
+      ],
+      [
+        93064,
+        10,
+        22,
+        "",
+        344,
+        292
+      ],
+      [
+        93065,
+        7,
+        12,
+        "Plague bearer",
+        194,
+        217
+      ],
+      [
+        93066,
+        10,
+        25,
+        "",
+        363,
+        319
+      ],
+      [
+        93067,
+        10,
+        10,
+        "",
+        179,
+        299
+      ],
+      [
+        93068,
+        10,
+        13,
+        "",
+        209,
+        297
+      ],
+      [
+        93069,
+        10,
+        3,
+        "",
+        42,
+        283
+      ],
+      [
+        93070,
+        10,
+        13,
+        "",
+        211,
+        305
+      ],
+      [
+        93071,
+        10,
+        11,
+        "",
+        173,
+        298
+      ],
+      [
+        93072,
+        10,
+        7,
+        "",
+        96,
+        296
+      ],
+      [
+        93073,
+        10,
+        14,
+        "",
+        203,
+        300
+      ],
+      [
+        93074,
+        10,
+        19,
+        "",
+        286,
+        291
+      ],
+      [
+        93075,
+        10,
+        23,
+        "",
+        354,
+        299
+      ],
+      [
+        93076,
+        10,
+        20,
+        "",
+        346,
+        294
+      ],
+      [
+        93077,
+        10,
+        31,
+        "",
+        434,
+        316
+      ],
+      [
+        93078,
+        10,
+        8,
+        "",
+        116,
+        288
+      ],
+      [
+        93079,
+        10,
+        24,
+        "",
+        338,
+        308
+      ],
+      [
+        93080,
+        10,
+        11,
+        "",
+        176,
+        303
+      ],
+      [
+        93081,
+        10,
+        18,
+        "",
+        283,
+        312
+      ],
+      [
+        93082,
+        10,
+        16,
+        "",
+        259,
+        293
+      ],
+      [
+        93083,
+        10,
+        23,
+        "",
+        384,
+        293
+      ],
+      [
+        93084,
+        10,
+        12,
+        "",
+        149,
+        294
+      ],
+      [
+        201600,
+        10,
+        7,
+        "",
+        105,
+        302
+      ],
+      [
+        201601,
+        10,
+        6,
+        "",
+        77,
+        288
+      ],
+      [
+        201602,
+        10,
+        6,
+        "",
+        95,
+        292
+      ],
+      [
+        201603,
+        10,
+        13,
+        "",
+        215,
+        288
+      ],
+      [
+        201604,
+        10,
+        16,
+        "",
+        230,
+        294
+      ],
+      [
+        201605,
+        10,
+        39,
+        "",
+        561,
+        342
+      ],
+      [
+        201606,
+        10,
+        3,
+        "",
+        45,
+        291
+      ],
+      [
+        201607,
+        4,
+        9,
+        "The Abbot · slam",
+        124,
+        114
+      ],
+      [
+        201608,
+        10,
+        9,
+        "",
+        168,
+        296
+      ],
+      [
+        201609,
+        10,
+        5,
+        "",
+        63,
+        297
+      ],
+      [
+        201610,
+        10,
+        12,
+        "",
+        176,
+        288
+      ],
+      [
+        201611,
+        3,
+        11,
+        "Plague blast",
+        142,
+        92
+      ],
+      [
+        201612,
+        10,
+        27,
+        "",
+        401,
+        311
+      ],
+      [
+        201613,
+        10,
+        15,
+        "",
+        234,
+        300
+      ],
+      [
+        201614,
+        10,
+        17,
+        "",
+        248,
+        291
+      ],
+      [
+        201615,
+        10,
+        7,
+        "",
+        100,
+        292
+      ],
+      [
+        201616,
+        10,
+        7,
+        "",
+        97,
+        286
+      ],
+      [
+        201617,
+        10,
+        13,
+        "",
+        241,
+        309
+      ],
+      [
+        201618,
+        10,
+        14,
+        "",
+        179,
+        286
+      ],
+      [
+        201619,
+        10,
+        6,
+        "",
+        95,
+        292
+      ],
+      [
+        201620,
+        10,
+        7,
+        "",
+        85,
+        294
+      ],
+      [
+        201621,
+        9,
+        18,
+        "Husk",
+        287,
+        289
+      ],
+      [
+        201622,
+        10,
+        16,
+        "",
+        247,
+        287
+      ],
+      [
+        201623,
+        10,
+        16,
+        "",
+        267,
+        295
+      ],
+      [
+        201624,
+        9,
+        20,
+        "Plague bearer",
+        343,
+        287
+      ],
+      [
+        201625,
+        8,
+        16,
+        "Husk",
+        294,
+        244
+      ],
+      [
+        201626,
+        10,
+        15,
+        "",
+        237,
+        290
+      ],
+      [
+        201627,
+        10,
+        6,
+        "",
+        103,
+        283
+      ],
+      [
+        201628,
+        10,
+        9,
+        "",
+        136,
+        299
+      ],
+      [
+        201629,
+        10,
+        28,
+        "",
+        440,
+        339
+      ],
+      [
+        201630,
+        10,
+        14,
+        "",
+        212,
+        292
+      ],
+      [
+        201631,
+        10,
+        6,
+        "",
+        91,
+        287
+      ],
+      [
+        201632,
+        10,
+        15,
+        "",
+        196,
+        308
+      ],
+      [
+        201633,
+        10,
+        5,
+        "",
+        84,
+        293
+      ],
+      [
+        201634,
+        5,
+        11,
+        "Brute",
+        172,
+        146
+      ],
+      [
+        201635,
+        10,
+        13,
+        "",
+        243,
+        293
+      ],
+      [
+        201636,
+        10,
+        22,
+        "",
+        334,
+        310
+      ],
+      [
+        201637,
+        10,
+        16,
+        "",
+        214,
+        294
+      ],
+      [
+        201638,
+        10,
+        9,
+        "",
+        138,
+        304
+      ],
+      [
+        201639,
+        10,
+        24,
+        "",
+        389,
+        304
+      ],
+      [
+        201640,
+        10,
+        7,
+        "",
+        114,
+        289
+      ],
+      [
+        201641,
+        10,
+        8,
+        "",
+        109,
+        282
+      ],
+      [
+        201642,
+        10,
+        8,
+        "",
+        115,
+        288
+      ],
+      [
+        201643,
+        10,
+        20,
+        "",
+        299,
+        310
+      ],
+      [
+        201644,
+        10,
+        8,
+        "",
+        105,
+        289
+      ],
+      [
+        201645,
+        10,
+        13,
+        "",
+        258,
+        291
+      ],
+      [
+        201646,
+        10,
+        13,
+        "",
+        185,
+        300
+      ],
+      [
+        201647,
+        10,
+        7,
+        "",
+        137,
+        297
+      ],
+      [
+        201648,
+        10,
+        27,
+        "",
+        388,
+        308
+      ],
+      [
+        201649,
+        10,
+        13,
+        "",
+        229,
+        305
+      ],
+      [
+        201650,
+        10,
+        23,
+        "",
+        318,
+        316
+      ],
+      [
+        201651,
+        10,
+        5,
+        "",
+        100,
+        292
+      ],
+      [
+        201652,
+        10,
+        17,
+        "",
+        290,
+        298
+      ],
+      [
+        201653,
+        10,
+        7,
+        "",
+        92,
+        307
+      ],
+      [
+        201654,
+        10,
+        11,
+        "",
+        151,
+        311
+      ],
+      [
+        201655,
+        3,
+        12,
+        "Cultist",
+        146,
+        77
+      ],
+      [
+        201656,
+        10,
+        7,
+        "",
+        81,
+        284
+      ],
+      [
+        201657,
+        10,
+        15,
+        "",
+        258,
+        288
+      ],
+      [
+        201658,
+        10,
+        5,
+        "",
+        84,
+        284
+      ],
+      [
+        201659,
+        3,
+        8,
+        "Plague bearer",
+        105,
+        79
+      ],
+      [
+        201660,
+        10,
+        27,
+        "",
+        395,
+        314
+      ],
+      [
+        201661,
+        10,
+        31,
+        "",
+        424,
+        317
+      ],
+      [
+        201662,
+        9,
+        23,
+        "Vesper, Mother of Bells · slam",
+        415,
+        281
+      ],
+      [
+        201663,
+        10,
+        18,
+        "",
+        258,
+        307
+      ],
+      [
+        201664,
+        10,
+        24,
+        "",
+        376,
+        310
+      ],
+      [
+        201665,
+        10,
+        1,
+        "",
+        11,
+        284
+      ],
+      [
+        201666,
+        8,
+        19,
+        "Plague blast",
+        310,
+        234
+      ],
+      [
+        201667,
+        10,
+        12,
+        "",
+        181,
+        301
+      ],
+      [
+        201668,
+        10,
+        21,
+        "",
+        333,
+        289
+      ],
+      [
+        201669,
+        10,
+        6,
+        "",
+        79,
+        279
+      ],
+      [
+        201670,
+        10,
+        4,
+        "",
+        49,
+        280
+      ],
+      [
+        201671,
+        10,
+        13,
+        "",
+        190,
+        310
+      ],
+      [
+        201672,
+        10,
+        19,
+        "",
+        249,
+        306
+      ],
+      [
+        201673,
+        10,
+        20,
+        "",
+        300,
+        316
+      ],
+      [
+        201674,
+        10,
+        13,
+        "",
+        200,
+        318
+      ],
+      [
+        201675,
+        10,
+        14,
+        "",
+        195,
+        306
+      ],
+      [
+        201676,
+        10,
+        10,
+        "",
+        166,
+        306
+      ],
+      [
+        201677,
+        10,
+        8,
+        "",
+        116,
+        297
+      ],
+      [
+        201678,
+        10,
+        11,
+        "",
+        160,
+        286
+      ],
+      [
+        201679,
+        10,
+        22,
+        "",
+        304,
+        302
+      ],
+      [
+        201680,
+        10,
+        4,
+        "",
+        80,
+        292
+      ],
+      [
+        201681,
+        10,
+        22,
+        "",
+        352,
+        293
+      ],
+      [
+        201682,
+        10,
+        11,
+        "",
+        183,
+        294
+      ],
+      [
+        201683,
+        10,
+        7,
+        "",
+        97,
+        290
+      ],
+      [
+        201684,
+        10,
+        25,
+        "",
+        357,
+        316
+      ],
+      [
+        201685,
+        10,
+        16,
+        "",
+        261,
+        303
+      ],
+      [
+        201686,
+        10,
+        5,
+        "",
+        80,
+        286
+      ],
+      [
+        201687,
+        10,
+        11,
+        "",
+        157,
+        286
+      ],
+      [
+        201688,
+        10,
+        8,
+        "",
+        125,
+        299
+      ],
+      [
+        201689,
+        10,
+        8,
+        "",
+        118,
+        286
+      ],
+      [
+        201690,
+        10,
+        13,
+        "",
+        157,
+        291
+      ],
+      [
+        201691,
+        10,
+        11,
+        "",
+        186,
+        290
+      ],
+      [
+        201692,
+        10,
+        6,
+        "",
+        85,
+        295
+      ],
+      [
+        201693,
+        10,
+        14,
+        "",
+        203,
+        306
+      ],
+      [
+        201694,
+        10,
+        5,
+        "",
+        97,
+        302
+      ],
+      [
+        201695,
+        10,
+        12,
+        "",
+        208,
+        283
+      ],
+      [
+        201696,
+        10,
+        22,
+        "",
+        362,
+        299
+      ],
+      [
+        201697,
+        10,
+        19,
+        "",
+        255,
+        293
+      ],
+      [
+        201698,
+        10,
+        10,
+        "",
+        130,
+        290
+      ],
+      [
+        201699,
+        10,
+        10,
+        "",
+        145,
+        294
+      ],
+      [
+        201700,
+        10,
+        9,
+        "",
+        108,
+        297
+      ],
+      [
+        201701,
+        10,
+        9,
+        "",
+        101,
+        289
+      ],
+      [
+        201702,
+        10,
+        11,
+        "",
+        153,
+        298
+      ],
+      [
+        201703,
+        10,
+        8,
+        "",
+        104,
+        286
+      ],
+      [
+        201704,
+        10,
+        8,
+        "",
+        106,
+        297
+      ],
+      [
+        201705,
+        10,
+        23,
+        "",
+        395,
+        288
+      ],
+      [
+        201706,
+        10,
+        3,
+        "",
+        56,
+        301
+      ],
+      [
+        201707,
+        10,
+        23,
+        "",
+        328,
+        293
+      ],
+      [
+        201708,
+        10,
+        24,
+        "",
+        336,
+        315
+      ],
+      [
+        201709,
+        10,
+        22,
+        "",
+        321,
+        308
+      ],
+      [
+        201710,
+        10,
+        31,
+        "",
+        492,
+        306
+      ],
+      [
+        201711,
+        10,
+        15,
+        "",
+        223,
+        319
+      ],
+      [
+        201712,
+        10,
+        17,
+        "",
+        228,
+        290
+      ],
+      [
+        201713,
+        10,
+        15,
+        "",
+        222,
+        315
+      ],
+      [
+        201714,
+        10,
+        14,
+        "",
+        218,
+        309
+      ],
+      [
+        201715,
+        10,
+        27,
+        "",
+        406,
+        303
+      ],
+      [
+        201716,
+        10,
+        17,
+        "",
+        314,
+        299
+      ],
+      [
+        201717,
+        10,
+        10,
+        "",
+        162,
+        295
+      ],
+      [
+        201718,
+        10,
+        10,
+        "",
+        135,
+        289
+      ],
+      [
+        201719,
+        10,
+        9,
+        "",
+        138,
+        285
+      ],
+      [
+        201720,
+        10,
+        15,
+        "",
+        206,
+        302
+      ],
+      [
+        201721,
+        10,
+        16,
+        "",
+        268,
+        310
+      ],
+      [
+        201722,
+        10,
+        10,
+        "",
+        153,
+        300
+      ],
+      [
+        201723,
+        10,
+        5,
+        "",
+        59,
+        315
+      ],
+      [
+        201724,
+        10,
+        25,
+        "",
+        380,
+        305
+      ],
+      [
+        201725,
+        10,
+        19,
+        "",
+        306,
+        308
+      ],
+      [
+        201726,
+        10,
+        6,
+        "",
+        101,
+        308
+      ],
+      [
+        201727,
+        10,
+        6,
+        "",
+        118,
+        293
+      ],
+      [
+        201728,
+        10,
+        18,
+        "",
+        249,
+        292
+      ],
+      [
+        201729,
+        10,
+        16,
+        "",
+        205,
+        322
+      ],
+      [
+        201730,
+        10,
+        12,
+        "",
+        181,
+        299
+      ],
+      [
+        201731,
+        10,
+        2,
+        "",
+        44,
+        283
+      ],
+      [
+        201732,
+        10,
+        10,
+        "",
+        137,
+        290
+      ],
+      [
+        201733,
+        10,
+        10,
+        "",
+        163,
+        292
+      ],
+      [
+        201734,
+        10,
+        13,
+        "",
+        201,
+        300
+      ],
+      [
+        201735,
+        10,
+        8,
+        "",
+        106,
+        289
+      ],
+      [
+        201736,
+        10,
+        4,
+        "",
+        55,
+        280
+      ],
+      [
+        201737,
+        10,
+        28,
+        "",
+        368,
+        313
+      ],
+      [
+        201738,
+        10,
+        16,
+        "",
+        246,
+        293
+      ],
+      [
+        201739,
+        10,
+        13,
+        "",
+        208,
+        292
+      ],
+      [
+        201740,
+        10,
+        11,
+        "",
+        176,
+        287
+      ],
+      [
+        201741,
+        10,
+        9,
+        "",
+        149,
+        299
+      ],
+      [
+        201742,
+        10,
+        5,
+        "",
+        70,
+        296
+      ],
+      [
+        201743,
+        10,
+        8,
+        "",
+        130,
+        294
+      ],
+      [
+        201744,
+        10,
+        2,
+        "",
+        34,
+        294
+      ],
+      [
+        201745,
+        10,
+        8,
+        "",
+        101,
+        295
+      ],
+      [
+        201746,
+        8,
+        25,
+        "Wraith",
+        383,
+        256
+      ],
+      [
+        201747,
+        10,
+        13,
+        "",
+        187,
+        287
+      ],
+      [
+        201748,
+        10,
+        18,
+        "",
+        286,
+        297
+      ],
+      [
+        201749,
+        4,
+        11,
+        "The Abbot · slam",
+        147,
+        112
+      ],
+      [
+        201750,
+        10,
+        14,
+        "",
+        171,
+        291
+      ],
+      [
+        201751,
+        10,
+        23,
+        "",
+        373,
+        298
+      ],
+      [
+        201752,
+        10,
+        15,
+        "",
+        210,
+        302
+      ],
+      [
+        201753,
+        10,
+        21,
+        "",
+        326,
+        306
+      ],
+      [
+        201754,
+        10,
+        1,
+        "",
+        30,
+        291
+      ],
+      [
+        201755,
+        10,
+        7,
+        "",
+        135,
+        301
+      ],
+      [
+        201756,
+        10,
+        12,
+        "",
+        193,
+        302
+      ],
+      [
+        201757,
+        10,
+        41,
+        "",
+        633,
+        323
+      ],
+      [
+        201758,
+        10,
+        15,
+        "",
+        236,
+        291
+      ],
+      [
+        201759,
+        10,
+        7,
+        "",
+        114,
+        295
+      ],
+      [
+        201760,
+        10,
+        13,
+        "",
+        201,
+        311
+      ],
+      [
+        201761,
+        10,
+        27,
+        "",
+        375,
+        308
+      ],
+      [
+        201762,
+        10,
+        17,
+        "",
+        237,
+        302
+      ],
+      [
+        201763,
+        10,
+        23,
+        "",
+        387,
+        301
+      ],
+      [
+        201764,
+        10,
+        3,
+        "",
+        38,
+        288
+      ],
+      [
+        201765,
+        10,
+        7,
+        "",
+        100,
+        280
+      ],
+      [
+        201766,
+        10,
+        3,
+        "",
+        59,
+        283
+      ],
+      [
+        201767,
+        10,
+        13,
+        "",
+        194,
+        286
+      ],
+      [
+        201768,
+        10,
+        11,
+        "",
+        143,
+        291
+      ],
+      [
+        201769,
+        10,
+        7,
+        "",
+        109,
+        282
+      ],
+      [
+        201770,
+        10,
+        8,
+        "",
+        101,
+        298
+      ],
+      [
+        201771,
+        10,
+        19,
+        "",
+        289,
+        307
+      ],
+      [
+        201772,
+        10,
+        9,
+        "",
+        146,
+        298
+      ],
+      [
+        201773,
+        10,
+        9,
+        "",
+        137,
+        295
+      ],
+      [
+        201774,
+        10,
+        13,
+        "",
+        188,
+        308
+      ],
+      [
+        201775,
+        10,
+        26,
+        "",
+        366,
+        308
+      ],
+      [
+        201776,
+        10,
+        13,
+        "",
+        204,
+        291
+      ],
+      [
+        201777,
+        10,
+        13,
+        "",
+        182,
+        302
+      ],
+      [
+        201778,
+        10,
+        15,
+        "",
+        240,
+        293
+      ],
+      [
+        201779,
+        10,
+        13,
+        "",
+        178,
+        296
+      ],
+      [
+        201780,
+        10,
+        14,
+        "",
+        232,
+        300
+      ],
+      [
+        201781,
+        10,
+        15,
+        "",
+        250,
+        319
+      ],
+      [
+        201782,
+        10,
+        15,
+        "",
+        271,
+        320
+      ],
+      [
+        201783,
+        10,
+        8,
+        "",
+        107,
+        294
+      ],
+      [
+        201784,
+        10,
+        8,
+        "",
+        151,
+        296
+      ],
+      [
+        201785,
+        10,
+        12,
+        "",
+        190,
+        321
+      ],
+      [
+        201786,
+        10,
+        6,
+        "",
+        99,
+        288
+      ],
+      [
+        201787,
+        10,
+        8,
+        "",
+        120,
+        299
+      ],
+      [
+        201788,
+        10,
+        3,
+        "",
+        52,
+        290
+      ],
+      [
+        201789,
+        10,
+        13,
+        "",
+        165,
+        299
+      ],
+      [
+        201790,
+        10,
+        5,
+        "",
+        62,
+        282
+      ],
+      [
+        201791,
+        10,
+        5,
+        "",
+        78,
+        297
+      ],
+      [
+        201792,
+        10,
+        29,
+        "",
+        429,
+        303
+      ],
+      [
+        201793,
+        10,
+        8,
+        "",
+        110,
+        297
+      ],
+      [
+        201794,
+        10,
+        9,
+        "",
+        129,
+        303
+      ],
+      [
+        201795,
+        10,
+        11,
+        "",
+        176,
+        297
+      ],
+      [
+        201796,
+        10,
+        8,
+        "",
+        133,
+        285
+      ],
+      [
+        201797,
+        10,
+        7,
+        "",
+        101,
+        306
+      ],
+      [
+        201798,
+        10,
+        19,
+        "",
+        252,
+        289
+      ],
+      [
+        201799,
+        10,
+        5,
+        "",
+        56,
+        287
+      ],
+      [
+        201800,
+        10,
+        10,
+        "",
+        163,
+        291
+      ],
+      [
+        201801,
+        10,
+        12,
+        "",
+        213,
+        301
+      ],
+      [
+        201802,
+        10,
+        12,
+        "",
+        167,
+        304
+      ],
+      [
+        201803,
+        10,
+        11,
+        "",
+        200,
+        288
+      ],
+      [
+        201804,
+        10,
+        13,
+        "",
+        181,
+        294
+      ],
+      [
+        201805,
+        9,
+        15,
+        "Vesper, Mother of Bells · slam",
+        250,
+        306
+      ],
+      [
+        201806,
+        10,
+        5,
+        "",
+        111,
+        287
+      ],
+      [
+        201807,
+        10,
+        6,
+        "",
+        101,
+        298
+      ],
+      [
+        201808,
+        10,
+        22,
+        "",
+        307,
+        321
+      ],
+      [
+        201809,
+        10,
+        4,
+        "",
+        76,
+        294
+      ],
+      [
+        201810,
+        10,
+        13,
+        "",
+        199,
+        295
+      ],
+      [
+        201811,
+        10,
+        3,
+        "",
+        36,
+        293
+      ],
+      [
+        201812,
+        10,
+        7,
+        "",
+        100,
+        303
+      ],
+      [
+        201813,
+        8,
+        40,
+        "Plague bearer",
+        502,
+        251
+      ],
+      [
+        201814,
+        10,
+        6,
+        "",
+        110,
+        303
+      ],
+      [
+        201815,
+        10,
+        23,
+        "",
+        344,
+        306
+      ],
+      [
+        201816,
+        10,
+        5,
+        "",
+        70,
+        300
+      ],
+      [
+        201817,
+        10,
+        33,
+        "",
+        466,
+        316
+      ],
+      [
+        201818,
+        10,
+        27,
+        "",
+        381,
+        311
+      ],
+      [
+        201819,
+        6,
+        14,
+        "Brute",
+        183,
+        170
+      ],
+      [
+        201820,
+        10,
+        21,
+        "",
+        352,
+        307
+      ],
+      [
+        201821,
+        10,
+        5,
+        "",
+        86,
+        300
+      ],
+      [
+        201822,
+        10,
+        10,
+        "",
+        183,
+        296
+      ],
+      [
+        201823,
+        10,
+        37,
+        "",
+        522,
+        311
+      ],
+      [
+        201824,
+        10,
+        10,
+        "",
+        139,
+        295
+      ],
+      [
+        201825,
+        10,
+        8,
+        "",
+        128,
+        290
+      ],
+      [
+        201826,
+        10,
+        24,
+        "",
+        382,
+        309
+      ],
+      [
+        201827,
+        10,
+        9,
+        "",
+        147,
+        300
+      ],
+      [
+        201828,
+        10,
+        21,
+        "",
+        290,
+        300
+      ],
+      [
+        201829,
+        10,
+        15,
+        "",
+        199,
+        292
+      ],
+      [
+        201830,
+        10,
+        15,
+        "",
+        267,
+        298
+      ],
+      [
+        201831,
+        10,
+        15,
+        "",
+        211,
+        287
+      ],
+      [
+        201832,
+        10,
+        19,
+        "",
+        253,
+        299
+      ],
+      [
+        201833,
+        10,
+        15,
+        "",
+        233,
+        306
+      ],
+      [
+        201834,
+        10,
+        16,
+        "",
+        228,
+        295
+      ],
+      [
+        201835,
+        10,
+        11,
+        "",
+        133,
+        297
+      ],
+      [
+        201836,
+        10,
+        13,
+        "",
+        224,
+        298
+      ],
+      [
+        201837,
+        10,
+        24,
+        "",
+        369,
+        296
+      ],
+      [
+        201838,
+        10,
+        8,
+        "",
+        116,
+        296
+      ],
+      [
+        201839,
+        10,
+        2,
+        "",
+        22,
+        295
+      ],
+      [
+        201840,
+        9,
+        18,
+        "Vesper, Mother of Bells · slam",
+        304,
+        290
+      ],
+      [
+        201841,
+        10,
+        22,
+        "",
+        321,
+        300
+      ],
+      [
+        201842,
+        10,
+        10,
+        "",
+        134,
+        296
+      ],
+      [
+        201843,
+        10,
+        16,
+        "",
+        240,
+        286
+      ],
+      [
+        201844,
+        10,
+        24,
+        "",
+        383,
+        327
+      ],
+      [
+        201845,
+        10,
+        18,
+        "",
+        283,
+        302
+      ],
+      [
+        201846,
+        10,
+        14,
+        "",
+        177,
+        305
+      ],
+      [
+        201847,
+        10,
+        11,
+        "",
+        191,
+        298
+      ],
+      [
+        201848,
+        10,
+        24,
+        "",
+        316,
+        317
+      ],
+      [
+        201849,
+        10,
+        14,
+        "",
+        215,
+        288
+      ],
+      [
+        201850,
+        10,
+        15,
+        "",
+        262,
+        310
+      ],
+      [
+        201851,
+        10,
+        12,
+        "",
+        147,
+        304
+      ],
+      [
+        201852,
+        10,
+        11,
+        "",
+        159,
+        290
+      ],
+      [
+        201853,
+        10,
+        9,
+        "",
+        135,
+        295
+      ],
+      [
+        201854,
+        10,
+        10,
+        "",
+        161,
+        298
+      ],
+      [
+        201855,
+        10,
+        22,
+        "",
+        383,
+        313
+      ]
+    ],
+    "hunt": [
+      [
+        93021,
+        10,
+        11,
+        "",
+        138,
+        309
+      ],
+      [
+        93022,
+        10,
+        6,
+        "",
+        87,
+        283
+      ],
+      [
+        93023,
+        10,
+        6,
+        "",
+        96,
+        285
+      ],
+      [
+        93024,
+        10,
+        27,
+        "",
+        378,
+        310
+      ],
+      [
+        93025,
+        10,
+        5,
+        "",
+        86,
+        305
+      ],
+      [
+        93026,
+        10,
+        25,
+        "",
+        434,
+        313
+      ],
+      [
+        93027,
+        10,
+        22,
+        "",
+        389,
+        307
+      ],
+      [
+        93028,
+        10,
+        18,
+        "",
+        252,
+        297
+      ],
+      [
+        93029,
+        8,
+        32,
+        "Brute",
+        486,
+        240
+      ],
+      [
+        93030,
+        6,
+        6,
+        "Last light",
+        82,
+        176
+      ],
+      [
+        93031,
+        10,
+        7,
+        "",
+        87,
+        312
+      ],
+      [
+        93032,
+        10,
+        18,
+        "",
+        225,
+        312
+      ],
+      [
+        93033,
+        10,
+        12,
+        "",
+        184,
+        283
+      ],
+      [
+        93034,
+        10,
+        7,
+        "",
+        120,
+        298
+      ],
+      [
+        93035,
+        10,
+        22,
+        "",
+        321,
+        316
+      ],
+      [
+        93036,
+        10,
+        30,
+        "",
+        496,
+        314
+      ],
+      [
+        93037,
+        10,
+        16,
+        "",
+        205,
+        283
+      ],
+      [
+        93038,
+        10,
+        9,
+        "",
+        124,
+        283
+      ],
+      [
+        93039,
+        10,
+        29,
+        "",
+        434,
+        305
+      ],
+      [
+        93040,
+        10,
+        10,
+        "",
+        139,
+        304
+      ],
+      [
+        93041,
+        10,
+        4,
+        "",
+        65,
+        299
+      ],
+      [
+        93042,
+        10,
+        3,
+        "",
+        64,
+        283
+      ],
+      [
+        93043,
+        10,
+        6,
+        "",
+        81,
+        282
+      ],
+      [
+        93044,
+        10,
+        9,
+        "",
+        138,
+        297
+      ],
+      [
+        93045,
+        3,
+        15,
+        "Plague blast",
+        202,
+        85
+      ],
+      [
+        93046,
+        10,
+        13,
+        "",
+        211,
+        300
+      ],
+      [
+        93047,
+        4,
+        13,
+        "The Abbot · slam",
+        163,
+        121
+      ],
+      [
+        93048,
+        10,
+        29,
+        "",
+        394,
+        300
+      ],
+      [
+        93049,
+        10,
+        21,
+        "",
+        332,
+        310
+      ],
+      [
+        93050,
+        10,
+        9,
+        "",
+        141,
+        298
+      ],
+      [
+        93051,
+        10,
+        14,
+        "",
+        232,
+        303
+      ],
+      [
+        93052,
+        10,
+        10,
+        "",
+        102,
+        317
+      ],
+      [
+        93053,
+        10,
+        4,
+        "",
+        60,
+        294
+      ],
+      [
+        93054,
+        10,
+        15,
+        "",
+        267,
+        294
+      ],
+      [
+        93055,
+        10,
+        7,
+        "",
+        115,
+        296
+      ],
+      [
+        93056,
+        10,
+        9,
+        "",
+        132,
+        301
+      ],
+      [
+        93057,
+        10,
+        9,
+        "",
+        126,
+        307
+      ],
+      [
+        93058,
+        10,
+        19,
+        "",
+        281,
+        295
+      ],
+      [
+        93059,
+        10,
+        18,
+        "",
+        253,
+        312
+      ],
+      [
+        93060,
+        8,
+        13,
+        "Last light",
+        185,
+        241
+      ],
+      [
+        93061,
+        10,
+        25,
+        "",
+        347,
+        301
+      ],
+      [
+        93062,
+        9,
+        39,
+        "Vesper, Mother of Bells · slam",
+        674,
+        311
+      ],
+      [
+        93063,
+        10,
+        30,
+        "",
+        389,
+        295
+      ],
+      [
+        93064,
+        10,
+        6,
+        "",
+        93,
+        289
+      ],
+      [
+        93065,
+        10,
+        21,
+        "",
+        317,
+        310
+      ],
+      [
+        93066,
+        10,
+        25,
+        "",
+        389,
+        310
+      ],
+      [
+        93067,
+        10,
+        16,
+        "",
+        231,
+        291
+      ],
+      [
+        93068,
+        10,
+        15,
+        "",
+        203,
+        299
+      ],
+      [
+        93069,
+        10,
+        4,
+        "",
+        52,
+        282
+      ],
+      [
+        93070,
+        10,
+        8,
+        "",
+        108,
+        295
+      ],
+      [
+        93071,
+        10,
+        9,
+        "",
+        148,
+        299
+      ],
+      [
+        93072,
+        10,
+        12,
+        "",
+        177,
+        295
+      ],
+      [
+        93073,
+        10,
+        14,
+        "",
+        233,
+        298
+      ],
+      [
+        93074,
+        10,
+        10,
+        "",
+        152,
+        285
+      ],
+      [
+        93075,
+        10,
+        15,
+        "",
+        207,
+        297
+      ],
+      [
+        93076,
+        10,
+        16,
+        "",
+        225,
+        292
+      ],
+      [
+        93077,
+        10,
+        31,
+        "",
+        501,
+        324
+      ],
+      [
+        93078,
+        10,
+        16,
+        "",
+        227,
+        299
+      ],
+      [
+        93079,
+        10,
+        11,
+        "",
+        136,
+        303
+      ],
+      [
+        93080,
+        10,
+        18,
+        "",
+        302,
+        295
+      ],
+      [
+        93081,
+        10,
+        22,
+        "",
+        365,
+        304
+      ],
+      [
+        93082,
+        10,
+        15,
+        "",
+        232,
+        290
+      ],
+      [
+        93083,
+        10,
+        8,
+        "",
+        115,
+        290
+      ],
+      [
+        93084,
+        10,
+        18,
+        "",
+        240,
+        294
+      ],
+      [
+        201600,
+        10,
+        10,
+        "",
+        158,
+        294
+      ],
+      [
+        201601,
+        10,
+        14,
+        "",
+        256,
+        291
+      ],
+      [
+        201602,
+        10,
+        7,
+        "",
+        83,
+        307
+      ],
+      [
+        201603,
+        10,
+        3,
+        "",
+        46,
+        285
+      ],
+      [
+        201604,
+        10,
+        19,
+        "",
+        334,
+        291
+      ],
+      [
+        201605,
+        8,
+        36,
+        "Wraith",
+        526,
+        262
+      ],
+      [
+        201606,
+        10,
+        27,
+        "",
+        424,
+        311
+      ],
+      [
+        201607,
+        10,
+        13,
+        "",
+        197,
+        318
+      ],
+      [
+        201608,
+        10,
+        8,
+        "",
+        105,
+        298
+      ],
+      [
+        201609,
+        10,
+        6,
+        "",
+        76,
+        304
+      ],
+      [
+        201610,
+        10,
+        15,
+        "",
+        276,
+        296
+      ],
+      [
+        201611,
+        10,
+        20,
+        "",
+        294,
+        315
+      ],
+      [
+        201612,
+        10,
+        20,
+        "",
+        278,
+        315
+      ],
+      [
+        201613,
+        10,
+        12,
+        "",
+        226,
+        297
+      ],
+      [
+        201614,
+        10,
+        22,
+        "",
+        326,
+        294
+      ],
+      [
+        201615,
+        10,
+        9,
+        "",
+        130,
+        293
+      ],
+      [
+        201616,
+        10,
+        15,
+        "",
+        231,
+        291
+      ],
+      [
+        201617,
+        8,
+        24,
+        "Brute",
+        345,
+        242
+      ],
+      [
+        201618,
+        10,
+        16,
+        "",
+        206,
+        293
+      ],
+      [
+        201619,
+        10,
+        15,
+        "",
+        266,
+        301
+      ],
+      [
+        201620,
+        10,
+        19,
+        "",
+        264,
+        297
+      ],
+      [
+        201621,
+        10,
+        16,
+        "",
+        280,
+        308
+      ],
+      [
+        201622,
+        10,
+        15,
+        "",
+        248,
+        293
+      ],
+      [
+        201623,
+        10,
+        19,
+        "",
+        341,
+        301
+      ],
+      [
+        201624,
+        10,
+        15,
+        "",
+        203,
+        321
+      ],
+      [
+        201625,
+        9,
+        32,
+        "Vesper, Mother of Bells · slam",
+        480,
+        296
+      ],
+      [
+        201626,
+        10,
+        6,
+        "",
+        93,
+        292
+      ],
+      [
+        201627,
+        10,
+        10,
+        "",
+        176,
+        291
+      ],
+      [
+        201628,
+        5,
+        14,
+        "Elite’s echo",
+        198,
+        134
+      ],
+      [
+        201629,
+        10,
+        31,
+        "",
+        421,
+        324
+      ],
+      [
+        201630,
+        10,
+        9,
+        "",
+        107,
+        291
+      ],
+      [
+        201631,
+        10,
+        11,
+        "",
+        194,
+        285
+      ],
+      [
+        201632,
+        10,
+        7,
+        "",
+        109,
+        303
+      ],
+      [
+        201633,
+        10,
+        10,
+        "",
+        131,
+        306
+      ],
+      [
+        201634,
+        10,
+        12,
+        "",
+        178,
+        310
+      ],
+      [
+        201635,
+        10,
+        10,
+        "",
+        149,
+        286
+      ],
+      [
+        201636,
+        10,
+        33,
+        "",
+        529,
+        313
+      ],
+      [
+        201637,
+        10,
+        7,
+        "",
+        101,
+        287
+      ],
+      [
+        201638,
+        10,
+        20,
+        "",
+        260,
+        329
+      ],
+      [
+        201639,
+        10,
+        22,
+        "",
+        342,
+        296
+      ],
+      [
+        201640,
+        10,
+        16,
+        "",
+        256,
+        293
+      ],
+      [
+        201641,
+        10,
+        8,
+        "",
+        113,
+        285
+      ],
+      [
+        201642,
+        10,
+        10,
+        "",
+        142,
+        288
+      ],
+      [
+        201643,
+        10,
+        18,
+        "",
+        242,
+        309
+      ],
+      [
+        201644,
+        10,
+        7,
+        "",
+        108,
+        290
+      ],
+      [
+        201645,
+        10,
+        6,
+        "",
+        90,
+        294
+      ],
+      [
+        201646,
+        10,
+        10,
+        "",
+        158,
+        305
+      ],
+      [
+        201647,
+        10,
+        14,
+        "",
+        242,
+        302
+      ],
+      [
+        201648,
+        10,
+        16,
+        "",
+        238,
+        311
+      ],
+      [
+        201649,
+        10,
+        11,
+        "",
+        204,
+        297
+      ],
+      [
+        201650,
+        10,
+        26,
+        "",
+        352,
+        326
+      ],
+      [
+        201651,
+        10,
+        12,
+        "",
+        167,
+        299
+      ],
+      [
+        201652,
+        10,
+        7,
+        "",
+        113,
+        305
+      ],
+      [
+        201653,
+        10,
+        11,
+        "",
+        166,
+        315
+      ],
+      [
+        201654,
+        10,
+        17,
+        "",
+        251,
+        311
+      ],
+      [
+        201655,
+        8,
+        40,
+        "The Grasp",
+        564,
+        247
+      ],
+      [
+        201656,
+        10,
+        17,
+        "",
+        260,
+        288
+      ],
+      [
+        201657,
+        10,
+        9,
+        "",
+        121,
+        288
+      ],
+      [
+        201658,
+        10,
+        2,
+        "",
+        35,
+        297
+      ],
+      [
+        201659,
+        6,
+        15,
+        "Plague blast",
+        192,
+        170
+      ],
+      [
+        201660,
+        10,
+        19,
+        "",
+        278,
+        323
+      ],
+      [
+        201661,
+        10,
+        24,
+        "",
+        394,
+        323
+      ],
+      [
+        201662,
+        10,
+        15,
+        "",
+        268,
+        280
+      ],
+      [
+        201663,
+        10,
+        15,
+        "",
+        200,
+        317
+      ],
+      [
+        201664,
+        8,
+        27,
+        "Plague blast",
+        372,
+        237
+      ],
+      [
+        201665,
+        10,
+        6,
+        "",
+        70,
+        289
+      ],
+      [
+        201666,
+        10,
+        27,
+        "",
+        431,
+        301
+      ],
+      [
+        201667,
+        10,
+        31,
+        "",
+        416,
+        321
+      ],
+      [
+        201668,
+        10,
+        6,
+        "",
+        84,
+        290
+      ],
+      [
+        201669,
+        10,
+        8,
+        "",
+        119,
+        277
+      ],
+      [
+        201670,
+        10,
+        19,
+        "",
+        312,
+        287
+      ],
+      [
+        201671,
+        10,
+        20,
+        "",
+        314,
+        308
+      ],
+      [
+        201672,
+        10,
+        24,
+        "",
+        396,
+        300
+      ],
+      [
+        201673,
+        10,
+        19,
+        "",
+        281,
+        302
+      ],
+      [
+        201674,
+        10,
+        20,
+        "",
+        294,
+        306
+      ],
+      [
+        201675,
+        3,
+        20,
+        "Wraith",
+        230,
+        93
+      ],
+      [
+        201676,
+        10,
+        16,
+        "",
+        265,
+        296
+      ],
+      [
+        201677,
+        10,
+        5,
+        "",
+        78,
+        299
+      ],
+      [
+        201678,
+        10,
+        8,
+        "",
+        137,
+        290
+      ],
+      [
+        201679,
+        10,
+        19,
+        "",
+        294,
+        298
+      ],
+      [
+        201680,
+        10,
+        4,
+        "",
+        59,
+        286
+      ],
+      [
+        201681,
+        10,
+        16,
+        "",
+        266,
+        288
+      ],
+      [
+        201682,
+        10,
+        5,
+        "",
+        64,
+        297
+      ],
+      [
+        201683,
+        10,
+        13,
+        "",
+        199,
+        293
+      ],
+      [
+        201684,
+        10,
+        24,
+        "",
+        318,
+        327
+      ],
+      [
+        201685,
+        10,
+        20,
+        "",
+        264,
+        301
+      ],
+      [
+        201686,
+        10,
+        7,
+        "",
+        107,
+        295
+      ],
+      [
+        201687,
+        10,
+        24,
+        "",
+        327,
+        301
+      ],
+      [
+        201688,
+        10,
+        16,
+        "",
+        240,
+        297
+      ],
+      [
+        201689,
+        10,
+        10,
+        "",
+        146,
+        287
+      ],
+      [
+        201690,
+        10,
+        8,
+        "",
+        101,
+        294
+      ],
+      [
+        201691,
+        10,
+        5,
+        "",
+        72,
+        287
+      ],
+      [
+        201692,
+        10,
+        8,
+        "",
+        123,
+        297
+      ],
+      [
+        201693,
+        10,
+        21,
+        "",
+        281,
+        300
+      ],
+      [
+        201694,
+        9,
+        11,
+        "Vesper, Mother of Bells · slam",
+        224,
+        300
+      ],
+      [
+        201695,
+        5,
+        16,
+        "Brute",
+        226,
+        134
+      ],
+      [
+        201696,
+        10,
+        12,
+        "",
+        181,
+        305
+      ],
+      [
+        201697,
+        10,
+        10,
+        "",
+        165,
+        307
+      ],
+      [
+        201698,
+        10,
+        11,
+        "",
+        151,
+        295
+      ],
+      [
+        201699,
+        10,
+        23,
+        "",
+        323,
+        300
+      ],
+      [
+        201700,
+        10,
+        14,
+        "",
+        186,
+        301
+      ],
+      [
+        201701,
+        10,
+        10,
+        "",
+        171,
+        292
+      ],
+      [
+        201702,
+        10,
+        26,
+        "",
+        354,
+        310
+      ],
+      [
+        201703,
+        10,
+        5,
+        "",
+        67,
+        285
+      ],
+      [
+        201704,
+        10,
+        8,
+        "",
+        108,
+        299
+      ],
+      [
+        201705,
+        10,
+        26,
+        "",
+        441,
+        296
+      ],
+      [
+        201706,
+        10,
+        14,
+        "",
+        190,
+        301
+      ],
+      [
+        201707,
+        10,
+        13,
+        "",
+        197,
+        292
+      ],
+      [
+        201708,
+        10,
+        12,
+        "",
+        170,
+        305
+      ],
+      [
+        201709,
+        10,
+        19,
+        "",
+        270,
+        301
+      ],
+      [
+        201710,
+        10,
+        20,
+        "",
+        301,
+        306
+      ],
+      [
+        201711,
+        10,
+        53,
+        "",
+        720,
+        326
+      ],
+      [
+        201712,
+        10,
+        19,
+        "",
+        278,
+        293
+      ],
+      [
+        201713,
+        10,
+        26,
+        "",
+        399,
+        312
+      ],
+      [
+        201714,
+        8,
+        29,
+        "Last light",
+        435,
+        240
+      ],
+      [
+        201715,
+        10,
+        10,
+        "",
+        194,
+        292
+      ],
+      [
+        201716,
+        10,
+        28,
+        "",
+        407,
+        307
+      ],
+      [
+        201717,
+        10,
+        17,
+        "",
+        233,
+        299
+      ],
+      [
+        201718,
+        10,
+        12,
+        "",
+        157,
+        281
+      ],
+      [
+        201719,
+        10,
+        10,
+        "",
+        197,
+        293
+      ],
+      [
+        201720,
+        10,
+        28,
+        "",
+        409,
+        315
+      ],
+      [
+        201721,
+        10,
+        4,
+        "",
+        56,
+        309
+      ],
+      [
+        201722,
+        10,
+        14,
+        "",
+        179,
+        301
+      ],
+      [
+        201723,
+        10,
+        38,
+        "",
+        602,
+        327
+      ],
+      [
+        201724,
+        10,
+        25,
+        "",
+        383,
+        307
+      ],
+      [
+        201725,
+        10,
+        26,
+        "",
+        428,
+        315
+      ],
+      [
+        201726,
+        10,
+        11,
+        "",
+        161,
+        308
+      ],
+      [
+        201727,
+        10,
+        8,
+        "",
+        121,
+        292
+      ],
+      [
+        201728,
+        10,
+        9,
+        "",
+        121,
+        289
+      ],
+      [
+        201729,
+        10,
+        9,
+        "",
+        131,
+        311
+      ],
+      [
+        201730,
+        10,
+        12,
+        "",
+        205,
+        297
+      ],
+      [
+        201731,
+        10,
+        4,
+        "",
+        59,
+        289
+      ],
+      [
+        201732,
+        10,
+        11,
+        "",
+        176,
+        293
+      ],
+      [
+        201733,
+        10,
+        16,
+        "",
+        216,
+        298
+      ],
+      [
+        201734,
+        10,
+        13,
+        "",
+        209,
+        311
+      ],
+      [
+        201735,
+        10,
+        4,
+        "",
+        52,
+        285
+      ],
+      [
+        201736,
+        10,
+        9,
+        "",
+        148,
+        282
+      ],
+      [
+        201737,
+        1,
+        11,
+        "Husk",
+        121,
+        34
+      ],
+      [
+        201738,
+        10,
+        9,
+        "",
+        144,
+        295
+      ],
+      [
+        201739,
+        10,
+        14,
+        "",
+        279,
+        297
+      ],
+      [
+        201740,
+        10,
+        7,
+        "",
+        124,
+        283
+      ],
+      [
+        201741,
+        10,
+        8,
+        "",
+        111,
+        301
+      ],
+      [
+        201742,
+        10,
+        3,
+        "",
+        40,
+        290
+      ],
+      [
+        201743,
+        10,
+        6,
+        "",
+        114,
+        290
+      ],
+      [
+        201744,
+        10,
+        2,
+        "",
+        30,
+        292
+      ],
+      [
+        201745,
+        10,
+        12,
+        "",
+        158,
+        292
+      ],
+      [
+        201746,
+        10,
+        27,
+        "",
+        417,
+        320
+      ],
+      [
+        201747,
+        10,
+        8,
+        "",
+        116,
+        286
+      ],
+      [
+        201748,
+        10,
+        11,
+        "",
+        181,
+        293
+      ],
+      [
+        201749,
+        10,
+        7,
+        "",
+        105,
+        304
+      ],
+      [
+        201750,
+        10,
+        11,
+        "",
+        156,
+        291
+      ],
+      [
+        201751,
+        10,
+        15,
+        "",
+        214,
+        294
+      ],
+      [
+        201752,
+        10,
+        13,
+        "",
+        183,
+        303
+      ],
+      [
+        201753,
+        10,
+        23,
+        "",
+        336,
+        316
+      ],
+      [
+        201754,
+        10,
+        6,
+        "",
+        113,
+        294
+      ],
+      [
+        201755,
+        10,
+        10,
+        "",
+        163,
+        299
+      ],
+      [
+        201756,
+        10,
+        6,
+        "",
+        100,
+        311
+      ],
+      [
+        201757,
+        10,
+        31,
+        "",
+        442,
+        316
+      ],
+      [
+        201758,
+        10,
+        16,
+        "",
+        262,
+        299
+      ],
+      [
+        201759,
+        10,
+        6,
+        "",
+        82,
+        286
+      ],
+      [
+        201760,
+        10,
+        19,
+        "",
+        329,
+        294
+      ],
+      [
+        201761,
+        10,
+        26,
+        "",
+        374,
+        301
+      ],
+      [
+        201762,
+        10,
+        21,
+        "",
+        323,
+        307
+      ],
+      [
+        201763,
+        10,
+        12,
+        "",
+        172,
+        294
+      ],
+      [
+        201764,
+        10,
+        13,
+        "",
+        232,
+        301
+      ],
+      [
+        201765,
+        10,
+        9,
+        "",
+        102,
+        280
+      ],
+      [
+        201766,
+        10,
+        10,
+        "",
+        151,
+        289
+      ],
+      [
+        201767,
+        10,
+        9,
+        "",
+        148,
+        289
+      ],
+      [
+        201768,
+        10,
+        12,
+        "",
+        176,
+        288
+      ],
+      [
+        201769,
+        10,
+        5,
+        "",
+        71,
+        282
+      ],
+      [
+        201770,
+        10,
+        6,
+        "",
+        87,
+        295
+      ],
+      [
+        201771,
+        10,
+        29,
+        "",
+        462,
+        309
+      ],
+      [
+        201772,
+        10,
+        1,
+        "",
+        10,
+        288
+      ],
+      [
+        201773,
+        10,
+        8,
+        "",
+        115,
+        293
+      ],
+      [
+        201774,
+        10,
+        4,
+        "",
+        54,
+        300
+      ],
+      [
+        201775,
+        2,
+        11,
+        "Wraith",
+        118,
+        59
+      ],
+      [
+        201776,
+        10,
+        13,
+        "",
+        148,
+        292
+      ],
+      [
+        201777,
+        10,
+        16,
+        "",
+        259,
+        306
+      ],
+      [
+        201778,
+        10,
+        17,
+        "",
+        286,
+        294
+      ],
+      [
+        201779,
+        10,
+        13,
+        "",
+        213,
+        299
+      ],
+      [
+        201780,
+        10,
+        12,
+        "",
+        131,
+        302
+      ],
+      [
+        201781,
+        10,
+        19,
+        "",
+        294,
+        318
+      ],
+      [
+        201782,
+        10,
+        29,
+        "",
+        455,
+        315
+      ],
+      [
+        201783,
+        10,
+        9,
+        "",
+        135,
+        305
+      ],
+      [
+        201784,
+        10,
+        14,
+        "",
+        217,
+        294
+      ],
+      [
+        201785,
+        10,
+        18,
+        "",
+        245,
+        308
+      ],
+      [
+        201786,
+        10,
+        21,
+        "",
+        314,
+        300
+      ],
+      [
+        201787,
+        10,
+        11,
+        "",
+        178,
+        290
+      ],
+      [
+        201788,
+        10,
+        4,
+        "",
+        67,
+        297
+      ],
+      [
+        201789,
+        10,
+        16,
+        "",
+        254,
+        295
+      ],
+      [
+        201790,
+        10,
+        5,
+        "",
+        85,
+        284
+      ],
+      [
+        201791,
+        10,
+        11,
+        "",
+        178,
+        294
+      ],
+      [
+        201792,
+        10,
+        21,
+        "",
+        282,
+        315
+      ],
+      [
+        201793,
+        6,
+        16,
+        "Brute",
+        245,
+        172
+      ],
+      [
+        201794,
+        10,
+        21,
+        "",
+        309,
+        299
+      ],
+      [
+        201795,
+        10,
+        8,
+        "",
+        149,
+        293
+      ],
+      [
+        201796,
+        10,
+        22,
+        "",
+        360,
+        286
+      ],
+      [
+        201797,
+        10,
+        16,
+        "",
+        218,
+        307
+      ],
+      [
+        201798,
+        10,
+        13,
+        "",
+        178,
+        293
+      ],
+      [
+        201799,
+        10,
+        4,
+        "",
+        61,
+        293
+      ],
+      [
+        201800,
+        9,
+        21,
+        "Funeral wave",
+        357,
+        307
+      ],
+      [
+        201801,
+        10,
+        7,
+        "",
+        108,
+        294
+      ],
+      [
+        201802,
+        10,
+        12,
+        "",
+        188,
+        304
+      ],
+      [
+        201803,
+        10,
+        6,
+        "",
+        105,
+        290
+      ],
+      [
+        201804,
+        10,
+        27,
+        "",
+        420,
+        313
+      ],
+      [
+        201805,
+        10,
+        15,
+        "",
+        235,
+        305
+      ],
+      [
+        201806,
+        10,
+        1,
+        "",
+        13,
+        286
+      ],
+      [
+        201807,
+        10,
+        9,
+        "",
+        122,
+        301
+      ],
+      [
+        201808,
+        10,
+        8,
+        "",
+        128,
+        319
+      ],
+      [
+        201809,
+        10,
+        3,
+        "",
+        48,
+        285
+      ],
+      [
+        201810,
+        10,
+        12,
+        "",
+        183,
+        293
+      ],
+      [
+        201811,
+        10,
+        19,
+        "",
+        289,
+        304
+      ],
+      [
+        201812,
+        10,
+        14,
+        "",
+        256,
+        314
+      ],
+      [
+        201813,
+        10,
+        27,
+        "",
+        364,
+        322
+      ],
+      [
+        201814,
+        10,
+        3,
+        "",
+        57,
+        292
+      ],
+      [
+        201815,
+        10,
+        27,
+        "",
+        374,
+        311
+      ],
+      [
+        201816,
+        10,
+        22,
+        "",
+        299,
+        318
+      ],
+      [
+        201817,
+        10,
+        23,
+        "",
+        325,
+        303
+      ],
+      [
+        201818,
+        3,
+        9,
+        "Plague blast",
+        118,
+        81
+      ],
+      [
+        201819,
+        10,
+        21,
+        "",
+        303,
+        312
+      ],
+      [
+        201820,
+        10,
+        34,
+        "",
+        433,
+        326
+      ],
+      [
+        201821,
+        10,
+        13,
+        "",
+        175,
+        305
+      ],
+      [
+        201822,
+        10,
+        20,
+        "",
+        305,
+        308
+      ],
+      [
+        201823,
+        10,
+        17,
+        "",
+        295,
+        314
+      ],
+      [
+        201824,
+        10,
+        12,
+        "",
+        170,
+        288
+      ],
+      [
+        201825,
+        10,
+        4,
+        "",
+        57,
+        293
+      ],
+      [
+        201826,
+        10,
+        13,
+        "",
+        209,
+        321
+      ],
+      [
+        201827,
+        10,
+        9,
+        "",
+        168,
+        291
+      ],
+      [
+        201828,
+        10,
+        10,
+        "",
+        140,
+        314
+      ],
+      [
+        201829,
+        10,
+        9,
+        "",
+        128,
+        283
+      ],
+      [
+        201830,
+        10,
+        31,
+        "",
+        486,
+        298
+      ],
+      [
+        201831,
+        10,
+        26,
+        "",
+        442,
+        302
+      ],
+      [
+        201832,
+        10,
+        16,
+        "",
+        241,
+        303
+      ],
+      [
+        201833,
+        10,
+        18,
+        "",
+        265,
+        309
+      ],
+      [
+        201834,
+        10,
+        19,
+        "",
+        277,
+        296
+      ],
+      [
+        201835,
+        10,
+        14,
+        "",
+        198,
+        296
+      ],
+      [
+        201836,
+        10,
+        11,
+        "",
+        137,
+        290
+      ],
+      [
+        201837,
+        10,
+        32,
+        "",
+        507,
+        309
+      ],
+      [
+        201838,
+        10,
+        14,
+        "",
+        210,
+        304
+      ],
+      [
+        201839,
+        10,
+        24,
+        "",
+        344,
+        305
+      ],
+      [
+        201840,
+        10,
+        21,
+        "",
+        307,
+        310
+      ],
+      [
+        201841,
+        10,
+        26,
+        "",
+        413,
+        295
+      ],
+      [
+        201842,
+        4,
+        15,
+        "Husk",
+        167,
+        114
+      ],
+      [
+        201843,
+        10,
+        22,
+        "",
+        293,
+        297
+      ],
+      [
+        201844,
+        9,
+        19,
+        "Vesper, Mother of Bells · slam",
+        308,
+        297
+      ],
+      [
+        201845,
+        10,
+        26,
+        "",
+        359,
+        311
+      ],
+      [
+        201846,
+        10,
+        10,
+        "",
+        122,
+        302
+      ],
+      [
+        201847,
+        10,
+        14,
+        "",
+        216,
+        291
+      ],
+      [
+        201848,
+        10,
+        17,
+        "",
+        240,
+        309
+      ],
+      [
+        201849,
+        10,
+        14,
+        "",
+        208,
+        291
+      ],
+      [
+        201850,
+        10,
+        12,
+        "",
+        151,
+        302
+      ],
+      [
+        201851,
+        10,
+        27,
+        "",
+        370,
+        318
+      ],
+      [
+        201852,
+        10,
+        12,
+        "",
+        165,
+        295
+      ],
+      [
+        201853,
+        10,
+        6,
+        "",
+        109,
+        290
+      ],
+      [
+        201854,
+        10,
+        26,
+        "",
+        404,
+        301
+      ],
+      [
+        201855,
+        10,
+        29,
+        "",
+        464,
+        321
+      ]
+    ],
+    "noPredictor": [
+      [
+        93021,
+        10,
+        11,
+        "",
+        176,
+        310
+      ],
+      [
+        93022,
+        10,
+        7,
+        "",
+        110,
+        285
+      ],
+      [
+        93023,
+        10,
+        6,
+        "",
+        84,
+        283
+      ],
+      [
+        93024,
+        8,
+        50,
+        "Brute",
+        683,
+        238
+      ],
+      [
+        93025,
+        10,
+        13,
+        "",
+        161,
+        301
+      ],
+      [
+        93026,
+        10,
+        23,
+        "",
+        344,
+        305
+      ],
+      [
+        93027,
+        10,
+        26,
+        "",
+        433,
+        308
+      ],
+      [
+        93028,
+        10,
+        4,
+        "",
+        55,
+        292
+      ],
+      [
+        93029,
+        10,
+        20,
+        "",
+        271,
+        305
+      ],
+      [
+        93030,
+        7,
+        12,
+        "Last light",
+        184,
+        208
+      ],
+      [
+        93031,
+        10,
+        16,
+        "",
+        190,
+        312
+      ],
+      [
+        93032,
+        10,
+        26,
+        "",
+        376,
+        305
+      ],
+      [
+        93033,
+        10,
+        13,
+        "",
+        198,
+        290
+      ],
+      [
+        93034,
+        10,
+        13,
+        "",
+        205,
+        293
+      ],
+      [
+        93035,
+        10,
+        13,
+        "",
+        215,
+        311
+      ],
+      [
+        93036,
+        1,
+        11,
+        "Cultist hex",
+        113,
+        42
+      ],
+      [
+        93037,
+        10,
+        11,
+        "",
+        164,
+        291
+      ],
+      [
+        93038,
+        10,
+        26,
+        "",
+        364,
+        309
+      ],
+      [
+        93039,
+        8,
+        25,
+        "Brute",
+        387,
+        249
+      ],
+      [
+        93040,
+        10,
+        15,
+        "",
+        211,
+        300
+      ],
+      [
+        93041,
+        10,
+        13,
+        "",
+        194,
+        297
+      ],
+      [
+        93042,
+        10,
+        5,
+        "",
+        71,
+        286
+      ],
+      [
+        93043,
+        10,
+        14,
+        "",
+        262,
+        295
+      ],
+      [
+        93044,
+        10,
+        6,
+        "",
+        79,
+        299
+      ],
+      [
+        93045,
+        10,
+        31,
+        "",
+        473,
+        310
+      ],
+      [
+        93046,
+        10,
+        19,
+        "",
+        297,
+        311
+      ],
+      [
+        93047,
+        10,
+        15,
+        "",
+        219,
+        322
+      ],
+      [
+        93048,
+        10,
+        26,
+        "",
+        390,
+        305
+      ],
+      [
+        93049,
+        10,
+        20,
+        "",
+        323,
+        301
+      ],
+      [
+        93050,
+        10,
+        8,
+        "",
+        124,
+        287
+      ],
+      [
+        93051,
+        10,
+        16,
+        "",
+        233,
+        311
+      ],
+      [
+        93052,
+        10,
+        23,
+        "",
+        324,
+        312
+      ],
+      [
+        93053,
+        10,
+        14,
+        "",
+        186,
+        294
+      ],
+      [
+        93054,
+        10,
+        14,
+        "",
+        222,
+        301
+      ],
+      [
+        93055,
+        10,
+        22,
+        "",
+        347,
+        303
+      ],
+      [
+        93056,
+        3,
+        6,
+        "Last light",
+        76,
+        92
+      ],
+      [
+        93057,
+        10,
+        13,
+        "",
+        199,
+        305
+      ],
+      [
+        93058,
+        10,
+        16,
+        "",
+        229,
+        300
+      ],
+      [
+        93059,
+        3,
+        17,
+        "The Grasp",
+        187,
+        93
+      ],
+      [
+        93060,
+        10,
+        22,
+        "",
+        352,
+        312
+      ],
+      [
+        93061,
+        10,
+        17,
+        "",
+        208,
+        307
+      ],
+      [
+        93062,
+        10,
+        37,
+        "",
+        593,
+        326
+      ],
+      [
+        93063,
+        10,
+        42,
+        "",
+        684,
+        302
+      ],
+      [
+        93064,
+        10,
+        15,
+        "",
+        261,
+        292
+      ],
+      [
+        93065,
+        10,
+        16,
+        "",
+        262,
+        320
+      ],
+      [
+        93066,
+        10,
+        21,
+        "",
+        305,
+        316
+      ],
+      [
+        93067,
+        10,
+        17,
+        "",
+        251,
+        295
+      ],
+      [
+        93068,
+        10,
+        15,
+        "",
+        256,
+        294
+      ],
+      [
+        93069,
+        10,
+        16,
+        "",
+        251,
+        293
+      ],
+      [
+        93070,
+        10,
+        10,
+        "",
+        142,
+        301
+      ],
+      [
+        93071,
+        10,
+        16,
+        "",
+        243,
+        309
+      ],
+      [
+        93072,
+        10,
+        8,
+        "",
+        98,
+        292
+      ],
+      [
+        93073,
+        10,
+        17,
+        "",
+        267,
+        300
+      ],
+      [
+        93074,
+        10,
+        11,
+        "",
+        159,
+        285
+      ],
+      [
+        93075,
+        10,
+        24,
+        "",
+        407,
+        306
+      ],
+      [
+        93076,
+        10,
+        13,
+        "",
+        187,
+        292
+      ],
+      [
+        93077,
+        10,
+        33,
+        "",
+        554,
+        314
+      ],
+      [
+        93078,
+        10,
+        10,
+        "",
+        158,
+        288
+      ],
+      [
+        93079,
+        10,
+        13,
+        "",
+        216,
+        302
+      ],
+      [
+        93080,
+        10,
+        9,
+        "",
+        132,
+        301
+      ],
+      [
+        93081,
+        5,
+        16,
+        "Last light",
+        202,
+        142
+      ],
+      [
+        93082,
+        10,
+        9,
+        "",
+        155,
+        289
+      ],
+      [
+        93083,
+        10,
+        24,
+        "",
+        384,
+        294
+      ],
+      [
+        93084,
+        10,
+        16,
+        "",
+        215,
+        289
+      ],
+      [
+        201600,
+        10,
+        15,
+        "",
+        202,
+        296
+      ],
+      [
+        201601,
+        10,
+        14,
+        "",
+        236,
+        288
+      ],
+      [
+        201602,
+        10,
+        12,
+        "",
+        164,
+        298
+      ],
+      [
+        201603,
+        10,
+        10,
+        "",
+        169,
+        288
+      ],
+      [
+        201604,
+        10,
+        19,
+        "",
+        267,
+        285
+      ],
+      [
+        201605,
+        10,
+        17,
+        "",
+        258,
+        317
+      ],
+      [
+        201606,
+        10,
+        2,
+        "",
+        30,
+        296
+      ],
+      [
+        201607,
+        10,
+        19,
+        "",
+        283,
+        325
+      ],
+      [
+        201608,
+        10,
+        5,
+        "",
+        62,
+        292
+      ],
+      [
+        201609,
+        10,
+        4,
+        "",
+        55,
+        278
+      ],
+      [
+        201610,
+        10,
+        10,
+        "",
+        184,
+        285
+      ],
+      [
+        201611,
+        9,
+        30,
+        "Elite’s echo",
+        438,
+        273
+      ],
+      [
+        201612,
+        10,
+        19,
+        "",
+        273,
+        308
+      ],
+      [
+        201613,
+        10,
+        11,
+        "",
+        155,
+        297
+      ],
+      [
+        201614,
+        10,
+        13,
+        "",
+        215,
+        295
+      ],
+      [
+        201615,
+        10,
+        9,
+        "",
+        122,
+        294
+      ],
+      [
+        201616,
+        10,
+        9,
+        "",
+        142,
+        287
+      ],
+      [
+        201617,
+        9,
+        28,
+        "Vesper, Mother of Bells · slam",
+        428,
+        306
+      ],
+      [
+        201618,
+        10,
+        13,
+        "",
+        175,
+        289
+      ],
+      [
+        201619,
+        10,
+        11,
+        "",
+        169,
+        290
+      ],
+      [
+        201620,
+        10,
+        14,
+        "",
+        228,
+        298
+      ],
+      [
+        201621,
+        10,
+        12,
+        "",
+        176,
+        303
+      ],
+      [
+        201622,
+        10,
+        21,
+        "",
+        333,
+        296
+      ],
+      [
+        201623,
+        10,
+        16,
+        "",
+        263,
+        298
+      ],
+      [
+        201624,
+        10,
+        14,
+        "",
+        223,
+        307
+      ],
+      [
+        201625,
+        9,
+        32,
+        "Vesper, Mother of Bells · slam",
+        497,
+        303
+      ],
+      [
+        201626,
+        10,
+        18,
+        "",
+        282,
+        300
+      ],
+      [
+        201627,
+        10,
+        8,
+        "",
+        96,
+        288
+      ],
+      [
+        201628,
+        10,
+        32,
+        "",
+        472,
+        319
+      ],
+      [
+        201629,
+        10,
+        40,
+        "",
+        615,
+        330
+      ],
+      [
+        201630,
+        10,
+        7,
+        "",
+        92,
+        291
+      ],
+      [
+        201631,
+        10,
+        3,
+        "",
+        62,
+        285
+      ],
+      [
+        201632,
+        10,
+        24,
+        "",
+        354,
+        318
+      ],
+      [
+        201633,
+        10,
+        5,
+        "",
+        67,
+        303
+      ],
+      [
+        201634,
+        9,
+        31,
+        "Wraith",
+        444,
+        286
+      ],
+      [
+        201635,
+        10,
+        27,
+        "",
+        412,
+        299
+      ],
+      [
+        201636,
+        10,
+        15,
+        "",
+        229,
+        315
+      ],
+      [
+        201637,
+        10,
+        12,
+        "",
+        157,
+        296
+      ],
+      [
+        201638,
+        10,
+        8,
+        "",
+        121,
+        314
+      ],
+      [
+        201639,
+        10,
+        16,
+        "",
+        199,
+        315
+      ],
+      [
+        201640,
+        10,
+        7,
+        "",
+        119,
+        290
+      ],
+      [
+        201641,
+        10,
+        8,
+        "",
+        99,
+        284
+      ],
+      [
+        201642,
+        10,
+        3,
+        "",
+        44,
+        282
+      ],
+      [
+        201643,
+        10,
+        17,
+        "",
+        265,
+        300
+      ],
+      [
+        201644,
+        10,
+        16,
+        "",
+        223,
+        293
+      ],
+      [
+        201645,
+        10,
+        9,
+        "",
+        186,
+        290
+      ],
+      [
+        201646,
+        10,
+        13,
+        "",
+        176,
+        304
+      ],
+      [
+        201647,
+        10,
+        11,
+        "",
+        182,
+        303
+      ],
+      [
+        201648,
+        10,
+        15,
+        "",
+        204,
+        308
+      ],
+      [
+        201649,
+        10,
+        10,
+        "",
+        167,
+        307
+      ],
+      [
+        201650,
+        10,
+        18,
+        "",
+        321,
+        317
+      ],
+      [
+        201651,
+        10,
+        12,
+        "",
+        189,
+        298
+      ],
+      [
+        201652,
+        10,
+        18,
+        "",
+        256,
+        303
+      ],
+      [
+        201653,
+        10,
+        10,
+        "",
+        158,
+        314
+      ],
+      [
+        201654,
+        10,
+        14,
+        "",
+        170,
+        311
+      ],
+      [
+        201655,
+        10,
+        25,
+        "",
+        401,
+        316
+      ],
+      [
+        201656,
+        10,
+        15,
+        "",
+        206,
+        286
+      ],
+      [
+        201657,
+        10,
+        13,
+        "",
+        245,
+        286
+      ],
+      [
+        201658,
+        10,
+        10,
+        "",
+        147,
+        298
+      ],
+      [
+        201659,
+        10,
+        13,
+        "",
+        201,
+        307
+      ],
+      [
+        201660,
+        10,
+        11,
+        "",
+        186,
+        307
+      ],
+      [
+        201661,
+        10,
+        12,
+        "",
+        197,
+        309
+      ],
+      [
+        201662,
+        10,
+        15,
+        "",
+        267,
+        279
+      ],
+      [
+        201663,
+        10,
+        22,
+        "",
+        367,
+        303
+      ],
+      [
+        201664,
+        9,
+        18,
+        "Funeral wave",
+        292,
+        301
+      ],
+      [
+        201665,
+        10,
+        6,
+        "",
+        82,
+        291
+      ],
+      [
+        201666,
+        10,
+        29,
+        "",
+        453,
+        301
+      ],
+      [
+        201667,
+        10,
+        15,
+        "",
+        209,
+        308
+      ],
+      [
+        201668,
+        10,
+        14,
+        "",
+        231,
+        293
+      ],
+      [
+        201669,
+        10,
+        3,
+        "",
+        39,
+        280
+      ],
+      [
+        201670,
+        10,
+        23,
+        "",
+        336,
+        298
+      ],
+      [
+        201671,
+        10,
+        11,
+        "",
+        185,
+        305
+      ],
+      [
+        201672,
+        10,
+        25,
+        "",
+        325,
+        308
+      ],
+      [
+        201673,
+        10,
+        22,
+        "",
+        313,
+        307
+      ],
+      [
+        201674,
+        10,
+        21,
+        "",
+        302,
+        295
+      ],
+      [
+        201675,
+        10,
+        21,
+        "",
+        287,
+        316
+      ],
+      [
+        201676,
+        10,
+        25,
+        "",
+        421,
+        300
+      ],
+      [
+        201677,
+        10,
+        7,
+        "",
+        102,
+        299
+      ],
+      [
+        201678,
+        10,
+        9,
+        "",
+        113,
+        294
+      ],
+      [
+        201679,
+        9,
+        25,
+        "Vesper, Mother of Bells · slam",
+        388,
+        297
+      ],
+      [
+        201680,
+        10,
+        18,
+        "",
+        270,
+        287
+      ],
+      [
+        201681,
+        10,
+        19,
+        "",
+        274,
+        295
+      ],
+      [
+        201682,
+        10,
+        20,
+        "",
+        296,
+        300
+      ],
+      [
+        201683,
+        4,
+        9,
+        "The Abbot · slam",
+        145,
+        116
+      ],
+      [
+        201684,
+        10,
+        16,
+        "",
+        222,
+        313
+      ],
+      [
+        201685,
+        10,
+        11,
+        "",
+        167,
+        295
+      ],
+      [
+        201686,
+        10,
+        7,
+        "",
+        141,
+        288
+      ],
+      [
+        201687,
+        10,
+        17,
+        "",
+        275,
+        295
+      ],
+      [
+        201688,
+        10,
+        15,
+        "",
+        248,
+        299
+      ],
+      [
+        201689,
+        10,
+        8,
+        "",
+        135,
+        279
+      ],
+      [
+        201690,
+        10,
+        5,
+        "",
+        101,
+        286
+      ],
+      [
+        201691,
+        10,
+        8,
+        "",
+        126,
+        294
+      ],
+      [
+        201692,
+        10,
+        6,
+        "",
+        95,
+        304
+      ],
+      [
+        201693,
+        10,
+        18,
+        "",
+        272,
+        304
+      ],
+      [
+        201694,
+        10,
+        6,
+        "",
+        73,
+        313
+      ],
+      [
+        201695,
+        10,
+        18,
+        "",
+        291,
+        290
+      ],
+      [
+        201696,
+        10,
+        15,
+        "",
+        236,
+        303
+      ],
+      [
+        201697,
+        10,
+        19,
+        "",
+        262,
+        302
+      ],
+      [
+        201698,
+        10,
+        11,
+        "",
+        134,
+        297
+      ],
+      [
+        201699,
+        10,
+        22,
+        "",
+        321,
+        300
+      ],
+      [
+        201700,
+        10,
+        11,
+        "",
+        138,
+        308
+      ],
+      [
+        201701,
+        10,
+        3,
+        "",
+        66,
+        283
+      ],
+      [
+        201702,
+        10,
+        16,
+        "",
+        219,
+        304
+      ],
+      [
+        201703,
+        10,
+        0,
+        "",
+        0,
+        287
+      ],
+      [
+        201704,
+        10,
+        14,
+        "",
+        244,
+        295
+      ],
+      [
+        201705,
+        10,
+        13,
+        "",
+        176,
+        291
+      ],
+      [
+        201706,
+        10,
+        2,
+        "",
+        42,
+        299
+      ],
+      [
+        201707,
+        10,
+        20,
+        "",
+        282,
+        309
+      ],
+      [
+        201708,
+        3,
+        8,
+        "The Grasp",
+        113,
+        89
+      ],
+      [
+        201709,
+        10,
+        29,
+        "",
+        403,
+        301
+      ],
+      [
+        201710,
+        10,
+        17,
+        "",
+        287,
+        307
+      ],
+      [
+        201711,
+        10,
+        48,
+        "",
+        689,
+        339
+      ],
+      [
+        201712,
+        10,
+        18,
+        "",
+        267,
+        304
+      ],
+      [
+        201713,
+        9,
+        34,
+        "Vesper, Mother of Bells · slam",
+        607,
+        305
+      ],
+      [
+        201714,
+        10,
+        22,
+        "",
+        394,
+        312
+      ],
+      [
+        201715,
+        10,
+        19,
+        "",
+        306,
+        311
+      ],
+      [
+        201716,
+        10,
+        21,
+        "",
+        288,
+        306
+      ],
+      [
+        201717,
+        10,
+        14,
+        "",
+        218,
+        304
+      ],
+      [
+        201718,
+        10,
+        8,
+        "",
+        114,
+        285
+      ],
+      [
+        201719,
+        10,
+        3,
+        "",
+        38,
+        283
+      ],
+      [
+        201720,
+        10,
+        30,
+        "",
+        436,
+        318
+      ],
+      [
+        201721,
+        10,
+        8,
+        "",
+        127,
+        303
+      ],
+      [
+        201722,
+        10,
+        11,
+        "",
+        217,
+        299
+      ],
+      [
+        201723,
+        10,
+        13,
+        "",
+        221,
+        302
+      ],
+      [
+        201724,
+        10,
+        11,
+        "",
+        171,
+        290
+      ],
+      [
+        201725,
+        10,
+        21,
+        "",
+        306,
+        310
+      ],
+      [
+        201726,
+        10,
+        8,
+        "",
+        126,
+        307
+      ],
+      [
+        201727,
+        10,
+        10,
+        "",
+        127,
+        281
+      ],
+      [
+        201728,
+        10,
+        16,
+        "",
+        198,
+        291
+      ],
+      [
+        201729,
+        8,
+        13,
+        "Cultist hex",
+        182,
+        248
+      ],
+      [
+        201730,
+        10,
+        9,
+        "",
+        129,
+        300
+      ],
+      [
+        201731,
+        10,
+        3,
+        "",
+        57,
+        288
+      ],
+      [
+        201732,
+        10,
+        35,
+        "",
+        492,
+        303
+      ],
+      [
+        201733,
+        5,
+        13,
+        "Plague blast",
+        185,
+        132
+      ],
+      [
+        201734,
+        10,
+        10,
+        "",
+        153,
+        298
+      ],
+      [
+        201735,
+        10,
+        6,
+        "",
+        99,
+        292
+      ],
+      [
+        201736,
+        10,
+        3,
+        "",
+        36,
+        282
+      ],
+      [
+        201737,
+        10,
+        23,
+        "",
+        323,
+        298
+      ],
+      [
+        201738,
+        10,
+        13,
+        "",
+        215,
+        296
+      ],
+      [
+        201739,
+        10,
+        17,
+        "",
+        224,
+        295
+      ],
+      [
+        201740,
+        10,
+        14,
+        "",
+        239,
+        291
+      ],
+      [
+        201741,
+        10,
+        7,
+        "",
+        105,
+        299
+      ],
+      [
+        201742,
+        10,
+        4,
+        "",
+        62,
+        295
+      ],
+      [
+        201743,
+        10,
+        10,
+        "",
+        158,
+        288
+      ],
+      [
+        201744,
+        10,
+        6,
+        "",
+        112,
+        295
+      ],
+      [
+        201745,
+        10,
+        13,
+        "",
+        188,
+        293
+      ],
+      [
+        201746,
+        10,
+        29,
+        "",
+        464,
+        326
+      ],
+      [
+        201747,
+        10,
+        11,
+        "",
+        148,
+        291
+      ],
+      [
+        201748,
+        10,
+        19,
+        "",
+        285,
+        288
+      ],
+      [
+        201749,
+        10,
+        11,
+        "",
+        196,
+        328
+      ],
+      [
+        201750,
+        10,
+        5,
+        "",
+        79,
+        289
+      ],
+      [
+        201751,
+        10,
+        12,
+        "",
+        182,
+        305
+      ],
+      [
+        201752,
+        10,
+        25,
+        "",
+        331,
+        309
+      ],
+      [
+        201753,
+        10,
+        20,
+        "",
+        271,
+        315
+      ],
+      [
+        201754,
+        10,
+        6,
+        "",
+        108,
+        288
+      ],
+      [
+        201755,
+        10,
+        17,
+        "",
+        265,
+        303
+      ],
+      [
+        201756,
+        10,
+        7,
+        "",
+        112,
+        303
+      ],
+      [
+        201757,
+        10,
+        23,
+        "",
+        326,
+        299
+      ],
+      [
+        201758,
+        10,
+        15,
+        "",
+        248,
+        292
+      ],
+      [
+        201759,
+        10,
+        13,
+        "",
+        197,
+        291
+      ],
+      [
+        201760,
+        10,
+        16,
+        "",
+        223,
+        300
+      ],
+      [
+        201761,
+        10,
+        13,
+        "",
+        179,
+        303
+      ],
+      [
+        201762,
+        10,
+        18,
+        "",
+        289,
+        305
+      ],
+      [
+        201763,
+        10,
+        26,
+        "",
+        390,
+        301
+      ],
+      [
+        201764,
+        10,
+        9,
+        "",
+        123,
+        294
+      ],
+      [
+        201765,
+        10,
+        7,
+        "",
+        79,
+        285
+      ],
+      [
+        201766,
+        10,
+        7,
+        "",
+        90,
+        286
+      ],
+      [
+        201767,
+        10,
+        14,
+        "",
+        218,
+        289
+      ],
+      [
+        201768,
+        10,
+        13,
+        "",
+        177,
+        295
+      ],
+      [
+        201769,
+        10,
+        6,
+        "",
+        86,
+        282
+      ],
+      [
+        201770,
+        10,
+        7,
+        "",
+        145,
+        291
+      ],
+      [
+        201771,
+        10,
+        35,
+        "",
+        467,
+        323
+      ],
+      [
+        201772,
+        10,
+        10,
+        "",
+        146,
+        296
+      ],
+      [
+        201773,
+        10,
+        12,
+        "",
+        225,
+        300
+      ],
+      [
+        201774,
+        10,
+        22,
+        "",
+        341,
+        311
+      ],
+      [
+        201775,
+        5,
+        11,
+        "Brute",
+        179,
+        145
+      ],
+      [
+        201776,
+        10,
+        4,
+        "",
+        49,
+        287
+      ],
+      [
+        201777,
+        10,
+        17,
+        "",
+        285,
+        305
+      ],
+      [
+        201778,
+        10,
+        6,
+        "",
+        82,
+        294
+      ],
+      [
+        201779,
+        10,
+        11,
+        "",
+        140,
+        302
+      ],
+      [
+        201780,
+        10,
+        18,
+        "",
+        283,
+        311
+      ],
+      [
+        201781,
+        10,
+        11,
+        "",
+        179,
+        312
+      ],
+      [
+        201782,
+        10,
+        20,
+        "",
+        314,
+        321
+      ],
+      [
+        201783,
+        10,
+        8,
+        "",
+        121,
+        297
+      ],
+      [
+        201784,
+        10,
+        19,
+        "",
+        275,
+        296
+      ],
+      [
+        201785,
+        10,
+        10,
+        "",
+        125,
+        310
+      ],
+      [
+        201786,
+        10,
+        17,
+        "",
+        241,
+        289
+      ],
+      [
+        201787,
+        10,
+        26,
+        "",
+        405,
+        303
+      ],
+      [
+        201788,
+        10,
+        7,
+        "",
+        90,
+        292
+      ],
+      [
+        201789,
+        10,
+        9,
+        "",
+        114,
+        291
+      ],
+      [
+        201790,
+        10,
+        3,
+        "",
+        49,
+        285
+      ],
+      [
+        201791,
+        10,
+        7,
+        "",
+        105,
+        294
+      ],
+      [
+        201792,
+        10,
+        18,
+        "",
+        263,
+        313
+      ],
+      [
+        201793,
+        10,
+        15,
+        "",
+        243,
+        297
+      ],
+      [
+        201794,
+        10,
+        9,
+        "",
+        114,
+        303
+      ],
+      [
+        201795,
+        10,
+        11,
+        "",
+        173,
+        305
+      ],
+      [
+        201796,
+        10,
+        7,
+        "",
+        110,
+        290
+      ],
+      [
+        201797,
+        10,
+        13,
+        "",
+        207,
+        317
+      ],
+      [
+        201798,
+        10,
+        20,
+        "",
+        287,
+        294
+      ],
+      [
+        201799,
+        10,
+        8,
+        "",
+        114,
+        292
+      ],
+      [
+        201800,
+        8,
+        10,
+        "Husk",
+        163,
+        233
+      ],
+      [
+        201801,
+        10,
+        4,
+        "",
+        64,
+        296
+      ],
+      [
+        201802,
+        10,
+        16,
+        "",
+        257,
+        314
+      ],
+      [
+        201803,
+        10,
+        9,
+        "",
+        134,
+        284
+      ],
+      [
+        201804,
+        10,
+        12,
+        "",
+        212,
+        295
+      ],
+      [
+        201805,
+        10,
+        11,
+        "",
+        168,
+        296
+      ],
+      [
+        201806,
+        4,
+        7,
+        "Bell toll",
+        115,
+        126
+      ],
+      [
+        201807,
+        10,
+        11,
+        "",
+        188,
+        300
+      ],
+      [
+        201808,
+        7,
+        19,
+        "Last light",
+        239,
+        226
+      ],
+      [
+        201809,
+        10,
+        3,
+        "",
+        37,
+        293
+      ],
+      [
+        201810,
+        10,
+        16,
+        "",
+        200,
+        298
+      ],
+      [
+        201811,
+        10,
+        8,
+        "",
+        110,
+        306
+      ],
+      [
+        201812,
+        10,
+        33,
+        "",
+        496,
+        316
+      ],
+      [
+        201813,
+        10,
+        47,
+        "",
+        657,
+        340
+      ],
+      [
+        201814,
+        10,
+        8,
+        "",
+        125,
+        300
+      ],
+      [
+        201815,
+        10,
+        16,
+        "",
+        228,
+        299
+      ],
+      [
+        201816,
+        10,
+        21,
+        "",
+        292,
+        304
+      ],
+      [
+        201817,
+        7,
+        16,
+        "Brute",
+        262,
+        215
+      ],
+      [
+        201818,
+        9,
+        28,
+        "Vesper, Mother of Bells · slam",
+        465,
+        290
+      ],
+      [
+        201819,
+        3,
+        10,
+        "Plague blast",
+        129,
+        82
+      ],
+      [
+        201820,
+        10,
+        30,
+        "",
+        436,
+        311
+      ],
+      [
+        201821,
+        10,
+        10,
+        "",
+        139,
+        302
+      ],
+      [
+        201822,
+        9,
+        24,
+        "Elite’s echo",
+        357,
+        287
+      ],
+      [
+        201823,
+        10,
+        30,
+        "",
+        466,
+        314
+      ],
+      [
+        201824,
+        10,
+        11,
+        "",
+        183,
+        288
+      ],
+      [
+        201825,
+        10,
+        5,
+        "",
+        96,
+        288
+      ],
+      [
+        201826,
+        10,
+        17,
+        "",
+        213,
+        306
+      ],
+      [
+        201827,
+        10,
+        6,
+        "",
+        117,
+        293
+      ],
+      [
+        201828,
+        10,
+        25,
+        "",
+        399,
+        315
+      ],
+      [
+        201829,
+        10,
+        13,
+        "",
+        157,
+        287
+      ],
+      [
+        201830,
+        10,
+        18,
+        "",
+        273,
+        307
+      ],
+      [
+        201831,
+        10,
+        13,
+        "",
+        175,
+        286
+      ],
+      [
+        201832,
+        10,
+        12,
+        "",
+        181,
+        306
+      ],
+      [
+        201833,
+        10,
+        14,
+        "",
+        246,
+        325
+      ],
+      [
+        201834,
+        10,
+        17,
+        "",
+        259,
+        294
+      ],
+      [
+        201835,
+        10,
+        9,
+        "",
+        124,
+        290
+      ],
+      [
+        201836,
+        10,
+        12,
+        "",
+        156,
+        295
+      ],
+      [
+        201837,
+        10,
+        22,
+        "",
+        340,
+        306
+      ],
+      [
+        201838,
+        10,
+        16,
+        "",
+        239,
+        300
+      ],
+      [
+        201839,
+        10,
+        7,
+        "",
+        85,
+        299
+      ],
+      [
+        201840,
+        8,
+        27,
+        "Brute",
+        400,
+        253
+      ],
+      [
+        201841,
+        10,
+        15,
+        "",
+        221,
+        299
+      ],
+      [
+        201842,
+        10,
+        7,
+        "",
+        104,
+        293
+      ],
+      [
+        201843,
+        10,
+        13,
+        "",
+        179,
+        289
+      ],
+      [
+        201844,
+        10,
+        11,
+        "",
+        168,
+        309
+      ],
+      [
+        201845,
+        10,
+        24,
+        "",
+        406,
+        302
+      ],
+      [
+        201846,
+        10,
+        12,
+        "",
+        162,
+        311
+      ],
+      [
+        201847,
+        10,
+        14,
+        "",
+        216,
+        298
+      ],
+      [
+        201848,
+        10,
+        23,
+        "",
+        327,
+        304
+      ],
+      [
+        201849,
+        10,
+        7,
+        "",
+        105,
+        292
+      ],
+      [
+        201850,
+        10,
+        10,
+        "",
+        168,
+        302
+      ],
+      [
+        201851,
+        10,
+        18,
+        "",
+        260,
+        302
+      ],
+      [
+        201852,
+        10,
+        8,
+        "",
+        137,
+        294
+      ],
+      [
+        201853,
+        10,
+        9,
+        "",
+        119,
+        290
+      ],
+      [
+        201854,
+        10,
+        23,
+        "",
+        353,
+        305
+      ],
+      [
+        201855,
+        10,
+        11,
+        "",
+        173,
+        296
+      ]
+    ]
+  },
+  "lastNightMovingPct": {
+    "classic": [
+      64,
+      67,
+      74,
+      57,
+      81,
+      58,
+      76,
+      50,
+      49,
+      72,
+      64,
+      71,
+      71,
+      69,
+      59,
+      55,
+      68,
+      67,
+      64,
+      65,
+      72,
+      75,
+      62,
+      63,
+      61,
+      72,
+      68,
+      65,
+      78,
+      73,
+      74,
+      66,
+      65,
+      61,
+      81,
+      72,
+      70,
+      84,
+      46,
+      65,
+      69,
+      66,
+      49,
+      71,
+      53,
+      64,
+      56,
+      46,
+      67,
+      59,
+      62,
+      65,
+      61,
+      73,
+      73,
+      57,
+      60,
+      70,
+      72,
+      67,
+      56,
+      75,
+      37,
+      53,
+      66,
+      65,
+      75,
+      68,
+      73,
+      56,
+      65,
+      44,
+      61,
+      70,
+      76,
+      31,
+      57,
+      59,
+      72,
+      53,
+      67,
+      61,
+      74,
+      71,
+      56,
+      75,
+      46,
+      80,
+      62,
+      62,
+      65,
+      63,
+      66,
+      50,
+      70,
+      72,
+      65,
+      75,
+      28,
+      65,
+      72,
+      55,
+      58,
+      65,
+      51,
+      77,
+      65,
+      71,
+      77,
+      69,
+      63,
+      68,
+      71,
+      65,
+      75,
+      74,
+      73,
+      79,
+      75,
+      2,
+      60,
+      79,
+      71,
+      30,
+      62,
+      66,
+      63,
+      69,
+      67,
+      76,
+      65,
+      64,
+      72,
+      76,
+      76,
+      63,
+      73,
+      68,
+      68,
+      69,
+      71,
+      66,
+      73,
+      69,
+      67,
+      72,
+      67,
+      66,
+      60,
+      74,
+      78,
+      75,
+      79,
+      56,
+      74,
+      73,
+      73,
+      53,
+      73,
+      64,
+      66,
+      61,
+      64,
+      75,
+      65,
+      59,
+      60,
+      65,
+      71,
+      63,
+      79,
+      50,
+      67,
+      70,
+      71,
+      78,
+      62,
+      76,
+      53,
+      59,
+      71,
+      62,
+      79,
+      68,
+      61,
+      72,
+      53,
+      67,
+      81,
+      69,
+      68,
+      70,
+      48,
+      82,
+      72,
+      60,
+      59,
+      71,
+      65,
+      70,
+      64,
+      72,
+      76,
+      72,
+      72,
+      52,
+      68,
+      64,
+      65,
+      62,
+      48,
+      71,
+      84,
+      52,
+      75,
+      67,
+      57,
+      71,
+      54,
+      47,
+      64,
+      74,
+      68,
+      64,
+      64,
+      83,
+      72,
+      55,
+      63,
+      60,
+      51,
+      63,
+      77,
+      76,
+      67,
+      65,
+      64,
+      72,
+      63,
+      66,
+      70,
+      59,
+      56,
+      64,
+      69,
+      22,
+      66,
+      72,
+      80,
+      54,
+      81,
+      73,
+      75,
+      71,
+      64,
+      73,
+      61,
+      72,
+      63,
+      61,
+      70,
+      70,
+      60,
+      60,
+      42,
+      70,
+      69,
+      70,
+      58,
+      36,
+      45,
+      75,
+      56,
+      74,
+      73,
+      71,
+      69,
+      62,
+      69,
+      72,
+      62,
+      53,
+      74,
+      16,
+      68,
+      34,
+      57,
+      72,
+      64,
+      76,
+      75,
+      72,
+      69,
+      61,
+      77,
+      62,
+      70,
+      66,
+      73,
+      72,
+      66,
+      58,
+      58,
+      69,
+      61,
+      70,
+      62,
+      61,
+      48,
+      75,
+      70,
+      65,
+      68,
+      84,
+      54,
+      69,
+      64,
+      78,
+      65,
+      71
+    ],
+    "hunt": [
+      72,
+      69,
+      64,
+      70,
+      80,
+      72,
+      71,
+      62,
+      66,
+      58,
+      80,
+      62,
+      80,
+      75,
+      78,
+      58,
+      72,
+      49,
+      70,
+      61,
+      65,
+      74,
+      68,
+      66,
+      49,
+      69,
+      2,
+      61,
+      84,
+      74,
+      76,
+      77,
+      80,
+      72,
+      78,
+      70,
+      74,
+      75,
+      63,
+      60,
+      73,
+      70,
+      71,
+      74,
+      68,
+      70,
+      78,
+      72,
+      44,
+      66,
+      76,
+      54,
+      74,
+      65,
+      82,
+      68,
+      72,
+      76,
+      68,
+      73,
+      42,
+      74,
+      66,
+      73,
+      64,
+      55,
+      71,
+      66,
+      77,
+      61,
+      66,
+      68,
+      72,
+      57,
+      53,
+      75,
+      67,
+      81,
+      67,
+      63,
+      78,
+      64,
+      74,
+      54,
+      71,
+      65,
+      36,
+      77,
+      68,
+      80,
+      73,
+      70,
+      13,
+      62,
+      70,
+      68,
+      66,
+      71,
+      77,
+      71,
+      70,
+      61,
+      71,
+      54,
+      59,
+      78,
+      67,
+      69,
+      73,
+      64,
+      68,
+      67,
+      74,
+      54,
+      71,
+      87,
+      65,
+      77,
+      74,
+      64,
+      64,
+      82,
+      74,
+      21,
+      65,
+      73,
+      79,
+      71,
+      53,
+      70,
+      75,
+      66,
+      81,
+      78,
+      71,
+      61,
+      67,
+      72,
+      69,
+      24,
+      54,
+      76,
+      77,
+      85,
+      66,
+      64,
+      72,
+      58,
+      63,
+      74,
+      75,
+      76,
+      43,
+      56,
+      75,
+      70,
+      42,
+      73,
+      67,
+      1,
+      75,
+      49,
+      63,
+      81,
+      70,
+      68,
+      59,
+      73,
+      72,
+      68,
+      71,
+      57,
+      68,
+      72,
+      70,
+      75,
+      63,
+      63,
+      49,
+      65,
+      67,
+      68,
+      73,
+      39,
+      76,
+      49,
+      68,
+      49,
+      76,
+      70,
+      79,
+      66,
+      63,
+      69,
+      49,
+      64,
+      49,
+      68,
+      67,
+      73,
+      73,
+      29,
+      73,
+      80,
+      77,
+      59,
+      50,
+      71,
+      73,
+      59,
+      65,
+      72,
+      58,
+      45,
+      77,
+      73,
+      62,
+      76,
+      46,
+      56,
+      68,
+      77,
+      61,
+      65,
+      70,
+      84,
+      69,
+      41,
+      60,
+      66,
+      62,
+      69,
+      56,
+      75,
+      72,
+      74,
+      73,
+      81,
+      68,
+      0,
+      57,
+      70,
+      51,
+      60,
+      70,
+      57,
+      77,
+      74,
+      82,
+      58,
+      68,
+      63,
+      69,
+      61,
+      67,
+      76,
+      66,
+      51,
+      63,
+      74,
+      74,
+      80,
+      59,
+      62,
+      41,
+      82,
+      66,
+      60,
+      71,
+      47,
+      62,
+      61,
+      75,
+      66,
+      72,
+      66,
+      76,
+      64,
+      71,
+      69,
+      73,
+      62,
+      19,
+      64,
+      72,
+      47,
+      54,
+      53,
+      70,
+      79,
+      81,
+      66,
+      59,
+      73,
+      49,
+      73,
+      79,
+      63,
+      73,
+      66,
+      68,
+      67,
+      53,
+      59,
+      83,
+      71,
+      13,
+      59,
+      39,
+      72,
+      73,
+      65,
+      70,
+      81,
+      64,
+      56,
+      70,
+      76,
+      16,
+      70
+    ],
+    "noPredictor": [
+      68,
+      75,
+      71,
+      42,
+      65,
+      65,
+      71,
+      67,
+      66,
+      51,
+      75,
+      66,
+      61,
+      61,
+      85,
+      0,
+      69,
+      59,
+      50,
+      59,
+      73,
+      74,
+      72,
+      68,
+      78,
+      80,
+      63,
+      59,
+      70,
+      65,
+      81,
+      64,
+      87,
+      72,
+      76,
+      12,
+      68,
+      76,
+      0,
+      75,
+      63,
+      74,
+      72,
+      73,
+      60,
+      65,
+      58,
+      69,
+      63,
+      70,
+      75,
+      71,
+      76,
+      70,
+      78,
+      69,
+      75,
+      73,
+      63,
+      70,
+      52,
+      71,
+      70,
+      54,
+      66,
+      68,
+      76,
+      75,
+      76,
+      68,
+      70,
+      52,
+      79,
+      60,
+      40,
+      49,
+      69,
+      73,
+      87,
+      54,
+      72,
+      80,
+      54,
+      66,
+      74,
+      76,
+      44,
+      67,
+      57,
+      70,
+      42,
+      69,
+      72,
+      77,
+      71,
+      78,
+      32,
+      69,
+      68,
+      78,
+      73,
+      53,
+      41,
+      67,
+      47,
+      75,
+      60,
+      50,
+      64,
+      69,
+      57,
+      53,
+      70,
+      81,
+      71,
+      70,
+      70,
+      65,
+      68,
+      75,
+      57,
+      77,
+      69,
+      58,
+      57,
+      53,
+      67,
+      73,
+      50,
+      77,
+      74,
+      66,
+      79,
+      80,
+      75,
+      69,
+      68,
+      68,
+      67,
+      59,
+      62,
+      82,
+      73,
+      83,
+      73,
+      69,
+      66,
+      0,
+      66,
+      75,
+      69,
+      82,
+      70,
+      68,
+      77,
+      58,
+      67,
+      49,
+      66,
+      69,
+      63,
+      68,
+      73,
+      83,
+      73,
+      80,
+      60,
+      74,
+      72,
+      72,
+      73,
+      68,
+      29,
+      66,
+      61,
+      74,
+      67,
+      42,
+      83,
+      48,
+      80,
+      65,
+      77,
+      74,
+      56,
+      58,
+      80,
+      73,
+      75,
+      73,
+      69,
+      72,
+      62,
+      39,
+      73,
+      67,
+      54,
+      46,
+      62,
+      75,
+      68,
+      63,
+      65,
+      81,
+      77,
+      59,
+      74,
+      70,
+      67,
+      63,
+      79,
+      73,
+      84,
+      40,
+      76,
+      72,
+      64,
+      68,
+      70,
+      66,
+      71,
+      55,
+      79,
+      63,
+      47,
+      74,
+      64,
+      40,
+      74,
+      67,
+      59,
+      73,
+      76,
+      74,
+      72,
+      71,
+      75,
+      78,
+      51,
+      29,
+      70,
+      53,
+      58,
+      79,
+      62,
+      73,
+      72,
+      71,
+      81,
+      60,
+      74,
+      52,
+      75,
+      75,
+      69,
+      68,
+      54,
+      67,
+      60,
+      64,
+      62,
+      79,
+      60,
+      63,
+      15,
+      66,
+      61,
+      64,
+      63,
+      52,
+      0,
+      68,
+      53,
+      67,
+      59,
+      72,
+      47,
+      73,
+      75,
+      61,
+      64,
+      27,
+      44,
+      16,
+      54,
+      43,
+      74,
+      66,
+      72,
+      70,
+      74,
+      59,
+      68,
+      68,
+      74,
+      64,
+      82,
+      63,
+      75,
+      74,
+      80,
+      69,
+      56,
+      60,
+      51,
+      66,
+      75,
+      75,
+      72,
+      71,
+      67,
+      72,
+      60,
+      69,
+      59,
+      70,
+      71,
+      76,
+      49,
+      74
+    ]
+  }
+}

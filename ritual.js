@@ -55,7 +55,7 @@
         plan.push(entry);
         // A pair locks simultaneously but strikes one beat apart.
         if (s.wave >= 7 && sec === (s.wave === 7 ? 16 : s.wave === 8 ? 22 : s.wave === 9 ? 28 : 16)) {
-          plan.push({ start: entry.start, tick: tick + BEAT, edge: (edge + 1) % 4, offset: 1 - entry.offset });
+          plan.push({ start: entry.start, tick: tick + BEAT, edge: (edge + 1) % 4, offset: 1 - entry.offset, second: true });
         }
         edge = (edge + 1 + Math.floor(rand() * 3)) % 4;
       }
@@ -112,8 +112,11 @@
       // The arm enters from outside the arena and swings past the lock.
       const x = edge === 1 ? w + 24 : edge === 3 ? -24 : offset * w;
       const y = edge === 0 ? -24 : edge === 2 ? h + 24 : offset * h;
-      const d = Math.hypot(p.x - x, p.y - y);
-      const dx = (p.x - x) / d, dy = (p.y - y) / d;
+      // The first arm locks on the knight. The second can cut off a
+      // predicted exit, but both lines freeze at the same warning tick.
+      const target = (entry.second && s.hunt?.grasp((tick - s.tick) / 60)) || p;
+      const d = Math.hypot(target.x - x, target.y - y);
+      const dx = (target.x - x) / d, dy = (target.y - y) / d;
       const length = d + 114;
       const hand = { x, y, dx, dy, length, start: s.tick, tick, width: s.wave < 6 ? 32 : 38 };
       s.hands.push(hand);

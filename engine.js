@@ -2,9 +2,9 @@
    No clock, DOM, save files or audio devices are read here. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = build(require("./balance.js"), require("./cards.js"), require("./cathedral.js"), require("./physics.js"), require("./ritual.js"), require("./procession.js"));
-  } else root.GrimEngine = build(root.GRIM, root.GrimCards, root.Cathedral, root.GrimPhysics, root.GrimRitual, root.Procession);
-})(globalThis, function (G, Cards, Floor, Physics, Ritual, March) {
+    module.exports = build(require("./balance.js"), require("./cards.js"), require("./cathedral.js"), require("./physics.js"), require("./ritual.js"), require("./procession.js"), require("./hunt.js"));
+  } else root.GrimEngine = build(root.GRIM, root.GrimCards, root.Cathedral, root.GrimPhysics, root.GrimRitual, root.Procession, root.GrimHunt);
+})(globalThis, function (G, Cards, Floor, Physics, Ritual, March, Hunt) {
   "use strict";
   const { WORLD, TERRAIN, PACK, CARD, ENEMIES, COLS, ROWS, TILE, BEAT } = G;
   const { dt, HZ } = Physics, TAU = Math.PI * 2;
@@ -14,7 +14,7 @@
   const choose = (list, rand) => list[Math.floor(rand() * list.length)];
   const radius = n => Math.max(74, WORLD.circle.r - n * WORLD.wane);
 
-  function create({ seed = 1, difficulty = "vigil", emit = null } = {}) {
+  function create({ seed = 1, difficulty = "vigil", horde = "hunt", monsterWeights, prediction = true, emit = null } = {}) {
     // Independent streams keep encounters and draft choices reproducible
     // even when frame rate, sound, a detour or an extra pack differ.
     seed = seed >>> 0;
@@ -36,6 +36,9 @@
         counters: 0, deflections: 0, knells: 0, severs: 0, snares: 0, shelters: 0, saves:0, stolen:0, nights: [], cause: "" },
     };
     if (!Object.hasOwn(G.DIFFS, difficulty)) throw new Error("Unknown difficulty " + difficulty);
+    if (horde !== "hunt" && horde !== "classic") throw new Error("Unknown horde " + horde);
+    s.horde = horde;
+    const hunt = s.hunt = horde === "hunt" ? Hunt.create(map, difficulty, monsterWeights, prediction) : null;
     const physics = Physics.create(s);
     const say = (msg, cls) => { if (emit) emit("log", { msg, cls }); };
     const banner = msg => { if (emit) emit("banner", msg); };
@@ -216,6 +219,10 @@
       p.vx = p.vy = 0; p.firedAt = -100;
       for (const t of s.towers) t.cd = 0;
       nightStats = { wave: s.wave, hits: 0, hpLost: 0, startAsh: s.ashes, kills: 0, flame: false, perfect: false };
+      if (hunt) {
+        hunt.begin(s.wave);
+        nightStats.hunt = hunt.counts;
+      }
       schedule(); rite.begin(); emberTime = 4; flameTime = spec.thief?.entry ?? Math.round(spec.duration * 0.34);
       banner("Night " + s.wave + "  ·  " + spec.name);
       return true;
@@ -282,6 +289,10 @@
           const ax=ref.x+Math.cos(angle)*d,ay=ref.y+Math.sin(angle)*d;
           if (clear(ax,ay,145)) { x=ax; y=ay; break; }
         }
+      }
+      if (hunt && plan.ring && x!=null) {
+        const breach=hunt.ambush(plan.type,x,y,clear,s.pending,s.enemies,s.thief && s.forecast.watch);
+        if (breach) { x=breach.x; y=breach.y; }
       }
       if (x==null) {
         // Keep the promised door even if camped. Place the lead files a
@@ -455,7 +466,8 @@
       }
       if (e.type === "plague") warn(e, 72, 0.72, "plague", 14, 35 * spec.hpScale);
       if (e.elite && s.diff.vengeance) {
-        const start = Math.atan2(p.y - e.y, p.x - e.x);
+        const direct = Math.atan2(p.y - e.y, p.x - e.x);
+        const start = hunt ? hunt.echo(e,direct) : direct;
         s.blasts.push({ x: e.x, y: e.y, r: 30, t: 1, duration: 1, kind: "echo", dmg: 10 + 0.45 * s.wave,
           volley: Array.from({ length: 6 }, (_, i) => start + TAU * i / 6) });
         sound("shock");
@@ -826,7 +838,8 @@
         // Calculate the actual rays once. The telegraph shows the gaps
         // that will still be there when the volley launches.
         const n = (vesper ? 12 : 8) + (e.enraged ? 2 : 0);
-        const angle = Math.atan2(p.y - e.y, p.x - e.x);
+        const direct = Math.atan2(p.y - e.y, p.x - e.x);
+        const angle = hunt ? hunt.chorus(e, direct) : direct;
         e.volley = Array.from({ length: n }, (_, i) => angle + TAU * i / n);
         e.tollCd = e.tollWind = untilBeat(0.76);
         cue("inhale", e, { delay: e.tollCd, type: e.type });
@@ -848,7 +861,8 @@
       } else if (e.castCd <= 0) {
         e.castCd = (vesper ? 4.4 : 5.4) * (e.enraged ? 0.84 : 1);
         const n = vesper || s.diff.vengeance ? (e.enraged ? 3 : 2) : (e.enraged ? 2 : 1);
-        const a = Math.atan2(p.vy, p.vx) + (e.enraged ? 0.4 : 0);
+        const direct = Math.atan2(p.vy, p.vx) + (e.enraged ? 0.4 : 0);
+        const a = hunt ? hunt.toll(e, direct) : direct;
         for (let i = 0; i < n; i++) {
           const d = i === 2 ? -108 : i * 108;
           warn({ x: clamp(p.x + Math.cos(a) * d, 20, 940), y: clamp(p.y + Math.sin(a) * d, 20, 620) },
@@ -867,13 +881,15 @@
       if (!can) { e.fireT = Math.max(0.6, e.fireT - dt); e.aimAngle = null; return false; }
       e.fireT -= dt;
       if (e.fireT <= 0.53 && e.aimAngle == null) {
+        if (hunt && hunt.wait(e)) { e.fireT = .53; return false; }
         // Split the escaping lane on Torment. Lock both lines before the
         // first note so the gap can't follow a player after the warning.
         const fork=s.diff.vengeance && s.wave>=3;
         const lead=fork ? .22 : 0;
-        e.aimAngle = Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x);
-        e.harmony=fork ? e.aimAngle + .34*e.flank : null;
+        const direct = Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x);
         e.fireT = untilBeat(0.46, BEAT / 2);
+        e.aimAngle = hunt ? hunt.line(e, direct, e.fireT) : direct;
+        e.harmony = fork ? (hunt ? hunt.split(e) : e.aimAngle + .34*e.flank) : null;
         cue("chant", e, { delay: e.fireT });
       }
       if (e.fireT < 1e-8) {
@@ -953,7 +969,10 @@
 
       // Keep the lurch, with a minimum approach speed between strides.
       e.animT += dt * (2.2 + Math.hypot(e.vx, e.vy) / 26);
-      const cycle = (s.tick / (BEAT * (brute || e.boss ? 8 : 4)) * TAU + Math.floor(e.wob * 1.25) * TAU / 8) % TAU;
+      const cadence = BEAT * (brute || e.boss ? 8 : 4), phase = Math.floor(e.wob * 1.25);
+      const offset = hunt && !ghost ? hunt.gait(e, phase, cadence, s.tail) : phase;
+      const cycle = e.sprung ? Hunt.cycle(s.tick, cadence, offset)
+        : (s.tick / cadence * TAU + offset * TAU / 8) % TAU;
       e.gaitPulse = cycle < 1.15 ? 0 : cycle < 1.95 ? 1 : 0.45;
       if (!ghost) speed *= cycle < 1.15 ? 0.48 : cycle < 1.95 ? 1.93 : 0.98;
       e.twitchT -= dt; e.twitchFx -= dt;
@@ -963,7 +982,7 @@
       const sight = ghost || !map.blocked(e.x, e.y, p.x, p.y, true);
       if (ghost && d > 148) angle += e.flank * 0.58 * Math.min(1, (d - 148) / 180);
       else {
-        if (e.route && ((d<205 && sight) || e.centerLane || dist(e,WORLD.circle)<158)) e.route=null;
+        if (e.route && (((d<205 || hunt?.peel(e,d)) && sight) || e.centerLane || dist(e,WORLD.circle)<158)) e.route=null;
         if (e.route) {
           while (e.way<e.route.length && dist(e,e.route[e.way])<24) e.way++;
           if (e.way===e.route.length) e.route=null;
@@ -983,8 +1002,9 @@
         }
       }
       if (e.dead) return;
+      if (hunt && sight) angle = hunt.steer(e, angle, d, s.tail);
       const chanting = e.type === "cultist" && chant(e, d);
-      if (chanting) speed *= 0.08;
+      if (chanting && !hunt?.creep(e, d, s.tail)) speed *= 0.08;
       if (e.volley || e.slamT > 0) speed = 0;
 
       // Charges commit to the warning lane. Sidestepping really dodges.
@@ -998,9 +1018,10 @@
       } else if (e.chargeT > 0) {
         e.chargeT -= dt; angle = e.lane;
         speed = (brute ? 358 : 386) * (1 - 0.45 * e.slowF);
-      } else if ((brute || ghost) && e.attackCd <= 0 && d < (brute ? 312 : 170) && d > 70 && sight && e.staggerT <= 0) {
-        e.lane = Math.atan2(p.y - e.y, p.x - e.x);
+      } else if ((brute || ghost) && e.attackCd <= 0 && d < (brute ? 312 : 170) && d > 70 && sight && e.staggerT <= 0 && !hunt?.press(e,d,s.tail) && !hunt?.wait(e)) {
+        const direct = Math.atan2(p.y - e.y, p.x - e.x);
         e.windT = e.windMax = untilBeat(brute ? 0.72 : 0.44, BEAT / 2);
+        e.lane = hunt ? hunt.line(e, direct, e.windT) : direct;
         cue("wind", e, { type: e.type, delay: e.windT });
       }
       if (e.staggerT > 0) speed = 0;
@@ -1148,6 +1169,11 @@
     function step(input = {}) {
       if (s.phase === "dying") return death();
       if (s.phase !== "wave") return;
+      // Observe a completed tick before any steering, attacks or new
+      // arrivals. The input for this tick never reaches the pack.
+      if (hunt) hunt.observe(s.tick, p.x, p.y, s.enemies,
+        s.thief || s.pending.some(a => a.type === "thief") ? s.forecast.watch : null,
+        s.tail, {watch:s.forecast.watch,hands:s.hands,shots:s.ebolts,beacon:s.beacon,blasts:s.blasts,bolts:s.bolts});
       s.tick++; s.time += dt; s.waveTime = s.tick / HZ;
       advancePlan();
       s.tail = !s.unspawned && !s.pending.length && s.enemies.length <= 4;

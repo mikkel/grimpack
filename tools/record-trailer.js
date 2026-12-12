@@ -96,7 +96,7 @@ async function openScene({ seed, wave, seek, pre, seconds, fps }) {
     cmd.dash = cmd.knell = false;
   };
   GrimEngine.create = (opts) => {
-    if (opts.seed !== seed || opts.difficulty !== "torment") throw Error("Wrong seed or difficulty");
+    if (opts.seed !== seed || opts.difficulty !== "torment" || opts.horde !== "classic") throw Error("Wrong seed, difficulty or pack");
     s = factory({
       ...opts,
       emit: (type, data) => {
@@ -215,7 +215,7 @@ async function shoot(browser, key, options) {
     if (r.status() >= 400) errors.push(r.url());
   });
   await p.addInitScript(offlineClock, { rate, seconds: pre + seconds });
-  await p.goto(options.url + "?seed=" + seed + "&mode=torment", { waitUntil: "networkidle", timeout: 90000 });
+  await p.goto(options.url + "?seed=" + seed + "&mode=torment&horde=classic", { waitUntil: "networkidle", timeout: 90000 });
   for (const file of ["bot.js", "tactician.js"]) await p.addScriptTag({ path: path.join(root, "tools", file) });
   const opening = await p.evaluate(openScene, spec);
   console.log(new Date().toISOString(), spec, opening);
@@ -290,4 +290,4 @@ if (require.main === module)
     console.error(e.stack);
     process.exitCode = 1;
   });
-module.exports = { scenes };
+module.exports = { scenes, offlineClock };

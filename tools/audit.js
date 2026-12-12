@@ -1,4 +1,5 @@
-/* Matched, held-out game evaluation. No training, fast-forwarding or
+/* Tower strategy comparison. For the pack study use hunt-study.js.
+   Matched, held-out game evaluation. No training, fast-forwarding or
    re-rolls. The cache is keyed by the rules and ordered policy matrix.
    node tools/audit.js --work=runs/audit --jobs=4 > runs/results.json */
 "use strict";
@@ -16,7 +17,7 @@ const modes = ["vigil", "torment"];
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
 // Deliberately independent of a Python environment. Mirrors learn.py.
-function fingerprint() {
+function fingerprint({ includePolicy = true } = {}) {
   const sha = createHash("sha256");
   for (const file of [
     "engine.js",
@@ -31,6 +32,10 @@ function fingerprint() {
     "tools/tactician.js",
     "tools/trials.js",
     "tools/learn.py",
+    "hunt.js",
+    "tracking.js",
+    "hunt-tracker.js",
+    ...(includePolicy ? ["hunt-policy.js"] : []),
   ])
     sha.update(fs.readFileSync(path.join(root, file)));
   return sha.digest("hex");
@@ -175,7 +180,10 @@ function verify(row, job) {
 const key = (job) => [job.id, job.diff, job.seed].join("/");
 async function evaluate({ work, seed, count, jobs, players, prior, smoke }) {
   const digest = fingerprint();
-  assert.equal(players.digest, digest, "Policies were selected under different rules");
+  const original = require("../docs/run-reports/v22-players.json");
+  const horde = players.digest === original.digest ? "classic" : "hunt";
+  if (horde === "classic") assert.deepEqual(players, original, "Expected the published v22 controls");
+  else assert.equal(players.digest, digest, "Policies were selected under different rules");
   const { selected, entries } = roster(players, prior);
   assert.ok(
     [seed, count, jobs].every(Number.isInteger) && jobs >= 1 && count > 0 && seed >= 0 && seed + count <= 2 ** 32,
@@ -183,12 +191,12 @@ async function evaluate({ work, seed, count, jobs, players, prior, smoke }) {
   const matrix = smoke ? entries.filter((e) => [selected, "stack", "kite"].includes(e.id)) : entries;
   const tasks = [];
   for (let i = seed; i < seed + count; i++)
-    for (const diff of modes) for (const entry of matrix) tasks.push({ ...entry, seed: i, diff });
+    for (const diff of modes) for (const entry of matrix) tasks.push({ ...entry, seed: i, diff, horde });
   const expected = new Map(tasks.map((t) => [key(t), t]));
   assert.equal(expected.size, tasks.length);
   fs.mkdirSync(work, { recursive: true });
   const plan = createHash("sha256")
-    .update(JSON.stringify({ seed, count, digest, matrix, node: process.version }))
+    .update(JSON.stringify({ seed, count, digest, horde, matrix, node: process.version }))
     .digest("hex");
   const file = path.join(work, plan + ".jsonl");
   const cache = new Map();
@@ -227,6 +235,8 @@ async function evaluate({ work, seed, count, jobs, players, prior, smoke }) {
   return {
     node: process.version,
     digest,
+    horde,
+    playersDigest: players.digest,
     seed,
     count,
     selected,

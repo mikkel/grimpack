@@ -1,6 +1,6 @@
 {
   "name": "grimpack",
-  "version": "22.0.0",
+  "version": "23.0.0",
   "private": true,
   "description": "Ten nights in the cathedral. A standalone browser game.",
   "license": "MIT",
@@ -9,9 +9,11 @@
     "test:browser": "node tools/play-browser.js",
     "test:trailer": "node tools/watch-trailer.js",
     "test:strategy": "node tools/check-strategy.js",
+    "test:hunt": "node tools/check-hunt.js",
     "test:audio": "node tools/hear-browser.js",
     "balance": "node tools/sim.js",
-    "balance:audit": "node tools/audit.js"
+    "balance:audit": "node tools/audit.js",
+    "balance:hunt": "node tools/hunt-study.js"
   },
   "devDependencies": {
     "playwright": "1.66.0"

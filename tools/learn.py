@@ -28,7 +28,7 @@ def store(path, obj):
     path.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n")
 
 
-def fingerprint():
+def fingerprint(*, include_policy=True):
     files = [
         "engine.js",
         "physics.js",
@@ -42,7 +42,12 @@ def fingerprint():
         "tools/tactician.js",
         "tools/trials.js",
         "tools/learn.py",
+        "hunt.js",
+        "tracking.js",
+        "hunt-tracker.js",
     ]
+    if include_policy:
+        files.append("hunt-policy.js")
     h = hashlib.sha256()
     for name in files:
         h.update((ROOT / name).read_bytes())
@@ -120,11 +125,12 @@ def propose(elite, work, count=TRIALS, steps=STEPS):
     torch.set_num_threads(1)
     torch.manual_seed(0)
     torch.use_deterministic_algorithms(True)
+    dimensions = len(elite[0])
     recipe = get_recipe("unified_v17", total_steps=steps, num_particles=256, batch_size=128, z_dim=12)
     net = nn.Sequential(
-        nn.Linear(recipe.z_dim, 64), nn.LeakyReLU(0.2), nn.Linear(64, DIMENSIONS), nn.Tanh()
+        nn.Linear(recipe.z_dim, 64), nn.LeakyReLU(0.2), nn.Linear(64, dimensions), nn.Tanh()
     )
-    critic = nn.Sequential(nn.Linear(DIMENSIONS, 64), nn.LeakyReLU(0.2), nn.Linear(64, 1))
+    critic = nn.Sequential(nn.Linear(dimensions, 64), nn.LeakyReLU(0.2), nn.Linear(64, 1))
     for module in (net, critic):
         init.deterministic_orthogonal_(module, seed=0)
     prior = init.deterministic_orthogonal_(recipe.make_prior())
@@ -137,7 +143,7 @@ def propose(elite, work, count=TRIALS, steps=STEPS):
         if (i + 1) % 200 == 0:
             print("ParticleGAN", i + 1, "/", steps, flush=True)
     sample = trainer.sample(count, generator=torch.Generator().manual_seed(2))
-    assert tuple(sample.shape) == (count, DIMENSIONS)
+    assert tuple(sample.shape) == (count, dimensions)
     assert torch.isfinite(sample).all() and sample.abs().max() <= 1
     print(
         "Generated",

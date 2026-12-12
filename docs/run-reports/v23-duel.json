@@ -1,0 +1,176 @@
+{
+  "seed": 464361,
+  "map": "The Cloister",
+  "fall": {
+    "night": 7,
+    "tick": 1468,
+    "cause": "Wraith",
+    "other": "wave",
+    "health": 21,
+    "ticks": 450,
+    "moving": 252,
+    "distance": 1033,
+    "tactics": {
+      "cuts": 10,
+      "pincer": 25,
+      "seals": 22,
+      "screens": 2,
+      "volley": 12,
+      "delayed": 4,
+      "reads": 1,
+      "bends": 0,
+      "ambushes": 6,
+      "held": 6,
+      "escapes": 11,
+      "forecasts": 118,
+      "echoes": 3,
+      "grasps": 1,
+      "dodges": 0,
+      "lunges": 14,
+      "pursuit": 0
+    }
+  },
+  "hunt": "over",
+  "classic": "win",
+  "hits": [
+    10,
+    9
+  ],
+  "clip": {
+    "seed": 464361,
+    "night": 7,
+    "start": 540,
+    "end": 1740,
+    "rate": 48000,
+    "fps": 30
+  },
+  "result": {
+    "cues": [
+      [
+        600,
+        "dash"
+      ],
+      [
+        650,
+        "sever"
+      ],
+      [
+        2567,
+        "ward"
+      ],
+      [
+        2800,
+        "dash"
+      ],
+      [
+        3217,
+        "hurt"
+      ],
+      [
+        3600,
+        "knell"
+      ],
+      [
+        5733,
+        "reach"
+      ],
+      [
+        5733,
+        "reach"
+      ],
+      [
+        5833,
+        "hurt"
+      ],
+      [
+        6600,
+        "dash"
+      ],
+      [
+        6617,
+        "sever"
+      ],
+      [
+        7350,
+        "hurt"
+      ],
+      [
+        7483,
+        "claw"
+      ],
+      [
+        10800,
+        "dash"
+      ],
+      [
+        11150,
+        "hurt"
+      ],
+      [
+        11733,
+        "reach"
+      ],
+      [
+        12983,
+        "claw"
+      ],
+      [
+        13400,
+        "knell"
+      ],
+      [
+        13600,
+        "dash"
+      ],
+      [
+        14317,
+        "hurt"
+      ],
+      [
+        15450,
+        "hurt"
+      ],
+      [
+        15450,
+        "death"
+      ],
+      [
+        17233,
+        "fall"
+      ],
+      [
+        18467,
+        "snatch"
+      ]
+    ],
+    "notes": [
+      {
+        "at": 0,
+        "event": "eye",
+        "text": "The eye marks the pack’s one-second prediction."
+      },
+      {
+        "at": 5517,
+        "event": "seals",
+        "text": "A flanker moves to cut off an open escape route."
+      },
+      {
+        "at": 10033,
+        "event": "cuts",
+        "text": "A hunter adjusted its aim before the line locked."
+      }
+    ],
+    "death": [
+      7,
+      1468,
+      "Wraith"
+    ],
+    "peak": 0.5524514317512512,
+    "bytes": 7680000,
+    "frames": 600,
+    "other": "wave"
+  },
+  "version": "23.0.0",
+  "browser": "160.0.8195.19",
+  "proof": false
+}

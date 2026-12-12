@@ -56,6 +56,9 @@
     const count =
       (spec.eliteCount + (s.diff.vengeance ? Math.ceil(night / 3) : 0)) * (s.omen.id === "thinveil" ? 2 : 1);
     for (const ticket of G.shuffle(tickets, random).slice(0, count)) ticket.elite = true;
+    // Pick who leads each file before anyone sees the gate forecast.
+    // The doors, arrival slots, elite identities and warnings stay fixed.
+    if (s.hunt) s.hunt.ranks(tickets, night);
     if (spec.boss) {
       const arrive = spec.entry * BEAT * 2;
       tickets.push({ type: spec.boss, boss: true, edge: first, arrive, start: arrive - 3 * BEAT });

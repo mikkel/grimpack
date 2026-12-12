@@ -1,6 +1,6 @@
 /* Compare policies on the same seeds using the actual fixed-step game.
    node tools/sim.js [count] [first-seed] [--profiles=kite,orbit]
-     [--modes=vigil,torment] [--jobs=2] [--json]
+     [--modes=vigil,torment] [--jobs=2] [--json] [--classic]
    Use playsim.js for per-night data on an individual policy. */
 "use strict";
 const { Worker, isMainThread, parentPort, workerData } = require("node:worker_threads");
@@ -26,7 +26,7 @@ function summarize(rows) {
     return { reached: waves.length, cleared: waves.filter(w => w.cleared).length,
       seconds: mid("sec"), damage: mid("dmg"), minHP: mid("min"), enemies: mid("peak"), boss: mid("boss") };
   });
-  return { style, diff, firstSeed: seed, count: rows.length, wins: winners.length, unbroken:winners.filter(r=>r.unbroken).length, timeouts,
+  return { style, diff, horde:rows[0].horde, firstSeed: seed, count: rows.length, wins: winners.length, unbroken:winners.filter(r=>r.unbroken).length, timeouts,
     winningSeconds: median(winners.map(r => r.seconds)),
     actions: Object.fromEntries(["knells","counters","severs","deflections","dashes"].map(k => [k, median(rows.map(r => r[k]))])),
     knellDamage: median(rows.map(r => Math.round(100 * (r.damage.Knell || 0) /
@@ -34,9 +34,9 @@ function summarize(rows) {
     longestCleanup: Math.max(...rows.map(r => Math.max(...r.waves.map(w => w.tail)))), nights };
 }
 
-function simulate({ style, diff, count, seed }) {
+function simulate({ style, diff, count, seed, horde }) {
   const rows = [];
-  for (let i = 0; i < count; i++) rows.push(run(seed + i, style, diff));
+  for (let i = 0; i < count; i++) rows.push(run(seed + i, style, diff, null, horde));
   return summarize(rows);
 }
 
@@ -56,6 +56,7 @@ async function main() {
       modes: { type: "string", default: "vigil,torment" },
       jobs: { type: "string", default: String(Math.min(4, availableParallelism())) },
       json: { type: "boolean" },
+      classic: { type:"boolean" },
     },
     allowPositionals: true,
   });
@@ -67,7 +68,7 @@ async function main() {
   const modes = values.modes.split(","), styles = values.profiles.split(",");
   if (!styles.every(k => profiles.includes(k))) throw new Error("Valid profiles are " + profiles.join(", "));
   if (!modes.every(k => Object.hasOwn(G.DIFFS, k))) throw new Error("Valid modes are " + Object.keys(G.DIFFS).join(", "));
-  const plans = modes.flatMap(diff => styles.map(style => ({ style, diff, count, seed })));
+  const plans = modes.flatMap(diff => styles.map(style => ({ style, diff, count, seed, horde: values.classic ? "classic" : "hunt" })));
   const results = [];
   let next = 0;
   async function work() {
@@ -79,7 +80,7 @@ async function main() {
   await Promise.all(Array.from({ length: Math.min(jobs, plans.length) }, work));
   if (values.json) console.log(JSON.stringify(results, null, 2));
   else {
-    console.log("Seeds", seed, "to", seed+count-1, "· combat time in seconds · cleanup from last four non-boss foes");
+    console.log(values.classic ? "Classic" : "Hunt", "· Seeds", seed, "to", seed+count-1, "· combat time in seconds · cleanup from last four non-boss foes");
     console.log("Mode     Profile     Runs  Reach 5  Reach 10  Wins  Unbroken  Timeouts  Median win  Max cleanup");
     for (const r of results) {
       const nums = [r.count, r.nights[4].reached, r.nights[9].reached, r.wins, r.unbroken,

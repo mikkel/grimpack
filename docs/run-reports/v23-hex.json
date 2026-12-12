@@ -1,0 +1,90 @@
+{
+  "seed": 464361,
+  "night": 7,
+  "tick": 1142,
+  "caster": 459,
+  "hunt": {
+    "casts": 1,
+    "hurt": [
+      {
+        "at": 1210,
+        "cause": "Cultist hex",
+        "damage": 14,
+        "primary": true,
+        "hp": 13
+      }
+    ],
+    "aim": {
+      "from": [
+        72,
+        363
+      ],
+      "knight": [
+        127,
+        552
+      ],
+      "forecast": [
+        147,
+        547
+      ],
+      "sighting": 1130,
+      "hp": 27,
+      "base": 73.8,
+      "chosen": 65.4,
+      "used": 65.4,
+      "change": -8.4
+    },
+    "fired": 1170,
+    "angles": [
+      65.4,
+      96
+    ],
+    "knightAtImpact": [
+      148,
+      552
+    ],
+    "phase": "over",
+    "cause": "Wraith",
+    "night": 7,
+    "at": 1468,
+    "hits": 10
+  },
+  "base": {
+    "casts": 1,
+    "hurt": [],
+    "aim": {
+      "from": [
+        72,
+        363
+      ],
+      "knight": [
+        127,
+        552
+      ],
+      "forecast": [
+        147,
+        547
+      ],
+      "sighting": 1130,
+      "hp": 27,
+      "base": 73.8,
+      "chosen": 65.4,
+      "used": 73.8,
+      "change": 0
+    },
+    "fired": 1170,
+    "angles": [
+      73.8,
+      104.4
+    ],
+    "knightAtImpact": [
+      184,
+      552
+    ],
+    "phase": "win",
+    "cause": "",
+    "night": 10,
+    "at": 2807,
+    "hits": 8
+  }
+}

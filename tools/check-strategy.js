@@ -65,7 +65,7 @@ async function check(b) {
   }
   assert.equal(
     await page.locator("#try").evaluate((link) => link.href),
-    new URL("./?seed=69644&mode=torment", new URL("../", root)).href,
+    new URL("./?seed=69644&mode=torment&horde=classic", new URL("../", root)).href,
   );
   const reload = page.url();
   await page.reload();
@@ -115,6 +115,9 @@ async function check(b) {
   await page.waitForSelector("#title-screen:not([inert]) #btn-start:enabled");
   assert.equal(await page.locator("#diff-torment").getAttribute("aria-pressed"), "true");
   assert.match(await page.innerText("#diff-detail"), /seed 69647$/);
+  assert.equal(await page.textContent("#pack-name"),"Classic monsters");
+  await page.click("#btn-start");
+  assert.equal(await page.getAttribute("#app","data-horde"),"classic");
   assert.deepEqual(errors, []);
   console.log("Controls, examples, seed links, reload, five viewports and game menu OK");
 }

@@ -287,7 +287,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (e.chillT > 0) {
       for (let i = -1; i <= 1; i++) diamond(e.x + e.r * .62 * i, e.y + e.r, 2.5, "#b8eeff", "#478ec9");
     }
-    const h = Math.max(5, y - size * .54);
+    const h = Math.max(e.elite || e.markT > 0 ? 12 : 5, y - size * .54);
     if (e.elite || e.markT > 0) {
       const color = e.markT > 0 ? "#ff783d" : s.diff.vengeance ? "#fd88da" : "#ffd673";
       diamond(e.x, h - 6, 4.3, color, "#21111e");
@@ -923,9 +923,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     const { grid, barriers, fog: inFogAt } = s.map;
     const inCircle = (x, y) => GrimCards.inside(s, { x, y });
     const now = clock * 1000;
-    if (cv.width !== pixels) {
+    const width = ui.nativeSize && state !== "build" ? W : pixels;
+    if (cv.width !== width) {
       for (const layer of [cv,ground,marked]) {
-        layer.width = pixels; layer.height = pixels * H / W;
+        layer.width = width; layer.height = width * H / W;
       }
       groundMap = null;
     }

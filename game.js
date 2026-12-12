@@ -772,6 +772,8 @@
     if (!run || menu.open) return;
     saveRoad();
     if (!run.begin()) return;
+    ui.nativeSize = false;
+    samples = late = elapsed = 0;
     sidestepsRead = 0;
     lastRead = -Infinity;
     rememberDefenses();
@@ -1283,6 +1285,20 @@
   // back, and no healing for waiting on a build or pack screen.
   function resetClock() { last = 0; accumulator = nextHUD = 0; }
   let frames = 0, fpsAt = 0;
+  // Adapt only the canvas backing store, never the clock or hit tests.
+  // A single hitch (such as a new portrait decoding) is harmless. If most
+  // frames take over two refreshes for a sustained stretch, draw the rest
+  // of this fight at native resolution. Try high detail again next night.
+  let samples = 0, late = 0, elapsed = 0;
+  function monitor(delta) {
+    if (!delta || ui.nativeSize || cv.width <= G.WORLD.w) return;
+    elapsed += delta;
+    samples++;
+    if (delta > .0335) late++;
+    if (elapsed < 1.7 || samples < 24) return;
+    ui.nativeSize = late * 2 > samples && elapsed > samples * .037;
+    samples = late = elapsed = 0;
+  }
   function frame() {
     requestAnimationFrame(frame);
     if (!coda && !inGame()) { last = 0; soundtrack.tick(run); return; }
@@ -1298,6 +1314,7 @@
       return;
     }
     last = ts;
+    if (!coda && run.phase === "wave") monitor(delta);
     arena.tick(delta);
     if (coda) {
       coda -= delta;

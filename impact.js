@@ -58,7 +58,7 @@ window.GrimImpact = function (ctx, settings, tools) {
       const u = t.t / t.max;
       const pop = settings.reduced ? 0 : Math.max(0, 1 - u * 4);
       ctx.globalAlpha = 1 - u ** 3;
-      label(t.txt, t.x, Math.max(16, t.y - (settings.reduced ? 0 : t.t * 51)), t.color,
+      label(t.txt, t.x, Math.max(22, t.y - (settings.reduced ? 0 : t.t * 51)), t.color,
         Math.round((t.crit ? 17 : t.hit ? 14 : 16) + pop * 4));
     }
     ctx.globalAlpha = 1;

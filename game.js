@@ -13,6 +13,8 @@
   const initialSeed = /^\d{1,10}$/.test(query.get("seed")) && +query.get("seed") <= 0xffffffff ? +query.get("seed") : null;
   let difficulty = query.get("mode") === "torment" ? "torment" : "vigil";
   let horde = query.get("horde") === "classic" ? "classic" : "hunt";
+  let onRoad = query.get("journey") !== "0" && horde !== "classic";
+  const pilgrimage = $("pilgrimage");
   let run = null, startingSeed = initialSeed, journal = [], keys = new Set();
   const ui = { mouse: { x: 480, y: 240, inside: false }, selected: null, barrier: false, fps: 0 };
   const controls = { x: 0, y: 0, aim: null, dash: false, knell: false };
@@ -58,7 +60,7 @@
   let arena;
   const soundtrack = GrimAudio(settings, { deferSamples: true });
   const sound = name => soundtrack.cue({ name });
-  const music = () => soundtrack.sync(run, menu.open);
+  const music = () => soundtrack.sync(run, menu.open, pilgrimage.open);
   function preload() {
     if (arena) return;
     arena = GrimArena(cv, settings, retryArt, () => {
@@ -120,10 +122,32 @@
     else if (tower) toast(G.CARD[pull.id].name + " · level " + tower.level + (tower.level === G.PACK.traitLevel ? " · " + G.TRAITS[tower.type] : ""));
     else toast(G.CARD[pull.id].name + " acquired");
     ui.selected ||= run.hand[0] || null;
-    buildPanel(); updateHUD();
+    saveRoad(); buildPanel(); updateHUD();
     if (ui.selected) cv.focus({ preventScroll: true });
   });
 
+  const atlas = BellAtlas({
+    settings, icon, book: () => showMenu("book"), options: () => showMenu(),
+    cue: data => soundtrack.cue(data),
+    travel(plan,review) {
+      if (!run?.road) return;
+      if (!review && run.phase === "road") {
+        if (!run.travel(plan.site.id,!!plan.called)) { showRoad(); return; }
+        saveRoad(); arena.reset();
+      }
+      ui.mouse.inside=false;
+      text("location", run.map.name+"  ·  "+run.seed);
+      clearInput(); resetClock(); buildPanel(); updateHUD(); music();
+      arena.render(run,ui);
+      window.scrollTo(0,0);
+      if (!review) openPack();
+    },
+  });
+  function showRoad(review=false) {
+    if (!run?.road || (review && run.phase !== "build")) return;
+    clearInput(); atlas.open(run, arena.scenery, review); music();
+  }
+  $("road-return").onclick = () => showRoad(true);
   // Menus and records ---------------------------------------------------
   function recordRun() {
     const r = records[difficulty] ||= { attempts: 0, wins: 0, nights: 0, kills: 0, time: 0 };
@@ -160,14 +184,55 @@
   function selectDiff(mode) {
     difficulty = mode;
     $("btn-hunt").href = watchSeed(startingSeed);
-    text("pack-name", horde === "classic" ? "Classic monsters" : "Choir of Teeth");
+    document.body.classList.toggle("travelling", onRoad);
+    resumeButton();
+    text("pack-name", onRoad ? "The Bell Road" : horde === "classic" ? "Classic monsters" : "Choir of Teeth");
     for (const id of ["vigil", "torment"]) $("diff-" + id).setAttribute("aria-pressed", id === mode);
-    text("diff-detail", startingSeed != null ? "Cathedral seed " + startingSeed : mode === "vigil" ?
-      "Ten nights. Four fires. One grave-knight." : horde === "classic" ?
+    text("diff-detail", startingSeed != null ? (onRoad ? "Road seed " : "Cathedral seed ") + startingSeed : mode === "vigil" ?
+      (onRoad ? "Four fires. Ten nights. Choose your path." : "Ten nights. Four fires. One grave-knight.") : horde === "classic" ?
       "Armored thieves. Fallen elites fire a last volley." : "The pack learns your dodges. Thieves wear armor.");
     $("btn-start").querySelector("span").textContent = mode === "vigil" ? "Begin the Vigil" : "Begin Torment";
   }
-  function start(seed) {
+  // One local slot per difficulty. Losing, winning and deliberately
+  // abandoning close it. Interrupting combat returns to that night's
+  // prepared formation, including a pack that was about to be opened.
+  const slot = mode => "grimpack-road-v1-" + mode;
+  let latest = null, canSave = false;
+  function savedRoad() {
+    if (!onRoad) return null;
+    try {
+      const text = localStorage.getItem(slot(difficulty));
+      return text ? {text, info:RoadLedger.parse(text)} : null;
+    } catch { return null; }
+  }
+  function resumeButton() {
+    const saved = savedRoad()?.info;
+    const button = $("resume-road");
+    button.hidden = !saved;
+    document.body.classList.toggle("journey-saved",!!saved);
+    if (saved) text("resume-road","Continue " + G.DIFFS[difficulty].name + "  ·  Night " + (saved.wave+1) + "  →");
+  }
+  function saveRoad(remove = false) {
+    if (!canSave || !run?.road || (!remove && !["road","build"].includes(run.phase))) return;
+    try {
+      const key = slot(run.difficulty);
+      // A newer tab may now own this road. Do not erase its progress.
+      if (localStorage.getItem(key) !== latest) { canSave = false; return; }
+      if (remove) { localStorage.removeItem(key); latest = null; canSave = false; return; }
+      const data = run.checkpoint(formations);
+      if (data !== latest) { localStorage.setItem(key,data); latest = data; }
+    } catch { canSave = false; }
+  }
+  $("resume-road").onclick = () => {
+    const saved = savedRoad();
+    if (!saved) { resumeButton(); return; }
+    let loaded;
+    try { loaded = Engine.create({checkpoint:saved.text,emit}); }
+    catch { text("resume-road","Couldn’t load this road"); return; }
+    start(loaded.seed,loaded);
+  };
+  addEventListener("storage", () => { if (!run) resumeButton(); });
+  function start(seed, loaded = null) {
     preload();
     // Begin is a user gesture. Let title controls respond without opening
     // an audio device on the first contact with the glass.
@@ -179,15 +244,24 @@
     ui.selected = null; ui.barrier = false; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
-    run = Engine.create({ seed, difficulty, horde, emit });
+    run = loaded || Engine.create({ seed, difficulty, horde, emit, campaign:onRoad });
+    if (loaded) {
+      formations = loaded.history;
+      ui.selected = run.hand[0] || null;
+    }
+    canSave = !!run.road;
+    try { latest = localStorage.getItem(slot(run.difficulty)); } catch { canSave = false; }
+    saveRoad();
     $("app").dataset.horde = run.horde;
     startingSeed = null;
     $("title-screen").hidden = true; $("app").hidden = false;
     text("mode-name", run.diff.name); text("location", run.map.name + "  ·  " + run.seed);
     music(); resetClock(); buildPanel(); updateHUD(); arena.render(run, ui);
     window.scrollTo(0, 0);
+    if (run.road && (!loaded || run.phase === "road" || !run.packsOpened)) showRoad();
   }
   function mainMenu() {
+    atlas.close();
     run = null; clearInput(); music();
     if (end.open) end.close();
     if (menu.open) menu.close();
@@ -240,6 +314,7 @@
   }
   function settingsContent() {
     return '<h2>' + (run ? 'Paused' : 'Settings') + '</h2><div class="setting-list">' +
+      (run ? '' : '<label>The Bell Road<input id="setting-journey" type="checkbox" ' + (onRoad ? 'checked' : '') + '></label>') +
       (run ? '' : '<label>Classic monsters<input id="setting-classic" type="checkbox" ' + (horde === "classic" ? 'checked' : '') + '></label>') +
       '<label>Mute all<input id="setting-mute" type="checkbox" ' + (settings.muted ? 'checked' : '') + '></label>' +
       ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
@@ -247,7 +322,11 @@
       '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
-      (run ? '<div class="menu-links"><button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button><button class="text-btn" data-page="leave">Abandon run</button></div>' :
+      (run?.road && canSave ? '<p class="muted">Saved on this device. If you leave during battle, resume from the start of this night.</p>' : '') +
+      (run ? '<div class="menu-links">' +
+        (run.road && !pilgrimage.open && run.phase==="build" ? '<button class="text-btn" id="see-atlas">View road</button>' : '') +
+        (run.road && canSave ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
+        '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button><button class="text-btn" data-page="leave">Abandon run</button></div>' :
         '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
   }
   function battleStats() {
@@ -262,7 +341,7 @@
   // before the first shot, so a later move never rewrites an old report.
   let formations = [];
   function rememberDefenses() {
-    const { x, y } = G.WORLD.circle;
+    const { x, y } = run.map.circle;
     const towers = run.towers.map(t => {
       const live = Cards.towerLive(run, t);
       const high = live.high, view = Procession.survey(run, t, live);
@@ -384,6 +463,7 @@
     clearInput(); menuPage = page; menu.dataset.page = page;
     const body = $("menu-content");
     const contents = { guide, settings: settingsContent, book: grimoire, records: recordContent,
+      replace: () => '<h2>Take a new road?</h2><p>This will replace your saved ' + G.DIFFS[difficulty].name + ' journey on this device.</p><button id="start-over" class="text-btn">Start a new journey</button>',
       leave: () => '<h2>Abandon the vigil?</h2><p>This run will end. The seed is ' + run.seed + '.</p><button id="abandon" class="text-btn">End run and return to the menu</button>' };
     body.innerHTML = contents[page]() + '<button class="primary" id="resume">' +
       (parent ? "Back to " + parent : page === "leave" ? "Keep playing" : run ? "Resume" : "Back") + '</button>';
@@ -393,9 +473,16 @@
       choose.onchange = () => { $("report-detail").innerHTML = defenseReport(Number(choose.value)); };
     }
     if (page === "settings") {
-      if (!run) $("setting-classic").onchange = ev => {
-        horde = ev.target.checked ? "classic" : "hunt";
+      if ($("rest-here")) $("rest-here").onclick = () => { saveRoad(); mainMenu(); };
+      if ($("see-atlas")) $("see-atlas").onclick = () => { menu.close(); showRoad(true); };
+      if (!run) $("setting-journey").onchange = $("setting-classic").onchange = ev => {
+        if (ev.target.id === "setting-journey" && ev.target.checked) $("setting-classic").checked = false;
+        if (ev.target.id === "setting-classic" && ev.target.checked) $("setting-journey").checked = false;
+        onRoad = $("setting-journey").checked;
+        horde = $("setting-classic").checked ? "classic" : "hunt";
         const url = new URL(location.href);
+        if (onRoad) url.searchParams.delete("journey");
+        else url.searchParams.set("journey","0");
         if (horde === "classic") url.searchParams.set("horde", "classic");
         else url.searchParams.delete("horde");
         try { history.replaceState(null, "", url.href); } catch { /* Direct file playback. */ }
@@ -418,7 +505,8 @@
         startingSeed = seed; selectDiff(difficulty); menu.close();
       };
       $("seed").oninput = () => $("seed").setCustomValidity("");
-    } else if (page === "leave") $("abandon").onclick = mainMenu;
+    } else if (page === "leave") $("abandon").onclick = () => { saveRoad(true); mainMenu(); };
+    else if (page === "replace") $("start-over").onclick = () => start(startingSeed);
     if (!menu.open) menu.showModal();
     menu.scrollTop = 0; music();
   }
@@ -432,13 +520,14 @@
   for (const id of ["btn-book","pack-book","dawn-book","end-book"]) $(id).onclick = () => showMenu("book");
   $("diff-vigil").onclick = () => selectDiff("vigil");
   $("diff-torment").onclick = () => selectDiff("torment");
-  $("btn-start").onclick = () => start(startingSeed);
+  $("btn-start").onclick = () => savedRoad()?.info.packsOpened ? showMenu("replace") : start(startingSeed);
   $("btn-title").onclick = mainMenu;
   $("btn-again").onclick = () => start();
   $("btn-same").onclick = () => start(run.seed);
   $("btn-share").onclick = async () => {
     const url = new URL(location.href);
     url.search = new URLSearchParams({seed:run.seed, mode:run.difficulty});
+    if (!run.road) url.searchParams.set("journey","0");
     if (run.horde === "classic") url.searchParams.set("horde", "classic");
     url.hash = "";
     try {
@@ -473,7 +562,9 @@
     const wave = run.wave + Number(run.phase === "build" || run.phase === "pack");
     const night = G.waveSpec(wave);
     text("phase-title", (run.phase === "wave" ? "Night " : "Prepare for night ") + wave);
-    text("night-name", night.name);
+    text("night-name", run.road ? run.map.name : night.name);
+    $("road-return").hidden=!run.road || run.phase!=="build";
+    $("app").classList.toggle("pilgrim",!!run.road);
     $("night-road").innerHTML = G.NIGHTS.map((item, i) => '<i class="' +
       (i < wave - 1 ? "cleared" : i === wave - 1 ? "current" : "") + (item.boss ? " boss" : "") + '"></i>').join("");
     text("omen-name", run.omen.name); text("omen-text", run.omen.desc);
@@ -510,6 +601,7 @@
             if(view.thief){ names.push("thief"); lure=true; }
             note=names.length ? "Covers  ·  "+names.join(" + ") : "No outer lanes in range";
           }
+          if (run.map.field?.kind==="echo" && run.map.field.contains(site)) note="Echo +25%  ·  "+note;
         }
       }
     }
@@ -604,7 +696,7 @@
   function boost(t) {
     if (!t?.body) return;
     if (!run.upgrade(t)) return toast(t.level === G.PACK.towerLevelCap ? "Maximum level" : "Not enough ash");
-    ui.selected = t; ui.mouse.inside = false;
+    saveRoad(); ui.selected = t; ui.mouse.inside = false;
     toast(G.CARD[t.type].name + " · level " + t.level + (t.level === G.PACK.traitLevel ? " · " + G.TRAITS[t.type] : ""));
     buildPanel(); updateHUD();
   }
@@ -636,7 +728,7 @@
       if (!run.place(tower, at.x, at.y)) return toast(run.towerError(tower, at.x, at.y));
       ui.selected = run.hand[0] || null; ui.mouse.inside = false;
     }
-    if (run.phase === "build") buildPanel();
+    if (run.phase === "build") { saveRoad(); buildPanel(); }
     updateHUD();
   }
   function openPack() {
@@ -644,7 +736,9 @@
     if (pack.open(run)) { ui.selected = null; ui.barrier = false; clearInput(); updateHUD(); }
   }
   function startWave() {
-    if (!run || menu.open || !run.begin()) return;
+    if (!run || menu.open) return;
+    saveRoad();
+    if (!run.begin()) return;
     sidestepsRead = 0;
     lastRead = -Infinity;
     rememberDefenses();
@@ -758,7 +852,7 @@
       text("pressure", left + " remaining · " + fmt(run.waveTime));
       const fraction=pct(1 - left / Math.max(1, total));
       $("progress").style.width = fraction;
-      text("night-caption",threat || ("Night " + night + "  ·  " + G.waveSpec(night).name));
+      text("night-caption",threat || ("Night " + night + "  ·  " + (run.road ? run.map.name : G.waveSpec(night).name)));
       $("battle-title").classList.toggle("raid",!!threat);
       $("siege").firstElementChild.style.width=fraction;
       text("left", left);
@@ -868,6 +962,7 @@
       "Elite’s echo": "Watch the pink star. Its six rays mark the last volley.",
       "Plague blast": "Lure the dead into green rings, then step clear.",
       "Ember storm": "Orange rings burn the dead too. Keep moving.",
+      "Cinder vent": "Leave the red grate before its rim fills. Lure the dead across it.",
       "Brute": "Bait a charge into stone to stun the brute.",
       "Wraith": "Wraiths cross walls. Wait for the blue lane, then sidestep.",
       "Bell toll": "Leave the red circles before their inner rings close.",
@@ -900,15 +995,18 @@
     $("app").dataset.phase = run.phase;
     $("touch-controls").hidden = true;
     updateHUD();
-    if (run.phase === "build") { buildPanel(); showDawn(); }
+    if (run.phase === "road") showRoad();
+    else if (run.phase === "build") { buildPanel(); showDawn(); }
     else showEnd();
   }
   function transition() {
     clearInput(); ui.selected = null; ui.barrier = false;
     clearTimeout(bannerTimer); $("wave-banner").classList.remove("show");
+    if (run.phase === "road") saveRoad();
+    if (["dying","over","win"].includes(run.phase)) saveRoad(true);
     if (run.phase === "over" || run.phase === "win") recordRun();
     music();
-    if (run.phase === "build" || run.phase === "win") {
+    if (run.phase === "road" || run.phase === "build" || run.phase === "win") {
       if (settings.reduced) { endCoda(); return; }
       // Preserve the viewport until the last blow has landed. No physics,
       // cooldowns or rewards advance during this skippable ending.
@@ -951,7 +1049,7 @@
     controls.aim = finger = null; stickId = aimId = null;
     $("knob").style.transform = "";
   }
-  function inGame() { return run && !coda && !menu.open && !dawn.open && !end.open && !["pack", "win", "over"].includes(run.phase); }
+  function inGame() { return run && !coda && !menu.open && !pilgrimage.open && !dawn.open && !end.open && !["road", "pack", "win", "over"].includes(run.phase); }
   function queueDash() {
     if (inGame() && run.phase === "wave" && run.player.dashCd <= dashBuffer) controls.dash = true;
   }
@@ -991,6 +1089,7 @@
       if ((k === "p" || (k === "g" && menuPage === "book")) && !ev.repeat) menu.close();
       return;
     }
+    if (atlas.key(ev)) return;
     if (dawn.open && /^[123]$/.test(k) && !ev.repeat) { pickReward(Number(k) - 1); return; }
     if (run && k === "g" && !ev.repeat) { showMenu("book"); return; }
     if (!inGame()) return;
@@ -1001,7 +1100,7 @@
     if (run.phase === "build" && (ui.selected || ui.barrier)) {
       if (k.startsWith("arrow")) {
         ev.preventDefault();
-        if (!ui.mouse.inside) ui.mouse = { x: ui.selected?.x || 480, y: ui.selected?.y || 240, inside: true };
+        if (!ui.mouse.inside) ui.mouse = { x: ui.selected?.x || run.map.circle.x, y: ui.selected?.y || run.map.circle.y - 80, inside: true };
         ui.mouse.x = Math.max(20, Math.min(940, ui.mouse.x + 20 * ((k === "arrowright") - (k === "arrowleft"))));
         ui.mouse.y = Math.max(20, Math.min(620, ui.mouse.y + 20 * ((k === "arrowdown") - (k === "arrowup"))));
         return;
@@ -1022,6 +1121,7 @@
     if (k === "escape" && (ui.selected || ui.barrier)) cancelPlacement();
     else if (k === "p" || k === "escape") showMenu();
     else if (k === "b") toggleBarrier();
+    else if (k === "r" && run.road && run.phase==="build") showRoad(true);
     else if (k === "f") openPack();
     else if (k === "u" && run.phase === "build") boost(ui.selected);
     else if (/^[1-6]$/.test(k) && run.phase === "build") {

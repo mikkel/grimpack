@@ -61,18 +61,20 @@ function play(
     work = null,
     observe = false,
     record = false,
+    learn = false,
     trace = false,
   },
   watch,
 ) {
   const control = Player.create(profile, route, config);
   const sensor = observe ? observer() : null;
+  const reading = learn ? require("./reading.js").create() : null;
   const s = Engine.create({
     seed,
     difficulty: diff,
     horde,
     campaign: true,
-    rules: { ...rules, sight: sensor?.sight },
+    rules: { ...rules, sight: sensor?.sight, dealt: reading?.dealt },
   });
   const p = s.player,
     nights = [],
@@ -87,6 +89,7 @@ function play(
     if (watch) watch(s, "entry");
     control.build(s);
     if (s.phase !== "wave" || s.wave !== i + 1) throw Error("Preparation failed at " + seed + " " + i);
+    reading?.start(s);
     const stats = { ...s.stats },
       income = sum(s.stats.received),
       damage = sum(s.stats.damage),
@@ -131,6 +134,7 @@ function play(
     while (s.phase === "wave" && s.tick < 60 * 150) {
       if (sensor && s.tick % Vision.interval === 0) sensor.label(s);
       if (watch) watch(s, "step");
+      reading?.step(s);
       if (s.tick % control.interval === 0) cmd = control.steer(s);
       s.step(cmd);
       cmd.knell = cmd.dash = false;
@@ -208,11 +212,13 @@ function play(
       width = plan.features.length;
     }
     nights.push(result);
+    reading?.end(s);
     if (watch) watch(s, "exit");
     if (s.phase !== "road") break;
   }
   if (record) save(work, "director", seed, rows, width, 3);
   if (sensor) sensor.finish(work, seed);
+  reading?.finish(work, seed, save);
   return {
     id,
     seed,
@@ -272,13 +278,27 @@ async function main() {
       matrix: { type: "string" },
       trace: { type: "boolean" },
       collect: { type: "string" },
+      learn: { type: "string" },
       output: { type: "string" },
     },
   });
   const batch = [];
   for (let i = 0; i < +v.count; i++) {
     const seed = +v.start + i;
-    if (v.collect) {
+    if (v.learn) {
+      // Rotate layouts independently of difficulty and choice of road.
+      const profile = ["adept", "auto", "towers", "step", "center", "adept", "bare", "keep"][i % 8];
+      batch.push({
+        id: "reading",
+        seed,
+        profile,
+        diff: Math.floor(i / 8) % 3 === 2 ? "vigil" : "torment",
+        route: ["read", "early", "random", "careful", "greed"][i % 5],
+        learn: true,
+        work: v.learn,
+        rules: { cords: false, advice: false },
+      });
+    } else if (v.collect) {
       const profile = ["adept", "step", "veteran", "adept", "auto", "walker", "adept", "guard"][i % 8];
       const target = {
         id: "data",

@@ -70,7 +70,7 @@ window.GrimCrossing = function (ctx, settings, art) {
   function architecture(g, map) {
     g.save();
     g.globalCompositeOperation = "screen";
-    const cool = ["#99759f", "#6997aa", "#90a27b", "#b45031"][map.arch];
+    const cool = map.climate?.accent || ["#99759f", "#6997aa", "#90a27b", "#b45031"][map.arch];
     for (const seat of map.seats) {
       const shade = g.createRadialGradient(seat.x, seat.y, 0, seat.x, seat.y, 167);
       shade.addColorStop(0, cool + "44");
@@ -176,7 +176,7 @@ window.GrimCrossing = function (ctx, settings, art) {
 
   // Paint the preview in segments so the part in reach of the selected
   // tower lights up. The continuous edge still shows the real sight cone.
-  function path(points, tint, width, step, time, scan, flight = false) {
+  function path(center, points, tint, width, step, time, scan, flight = false) {
     let next = step * 0.4 + (moving() ? (time * 21) % step : 0);
     ctx.save();
     ctx.lineJoin = "round";
@@ -206,7 +206,7 @@ window.GrimCrossing = function (ctx, settings, art) {
         const x = a.x + (dx * next) / len,
           y = a.y + (dy * next) / len;
         const match = scan && scan(x, y);
-        if (Math.hypot(x - 480, y - 320) > 35) {
+        if (Math.hypot(x - center.x, y - center.y) > 35) {
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(Math.atan2(dy, dx));
@@ -330,15 +330,15 @@ window.GrimCrossing = function (ctx, settings, art) {
     const planning = prep && !s.choices.length;
     if (planning)
       for (const d of s.forecast.busy) {
-        if (ground(d)) path(paths[d.side], "#f97556", ground(d) > 30 ? 8 : 6, 52, time, scan);
-        if (d.types.wraith && !ground(d)) path([d, WORLD.circle], "#9fd8ff", 4, 46, time, scan, true);
+        if (ground(d)) path(s.map.circle, paths[d.side], "#f97556", ground(d) > 30 ? 8 : 6, 52, time, scan);
+        if (d.types.wraith && !ground(d)) path(s.map.circle, [d, s.map.circle], "#9fd8ff", 4, 46, time, scan, true);
       }
     if (watch && (planning || (s.phase === "wave" && s.lights[watch.id] && !s.protected))) {
       const active = s.thief || s.tick >= watch.from;
       if (planning || active) {
         if (!s.thief?.stealAt) {
           const flight = s.thief ? [s.thief, ...watch.path.slice(s.thief.way)] : watch.path;
-          path(flight, "#ffcf66", 7, 38, time, scan, true);
+          path(s.map.circle, flight, "#ffcf66", 7, 38, time, scan, true);
         }
         glow(watch.x, watch.y, 77, "#ff9f1c51");
         circle(watch.x, watch.y, 44, "#140802b4", 5);
@@ -452,7 +452,10 @@ window.GrimCrossing = function (ctx, settings, art) {
 // landing point. A perch never steals a legal tap if its centre is full.
 window.GrimCrossing.snap = function (s, t, spot) {
   const seat = s.map.perch(spot.x, spot.y, GRIM.TERRAIN.perchRadius + 6);
-  return seat && !s.towerError(t, seat.x, seat.y) ? seat : spot;
+  if (seat && !s.towerError(t, seat.x, seat.y)) return seat;
+  const field = s.map.field;
+  const star = field?.kind === "echo" && field.marks.find(o => Math.hypot(spot.x-o.x, spot.y-o.y) <= field.radius + 5);
+  return star && !s.towerError(t, star.x, star.y) ? star : spot;
 };
 
 // At dawn, mark the legal stakes that would cross the flight. Use the

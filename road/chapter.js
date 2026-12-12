@@ -264,15 +264,16 @@
     }
     return a.merit + varied - safety + fit;
   }
-  function choices(s, offer, settings = {}) {
+  function choices(s, offer, settings = {}, only = null) {
     const { site } = offer;
     const list = [];
     const terrain = G.rng(site.seed ^ 0x31e16734);
-    const count = settings.samples || 8;
+    const count = only == null ? settings.samples || 8 : only + 1;
     for (let i = 0; i < count; i++) {
       const seed = (site.seed ^ Math.imul(i + 7, 0x61e42391)) >>> 0;
       const style = site.night === 1 ? 0 : (i + (seed >>> 24)) % 4;
       const z = settings.uniform ? Array.from({ length: Ground.size }, () => terrain() * 2 - 1) : draw(terrain);
+      if (only != null && i !== only) continue;
       const map = Ground.create(site, z, seed);
       const survey = Survey.read(map);
       const march = assault(s, offer, map, style, G.rng(seed), settings);
@@ -283,7 +284,7 @@
         site.night,
       );
       plan.features = features(s, plan);
-      plan.score = level(s, plan, settings);
+      if (only == null) plan.score = level(s, plan, settings);
       list.push(plan);
     }
     return list;
@@ -333,5 +334,5 @@
       return chosen;
     });
   }
-  return { build, choices, field, features, trap, ranks };
+  return { build, choices, field, features, trap, ranks, ringNow };
 });

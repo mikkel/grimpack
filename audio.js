@@ -259,9 +259,9 @@ window.GrimAudio = function (settings, options) {
     scheduled.clear();
   }
 
-  function sync(run, paused) {
+  function sync(run, paused, onRoad = false) {
     load();
-    const next = !run ? "" : run.phase === "wave" ? "wave" :
+    const next = !run ? "" : onRoad || run.phase === "road" ? "road" : run.phase === "wave" ? "wave" :
       run.phase === "pack" || run.phase === "build" ? "altar" : "end";
     const quiet = paused || muted() || !run;
     if (!ctx || unavailable) return;
@@ -300,10 +300,16 @@ window.GrimAudio = function (settings, options) {
     while (origin + cursor * STEP <= now + .134) {
       const i = cursor++, time = Math.max(now, origin + i * STEP);
       const note = (key, pitch, amp, len, pan = 0, offset = 0) => play(key, time + offset, pitch, amp, pan, len, 0);
-      if (!fighting) { if (settings.music) rest(i, note); continue; }
+      if (!fighting) {
+        if (settings.music) {
+          if (mode === "road") GrimScore.road(i, run.wave >= 5, run.road.shadows.length, note);
+          else rest(i, note);
+        }
+        continue;
+      }
       const bells = run.boss?.volley || run.blasts.some(b => b.kind === "chorus");
       if (settings.music) night(i, {
-        wave: run.wave, pressure: threat, boss: run.boss?.type, enraged: run.boss?.enraged,
+        wave: run.wave, region: run.map?.site?.region, pressure: threat, boss: run.boss?.type, enraged: run.boss?.enraged,
         grasp: run.hands.length, bells: bells || run.knell.left,
       }, note);
       if (settings.effects && !(i % 2)) {
@@ -342,6 +348,14 @@ window.GrimAudio = function (settings, options) {
     function answer(key, gain, pitch = 0, delay = 0) { hit(key, gain, pitch, 1.76, response + delay, -pan * .65); }
 
     switch (name) {
+      case "valley": hit("gong", .171, -6, 3.5); hit("psaltery", .211, 0, 2.4, .127); break;
+      case "ascent": hit("glass", .171, -5, 3.23); voice("soprano", .169, -5, .289); break;
+      case "scout":
+        if (once(.09)) { hit("frame", .169, -8, .32); hit("harp", .23, pan<0 ? -5 : 1, 1.3, .041); }
+        break;
+      case "summon": hit("bell", .38, -9, 3.7); voice("choirfall", .27, -7, .2); break;
+      case "travel": hit("roll", .179, -7, .75); hit("timp", .305, 0, .78, .27); break;
+      case "crack": hit("steel", .31, -3, .56); hit("scrape", .17, 0, .71); break;
       // Between fights
       case "crinkle": case "flip": case "tear": case "rip":
         if (once(.079)) hit(name, name === "tear" ? .39 : .3, between(-1, .5));

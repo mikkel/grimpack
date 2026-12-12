@@ -14,12 +14,20 @@
   const choose = (list, rand) => list[Math.floor(rand() * list.length)];
   const radius = n => Math.max(74, WORLD.circle.r - n * WORLD.wane);
 
-  function create({ seed = 1, difficulty = "vigil", horde = "hunt", monsterWeights, prediction = true, emit = null, campaign = false, rules = {} } = {}) {
+  function create({ seed = 1, difficulty = "vigil", horde = "hunt", monsterWeights, prediction = true, emit = null, campaign = false, rules = {}, checkpoint = null } = {}) {
+    const saved = checkpoint == null ? null : Road.Ledger.parse(checkpoint);
+    if (saved) {
+      ({seed, difficulty, horde} = saved);
+      campaign = true;
+    }
     // Independent streams keep encounters and draft choices reproducible
     // even when frame rate, sound, a detour or an extra pack differ.
     seed = seed >>> 0;
     let map = campaign ? null : Floor.create(G.rng(seed));
-    const draftRand = G.rng(seed ^ 0xb00c);
+    const draft = G.rng(seed ^ 0xb00c);
+    let draws = 0;
+    function draftRand() { draws++; return draft(); }
+    if (saved) while (draws < saved.draws) draftRand();
     let random, combat, spec;
     const p = { ...G.PLAYER_BASE, x: 480, y: 382, vx: 0, vy: 0, steerX: 0, steerY: 0, kx: 0, ky: 0,
       fireCd: 0, hitCount: 0, walkPh: 0, invuln: 0, dashCd: 0, dashT: 0, dashId: 0,
@@ -39,12 +47,19 @@
     if (!Object.hasOwn(G.DIFFS, difficulty)) throw new Error("Unknown difficulty " + difficulty);
     if (horde !== "hunt" && horde !== "classic") throw new Error("Unknown horde " + horde);
     s.horde = horde;
-    const company = campaign ? Road.start(s,rules) : null;
+    const company = campaign ? Road.start(s,rules,saved) : null;
     map = s.map;
     const hunters = () => horde === "hunt" ?
       Hunt.create(map, difficulty, monsterWeights, prediction, company && Road.eye(s,rules)) : null;
     let hunt = s.hunt = hunters();
     let physics = Physics.create(s);
+    if (saved) {
+      if (hunt && saved.memory) {
+        hunt.memory.side = saved.memory.side;
+        hunt.memory.samples = saved.memory.samples;
+      }
+      for (const t of s.towers) physics.tower(t);
+    }
     const say = (msg, cls) => { if (emit) emit("log", { msg, cls }); };
     const banner = msg => { if (emit) emit("banner", msg); };
     const sound = key => { if (emit) emit("sound", key); };
@@ -70,8 +85,16 @@
     }
     const omen = id => s.omen.id === id;
     s.omen = s.road?.current.omen || omenFor(1);
-    s.forecast = March.score(s,1);
+    s.forecast = March.score(saved ? { ...s, lights:s.road.arrival } : s, saved ? s.road.current.site.night : 1);
+    if (saved) {
+      s.knell.charge = saved.charge;
+      s.road.current.forecast = s.forecast;
+      s.history = saved.history;
+      if (s.phase === "road") Road.dawn(s,rules);
+    }
     const reconnect = () => { s.wires = March.links(map,s.towers); };
+
+    if (saved) reconnect();
 
     // Dawn ---------------------------------------------------------------
     function travel(id,ringEarly=false) {
@@ -223,7 +246,8 @@
     }
 
     // Night plan ---------------------------------------------------------
-    let release = [], cursor, emberTime, flameTime, nightStats, nextId = 0;
+    let release = [], cursor, emberTime, flameTime, nightStats, nextId = saved?.nextId || 0;
+    const checkpointAtDawn = history => Road.Ledger.save(s,draws,nextId,history);
     function schedule() {
       s.forecast=March.score(s,s.wave);
       release=s.forecast.tickets;
@@ -233,6 +257,12 @@
     }
     function begin() {
       if (s.phase !== "build" || s.choices.length || s.freePacks || s.hand.length) return false;
+      // Rebuild the same static world in tile order, even after moving
+      // towers or reclaiming stakes. A saved formation plays identically.
+      if (s.road) {
+        physics = Physics.create(s);
+        for (const t of s.towers) { t.body = null; physics.tower(t); }
+      }
       s.phase = "wave"; s.wave++; spec = G.waveSpec(s.wave);
       random = G.rng(seed ^ (s.wave * 0x295b)); combat = G.rng(seed ^ (s.wave * 0xd9ef));
       s.tick = 0; s.waveTime = 0; s.deepen = 0; s.rimPulse = 0; s.radius = WORLD.circle.r;
@@ -473,6 +503,7 @@
       // every tick retains its fraction so burning is frame-rate invariant.
       if (!continuous) dmg = Math.max(1, Math.round(dmg));
       s.stats.damage[source] = (s.stats.damage[source] || 0) + Math.min(e.hp, dmg);
+      if (rules.dealt) rules.dealt(e,source,Math.min(e.hp,dmg));
       e.hp -= dmg;
       if (!continuous) {
         e.flash = 0.085;
@@ -1255,6 +1286,7 @@
       if (!s.unspawned && !s.pending.length && !s.enemies.length) dawn();
     }
     const skipDeath = () => { if (s.phase === "dying" && s.dying.t >= 1.5) finish(false); };
+    if (s.road) s.checkpoint=checkpointAtDawn;
     return Object.assign(s, { openPack, takeCard, takeReward, travel, towerError, place, upgrade,
       barrierError, raise, reclaim, begin, step, skipDeath });
   }

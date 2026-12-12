@@ -4,34 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090a0d">
-<title>GRIMPACK — Choir of Teeth</title>
-<meta name="description" content="Four fires. Ten nights. Chain towers across the aisles and hunt flame thieves in a ruined cathedral. Play free in your browser.">
-<meta property="og:title" content="GRIMPACK — Choir of Teeth">
+<title>GRIMPACK — The Bell Road</title>
+<meta name="description" content="Carry four fires through a haunted valley. Choose your road, draft towers and survive ten nights. Play free in your browser.">
+<meta property="og:title" content="GRIMPACK — The Bell Road">
 <meta property="og:description" content="One grave-knight, ten nights and a fresh pack at dawn. Can you silence the Mother of Bells?">
 <meta property="og:image" content="https://mikkel.github.io/grimpack/assets/title-art.jpg">
-<link rel="stylesheet" href="style.css?v=23.0.0">
+<link rel="stylesheet" href="style.css?v=24.0.0">
+<link rel="stylesheet" href="road/atlas.css?v=24.0.0">
 <link rel="icon" href="assets/pack.jpg">
-<script defer src="balance.js?v=23.0.0"></script>
-<script defer src="cards.js?v=23.0.0"></script>
+<script defer src="balance.js?v=24.0.0"></script>
+<script defer src="cards.js?v=24.0.0"></script>
 <script defer src="assets/matter.min.js?v=1"></script>
-<script defer src="cathedral.js?v=23.0.0"></script>
-<script defer src="physics.js?v=23.0.0"></script>
-<script defer src="ritual.js?v=23.0.0"></script>
-<script defer src="procession.js?v=23.0.0"></script>
-<script defer src="tracking.js?v=23.0.0"></script>
-<script defer src="hunt-tracker.js?v=23.0.0"></script>
-<script defer src="hunt-policy.js?v=23.0.0"></script>
-<script defer src="hunt.js?v=23.0.0"></script>
-<script defer src="engine.js?v=23.0.0"></script>
-<script defer src="score.js?v=23.0.0"></script>
-<script defer src="audio.js?v=23.0.0"></script>
-<script defer src="grasp.js?v=23.0.0"></script>
-<script defer src="impact.js?v=23.0.0"></script>
-<script defer src="paint.js?v=23.0.0"></script>
-<script defer src="crossing.js?v=23.0.0"></script>
-<script defer src="arena.js?v=23.0.0"></script>
-<script defer src="pack.js?v=23.0.0"></script>
-<script defer src="game.js?v=23.0.0"></script>
+<script defer src="cathedral.js?v=24.0.0"></script>
+<script defer src="physics.js?v=24.0.0"></script>
+<script defer src="ritual.js?v=24.0.0"></script>
+<script defer src="procession.js?v=24.0.0"></script>
+<script defer src="tracking.js?v=24.0.0"></script>
+<script defer src="hunt-tracker.js?v=24.0.0"></script>
+<script defer src="hunt-policy.js?v=24.0.0"></script>
+<script defer src="hunt.js?v=24.0.0"></script>
+<script defer src="road/nets.js?v=24.0.0"></script>
+<script defer src="road/trained.js?v=24.0.0"></script>
+<script defer src="road/sight.js?v=24.0.0"></script>
+<script defer src="road/volley.js?v=24.0.0"></script>
+<script defer src="road/pilgrimage.js?v=24.0.0"></script>
+<script defer src="road/masonry.js?v=24.0.0"></script>
+<script defer src="road/survey.js?v=24.0.0"></script>
+<script defer src="road/chapter.js?v=24.0.0"></script>
+<script defer src="road/stalker.js?v=24.0.0"></script>
+<script defer src="road/ledger.js?v=24.0.0"></script>
+<script defer src="road/campaign.js?v=24.0.0"></script>
+<script defer src="engine.js?v=24.0.0"></script>
+<script defer src="score.js?v=24.0.0"></script>
+<script defer src="audio.js?v=24.0.0"></script>
+<script defer src="grasp.js?v=24.0.0"></script>
+<script defer src="impact.js?v=24.0.0"></script>
+<script defer src="paint.js?v=24.0.0"></script>
+<script defer src="crossing.js?v=24.0.0"></script>
+<script defer src="road/scenery.js?v=24.0.0"></script>
+<script defer src="arena.js?v=24.0.0"></script>
+<script defer src="pack.js?v=24.0.0"></script>
+<script defer src="road/atlas.js?v=24.0.0"></script>
+<script defer src="game.js?v=24.0.0"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -59,10 +73,10 @@
   <div class="title-shade"></div>
   <div id="sparks" aria-hidden="true"></div>
   <div class="corner-controls">
-    <a id="btn-hunt" class="icon-btn" href="hunt/index.html?v=23.0.0" aria-label="Watch the hunt against the ParticleGAN knight">
+    <a id="btn-hunt" class="icon-btn" href="hunt/index.html?v=24.0.0" aria-label="Watch the hunt against the ParticleGAN knight">
       <svg viewBox="0 0 26 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 11Q13 -2 25 11Q13 24 1 11ZM5 7 3 3M13 4V0M21 7 23 3M13 18V22"/><path fill="currentColor" d="m13 7 2 4-2 4-2-4Z"/></svg><span><span>Watch the </span>hunt</span>
     </a>
-    <a id="btn-trailer" class="icon-btn" href="trailer/index.html?v=23.0.0" aria-label="Watch the gameplay trailer">
+    <a id="btn-trailer" class="icon-btn" href="trailer/index.html?v=24.0.0" aria-label="Watch the gameplay trailer">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>Trailer
     </a>
     <button class="icon-btn sound-toggle" title="Mute (M)" aria-label="Mute"><svg><use href="#i-audio"/></svg></button>
@@ -82,15 +96,16 @@
       </svg>
     </div>
     <h1 class="wordmark" aria-label="Grimpack">Grim<span>pack</span></h1>
-    <p class="tagline">Crack the seal. Raise your towers. Silence the bells.</p>
+    <p class="tagline">Take the road. Carry the fire. Silence the bells.</p>
     <div class="mode-select">
-      <div class="rule"><span id="pack-name">Choir of Teeth</span></div>
+      <div class="rule"><span id="pack-name">The Bell Road</span></div>
       <div class="diff-row" role="group" aria-label="Difficulty">
         <button id="diff-vigil" class="mode" aria-pressed="true"><svg><use href="#i-moon"/></svg><span>Vigil<small>Standard</small></span></button>
         <button id="diff-torment" class="mode" aria-pressed="false"><svg><use href="#i-skull"/></svg><span>Torment<small>Hard</small></span></button>
       </div>
       <p id="diff-detail">Ten nights. Four fires. One grave-knight.</p>
       <button id="btn-start" class="primary"><span>Loading…</span><svg><use href="#i-arrow"/></svg></button>
+      <button class="text-btn" id="resume-road" hidden></button>
       <div class="title-links">
         <button id="btn-guide" class="text-btn"><svg><use href="#i-book"/></svg>How to play</button>
         <b aria-hidden="true">◆</b>
@@ -150,7 +165,7 @@
       <div id="night-head">
         <div class="eyebrow"><span id="phase-title"></span><span id="mode-name"></span></div>
         <h2 id="night-name"></h2>
-        <div id="night-road" aria-label="Run progress"></div>
+        <div class="mileposts"><div id="night-road" aria-label="Run progress"></div><button id="road-return" class="text-btn" title="Review the road (R)" hidden>Map <kbd>R</kbd></button></div>
         <div id="omen"><svg><use href="#i-moon"/></svg><span><b id="omen-name"></b><span id="omen-text"></span></span></div>
       </div>
       <div id="build-panel">
@@ -186,6 +201,67 @@
   <footer><span id="location"></span><span id="control-note"></span><button class="text-btn" id="run-guide"><svg><use href="#i-book"/></svg>Field guide</button></footer>
 </div>
 
+<dialog id="pilgrimage" aria-labelledby="site-name">
+  <div id="roadworld">
+    <div id="hills" tabindex="0" role="region" aria-label="The Bell Road. Scroll to scout ahead.">
+      <div id="parchment">
+        <img id="valley" alt="">
+        <div id="road-mist" aria-hidden="true"></div>
+        <svg id="roads" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="stones"></div>
+      </div>
+    </div>
+    <div class="road-vignette"></div>
+    <div class="territory">
+      <div><span class="eyebrow">The Bell Road</span><h2 id="province"></h2></div>
+      <div class="road-tools">
+        <button id="road-book" class="icon-btn" title="Grimoire (G)" aria-label="Grimoire"><svg><use href="#i-book"/></svg></button>
+        <button id="road-audio" class="icon-btn sound-toggle" aria-label="Mute"><svg><use href="#i-audio"/></svg></button>
+        <button id="road-options" class="icon-btn" title="Pause and settings (P)" aria-label="Pause and settings"><svg><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+    <div id="road-footer">
+      <div id="road-last"></div>
+      <button class="text-btn" id="find-me" aria-label="Center the map on your position"><svg><use href="#i-flame"/></svg>Find me</button>
+    </div>
+    <div id="scouting" hidden>
+      <button class="icon-btn" id="close-scout" aria-label="Close landmark"><svg><use href="#i-close"/></svg></button>
+      <div id="landmark" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="road-side">
+    <div class="itinerary">
+      <div id="road-state" class="eyebrow"><span id="road-night"></span><div id="road-vitals"></div></div>
+      <div class="road-scroll">
+        <div class="verse" aria-live="polite" aria-atomic="true">
+          <h2 id="site-name"></h2>
+          <p id="site-line"></p>
+        </div>
+        <div id="fork" role="group" aria-label="Choose a destination"></div>
+        <div id="survey-row">
+          <button id="floor-preview" aria-label="Inspect the battlefield"><canvas width="720" height="480"></canvas>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>
+          </button>
+          <div id="ground-notes"></div>
+        </div>
+        <div id="road-price" aria-live="polite" aria-atomic="true"></div>
+        <button id="summon" aria-pressed="false"><span class="seal-ring"><svg><use href="#i-bell"/></svg></span><span id="summon-words"></span><kbd>B</kbd></button>
+        <div id="pursuers"></div>
+      </div>
+      <div class="walk">
+        <button id="road-travel" class="primary"><span></span><svg><use href="#i-arrow"/></svg></button>
+        <small id="carry"></small>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="road-inspect" class="sheet" aria-labelledby="inspection">
+  <button class="icon-btn" id="fold-map" aria-label="Close preview"><svg><use href="#i-close"/></svg></button>
+  <h2 id="inspection"></h2>
+  <canvas width="960" height="640" aria-label="Routes, towers and four fires"></canvas>
+  <div id="road-recon"></div>
+  <button id="finish-inspect" class="text-btn">Back to the road</button>
+</dialog>
 <dialog id="dawn" class="sheet" aria-labelledby="dawn-title">
   <p class="eyebrow" id="dawn-title"></p>
   <h2>Dawn reward</h2>

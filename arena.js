@@ -69,6 +69,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   const crossing = GrimCrossing(ctx, settings, {
     IMG, surface, image, circle, glow, diamond, label, shadow, repaint: () => { groundMap = null; },
   });
+  const scenery = window.RoadScenery?.(settings, retryArt, () => { groundMap = null; invalidate?.(); });
   // A failed portrait can retry in place. A stalled request must not
   // hold up the instruments, the pack or the rest of the cast forever.
   function loadExtras() {
@@ -779,7 +780,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       const g = ground.getContext("2d", { alpha: false });
       g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
       g.fillStyle = "#141619"; g.fillRect(0, 0, W, H);
-      if (IMG.arena.naturalWidth) {
+      if (!scenery?.plate(g,map) && IMG.arena.naturalWidth) {
         g.drawImage(IMG.arena, 0, 0, W, H);
         g.fillStyle = "#08050523"; g.fillRect(0, 0, W, H);
       }
@@ -795,10 +796,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
       for (const [x, y] of walls) {
         masonry(g, x, y);
-        crossing.stone(g, map, x, y);
+        if (!scenery?.crown(g, map, x, y)) crossing.stone(g, map, x, y);
       }
       crossing.architecture(g, map);
-      for (const b of WORLD.braziers) {
+      for (const b of map.fires) {
         const light = g.createRadialGradient(b.x, b.y, 1, b.x, b.y, 139);
         light.addColorStop(0, "#ff9b242e"); light.addColorStop(.37, "#fe721615"); light.addColorStop(1, "#c63d0000");
         g.fillStyle = light; g.fillRect(b.x - 139, b.y - 139, 278, 278);
@@ -931,6 +932,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (shake > 0 && !settings.reduced) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
     impact.camera(s, delta);
     floor(s.map, decals);
+    if (s.road) scenery?.animation(ctx, s, clock);
     impact.apparition(s);
     for (const block of s.map.blocks.values()) {
       if (block.kind !== "rubble") continue;
@@ -939,7 +941,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       drawSpr(IMG.rubble, x + 20, y + 20, TILE * 1.26,
         { sx: block.c % 2 ? 1 : -1, rot: .23 * Math.sin(x+y), alpha: .55 + .45 * block.hp / G.TERRAIN.rubbleHp });
     }
-    if (!settings.reduced) for (const em of embers) {
+    if (!settings.reduced && !s.road) for (const em of embers) {
       ctx.globalAlpha = .36 + Math.sin(clock * 2.3 + em.ph) * .21;
       ctx.fillStyle = "#ec8f45"; ctx.fillRect(em.x, em.y, 1.32, 2.66);
       ctx.fillStyle = "#b33611"; ctx.fillRect(em.x - .58, em.y + 2.1, 1, 1.7);
@@ -948,7 +950,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     // Twelve notches mark the exact buff radius. Three stones answer on
     // each beat of the bar. Keep their glow below the red warning layer.
     const cActive = inCircle(player.x, player.y), placing = state === "build" && ui.selected;
-    const radius = circleRNow, cw = WORLD.circle.x, ch = WORLD.circle.y;
+    const radius = circleRNow, cw = s.map.circle.x, ch = s.map.circle.y;
     const combat = state === "wave", lit = placing || !combat || cActive;
     const beat = Math.floor(s.tick / G.BEAT) % 4;
     const accent = combat && !settings.reduced ? Math.exp(-(s.tick % G.BEAT) * .15) : 0;
@@ -973,7 +975,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       circle(cw, ch, radius + 3, "#ff7151", 3);
       ctx.globalAlpha = 1;
     }
-    for (const [index,bz] of WORLD.braziers.entries()) {
+    for (const [index,bz] of s.map.fires.entries()) {
       if (!s.lights[index]) {
         glow(bz.x,bz.y,89,"#00010aff");
         glow(bz.x,bz.y,54,"#000007ff");
@@ -1182,5 +1184,5 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
   }
   reset();
-  return { reset, settle, event, prepare, tick, render };
+  return { reset, settle, event, prepare, tick, render, scenery };
 };

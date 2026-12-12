@@ -68,6 +68,23 @@
     if (pos === 15 && part % 4 === 2) play("psaltery", root, .09, 1.5, .45);
   }
 
+  // The road answers each skipped company with another distant bell.
+  // Above the bridge the upper voice turns back over the same bass.
+  function road(index, high, tolls, play) {
+    const bar = Math.floor(index / 16), i = index % 16;
+    const root = cycle([0, 0, -5, -4, -2, 1, 0, -1], bar);
+    const answer = cycle(high ? [7, 8, 5, 7, 0, 1, -4, 0] : [0, -5, -4, 0, -2, 3, 1, 0], bar);
+    if (!i) {
+      play("pedal", root - (high ? 0 : 5), .29, 4.36, -.23);
+      play(bar % 4 ? "choir" : "shiver", root, .153, 4.35, .32);
+      if (!(bar%4)) play("bell", high ? -7 : -12, .14, 4.67, -.45);
+    }
+    if (i===2 && bar%4!==3) play(high ? "glass" : "psaltery", answer, .18, 2.7, -.48);
+    if (i===9 && bar%2===1) play(high ? "soprano" : "cello", answer - 5, .122, 3.5, .27);
+    if (i===11 && bar%2===0) play("harp", answer+7, .137, 2.24, .35);
+    if (i>=4 && !(i%3) && i/3 - 2 < tolls && bar%2===1)
+      play("bell", cycle([-12,-7,-5,-11],i/3-2), .113, 2.28, i%2 ? .58 : -.59);
+  }
   function night(index, state, play) {
     const wave = state.wave, bar = Math.floor(index / 8), i = index % 8;
     const abbot = state.boss === "abbot", mother = state.boss === "vesper";
@@ -108,6 +125,15 @@
       if (hush) call("scrape", 2, .12, 2.08, .42);
     }
 
+    // Each road has an acoustic landmark beneath the common battle pulse.
+    if (state.region && !boss && !crowd && !hush) {
+      if (state.region === "ice" && i === 5) call("glass", melody + 5, .13, 2.11, -.52);
+      if (state.region === "fen" && i === 2 && !(bar%2)) call("choir", root - 7, .17, 3.1, -.38);
+      if (["rust","kiln"].includes(state.region) && (i === 1 || i === 6)) call("steel", i === 1 ? -7 : -4, .141, .55, .33);
+      if (state.region === "wood" && (i === 1 || i === 5)) call("pizz", chord[i===1 ? 0 : 2], .23, .42, .37);
+      if (state.region === "spire" && i === 5) call("soprano", melody, .141, 2.41, .49);
+      if (state.region === "tomb" && i === 3) call("scrape", -3, .106, 1.1, -.44);
+    }
     // Change the phrasing under attack. A half-empty bar makes the next
     // downbeat heavier. The extra sixteenths only enter under pressure.
     const bow = cycle(ostinato, bar + wave - 1 + cycleNo)[i];
@@ -153,5 +179,5 @@
     if (rage && i === 4) call("drum", -2, .43, 1.12);
   }
 
-  return { STEP, rest, night };
+  return { STEP, rest, night, road };
 });

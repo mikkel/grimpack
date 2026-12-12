@@ -8,18 +8,31 @@
       require("./chapter.js"),
       require("./volley.js"),
       require("./stalker.js"),
+      require("./ledger.js"),
     );
-  else root.RoadCampaign = build(root.GRIM, root.BellRoad, root.RoadChapter, root.RoadVolley, root.RoadStalker);
-})(globalThis, function (G, Journey, Chapter, Volley, Stalker) {
+  else
+    root.RoadCampaign = build(
+      root.GRIM,
+      root.BellRoad,
+      root.RoadChapter,
+      root.RoadVolley,
+      root.RoadStalker,
+      root.RoadLedger,
+    );
+})(globalThis, function (G, Journey, Chapter, Volley, Stalker, Ledger) {
   "use strict";
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const places = [];
   for (let y = 20; y < 640; y += 40) for (let x = 20; x < 960; x += 40) places.push({ x, y });
-  function start(s, settings) {
+  function start(s, settings, checkpoint) {
     s.road = Journey.create(s.seed);
-    const first = Chapter.build(s, settings)[0];
-    Journey.enter(s.road, first);
-    s.map = first.map;
+    if (checkpoint) Ledger.restore(s, checkpoint, settings);
+    else {
+      s.road.arrival = s.lights.slice();
+      const first = Chapter.build(s, settings)[0];
+      Journey.enter(s.road, first);
+      s.map = first.map;
+    }
     return Volley.create(s, settings);
   }
   function dawn(s, settings) {
@@ -32,6 +45,7 @@
     const offer = ring ? path?.early : path;
     if (!offer) return null;
     const previous = s.map;
+    s.road.arrival = s.lights.slice();
     Journey.enter(s.road, offer);
     s.map = offer.map;
     s.omen = offer.omen;
@@ -82,5 +96,5 @@
       physics.tower(t);
     }
   }
-  return { start, dawn, travel, unpack, trap: Chapter.trap, eye: Stalker.create };
+  return { start, dawn, travel, unpack, Ledger, trap: Chapter.trap, eye: Stalker.create };
 });

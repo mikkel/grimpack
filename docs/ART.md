@@ -9,7 +9,7 @@ line that [the combat code](../ritual.js) tests.
 ## Paintings in the game
 
 The [original artwork](../assets/ASSETS.md) supplies the cover, stone,
-characters and towers. The same illustration appears on a tower card
+the knight, the original enemies and the towers. The same illustration appears on a tower card
 and on the floor after you play it.
 
 | Subject | Source |
@@ -48,9 +48,10 @@ slides. Six variations keep the stains from repeating in a crowd.
 ## Choir of Teeth illustrations
 
 The following WebP illustrations were made for the game with OpenAI
-image generation. Version 21.1 uses the crypt, Grasp, choir and ending
-art. The first six sheets and paintings remain here for the history of
-version 21.0. They are no longer downloaded during play.
+image generation. Version 22 keeps the original grave-knight and painted
+enemies from 21.1. It adds the flame thief and architecture to the
+crypt, Grasp, choir and ending art. The nave appears beneath the build
+panel. The alternate cover, cast and tower sheets from 21.0 are archived.
 
 | Game file | Pixels | Contents |
 | --- | ---: | --- |
@@ -61,6 +62,7 @@ version 21.0. They are no longer downloaded during play.
 | [assault.webp](../assets/choir/assault.webp) | 976×488 | Recoil for the knight and attack poses for each enemy in cast order. |
 | [reliquary.webp](../assets/choir/reliquary.webp) | 768×384 | Spire, Grave Bell, pyre, obelisk, gallows, font, barricade and rubble. |
 | [crypt.webp](../assets/choir/crypt.webp) | 736×368 | Masonry, tombs, votives, braziers, gates and the Knell. |
+| [crossing.webp](../assets/choir/crossing.webp) | 768×768 | Flame thief, arched gate, buttress and elevated perch. |
 | [grasp.webp](../assets/choir/grasp.webp) | 848×424 | Four stages of the hand reaching out of the cathedral. |
 | [visions.webp](../assets/choir/visions.webp) | 1536×1024 | Choir, Abbot, Vesper and knight portraits. |
 | [judgement.webp](../assets/choir/judgement.webp) | 1056×704 | Defeat in the top panel and dawn in the bottom panel. |

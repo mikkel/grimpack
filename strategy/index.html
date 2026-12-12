@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grimpack · The tower trials</title>
+<meta name="description" content="Compare two Grimpack strategies night by night. Inspect the towers, chains and attack lanes on four real cathedral maps, then try the same seed.">
+<meta name="theme-color" content="#100e0e">
+<meta property="og:image" content="https://mikkel.github.io/grimpack/trailer/grasp.png?v=22.0.0">
+<link rel="icon" href="assets/pack.jpg">
+<link rel="stylesheet" href="strategy/trials.css?v=22.0.0">
+<script defer src="balance.js?v=22.0.0"></script>
+<script defer src="cards.js?v=22.0.0"></script>
+<script defer src="assets/matter.min.js?v=1"></script>
+<script defer src="cathedral.js?v=22.0.0"></script>
+<script defer src="physics.js?v=22.0.0"></script>
+<script defer src="ritual.js?v=22.0.0"></script>
+<script defer src="procession.js?v=22.0.0"></script>
+<script defer src="engine.js?v=22.0.0"></script>
+<script defer src="grasp.js?v=22.0.0"></script>
+<script defer src="impact.js?v=22.0.0"></script>
+<script defer src="paint.js?v=22.0.0"></script>
+<script defer src="crossing.js?v=22.0.0"></script>
+<script defer src="arena.js?v=22.0.0"></script>
+<script defer src="strategy/trials.js?v=22.0.0"></script>
+</head>
+<body>
+<header>
+  <nav aria-label="Grimpack">
+    <a class="brand" href="./">Grim<span>pack</span></a>
+    <a href="trailer/">Trailer</a>
+    <a href="./">Play Grimpack →</a>
+  </nav>
+  <h1>The tower trials</h1>
+  <p>The planner reads the gates and moves towers at dawn. Compare its results with 20 other strategies on the same 64 seeds.</p>
+</header>
+<main>
+  <p id="loading" role="status">Loading the campaign records…</p>
+  <noscript>Enable JavaScript to inspect the maps or read the <a href="https://github.com/mikkel/grimpack/blob/main/docs/BALANCE.md">written results</a>.</noscript>
+  <div id="trials" hidden>
+    <section aria-label="Compare strategies">
+      <div class="controls">
+        <label>Planner against <select id="opponent"></select></label>
+        <div id="difficulty" role="group" aria-label="Difficulty">
+          <button id="vigil">Vigil</button><button id="torment">Torment</button>
+        </div>
+      </div>
+      <p id="explanation"></p>
+    </section>
+    <section aria-labelledby="nightTitle">
+      <div class="where">
+        <select id="floor" aria-label="Example cathedral"></select>
+        <div class="chapter">
+          <button id="previous" aria-label="Previous night">‹</button>
+          <h2 id="nightTitle"></h2>
+          <button id="next" aria-label="Next night">›</button>
+        </div>
+        <a id="try">Play this seed →</a>
+      </div>
+      <p id="nightTip"></p>
+      <div class="floors">
+        <article id="left"></article>
+        <article id="right"></article>
+      </div>
+      <p class="caption">Select a tower to see its opening reach and the damage it dealt this night. Red shows the first ground approach. Gold marks the thief’s flight. Pale blue marks the stretches the tower can reach. Earlier losses can send the thief to different fires.</p>
+      <p id="example" class="example"></p>
+    </section>
+    <section aria-labelledby="compareTitle">
+      <h2 id="compareTitle">Across all 64 seeds</h2>
+      <div class="key">
+        <div><b>Planner</b><span id="leftWins"></span></div>
+        <div><b id="alternative"></b><span id="rightWins"></span></div>
+      </div>
+      <div class="plot-head">
+        <select id="measure" aria-label="Compare by night">
+          <option value="cleared">Campaigns still alive</option>
+          <option value="hits">Mean hits taken</option>
+          <option value="pressure">Time under pressure</option>
+          <option value="trips">Mean chain catches</option>
+          <option value="towerPct">Tower damage share</option>
+        </select>
+        <span>Choose a night to inspect</span>
+      </div>
+      <div id="survival" role="group" aria-label="Night comparison"></div>
+      <p id="values"></p>
+      <p id="pairs" aria-live="polite"></p>
+      <table>
+        <thead><tr><th scope="col" id="tableNight"></th><th scope="col">Planner</th><th scope="col" id="otherName"></th></tr></thead>
+        <tbody id="metrics"></tbody>
+      </table>
+      <p class="caption">Night averages include everyone who reached that night, even if they fell. Pressure counts time with threats nearby or an attack winding up. The two groups of survivors can differ.</p>
+      <details>
+        <summary>Play any test seed</summary>
+        <p>Each link starts on Night 1. A star means the player won without losing a fire. A check means a win. A number gives the night of defeat.</p>
+        <p id="order"></p>
+        <div id="seeds"></div>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <p id="scope"></p>
+  <p>The planner was selected on separate maps before these trials. Scripted players can react precisely and repeat decisions. Your route and timing will change the fight.</p>
+  <div><a href="https://github.com/mikkel/grimpack/blob/main/docs/BALANCE.md">Methods and results</a>
+    <a href="docs/run-reports/v22-balance.json?v=22.0.0">Campaign data</a>
+    <a href="https://github.com/mikkel/grimpack">Game source</a></div>
+</footer>
+<template id="panel">
+  <h3></h3>
+  <div class="slab"><canvas width="960" height="640" role="img"></canvas><strong hidden></strong></div>
+  <p class="outcome"></p>
+  <div class="towers" role="group" aria-label="Inspect a tower"></div>
+  <p class="site" aria-live="polite"></p>
+</template>
+</body>
+</html>

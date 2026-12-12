@@ -139,8 +139,9 @@ test("a synergy requires a placed tower, its bonus never compounds when moved", 
   const active = Cards.towerLive(s,t);
   assert.equal(active.rate,base.rate * 1.3);
   assert.equal(active.dmg,base.dmg * G.WORLD.consecration);
-  assert.ok(s.place(t,480,135));
-  assert.equal(t.body.position.y,135);
+  assert.ok(s.place(t,620,260));
+  assert.equal(t.body.position.x,620);
+  assert.equal(t.body.position.y,260);
   assert.equal(Cards.towerLive(s,t).dmg,base.dmg);
   assert.equal(Cards.towerLive(s,t).rate,active.rate);
 });

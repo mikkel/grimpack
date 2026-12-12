@@ -480,6 +480,14 @@ window.GrimAudio = function (settings, options) {
       case "enrage":
         duck(.45, .53); voice(type === "vesper" ? "shriek" : "roar", .36, -4);
         hit("gong", .48, -1); break;
+      case "undertone":
+        duck(.65, data.delay);
+        hit("inhale", .27, 12 * Math.log2(1.5 / data.delay), data.delay, 0, pan, 3);
+        hit("bell", .29, -12, data.delay); break;
+      case "funeral":
+        duck(.47, .61); hit("thunder", .45, -3); hit("peal", .42, -6, 2.7); break;
+      case "shelter":
+        hit("steel", .23, -9, .38); answer("chime", .15, -5); break;
       case "volley":
         hit("peal", .431, 1, 2.4); hit("hex", .34, -3); break;
       case "answeringBell":
@@ -496,6 +504,25 @@ window.GrimAudio = function (settings, options) {
       case "shock": case "chain":
         if (once(.213, "bolt")) { distant("arc", .293, between(-2, 1), .275); distant("steel", .105, 4, .18); }
         break;
+      case "snare":
+        if (once(.29)) {
+          hit("steel",.204,between(-6,0),.31);
+          answer("iron",.105,-5);
+        }
+        break;
+      case "pursuit":
+        distant("peal",.238,-4,1.48);
+        voice("whisper",.272,-2);
+        break;
+      case "siphon":
+        hit("bell",.3,-12,1.42);
+        answer("iron",.22,-7);
+        break;
+      case "unseal": hit("break",.317,1,.49);answer("steel",.25,3);break;
+      case "saved": case "relight":
+        hit("chime",.285,0,1.12); answer("harp",.35,12);break;
+      case "stolen":
+        duck(.43,.44);hit("gong",.47,-7);voice("choirfall",.303,-2);break;
       case "streak": case "beacon": hit("harp", .381, 0); answer("harp", .322, 7); break;
       case "flame": hit("thunder", .47, .5); hit("wash", .19, 0); break;
       case "wane": voice("whisper", .22, -3.5); hit("drum", .43, -1); break;

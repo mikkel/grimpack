@@ -13,6 +13,12 @@ muted, the ring in the floor and the four diamonds keep the same time.
 | Crossing a projectile during a dash | Steel, drum, then a high chime | Turquoise parry and a returning bolt |
 | The Grasp | Panned breath from the entry side, metal countdown and a sharper last stroke | Locked red lane with a turquoise seam on the last beat |
 | Unbroken kill streak | Short harp response | Ash award above the knight |
+| A chain catches a foe | Steel with an iron echo | Flash along the chain |
+| A thief enters, then starts to drain a fire | Whisper over a low peal, then bell and iron | Gold flight path, then the countdown at the brazier |
+| A fire survives or returns | Chime with a high harp answer | The corner stays lit |
+| A fire is stolen | Low gong and falling choir | One flame goes dark |
+| A funeral wave | Low bell and breath, then thunder | Red floor, blue shelter and an expanding rim |
+| Taking cover successfully | Steel and a chime | Blue shelter flash |
 | Boss volley | Intake of breath before the peal | Fixed spokes with safe gaps between them |
 | Vesper at half health | Four answering bells moving around the room | Fans of shots from the north, east, south and west |
 | Low health | A heartbeat, twice as frequent below 21% | Red border and a pulse at the edge of the floor |

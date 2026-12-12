@@ -21,6 +21,16 @@
     return s.phase === "wave" && s.knell.charge === KNELL.cost && !s.knell.left &&
       !!(s.hands.length || s.enemies.length || s.ebolts.length || s.blasts.length);
   }
+  // Signed seconds until the expanding edge reaches a spot. The origin
+  // stays put while the caster advances. Cover is sampled at impact.
+  function arrival(s, spot = s.player) {
+    const wave = s.peal;
+    return wave && !wave.passed ? (dist(wave, spot) - wave.radius) / wave.speed : Infinity;
+  }
+  function sheltered(s, spot = s.player) {
+    const wave = s.peal;
+    return !!wave && s.map.blocked(wave.x, wave.y, spot.x, spot.y, true);
+  }
 
   function create(s, { hurt, takeHit, shove, cue, floating, shake }) {
     const p = s.player;
@@ -30,6 +40,7 @@
 
     function clear() {
       k.left = k.next = 0;
+      s.peal = null;
       s.hands = []; plan = []; cursor = 0;
     }
     function begin() {
@@ -66,6 +77,33 @@
       cue("counter", spot, { kind, dx: p.dashDx, dy: p.dashDy });
       floating(p, "COUNTER", "#9afff1", 38);
       shake(3);
+    }
+
+    function funeralWave(boss) {
+      const last = boss.type === "vesper";
+      const due = nextBeat(s.tick, last ? 69 : 87);
+      const speed = last ? 375 : 312;
+      s.peal = { x: boss.x, y: boss.y, start: s.tick, due, speed,
+        radius: (s.tick - due) * speed / 60, damage: last ? 23 : 18, passed: false };
+      cue("undertone", s.peal, { delay: (due - s.tick) / 60 });
+    }
+    function pulse() {
+      const wave = s.peal;
+      wave.radius = (s.tick - wave.due) * wave.speed / 60;
+      if (s.tick === wave.due) {
+        cue("funeral", wave);
+        shake(4);
+      }
+      if (!wave.passed && arrival(s) <= 0) {
+        wave.passed = true;
+        if (sheltered(s)) {
+          s.stats.shelters++;
+          cue("shelter", p);
+          floating(p, "SHELTER", "#aadff9", 44);
+        } else if (p.dashT > 0) counter(p, "wave");
+        else takeHit(wave.damage * s.diff.dmg, "Funeral wave", null, wave);
+      }
+      if (wave.radius > 1200) s.peal = null;
     }
 
     function reach(entry) {
@@ -138,6 +176,8 @@
       const ring = input.knell && canToll(s);
       if (ring) toll();
       if (k.left && s.tick >= k.next) answer();
+      if (s.peal) pulse();
+      if (s.phase !== "wave") return;
       for (let i = s.hands.length - 1; i >= 0; i--) {
         const h = s.hands[i], d = distanceToReach(h, p);
         const cut = p.dashT > 0 && h.tick - s.tick <= BEAT && d <= h.width + 30;
@@ -149,7 +189,7 @@
         if (s.phase !== "wave") break;
       }
     }
-    return { begin, clear, step, charge, counter };
+    return { begin, clear, step, charge, counter, funeralWave };
   }
 
   // A local, continuous measure of how much trouble the knight is in.
@@ -164,8 +204,9 @@
     for (const h of s.hands) if (distanceToReach(h, p) < h.width + 60) near += 0.28;
     for (const b of s.blasts) if (dist(b, p) < b.r + 48) near += 0.18;
     for (const b of s.ebolts) if (dist(b, p) < 120) near += 0.12;
+    if (arrival(s) < 1.5 && !sheltered(s)) near += 0.35;
     const wounds = clamp((0.73 - p.hp / p.maxHp) / 0.63, 0, 1);
     return clamp(Math.min(0.62, near) + wounds * 0.58 + (s.boss ? 0.23 : 0) + Math.min(0.15, s.enemies.length / 90), 0, 1);
   }
-  return { create, nextBeat, distanceToReach, pressure, canToll };
+  return { create, nextBeat, distanceToReach, pressure, canToll, arrival, sheltered };
 });

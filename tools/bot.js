@@ -8,6 +8,12 @@
   const profiles = ["stand", "orbit", "kite", "packs", "roam", "knight", "ranger", "towers", "casual", "apprentice", "fortify",
     "pilgrim", "ringer", "sentinel", "counter", "patient", "duelist", "beadle"];
   const spots = [[480,260],[555,320],[405,320],[405,248],[555,248],[480,420],[405,388],[555,388]];
+  // Some plans bring a buttress right up to the ring. When the usual
+  // eight positions fill, take the next legal place nearest the centre.
+  const fallback = [];
+  for (let y=40; y<640; y+=20) for (let x=40; x<960; x+=20) fallback.push([x,y]);
+  const radius = ([x,y]) => Math.hypot(x-480,y-320);
+  spots.push(...fallback.sort((a,b)=>radius(a)-radius(b)));
   const rank = { bell: 10, pyre: 9, spire: 8, gallows: 10, frost: 8, font: 7, hellfire: 8, twin: 8,
     cadence: 6, pierce: 5, axe: 5, chill: 4, storm: 5, boots: 4, chalice: 7, magnet: 4, ward: 7, thorns: 5,
     brand: 4, vial: 2, draught: 4, candle: 6, seal: 4 };
@@ -74,7 +80,7 @@
     throw new Error("Unbounded shopping loop in seed " + s.seed);
   }
 
-  function steer(s, profile) {
+  function steer(s, profile, ignoreFire=false) {
     if (profile === "stand") return {};
     if (profile === "beadle") return { knell: s.enemies.length >= 3 && s.knell.charge === G.KNELL.cost };
     const p = s.player, t = s.waveTime;
@@ -82,13 +88,15 @@
     let mx = 480 + Math.cos(t * 1.26) * 98 - p.x, my = 312 + Math.sin(t * 1.26) * 98 - p.y;
     let gap = Infinity, danger = false;
     if (!simple) {
-      if (profile === "roam" && (s.beacon || Math.hypot(p.x - 480, p.y - 320) > 205)) {
-        const dest = s.beacon || G.WORLD.circle;
+      const watch=!ignoreFire && s.forecast?.watch;
+      const defend=watch && (s.thief || s.pending.some(a=>a.type==="thief"));
+      if (defend || (profile === "roam" && s.beacon) || Math.hypot(p.x - 480, p.y - 320) > 229) {
+        const dest = defend ? watch : profile === "roam" && s.beacon || G.WORLD.circle;
         const point = s.map.route(p, dest)[0] || dest;
         mx = point.x - p.x; my = point.y - p.y;
-        const scale = 240 / (Math.hypot(mx, my) || 1);
+        const scale = Math.min(6,240 / (Math.hypot(mx, my) || 1));
         mx *= scale; my *= scale;
-        if (s.beacon && Math.hypot(p.x - dest.x, p.y - dest.y) < 160) danger = true;
+        if (s.beacon && Math.hypot(p.x - dest.x, p.y - dest.y) < 160 && dest!==G.WORLD.circle) danger = true;
       }
       for (const e of s.enemies) {
         if (e.hiddenNow) continue;

@@ -162,10 +162,10 @@ test("spawn ranks and the Grasp are telegraphed and strike on the announced beat
   const {s,p,cues}=room();
   p.invuln=60;
   ticks(s,12*Engine.HZ);
-  const h=cues.find(c=>c.name==="reach"), hit=cues.find(c=>c.name==="claw");
-  assert.equal(h.tick,10*Engine.HZ);
-  assert.equal(h.tick+h.ticks,hit.tick);
-  assert.equal(hit.tick,12*Engine.HZ);
+  const hands=cues.filter(c=>c.name==="reach"), hits=cues.filter(c=>c.name==="claw");
+  assert.deepEqual(hands.map(h=>h.tick),[4*Engine.HZ,10*Engine.HZ]);
+  assert.deepEqual(hands.map(h=>h.tick+h.ticks),hits.map(h=>h.tick));
+  assert.deepEqual(hits.map(h=>h.tick),[6*Engine.HZ,12*Engine.HZ]);
   const ranks=cues.filter(c=>c.name==="rise");
   assert.ok(ranks.length>10);
   assert.ok(ranks.every(c=>c.tick%(G.BEAT/2)===0));

@@ -40,6 +40,8 @@ test("invalid placements cannot consume a tower, ash or a free barricade", () =>
     assert.equal(s.place(t,x,y),false);
     assert.deepEqual([t.x,t.y],[480,260]);
   }
+  assert.equal(s.freeBarriers,1);
+  s.freeBarriers=0;
   s.ashes = G.TERRAIN.barrierCost;
   assert.equal(s.raise(-1,0),false);
   assert.equal(s.raise(12,6),false);
@@ -187,7 +189,7 @@ test("Vesper's second chorus rings in sequence and falls silent with her", () =>
   s.player.fireCd = s.towers[0].cd = 1000;
   s.pending.push({ x:480, y:166, type:"vesper", boss:true, delay:0.01, t:0.01 });
   s.step();
-  assert.equal(s.boss.hp,G.ENEMIES.vesper.hp);
+  assert.equal(s.boss.hp,Math.round(G.ENEMIES.vesper.hp*(s.diff.hp+s.diff.extraHP)));
   s.boss.hp *= 0.5;
   s.step();
   const chorus = () => s.blasts.filter(b => b.kind === "chorus");
@@ -238,7 +240,7 @@ test("dawn consumes the last wave, gives one choice and cannot be farmed", () =>
   }
   assert.equal(s.phase,"build");
   assert.equal(s.stats.nights.length,1);
-  assert.equal(s.result.kills,G.NIGHTS[0].count);
+  assert.equal(s.result.kills+Number(!!s.result.stolen),G.NIGHTS[0].count);
   for (const key of ["pending","enemies","corpses","dyingFx","bolts","ebolts","shards","zones","blasts","zaps","wrecks"]) assert.equal(s[key].length,0,key);
   assert.equal(s.radius,G.WORLD.circle.r);
   assert.equal(s.freePacks,1);
@@ -253,9 +255,11 @@ test("dawn consumes the last wave, gives one choice and cannot be farmed", () =>
 });
 
 test("a replay uses the same dice, timings and physics despite previous runs and visual events", () => {
-  const first = run(100,"kite");
+  // Use a player that answers the new Night 8 ambush and survives
+  // to test deterministic rolls all the way through both bosses.
+  const first = run(100,"counter");
   const events = new Set();
-  const second = run(100,"kite","vigil",event => events.add(event));
+  const second = run(100,"counter","vigil",event => events.add(event));
   for (const name of ["log","sound","burst","trail","ring","text"]) assert.ok(events.has(name),name);
   assert.deepEqual(first,second);
   assert.equal(first.end,"win");

@@ -767,3 +767,33 @@ stone and opens an eye where the hand will close.
 
 The warnings use the same collision boundaries and timing. Combat,
 shop prices, seeded runs and the live score are unchanged.
+
+## v22 (2026-12-12) — The tower trials
+
+The crooked walls in the Choir put the first thief out of reach of most
+chains from the center. The Colonnade leaves those angles open. All four
+floor plans have different approaches and perches. Read the numbers at
+the gates, follow the red arrows, and look for the gold path to a fire.
+The floor shows which routes a proposed tower can reach. In barricade
+mode, gold studs show where a new chain can cross the thief’s path.
+
+The knight can race the thief while the towers hold a column or keep
+fighting and let the defense protect the fire. The Grimoire now saves
+the opening formation and results for each night. Look back at a defense
+before deciding which tower to move. Losing the fourth fire ends the
+vigil. Keeping every one through Vesper earns an Unbroken win.
+
+The [new trailer](https://mikkel.github.io/grimpack/trailer/) plays four
+Torment runs in the game’s own renderer with the live score and the
+combat interface intact. The old paintings share the stonework with
+the new gates, buttresses, perches and thief. Both bosses throw an
+expanding wave of fire. Cover casts a visible shadow where you can wait
+for the wave to pass.
+
+The [balance study](docs/BALANCE.md) includes a search with ParticleGAN
+and a matched test of 21 strategies over 2,688 campaigns. The strongest
+player in validation came from the fresh random candidates. On Torment
+it won 61 of 64 games, including 30 Unbroken. With the same player
+building only near the center, those figures fell to 47 and four.
+[Compare their towers](https://mikkel.github.io/grimpack/strategy/)
+or start on one of the same 64 seeds.

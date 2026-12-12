@@ -1,16 +1,20 @@
 # GRIMPACK · Choir of Teeth
 
-**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Try seed 100](https://mikkel.github.io/grimpack/?seed=100&mode=vigil) · [Balance results](docs/BALANCE.md)
+**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Compare strategies](https://mikkel.github.io/grimpack/strategy/) · [Balance results](docs/BALANCE.md)
 
 ![The hooded grave-knight stands between the dead and a row of bone spires. A horned figure holds the bell overhead.](assets/title-art.jpg)
 
 *Crack the seal. Raise your towers. Silence the bells.*
 
-You are the last grave-knight in a ruined cathedral. Every dawn, tear open a
-pack and **keep one card**. Build a ring of towers, turn your crossbow into
-a storm of lightning, or go looking for the golden flame. The Abbot comes
-on Night 5. Vesper, Mother of Bells, comes on Night 10. Kill every last
-creature to see the sun rise.
+Four braziers still burn in the ruined cathedral. The dead are coming for
+you. A flame thief is coming for the fires. **Keep one lit through ten
+nights.** Lose the last one and the vigil ends, even at full health.
+Save every fire and earn an **Unbroken** victory.
+
+Tear open a pack each dawn and keep one card. Set chains in the aisles,
+cut down columns with a Bone Spire, or chase the thief yourself while a
+Grave Bell holds the center. The Abbot comes on Night 5. Vesper, Mother
+of Bells, comes on Night 10. Clear the floor to see the sun rise.
 
 **Listen for the breath in the walls.** A hand is about to reach across the
 floor. Sidestep the red lane and let it rake through the horde. Or wait for
@@ -20,34 +24,52 @@ the beat, and you can steer each strike.
 
 ## Your first vigil
 
-1. **Take a tower.** The first pack always offers three different damage
-   towers. Place one on clear stone inside the small gold ring for 30% more
-   power. You can reposition towers for free between fights.
-2. **Stay mobile.** Your crossbow fires automatically. Dodge the violet lines
-   and step out of closing circles. Dash through enemies to hit them, evade
-   damage and send shots back. A counter gives you half a second back on
-   your dash. The ring strengthens your crossbow but shrinks every 12 seconds.
-3. **Ring the Knell.** Start with one full charge. Press E, right-click the
-   arena or tap Knell when an enemy appears. Nearby shots vanish. Hold your
-   aim on a target for the next three strikes, or let them find the nearest
-   visible foe. Gather ash, dash through monsters and counter attacks to
-   recharge. Three gold marks under the knight mean it's full.
-4. **Watch for gold.** Once a night a trail leads to a distant brazier.
-   Reach it in time to blast the horde, clear enemy shots, refresh your
-   dash and earn 12 ash. It's fine to skip it if the way back looks bad.
-5. **Spend your ash.** Gather drops before they fade. At dawn, half the ash
-   still on the floor is swept up for you. Spend it on another pack, a
-   tower upgrade or a barricade. You can hop over your own barricades and
-   fire across them.
-6. **Read tomorrow's omen.** Choose one dawn blessing, take your free pack
-   and build at your own pace. Duplicate towers gain a level and keep the
-   higher rarity. Each of the six towers gains a new ability at level 4.
-   The Grimoire shows your build, incoming damage and all nine synergies.
+1. **Read the gates.** The numbers count arrivals. Follow red arrows to
+   see the opening approach. The dead turn to chase you once they see
+   you. Some rise inside the walls. The thief flies along the gold path.
+2. **Open your free pack.** Choose one of three damage towers. The gold
+   ring adds 15% damage or healing and shrinks every 12 seconds. The four
+   blue perches add 30% range and let towers shoot over walls. Hover or
+   drag to compare which approaches and thief routes a site can reach.
+   Reposition towers for free between fights.
+3. **String a chain.** Place a free barricade across an approach from a
+   tower. A chain reaches the nearest tower within 304 units on a clear
+   line. Each crossing hurts and slows an enemy and wears down the wood.
+   Gold studs show where a chain can catch the thief. Move a tower
+   if you need a better angle. A busy lane can break the wall before
+   the thief arrives. Tap a new barricade again in placement mode
+   to reclaim it before the fight.
+4. **Keep moving.** Your crossbow fires automatically. Aim to pick a
+   target, dash through a shot to reflect it, or bait a brute into stone.
+   Ring the Knell to clear nearby shots. Three more strikes follow on
+   the beat. Aim each strike or let it find a visible foe.
+5. **Protect the marked fire.** Your first chain strips a third of a
+   thief’s health. The golden flame lets you stagger the horde, clear
+   shots, refresh your dash and collect 12 ash. Time it to interrupt
+   the drain or take it early to get back to safety.
+6. **Take cover.** A boss can send a wave of fire across the cathedral.
+   Put stone, rubble or a barricade between you and its source. Blue
+   marks shelter. Stay until the rim passes, or dash through it.
+7. **At dawn, review your defenses.** Open the Grimoire to compare
+   starting positions, coverage, damage and chain catches by night.
+   Read the next attack before picking a blessing. Spend ash on extra
+   packs, tower upgrades or more barricades. A duplicate tower gains a
+   level and keeps the higher rarity. Each gains a special ability at
+   level 4.
 
-Ten nights take roughly five to six minutes of fighting in the scripted
-playtests. Take as long as you like between them. **Torment** adds tougher
-foes, faster shots, a tighter parry and a parting volley from each fallen
-elite. The pink star shows the six paths the shots will follow.
+**Vigil** rekindles one lost fire after the Abbot falls. **Torment**
+leaves lost fires dark. Shots fly faster and fallen elites fire one last
+volley. From Night 3, cultists split their shots and thieves wear armor
+until they start draining a fire. A chain or dash can break it early.
+
+### Four openings to try
+
+| Cathedral | A first decision |
+| --- | --- |
+| [The Colonnade](https://mikkel.github.io/grimpack/?seed=100&mode=vigil) | Take the northeast perch to see the thief, or keep the ring bonus and guard the corner yourself. |
+| [The Crooked Choir](https://mikkel.github.io/grimpack/?seed=0&mode=vigil) | Follow the bend in the red path. Use the long sightline or turn the corner into a trap. |
+| [The Cloister](https://mikkel.github.io/grimpack/?seed=1&mode=vigil) | Keep a path back from the fire. Cross an aisle with a chain where pursuers have to turn. |
+| [The Shattered Nave](https://mikkel.github.io/grimpack/?seed=3010&mode=vigil) | Check the forecast again after rubble falls. A newly opened lane can put a tower out of position. |
 
 ## Controls
 
@@ -59,10 +81,10 @@ elite. The pink star shows the six paths the shots will follow.
 | Ring the Knell | E or right-click the arena | Knell button |
 | Open pack | F, then drag the corner, click or press Space | Tap the pack and tear or tap the seal |
 | Take a card or blessing | Number key or click | Tap a choice |
-| Select and place a tower | 1–6, then arrows and Enter, or click | Tap its slot, then the ground |
+| Select and place a tower | 1–6, then arrows and Enter, or click | Tap its slot, slide on the ground and release |
 | Overcharge a tower | Select it and press U, or double-click it | Select it and tap Overcharge |
-| Place a barricade | B, then click a tile | Tap Barricade and a tile |
-| Inspect your build | G | Book icon or Review build |
+| Place or reclaim a barricade | B, then click a tile | Tap Barricade and a tile |
+| Inspect your build | G | Book icon or Review defenses |
 | Pause or cancel placement | P to pause, Esc to cancel or pause | Pause or Cancel |
 | Mute | M | Speaker icon or settings |
 
@@ -75,8 +97,8 @@ still work when muted. Leaving the tab pauses a fight. Settings and records
 stay in the browser. A reload ends an active run.
 
 Use **Records** to enter a seed, or **Copy seed link** after a run. The link
-sets the cathedral, mode and random streams. Movement and decisions still
-change what happens. Retry the seed to try a different build.
+sets the cathedral, mode and random streams. Movement, decisions and
+small physics differences between browsers can change the ending.
 
 ## Local play and development
 
@@ -94,8 +116,8 @@ following run without installing any packages.
 
 ```sh
 npm test
-node tools/playsim.js 4 vigil kite 100
-node tools/sim.js 4 100 --profiles=stand,apprentice,kite --jobs=2
+node tools/playsim.js 1 torment trained 100
+node tools/sim.js 2 100 --profiles=planner,trained,stack,counter --jobs=2
 ```
 
 For the optional browser tests, install Playwright and its browser.
@@ -112,19 +134,27 @@ an HTTP build, `SHOTS` to save screenshots and `BROWSER` to use an installed
 Playwright Firefox or WebKit. The browser test plays through both endings
 with accelerated combat and uses the ordinary controls for shopping and
 placement. The audio test checks the decoded output, bell timing, pause and
-mute. The [balance notes](docs/BALANCE.md) describe the 18 test players
-and how to reproduce the comparison.
+mute. The [balance notes](docs/BALANCE.md) cover the planner, the offline
+ParticleGAN experiment and the 21 players in the release test.
+With the local server running on port 8000, use `npm run test:strategy`
+to reconstruct every example night in the [tower trials](strategy/).
+
+The [trailer](trailer/) cuts between four real runs on Torment. The
+[recording notes](docs/TRAILER.md) explain how to capture it, test the
+chapters and play the same maps.
 
 For a release, use the version in `package.json` as the `?v=` value for
-the top-level scripts and stylesheet in `index.html`. This keeps a
-returning player's cached controls in step with the combat engine.
+the game scripts and styles, the comparison data and the trailer files.
+This keeps a returning player's cached controls in step with the combat
+engine.
 
 | File | Responsibility |
 | --- | --- |
 | [balance.js](balance.js) | Night budgets, enemies, omens, economy, cards and synergies |
 | [cards.js](cards.js) | Drafting, eligibility, previews, stacking and effective stats |
-| [engine.js](engine.js), [ritual.js](ritual.js) | The 60 Hz run, counters, Knell, Grasp and encounter timing |
+| [engine.js](engine.js), [ritual.js](ritual.js) | The 60 Hz run, counters, Knell, Grasp and boss attacks |
 | [cathedral.js](cathedral.js), [physics.js](physics.js) | Floor generation, visibility, routes and Matter.js bodies |
+| [procession.js](procession.js), [crossing.js](crossing.js) | Gate schedules, fires, chains, tower coverage, route previews and cover |
 | [paint.js](paint.js), [arena.js](arena.js), [grasp.js](grasp.js), [impact.js](impact.js) | Painted creatures, attack warnings, motion and hit effects |
 | [score.js](score.js), [audio.js](audio.js) | Score, sound design, scheduling and mixing |
 | [game.js](game.js), [pack.js](pack.js), [index.html](index.html), [style.css](style.css) | Controls, pack tearing, menus, HUD and local records |
@@ -139,7 +169,7 @@ audio used [Nanoodle](https://nanoodle.com) and NanoGPT. See the
 [development log](DEVLOG.md).
 
 The [art notes](docs/ART.md) describe how the original paintings move in
-combat. The Grasp, the apparitions of the choir and the ending scenes
+combat. The Grasp, the flame thief, the new architecture, the choir and the endings
 use artwork made for Grimpack with OpenAI image generation.
 The [score and sound effects](docs/SOUND.md) combine a new arrangement,
 synthesized voices, the original effects and CC0 recordings from

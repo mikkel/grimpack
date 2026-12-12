@@ -26,7 +26,7 @@ function summarize(rows) {
     return { reached: waves.length, cleared: waves.filter(w => w.cleared).length,
       seconds: mid("sec"), damage: mid("dmg"), minHP: mid("min"), enemies: mid("peak"), boss: mid("boss") };
   });
-  return { style, diff, firstSeed: seed, count: rows.length, wins: winners.length, timeouts,
+  return { style, diff, firstSeed: seed, count: rows.length, wins: winners.length, unbroken:winners.filter(r=>r.unbroken).length, timeouts,
     winningSeconds: median(winners.map(r => r.seconds)),
     actions: Object.fromEntries(["knells","counters","severs","deflections","dashes"].map(k => [k, median(rows.map(r => r[k]))])),
     knellDamage: median(rows.map(r => Math.round(100 * (r.damage.Knell || 0) /
@@ -52,7 +52,7 @@ function worker(job) {
 async function main() {
   const { values, positionals } = parseArgs({
     options: {
-      profiles: { type: "string", default: profiles.join(",") },
+      profiles: { type: "string", default: "planner,trained,stack,bare,field,counter,kite" },
       modes: { type: "string", default: "vigil,torment" },
       jobs: { type: "string", default: String(Math.min(4, availableParallelism())) },
       json: { type: "boolean" },
@@ -80,11 +80,11 @@ async function main() {
   if (values.json) console.log(JSON.stringify(results, null, 2));
   else {
     console.log("Seeds", seed, "to", seed+count-1, "· combat time in seconds · cleanup from last four non-boss foes");
-    console.log("Mode     Profile     Runs  Reach 5  Reach 10  Wins  Timeouts  Median win  Max cleanup");
+    console.log("Mode     Profile     Runs  Reach 5  Reach 10  Wins  Unbroken  Timeouts  Median win  Max cleanup");
     for (const r of results) {
-      const nums = [r.count, r.nights[4].reached, r.nights[9].reached, r.wins,
+      const nums = [r.count, r.nights[4].reached, r.nights[9].reached, r.wins, r.unbroken,
         r.timeouts.length, r.winningSeconds ?? "-", r.longestCleanup];
-      console.log(r.diff.padEnd(9) + r.style.padEnd(11) + nums.map((n, i) => String(n).padStart([5,9,10,6,10,12,13][i])).join(""));
+      console.log(r.diff.padEnd(9) + r.style.padEnd(11) + nums.map((n, i) => String(n).padStart([5,9,10,6,10,10,12,13][i])).join(""));
       if (r.timeouts.length) console.error("Timed out seeds", r.timeouts);
     }
   }

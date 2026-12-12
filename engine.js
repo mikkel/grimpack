@@ -2,9 +2,9 @@
    No clock, DOM, save files or audio devices are read here. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = build(require("./balance.js"), require("./cards.js"), require("./cathedral.js"), require("./physics.js"), require("./ritual.js"));
-  } else root.GrimEngine = build(root.GRIM, root.GrimCards, root.Cathedral, root.GrimPhysics, root.GrimRitual);
-})(globalThis, function (G, Cards, Floor, Physics, Ritual) {
+    module.exports = build(require("./balance.js"), require("./cards.js"), require("./cathedral.js"), require("./physics.js"), require("./ritual.js"), require("./procession.js"));
+  } else root.GrimEngine = build(root.GRIM, root.GrimCards, root.Cathedral, root.GrimPhysics, root.GrimRitual, root.Procession);
+})(globalThis, function (G, Cards, Floor, Physics, Ritual, March) {
   "use strict";
   const { WORLD, TERRAIN, PACK, CARD, ENEMIES, COLS, ROWS, TILE, BEAT } = G;
   const { dt, HZ } = Physics, TAU = Math.PI * 2;
@@ -27,12 +27,13 @@
       seed, difficulty, diff: G.DIFFS[difficulty], phase: "build", wave: 0, time: 0, waveTime: 0, tick: 0,
       map, player: p, hand: [], towers: [], owned: {}, collection: [], active: new Set(), pack: null,
       packsOpened: 0, packsThisBuild: 0, dryPacks: 0, freePacks: 1, bonusCards: 0, bonusLuck: 0,
-      packCost: PACK.baseCost, freeBarriers: 0, ashes: 0, reward: null, choices: [], omen: null,
+      packCost: PACK.baseCost, freeBarriers: 1, wires: [], ashes: 0, reward: null, choices: [], omen: null,
       enemies: [], bolts: [], ebolts: [], shards: [], zones: [], blasts: [], wrecks: [], pending: [],
       corpses: [], dyingFx: [], decals: [], zaps: [], dying: null, boss: null, beacon: null, aim: null,
+      lights: WORLD.braziers.map(()=>true), thief:null, protected:false,
       radius: WORLD.circle.r, rimPulse: 0, deepen: 0, kills: 0, streak: 0, unspawned: 0, result: null,
-      stats: { damage: {}, received: {}, hits: 0, ashPicked: 0, flames: 0, dashes: 0, perfect: 0,
-        counters: 0, deflections: 0, knells: 0, severs: 0, nights: [], cause: "" },
+      stats: { damage: {}, received: {}, hits: 0, blocks: 0, ashPicked: 0, flames: 0, dashes: 0, perfect: 0,
+        counters: 0, deflections: 0, knells: 0, severs: 0, snares: 0, shelters: 0, saves:0, stolen:0, nights: [], cause: "" },
     };
     if (!Object.hasOwn(G.DIFFS, difficulty)) throw new Error("Unknown difficulty " + difficulty);
     const physics = Physics.create(s);
@@ -61,6 +62,8 @@
     }
     const omen = id => s.omen.id === id;
     s.omen = omenFor(1);
+    s.forecast = March.score(s,1);
+    const reconnect = () => { s.wires = March.links(map,s.towers); };
 
     // Dawn ---------------------------------------------------------------
     function openPack() {
@@ -106,9 +109,15 @@
       s.choices = []; s.reward = id;
       if (id === "crypts") s.freePacks++;
       if (id === "hoard") s.ashes += 28;
-      if (id === "stones") s.freeBarriers += 2;
+      if (id === "stones") {
+        s.freeBarriers += 2;
+        for (const wall of map.barriers) wall.hp = wall.max;
+      }
       if (id === "pray") mend(36);
-      if (id === "silence") s.omen = G.OMENS.find(o => o.id === "stillair");
+      if (id === "silence") {
+        s.omen = G.OMENS.find(o => o.id === "stillair");
+        s.forecast = March.score(s,s.wave+1);
+      }
       say(G.REWARDS[id].name + " · " + G.REWARDS[id].text);
       sound("place"); return true;
     }
@@ -116,6 +125,7 @@
       if (s.phase !== "build" || s.choices.length) return "Wait for the build phase.";
       if (!t || (!s.hand.includes(t) && !s.towers.includes(t))) return "Select a tower.";
       if (!Number.isFinite(x + y) || !map.open(x, y, 20) || map.tile(col(x), row(y)) === "f") return "Choose clear stone.";
+      if (map.entrance(x,y)) return "Keep the gate clear.";
       if (s.towers.some(o => o !== t && Math.hypot(o.x - x, o.y - y) < 54)) return "Too close to another tower.";
       if (Math.hypot(p.x - x, p.y - y) < 38) return "Leave space for the knight.";
       if (WORLD.braziers.some(b => Math.hypot(b.x - x, b.y - y) < 42)) return "Keep the brazier clear.";
@@ -128,7 +138,7 @@
         s.hand.splice(s.hand.indexOf(t), 1); s.towers.push(t);
         t.cd = 0; t.recoil = 0; t.tollAnim = 0; t.faceA = 0;
       }
-      t.x = x; t.y = y; physics.tower(t);
+      t.x = x; t.y = y; physics.tower(t); reconnect();
       const previous = s.active;
       Cards.refreshSynergies(s); announceSynergies(previous);
       cue("place", t, { type: t.type }); burst(t, "#e8e2d4", 9);
@@ -148,6 +158,9 @@
       if (!s.freeBarriers && s.ashes < TERRAIN.barrierCost) return "Not enough ash.";
       if (map.barriers.length >= TERRAIN.barrierMax) return "Barricade limit reached.";
       if (!Number.isInteger(c) || !Number.isInteger(r) || map.solid(c, r)) return "Choose clear ground.";
+      const tip = March.foot(c,r);
+      if (map.entrance(tip.x,tip.y)) return "Keep the gate clear.";
+      if (map.perch(tip.x,tip.y)) return "Reserve the perch for a tower.";
       if (Floor.overlaps(p.x, p.y, p.r, c, r)) return "The knight stands here.";
       if (s.towers.some(t => Floor.overlaps(t.x, t.y, 20, c, r))) return "A tower stands here.";
       if (WORLD.braziers.some(b => Floor.overlaps(b.x, b.y, 33, c, r))) return "Keep the brazier clear.";
@@ -157,9 +170,19 @@
     }
     function raise(c, r) {
       if (barrierError(c, r)) return false;
-      if (s.freeBarriers) s.freeBarriers--; else s.ashes -= TERRAIN.barrierCost;
-      physics.obstacle(c, r, map.addBarrier(c, r));
+      const wall = map.addBarrier(c,r);
+      wall.free = !!s.freeBarriers;
+      wall.fresh = s.phase === "build";
+      if (wall.free) s.freeBarriers--; else s.ashes -= TERRAIN.barrierCost;
+      physics.obstacle(c, r, wall); reconnect();
       burst({ x: c * TILE + 20, y: r * TILE + 20 }, "#dcb170", 12);
+      sound("place"); return true;
+    }
+    function reclaim(c,r) {
+      const b=map.block(c,r);
+      if (s.phase!=="build" || s.choices.length || b?.kind!=="barrier" || !b.fresh) return false;
+      if (b.free) s.freeBarriers++; else s.ashes+=TERRAIN.barrierCost;
+      map.removeBlock(b); physics.remove(b); reconnect();
       sound("place"); return true;
     }
     function damageBlock(b, dmg, attacker) {
@@ -169,55 +192,31 @@
       if (b.kind === "barrier" && attacker) hurt(attacker, Math.max(3, dmg * 0.45), "Barricades");
       burst(spot, "#ae9167", b.hp <= 0 ? 14 : 3);
       if (b.hp > 0) return;
-      map.removeBlock(b); physics.remove(b); cue("break", spot, { kind: b.kind });
+      map.removeBlock(b); physics.remove(b); reconnect(); cue("break", spot, { kind: b.kind });
       if (b.kind === "barrier") s.wrecks.push({ ...spot, r: 34, ttl: 3.5, max: 3.5 });
     }
 
     // Night plan ---------------------------------------------------------
     let release = [], cursor, emberTime, flameTime, nightStats, nextId = 0;
     function schedule() {
-      const pool = [];
-      for (const [type, n] of Object.entries(spec.mix)) {
-        const key = omen("silent") && type === "wraith" ? "husk" : type;
-        for (let i = 0; i < n; i++) pool.push(key);
-      }
-      const types = G.shuffle(pool, random);
-      const eliteCount = spec.eliteCount + (s.diff.vengeance ? 1 : 0);
-      const elites = new Set(G.shuffle(types.map((_, i) => i), random).slice(0, eliteCount * (omen("thinveil") ? 2 : 1)));
-      // Each group answers the orchestra in pairs and triplets. The marks
-      // appear before their downbeat, giving players the full warning.
-      const group = s.wave >= 7 ? 9 : s.wave >= 3 ? 6 : 5;
-      const groups = Math.ceil(types.length / group);
-      release = [];
-      for (let i = 0; i < types.length; i++) {
-        const g = Math.floor(i / group);
-        const rank = i % group, ring = s.wave >= 2 && g % 3 === 2;
-        const count = Math.round(g * (spec.duration - 1.5) * HZ / BEAT / (groups - 1));
-        const arrive = (count + 2) * BEAT + Math.floor(rank / 2) * (BEAT / 2);
-        release.push({ type: types[i], elite: elites.has(i), edge: (g * 3 + rank + seed) % 4,
-          ring, arrive, start: arrive - (ring ? 66 : 46), leader: rank === 0 });
-      }
-      // Vesper should preside over the final stand. Arriving with the
-      // first ranks often left a long ordinary wave after the boss died.
-      if (spec.boss) {
-        const arrive = (spec.boss === "vesper" ? 60 : 32) * BEAT;
-        release.push({ type: spec.boss, arrive, start: arrive - 3 * BEAT, edge: 0 });
-      }
-      release.sort((a, b) => a.start - b.start);
-      cursor = 0; s.unspawned = release.length;
+      s.forecast=March.score(s,s.wave);
+      release=s.forecast.tickets;
+      cursor=0; s.unspawned=release.length;
+      for (const b of map.barriers) b.fresh=false;
+      for (const wire of s.wires) wire.last=-100;
     }
     function begin() {
       if (s.phase !== "build" || s.choices.length || s.freePacks || s.hand.length) return false;
       s.phase = "wave"; s.wave++; spec = G.waveSpec(s.wave);
       random = G.rng(seed ^ (s.wave * 0x295b)); combat = G.rng(seed ^ (s.wave * 0xd9ef));
       s.tick = 0; s.waveTime = 0; s.deepen = 0; s.rimPulse = 0; s.radius = WORLD.circle.r;
-      s.packsThisBuild = 0; s.beacon = null; s.result = null;
+      s.packsThisBuild = 0; s.beacon = null; s.result = null; s.protected=false;
       if (omen("packrats")) s.bonusCards++;
       p.dashCd = p.dashT = p.fireCd = p.invuln = p.kx = p.ky = p.shieldCd = 0;
       p.vx = p.vy = 0; p.firedAt = -100;
       for (const t of s.towers) t.cd = 0;
       nightStats = { wave: s.wave, hits: 0, hpLost: 0, startAsh: s.ashes, kills: 0, flame: false, perfect: false };
-      schedule(); rite.begin(); emberTime = 4; flameTime = Math.round(spec.duration * 0.34);
+      schedule(); rite.begin(); emberTime = 4; flameTime = spec.thief?.entry ?? Math.round(spec.duration * 0.34);
       banner("Night " + s.wave + "  ·  " + spec.name);
       return true;
     }
@@ -229,11 +228,16 @@
     function dawn() {
       const loose = s.shards.reduce((sum, a) => sum + a.value, 0);
       const swept = Math.ceil(loose / 2);
-      const perfect = nightStats.hits === 0;
+      const perfect = !nightStats.stolen && nightStats.hits === 0;
       if (perfect) s.stats.perfect++;
       s.ashes += swept + (perfect ? 5 : 0);
       const heal = s.wave === 10 ? 0 : Math.min(s.diff.dawnHeal, p.maxHp - p.hp);
       mend(heal);
+      if (s.wave===5 && !s.diff.vengeance && s.lights.includes(false)) {
+        const i=s.lights.indexOf(false);
+        s.lights[i]=true; nightStats.relit=true;
+        cue("relight",WORLD.braziers[i]);
+      }
       Object.assign(nightStats, { sec: s.waveTime, perfect, heal, swept, earned: s.ashes - nightStats.startAsh });
       s.result = nightStats; s.stats.nights.push(nightStats);
       cue("dawn", p, { perfect, final: s.wave === 10 });
@@ -251,6 +255,8 @@
       s.reward = null; s.deepen = 0;
       if (s.wave === 10) return finish(true);
       s.phase = "build"; s.freePacks++; s.omen = omenFor(s.wave + 1);
+      s.freeBarriers=Math.max(1,s.freeBarriers);
+      s.forecast=March.score(s,s.wave+1);
       rewards();
       say("Night " + s.wave + " cleared. " + swept + " loose ash recovered." + (perfect ? " Flawless · +5 ash." : ""));
     }
@@ -259,43 +265,53 @@
     // player on the tick it appears, even when a gate is being camped.
     function markGate(plan) {
       const boss = plan.type === "abbot" || plan.type === "vesper";
-      const edge = plan.edge;
-      let x, y;
-      for (let i = 0; i < 24; i++) {
-        if (boss && i === 0) { x = 480; y = p.y > 320 ? 46 : 594; }
-        else if ((plan.ring || plan.from) && i < 12) {
-          const angle = (edge * 0.25 + random() * 0.25) * TAU;
-          const d = plan.from ? 70 + random() * 40 : 245 + random() * 80;
-          x = (plan.from || p).x + Math.cos(angle) * d;
-          y = (plan.from || p).y + Math.sin(angle) * d;
-        } else {
-          const side = (edge + i) % 4;
-          x = side < 2 ? 35 + random() * 890 : side === 2 ? 27 : 933;
-          y = side < 2 ? (side === 0 ? 27 : 613) : 35 + random() * 570;
-        }
-        if (!map.open(x, y, 20) || Math.hypot(p.x - x, p.y - y) < (boss ? 255 : 145)) continue;
-        if (s.towers.some(t => Math.hypot(t.x - x, t.y - y) < 42) || s.pending.some(t => Math.hypot(t.x - x, t.y - y) < 37)) continue;
-        break;
-      }
-      if (!map.open(x, y, 20)) {
-        for (let c = 1; c < COLS - 1; c++) {
-          x = c * TILE + 20; y = p.y > 320 ? 25 : 615;
-          if (map.open(x, y, 20) && !s.towers.some(t => Math.hypot(t.x - x, t.y - y) < 40)) break;
-        }
-      }
+      const edge = plan.edge % map.gates.length, door=map.gates[edge];
       const arrive = plan.arrive || Ritual.nextBeat(s.tick, 63, BEAT / 2);
+      let x, y;
+      if (plan.type==="thief") { x=door.x; y=door.y; }
+      function clear(atX,atY,gap) {
+        return map.open(atX,atY,20) && Math.hypot(p.x-atX,p.y-atY)>=gap &&
+          !s.towers.some(t => Math.hypot(t.x-atX,t.y-atY)<38) &&
+          !s.pending.some(t => Math.abs(t.arrive-arrive)<16 && Math.hypot(t.x-atX,t.y-atY)<34);
+      }
+      if (plan.ring || plan.from) {
+        const ref=plan.from || p;
+        for (let i=0;i<36;i++) {
+          const angle=((edge+i%4)+random()) * TAU/4;
+          const d=plan.from ? 70+random()*60 : 170+random()*82;
+          const ax=ref.x+Math.cos(angle)*d,ay=ref.y+Math.sin(angle)*d;
+          if (clear(ax,ay,145)) { x=ax; y=ay; break; }
+        }
+      }
+      if (x==null) {
+        // Keep the promised door even if camped. Place the lead files a
+        // step ahead so following ranks don't materialize in their backs.
+        const lateral=boss?0:plan.file?20:-20;
+        const depth=boss||plan.from?0:Math.max(0,2-(plan.row||0))*31;
+        for (const [side,ahead] of [[lateral,depth],[lateral,0],[-lateral,0],[0,0]]) {
+          const ax=door.x + (edge%2 ? (edge===1 ? -ahead : ahead) : side);
+          const ay=door.y + (edge%2 ? side : (edge===2 ? -ahead : ahead));
+          if (clear(ax,ay,75)) { x=ax; y=ay; break; }
+        }
+        if (x==null) {
+          x=door.x + (edge%2?0:lateral);
+          y=door.y + (edge%2?lateral:0);
+        }
+      }
       const delay = (arrive - s.tick) / HZ;
-      s.pending.push({ x, y, type: plan.type, ring: !!plan.ring, elite: !!plan.elite, boss, arrive, delay, t: delay });
+      s.pending.push({ x, y, type: plan.type, edge:plan.from || plan.ring ? null : edge, ring: !!plan.ring, elite: !!plan.elite, boss, arrive, delay, t: delay });
       if (boss || plan.leader) cue(boss ? "procession" : "gate", { x, y }, { type: plan.type, delay, ring: plan.ring });
     }
     function spawn(gate) {
       const { x, y, type, elite, boss } = gate, base = ENEMIES[type];
-      const hp = Math.round(base.hp * (boss ? 1 : spec.hpScale) * s.diff.hp * (elite ? 2 : 1)
+      const late = Math.max(0,s.wave-2)/8;
+      const hp = type==="thief" ? Math.round(spec.thief.hp*(s.wave===1?s.diff.hp:s.diff.thief)) :
+        Math.round(base.hp * (boss ? 1 : spec.hpScale) * (s.diff.hp+s.diff.extraHP*late) * (elite ? 2 : 1)
         * (type === "brute" && omen("silent") ? 1.25 : 1));
       const e = {
         id: nextId++, type, x, y, hp, maxHp: hp, boss, elite, dead: false,
         r: base.r * (elite ? 1.22 : 1), mass: base.mass * (elite ? 1.45 : 1),
-        speed: base.speed * (1 + 0.02 * (s.wave - 1)) * (0.94 + random() * 0.12) * s.diff.speed * (omen("bloodmoon") ? 1.15 : 1) * (s.reward === "doors" ? 0.85 : 1),
+        speed: base.speed * (1 + 0.02 * (s.wave - 1)) * (0.94 + random() * 0.12) * (s.diff.speed+s.diff.extraSpeed*late) * (omen("bloodmoon") ? 1.15 : 1) * (s.reward === "doors" ? 0.85 : 1),
         dmg: base.dmg * spec.dmgScale * s.diff.dmg * (elite ? 1.2 : 1), ash: base.ash * (elite ? 3 : 1),
         vx: 0, vy: 0, steerX: 0, steerY: 0, grip: 10, slowT: 0, slowF: 0, chillT: 0, burnT: 0, burnDps: 0,
         markT: 0, shockCd: 0, hitCd: 0.4, fireT: 0.68 + random() * 0.45, staggerT: 0, blockCd: 0,
@@ -303,6 +319,22 @@
         tollCd: 3.25, summonCd: 6.5, castCd: 1.6, atkPop: 0, animT: random() * TAU, wob: random() * TAU,
         stuckT: 0, stuckX: x, stuckY: y, flash: 0, twitchT: random() * 2, twitchFx: 0, hiddenNow: false,
       };
+      if (type==="thief") {
+        s.thief=e;
+        e.armor=s.forecast.watch.armored;
+        e.way=1;
+        e.speed=s.forecast.watch.length/spec.thief.travel * (s.diff.speed+s.diff.extraSpeed*late) * (s.reward==="doors"?.85:1);
+        cue("pursuit",e);
+      } else if (gate.edge!=null && type!=="wraith") {
+        e.edge=gate.edge; e.route=map.approaches()[gate.edge]; e.way=1;
+        // Front ranks start farther in. Skip any step already passed.
+        while (e.way<e.route.length-1) {
+          const a=e.route[e.way], b=e.route[e.way+1];
+          if ((e.x-a.x)*(b.x-a.x)+(e.y-a.y)*(b.y-a.y)<0) break;
+          e.way++;
+        }
+      }
+      if (dist(p,e)<76) e.hitCd=1;
       s.enemies.push(e); physics.enemy(e);
       e.born = s.tick;
       cue("rise", e, { type, elite, boss });
@@ -322,8 +354,8 @@
       if (s.waveTime >= flameTime) {
         flameTime = Infinity;
         // A real choice. Nearby braziers stay safe, the distant one calls.
-        const ordered = WORLD.braziers.slice().sort((a, b) => dist(b, p) - dist(a, p));
-        const brazier = choose(ordered.slice(0, 3), random);
+        const ordered = WORLD.braziers.filter((b,i)=>s.lights[i]).sort((a, b) => dist(b, p) - dist(a, p));
+        const brazier = s.forecast.watch || choose(ordered.slice(0, 3), random);
         s.beacon = { ...brazier, t: WORLD.beaconSeconds, path: [{ x: p.x, y: p.y }, ...map.route(p, brazier)] };
         cue("beacon", s.beacon);
         say("Touch the golden flame to blast the dead, refresh your dash and earn " + WORLD.beaconAsh + " ash.");
@@ -336,14 +368,19 @@
           s.ashes += WORLD.beaconAsh; s.ebolts = [];
           // The outward dash gets you into the corner. Earning another
           // one lets you decide how and when to get back out.
-          p.dashCd = 0; p.invuln = Math.max(p.invuln, 1.15);
+          p.dashCd = 0; p.invuln = Math.max(p.invuln, s.diff.vengeance ? 1.15 : 1.7);
           burst(flame, "#ffe89a", 32); ring(flame, 850, "#ffca64", 0.8);
           floating(p, "FLAME  +" + WORLD.beaconAsh + " ash", "#ffe594", 48);
           cue("flame", flame); shake(4);
           for (const e of s.enemies) {
             if (e.dead) continue;
-            hurt(e, (26 + 7 * s.wave) * (s.reward === "braziers" ? 2 : 1) * (e.boss ? 3 : 1), "Golden flame", { silent: true });
-            if (!e.boss) e.staggerT = 1.1;
+            const force=e===s.thief ? Math.max(26+7*s.wave,e.maxHp*(s.diff.vengeance?.32:.60)) :
+              (s.diff.vengeance?26+7*s.wave:35+9*s.wave)*(e.boss?3:1);
+            hurt(e, force * (s.reward === "braziers" ? 2 : 1), "Golden flame", { silent: true });
+            if (!e.boss) {
+              e.staggerT = 1.1;
+              if (e.stealAt) e.stealAt+=2*BEAT;
+            }
           }
         } else if (flame.t <= 0) s.beacon = null;
       }
@@ -370,6 +407,15 @@
     }
     function hurt(e, dmg, source, { silent = false, crit = false, continuous = false, vector } = {}) {
       if (e.dead) return;
+      // The procession carries a shuttered lantern on Torment. The
+      // chain and dash open it early. Fire itself passes through iron.
+      if (e.armor) {
+        if (source==="Bell chain" || source==="Dash") {
+          e.armor=false;
+          cue("unseal",e);
+          if (source==="Dash") floating(e,"ARMOR BROKEN","#f9db96",56);
+        } else if (source!=="Golden flame" && source!=="Braziers") dmg*=.5;
+      }
       if (e.markT > 0) dmg *= 1 + e.markAmp;
       // A pair of visible 15s must finish a 30 HP husk. Damage applied
       // every tick retains its fraction so burning is frame-rate invariant.
@@ -383,6 +429,11 @@
       if (!silent) floating(e, (crit ? "✦ " : "") + Math.round(dmg), crit ? "#ffd94a" : "#f3ead7", e.r + 10);
       if (e.hp > 0) return;
       e.dead = true; physics.remove(e); s.kills++; s.streak++; nightStats.kills++;
+      if (e===s.thief) {
+        s.thief=null; s.protected=true; s.stats.saves++;
+        nightStats.saved=true; cue("saved",e);
+        floating(e,"FLAME SAVED","#ffcf73",56);
+      }
       // Carry the actual impulse into the fall, including a bolt fired
       // from behind the target or a blow from the side of the nave.
       const angle = vector ? Math.atan2(vector.dy, vector.dx) : Math.atan2(e.y - p.y, e.x - p.x);
@@ -410,6 +461,7 @@
         sound("shock");
       }
       if (e.boss) {
+        s.peal = null;
         s.boss = null; shake(8); banner(e.type === "vesper" ? "Vesper falls" : "The Abbot falls");
         s.blasts = s.blasts.filter(b => !["toll", "slam", "chorus"].includes(b.kind));
         s.ebolts = s.ebolts.filter(b => b.kind !== "toll");
@@ -429,10 +481,11 @@
       const blocked = p.shieldMax > 0 && p.shieldCd <= 0;
       p.invuln = blocked ? 0.62 : 0.46;
       if (blocked) {
+        s.stats.blocks++;
         p.shieldCd = p.shieldMax;
         cue("ward", p); burst(p, "#bcd3ff", 14); floating(p, "WARD", "#bcd3ff");
       } else {
-        if (s.towers.some(t => t.type === "font" && t.level >= PACK.traitLevel && dist(p, t) <= G.TOWERS.font.range)) dmg *= 0.8;
+        if (s.towers.some(t => t.type === "font" && t.level >= PACK.traitLevel && dist(p, t) <= Cards.reach(s,t))) dmg *= 0.8;
         dmg = Math.round(dmg);
         s.stats.received[source] = (s.stats.received[source] || 0) + dmg;
         s.stats.hits++; s.streak = 0; nightStats.hits++; nightStats.hpLost += dmg;
@@ -547,14 +600,15 @@
       }
       p.walkPh += dt * (2 + Math.hypot(p.vx, p.vy) / 22);
     }
-    function target(from, range, kind) {
+    function target(from, range, kind, high = false) {
       let best = null, score = Infinity;
       for (const e of s.enemies) {
         if (e.dead || e.hiddenNow) continue;
         const d = dist(from, e);
-        if (d > range || map.blocked(from.x, from.y, e.x, e.y)) continue;
+        if (d > range || (!high && map.blocked(from.x, from.y, e.x, e.y))) continue;
         let cost = d;
         if (from === p && s.aim) cost = dist(s.aim, e);
+        else if (e===s.thief && (from!==p || d<285)) cost=-10000;
         else if (kind === "gallows") cost = -e.hp + d * 0.05;
         else if (kind === "pyre") {
           for (const o of s.enemies) if (o !== e && !o.dead && dist(o, e) < 64) cost -= 65;
@@ -568,7 +622,7 @@
       // Lead moving targets, but never send the shot into a pillar to do so.
       const lead = Math.min(0.32, flight) * 0.72;
       let x = e.x + e.vx * lead, y = e.y + e.vy * lead;
-      if (map.blocked(from.x, from.y, x, y)) { x = e.x; y = e.y; }
+      if (!stats.high && map.blocked(from.x, from.y, x, y)) { x = e.x; y = e.y; }
       const angle = Math.atan2(y - from.y, x - from.x) + spread;
       const kind = { spire: "spike", pyre: "ember", frost: "frost", gallows: "spike", knight: "bolt", return: "return" }[type];
       s.bolts.push({
@@ -617,7 +671,7 @@
           }
           t.tollAnim = 1; cue("tower", t, { type: t.type, level: t.level }); ring(t, st.range, "#b6b9fd");
         } else {
-          const e = target(t, st.range, t.type);
+          const e = target(t, st.range, t.type, st.high);
           if (!e) continue;
           t.faceA = shoot(t, e, t.type, st);
           cue("tower", t, { type: t.type, angle: t.faceA, level: t.level });
@@ -694,7 +748,7 @@
           if (b.age >= b.flight) { Object.assign(b, b.end); impact(b); b.dead = true; }
           continue;
         }
-        if (map.tile(col(b.x), row(b.y)) === "#" || b.x < 0 || b.x > WORLD.w || b.y < 0 || b.y > WORLD.h || b.age > 2) {
+        if ((!b.stats?.high && map.tile(col(b.x), row(b.y)) === "#") || b.x < 0 || b.x > WORLD.w || b.y < 0 || b.y > WORLD.h || b.age > 2) {
           b.dead = true; continue;
         }
         for (const e of s.enemies) {
@@ -740,11 +794,12 @@
         e.enraged = true; e.castCd = Math.min(e.castCd, 1.2);
         banner(e.type === "vesper" ? "The second chorus" : "The broken seal");
         cue("enrage", e, { type: e.type }); ring(e, 140, "#ff8d94");
-        if (e.type === "vesper") {
-          // The four aisles answer the Mother of Bells in turn. All
-          // angles lock on the warning beat so a gap stays a gap.
-          const aisles = [[480, 38], [922, 320], [480, 602], [38, 320]];
-          for (const [i, [x, y]] of aisles.entries()) {
+        {
+          // The Abbot rings two opposing doors. His Mother rings all
+          // four in order. Each volley comes from the actual entrance.
+          const aisles = e.type==="vesper" ? map.gates :
+            [map.gates[s.forecast.first],map.gates[(s.forecast.first+2)%4]];
+          for (const [i, {x,y}] of aisles.entries()) {
             const target = Math.atan2(p.y - y, p.x - x);
             const delay = untilBeat(1.05) + i * BEAT / HZ;
             s.blasts.push({ x, y, r: 32, t: delay, due: s.tick + Math.round(delay * HZ), duration: delay, kind: "chorus", dmg: 13 * s.diff.dmg,
@@ -781,14 +836,23 @@
         e.volley = null; e.tollCd = gap * (e.enraged ? 0.8 : 1);
         cue("volley", e, { type: e.type }); shake(3);
       }
-      if (e.castCd <= 0) {
+      // The first cast teaches the expanding ring. Vesper reprises it
+      // after her four doors answer. Leave a breath before the volley.
+      if (e.castCd <= 0 && !e.volley && (!e.sang ||
+          (vesper && e.enraged && e.sang === 1 && !s.peal && !s.blasts.some(b => b.kind === "chorus")))) {
+        e.sang = (e.sang || 0) + 1;
+        rite.funeralWave(e);
+        e.tollCd = Math.max(e.tollCd, 3.3);
+        e.castCd = vesper ? 4 : 5;
+        e.attackCd = Math.max(e.attackCd, 2);
+      } else if (e.castCd <= 0) {
         e.castCd = (vesper ? 4.4 : 5.4) * (e.enraged ? 0.84 : 1);
-        const n = vesper ? (e.enraged ? 3 : 2) : (e.enraged ? 2 : 1);
+        const n = vesper || s.diff.vengeance ? (e.enraged ? 3 : 2) : (e.enraged ? 2 : 1);
         const a = Math.atan2(p.vy, p.vx) + (e.enraged ? 0.4 : 0);
         for (let i = 0; i < n; i++) {
           const d = i === 2 ? -108 : i * 108;
           warn({ x: clamp(p.x + Math.cos(a) * d, 20, 940), y: clamp(p.y + Math.sin(a) * d, 20, 620) },
-            vesper ? 70 : 61, untilBeat(1.08, BEAT / 2) + 0.25 * i, "toll", vesper ? 17 : 14);
+            vesper ? 84 : 70, untilBeat(.91, BEAT / 2) + 0.25 * i, "toll", vesper ? 17 : 14);
         }
       }
       if (e.summonCd <= 0 && s.enemies.length < 26 && (e.summons || 0) < (vesper ? 5 : 2)) {
@@ -803,12 +867,18 @@
       if (!can) { e.fireT = Math.max(0.6, e.fireT - dt); e.aimAngle = null; return false; }
       e.fireT -= dt;
       if (e.fireT <= 0.53 && e.aimAngle == null) {
-        e.aimAngle = Math.atan2(p.y - e.y, p.x - e.x);
+        // Split the escaping lane on Torment. Lock both lines before the
+        // first note so the gap can't follow a player after the warning.
+        const fork=s.diff.vengeance && s.wave>=3;
+        const lead=fork ? .22 : 0;
+        e.aimAngle = Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x);
+        e.harmony=fork ? e.aimAngle + .34*e.flank : null;
         e.fireT = untilBeat(0.46, BEAT / 2);
         cue("chant", e, { delay: e.fireT });
       }
       if (e.fireT < 1e-8) {
         enemyShot(e, e.aimAngle, s.diff.shots.hex, e.dmg, "hex");
+        if(e.harmony!=null) enemyShot(e,e.harmony,s.diff.shots.hex,e.dmg,"hex");
         cue("hex", e);
         e.fireT = 2.35; e.aimAngle = null; burst(e, "#c09df4", 4);
       }
@@ -822,7 +892,7 @@
         ignite(e, z.dps, 0.35, CARD.pyre.name);
         if (z.slow) slow(e, 0.25, 0.12);
       }
-      for (const b of WORLD.braziers) if (dist(e, b) < WORLD.brazierR) {
+      for (let i=0;i<WORLD.braziers.length;i++) if (s.lights[i] && dist(e,WORLD.braziers[i]) < WORLD.brazierR) {
         ignite(e, WORLD.brazierDps * (s.reward === "braziers" ? 2 : 1), 0.5, "Braziers"); break;
       }
       if (e.burnT > 0) {
@@ -835,10 +905,35 @@
         hurt(e, e.burnDps * dt, e.burnSource, { silent: true, continuous: true });
       }
       if (e.dead) return;
-      const fog = !e.boss && !s.tail && dist(e, p) > 72 && map.fog(e.x, e.y);
+      const fog = !e.boss && e!==s.thief && !s.tail && dist(e, p) > 72 && map.fog(e.x, e.y);
       if (e.hiddenNow && !fog) e.ambushT = 0.85;
       e.hiddenNow = fog;
       if (e.ambushT > 0) e.ambushT -= dt;
+    }
+    function steal(e) {
+      const fire=s.forecast.watch, d=dist(e,fire);
+      e.animT+=dt*4;
+      if (d<40 && !e.stealAt) {
+        e.armor=false;
+        e.stealAt=Ritual.nextBeat(s.tick, (s.diff.vengeance?4:6)*BEAT);
+        cue("siphon",fire,{delay:(e.stealAt-s.tick)/HZ});
+      }
+      const speed=e.stealAt || e.staggerT>0 ? 0 : e.speed*(1-e.slowF);
+      while(e.way<fire.path.length-1 && dist(e,fire.path[e.way])<14) e.way++;
+      const target=fire.path[e.way], multiplier=speed/Math.max(1,dist(e,target));
+      e.steerX=(target.x-e.x)*multiplier;
+      e.steerY=(target.y-e.y)*multiplier;
+      if (!e.stealAt || s.tick<e.stealAt) return;
+      e.dead=true; physics.remove(e); s.thief=null;
+      s.lights[fire.id]=false; s.stats.stolen++;
+      s.beacon=null; nightStats.stolen=true;
+      cue("stolen",fire); shake(5);
+      const left=s.lights.filter(Boolean).length;
+      banner(left ? "Flame lost  ·  "+left+" left" : "The last light dies");
+      if (!left) {
+        s.stats.cause="Last light"; s.phase="dying";
+        s.dying={t:0,fallDir:1}; cue("death",p);
+      }
     }
     function advanceEnemy(e) {
       afflict(e);
@@ -846,6 +941,7 @@
       e.hitCd -= dt; e.flash -= dt; e.blockCd -= dt;
       e.staggerT = Math.max(0, e.staggerT - dt);
       e.atkPop = Math.max(0, e.atkPop - dt);
+      if (e===s.thief) return steal(e);
       const d = dist(p, e), ghost = e.type === "wraith", brute = e.type === "brute";
       if (brute && !e.enraged && e.hp <= e.maxHp * 0.3) { e.enraged = true; floating(e, "ENRAGED", "#ef604b"); }
       if (e.boss) conduct(e);
@@ -866,11 +962,17 @@
       let angle = Math.atan2(p.y - e.y, p.x - e.x);
       const sight = ghost || !map.blocked(e.x, e.y, p.x, p.y, true);
       if (ghost && d > 148) angle += e.flank * 0.58 * Math.min(1, (d - 148) / 180);
-      else if (!sight || e.centerLane) {
-        const waypoint = map.waypoint(e.x, e.y);
+      else {
+        if (e.route && ((d<205 && sight) || e.centerLane || dist(e,WORLD.circle)<158)) e.route=null;
+        if (e.route) {
+          while (e.way<e.route.length && dist(e,e.route[e.way])<24) e.way++;
+          if (e.way===e.route.length) e.route=null;
+        }
+        const step=e.route?.[e.way];
+        const waypoint=step || ((!sight || e.centerLane) && map.waypoint(e.x,e.y));
         if (waypoint) {
           angle = Math.atan2(waypoint.y - e.y, waypoint.x - e.x);
-          const b = waypoint.obstacle;
+          const b = step ? map.block(col(step.x), row(step.y)) : waypoint.obstacle;
           if (b && Floor.overlaps(e.x, e.y, e.r + 12, b.c, b.r)) {
             speed *= 0.18;
             if (e.blockCd <= 0) {
@@ -941,6 +1043,30 @@
       }
     }
 
+    function tripwires() {
+      // Damage once per enemy per barricade, including after a re-link.
+      // Use a snapshot as the final trip can break its own stake.
+      for (const line of s.wires) {
+        const b=line.wall;
+        for (const e of s.enemies) {
+          if (e.dead || e.crossed?.has(b) || March.distance(line,e)>e.r*.78+3) continue;
+          (e.crossed ||= new Set()).add(b);
+          line.last=s.tick;
+          s.stats.snares++;
+          slow(e,TERRAIN.chainSlow,TERRAIN.chainTime);
+          // Only the first chain can crack a thief's lantern. A second
+          // still catches and slows it, without stacking the large hit.
+          const crack=e===s.thief && e.crossed.size===1;
+          const bonus=crack ? Math.round(e.maxHp*TERRAIN.chainTheft) : 0;
+          hurt(e, March.damage(s.wave,line.source)+bonus, "Bell chain", {silent:true,vector:line});
+          if (crack) floating(e,"CRACK  −"+bonus,"#ffd976",56);
+          cue("snare",e,{angle:Math.atan2(line.dy,line.dx)});
+          damageBlock(b,TERRAIN.chainWear);
+          if (b.hp<=0) break;
+        }
+      }
+    }
+
     function collisions() {
       for (const { e, impact, obstacle } of physics.step()) {
         if (e.dead) continue;
@@ -960,7 +1086,7 @@
       const font = s.active.has("font-chalice") && s.towers.find(t => t.type === "font");
       for (const a of s.shards) {
         a.age += dt; a.t += dt * 3;
-        const toFont = font && dist(a, font) < G.TOWERS.font.range;
+        const toFont = font && dist(a, font) < Cards.reach(s,font);
         const target = toFont ? font : p, d = dist(a, target);
         if (d > p.collectR + (p.dashT > 0 ? 66 : 0) && !toFont && !a.drawn) continue;
         a.drawn = true;
@@ -1029,7 +1155,7 @@
       rite.step(input);
       if (s.phase !== "wave") return;
       map.updateFlow(p);
-      fire(); projectiles();
+      tripwires(); fire(); projectiles();
       if (s.phase !== "wave") return;
       hazards();
       for (const e of s.enemies) {
@@ -1038,6 +1164,7 @@
       }
       if (s.phase !== "wave") return;
       collisions();
+      if (s.phase !== "wave") return;
       p.dashT = Math.max(0, p.dashT - dt);
       s.enemies = s.enemies.filter(e => !e.dead);
       s.zones = s.zones.filter(z => (z.ttl -= dt) > 0);
@@ -1047,7 +1174,7 @@
     }
     const skipDeath = () => { if (s.phase === "dying" && s.dying.t >= 1.5) finish(false); };
     return Object.assign(s, { openPack, takeCard, takeReward, towerError, place, upgrade,
-      barrierError, raise, begin, step, skipDeath });
+      barrierError, raise, reclaim, begin, step, skipDeath });
   }
   return { create, HZ, dt };
 });

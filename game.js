@@ -17,7 +17,7 @@
   const controls = { x: 0, y: 0, aim: null, dash: false, knell: false };
   // A press in the last eight frames of recovery gets the next dodge.
   const dashBuffer = 8 / Engine.HZ;
-  let stickId = null, aimId = null, finger = null;
+  let stickId = null, aimId = null, finger = null, placementId = null, placedByTouch = false;
   let last = 0, accumulator = 0, nextHUD = 0, coda = 0, bannerTimer, toastTimer, menuPage;
   const read = (key, defaults) => {
     try { return { ...defaults, ...JSON.parse(localStorage.getItem(key) || "{}") }; }
@@ -95,7 +95,8 @@
   // Put an alarm on screen in the same frame as its tell. The regular
   // HUD refresh can cost a player up to 80 ms of a dodge window.
   const refreshHUD = new Set(["hurt", "dash", "knell", "ready", "reach", "sever", "claw", "counter",
-    "flame", "answer", "warn", "blast", "inhale", "volley", "enrage", "answeringBell"]);
+    "flame", "answer", "warn", "blast", "inhale", "volley", "enrage", "answeringBell",
+    "undertone", "funeral", "shelter", "pursuit", "siphon", "saved", "stolen", "unseal"]);
   function emit(type, data) {
     if (type === "cue") {
       soundtrack.cue(data); arena.event(type, data, run);
@@ -128,7 +129,11 @@
     r.attempts++;
     r.kills = Math.max(r.kills, run.kills);
     r.nights = Math.max(r.nights, run.stats.nights.length);
-    if (run.phase === "win") { r.wins++; r.time = r.time ? Math.min(r.time, run.time) : run.time; }
+    if (run.phase === "win") {
+      r.wins++;
+      r.time = r.time ? Math.min(r.time, run.time) : run.time;
+      if (!run.stats.stolen) r.unbroken = (Number(r.unbroken) || 0) + 1;
+    }
     r.lastSeed = run.seed;
     write("grimpack-records", records);
   }
@@ -136,7 +141,7 @@
     difficulty = mode;
     for (const id of ["vigil", "torment"]) $("diff-" + id).setAttribute("aria-pressed", id === mode);
     text("diff-detail", startingSeed != null ? "Cathedral seed " + startingSeed : mode === "vigil" ?
-      "Ten nights. Two bosses. One grave-knight." : "Deadlier foes. Fallen elites fire a last volley.");
+      "Ten nights. Four fires. One grave-knight." : "Armored thieves. Fallen elites fire a last volley.");
     $("btn-start").querySelector("span").textContent = mode === "vigil" ? "Begin the Vigil" : "Begin Torment";
   }
   function start(seed) {
@@ -147,7 +152,7 @@
     if (end.open) end.close();
     if (menu.open) menu.close();
     if (dawn.open) dawn.close();
-    arena.reset(); journal = []; clearInput();
+    arena.reset(); journal = []; formations = []; clearInput();
     ui.selected = null; ui.barrier = false; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
@@ -171,25 +176,32 @@
       const r = records[id];
       content += '<div><h3>' + diff.name + '</h3>' + (!r ? '<p>No runs yet</p>' :
         '<p>' + (+r.wins) + ' wins in ' + (+r.attempts) + ' runs</p><p>Best · ' + (+r.nights) + ' nights · ' + (+r.kills) + ' slain</p>' +
-        (r.time ? '<p>Fastest dawn · ' + fmt(r.time) + '</p>' : '')) + '</div>';
+        (r.time ? '<p>Fastest dawn · ' + fmt(r.time) + '</p><p>Unbroken · ' + (Number(r.unbroken) || 0) + '</p>' : '')) + '</div>';
     }
     content += '</div>';
     if (+legacy.nights) content += '<p class="muted">Earlier version · reached Night ' + (+legacy.nights) + ' · ' + (+legacy.wins) + ' wins</p>';
     return content + '<form id="seed-form"><label for="seed">Replay a cathedral seed</label><div><input id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Seed number" value="' +
-      (startingSeed ?? (records[difficulty]?.lastSeed == null ? "" : records[difficulty].lastSeed >>> 0)) + '"><button class="action">Use seed</button></div></form>';
+      (startingSeed ?? (records[difficulty]?.lastSeed == null ? "" : records[difficulty].lastSeed >>> 0)) + '"><button class="action">Use seed</button></div></form>' +
+      (location.protocol === "file:" ? "" : '<a class="trials-link" href="strategy/?mode=' + difficulty + '">Compare tower strategies →</a>');
   }
   function guide() {
     return '<h2>Field guide</h2><p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>' +
       '<div class="tips"><h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night, or spend ash to overcharge it. Each tower gains a new ability at level 4.</p>' +
-      '<h3>Hold the circle</h3><p>Inside the ring, bolts hit 15% harder and fire 10% faster. Towers gain 30% damage or healing. Every ' + G.WORLD.deepenEvery + ' seconds the ring shrinks and the dead quicken.</p>' +
-      '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. You fire at the nearest visible foe. To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
+      '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Wraiths fly over stone.</p>' +
+      '<h3>Keep a fire lit</h3><p>The gold path leads to a brazier. Kill the flame thief before it drains the fire. If all four go dark, the run ends. On Vigil, defeating the Abbot relights one. Win without ever losing a fire to earn an Unbroken victory.</p>' +
+      '<h3>Set a trap</h3><p>A barricade chains to the nearest tower within ' + G.TERRAIN.chainRange + ' on a clear line. Cross a lane to hurt and slow enemies. The first chain also cracks a thief for a third of its health. Each trip wears down the wood. Start each night with at least one free barricade. Before the night starts, select Barricade and tap a new one to reclaim it.</p>' +
+      '<p>In barricade mode, gold studs mark places where a chain can catch the thief. Try moving a tower if none appear. A busy lane can break the wall before the thief arrives.</p>' +
+      '<h3>Take the high ground</h3><p>On a blue perch, towers reach 30% farther and fire over stone. A tower in the ring hits harder. Point at the floor or slide a finger to preview. Release on the floor to place. Pale arrows show what is in range. A lane counts when you cover a full tile before the ring.</p>' +
+      '<h3>Hold the circle</h3><p>Inside the ring, bolts hit 15% harder and fire 10% faster. Towers gain 15% damage or healing. Every ' + G.WORLD.deepenEvery + ' seconds the ring shrinks and the dead quicken.</p>' +
+      '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. You fire at the nearest visible foe and favor nearby thieves. To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
       '<h3>Ring the Knell</h3><p>Start with one toll. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three strikes follow on the beat. Hold your aim to choose their prey. Collect the glowing coals to charge the bell. Three gold marks under the knight mean it’s ready. Ringing it costs no ash.</p>' +
       '<h3>Turn the attack</h3><p>Enemy shots have a slit pupil. Dash through a shot to send it back, through a charging foe to interrupt, or across a blast as it hits. A counter recharges the bell and returns half a second of dash time.</p>' +
       '<h3>Escape the Grasp</h3><p>Leave the long red lane. It hits the monsters too. When the rim turns turquoise, dash across it to sever the hand. A nearby Knell can cut it at any time.</p>' +
+      '<h3>Survive the funeral wave</h3><p>When the floor turns red, take cover behind stone, rubble or a barricade. A blue circle marks shelter. Wait until the burning edge passes you or dash through it. Vesper can ring twice.</p>' +
       '<h3>Read the floor</h3><p>Step out of warning circles and charge lanes. Walls stop shots. Fog hides you from cultists and conceals enemies. Barricades catch enemy shots and hurt attackers. You can vault them and shoot over them.</p>' +
       '<h3>Chase the flame</h3><p>Touch the golden brazier to stun and damage the horde, clear enemy shots, refresh your dash and gain ' + G.WORLD.beaconAsh + ' ash. Gather loose ash for packs, upgrades and barricades. At dawn you keep half of what remains on the floor.</p>' +
-      '<h3>Torment</h3><p>Fallen elites leave a pink star. After a second it fires along the six marked paths. Shots fly faster. Dash closer to reflect them. Enemies are stronger, dawn heals less and packs have better odds.</p>' +
-      '<h3>At dawn</h3><p>Pick one blessing. Open three packs in one dawn and the third and later packs are foil, with higher rarities. Two packs without a Rare guarantee a Rare or better in the next one. Every 25 kills without getting hurt earns 4 ash. A flawless night earns 5 more.</p></div>' +
+      '<h3>Torment</h3><p>Fallen elites leave a pink star. After a second it fires along the six marked paths. Shots fly faster. Dash closer to reflect them. From Night 3, cultists split their shots and thieves carry armor. Until they start to drain the fire, they take half damage from everything except braziers and the golden flame. Dash through a thief or catch it on a chain to break the armor. Thieves drain faster and the Abbot leaves lost fires cold. Dawn heals less and packs have better odds.</p>' +
+      '<h3>At dawn</h3><p>Pick one blessing. Open three packs in one dawn and the third and later packs are foil, with higher rarities. Two packs without a Rare guarantee a Rare or better in the next one. Every 25 kills without getting hurt earns 4 ash. Finish without a hit or a stolen flame for 5 more.</p></div>' +
       '<p class="muted">F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
   }
   function settingsContent() {
@@ -207,7 +219,50 @@
     const r = run.stats;
     return r.knells + ' Knell' + (r.knells === 1 ? '' : 's') + '  ·  ' +
       r.counters + ' counter' + (r.counters === 1 ? '' : 's') + '  ·  ' +
-      r.deflections + ' reflected  ·  ' + r.severs + ' severed';
+      r.deflections + ' reflected  ·  ' + r.severs + ' severed<br>' +
+      r.snares + ' snared  ·  ' + r.saves + ' fires saved  ·  ' + r.stolen + ' stolen' +
+      (r.shelters ? '  ·  ' + r.shelters + ' sheltered' : '');
+  }
+  // Towers move at dawn. Freeze their opening lanes and the counters
+  // before the first shot, so a later move never rewrites an old report.
+  let formations = [];
+  function rememberDefenses() {
+    const { x, y } = G.WORLD.circle;
+    const towers = run.towers.map(t => {
+      const live = Cards.towerLive(run, t);
+      const high = live.high, view = Procession.survey(run, t, live);
+      const corner = (t.y < y ? "N" : "S") + (t.x < x ? "W" : "E");
+      const site = high ? corner + " perch" : Cards.inside(run, t) ? "Ring" : corner + " floor";
+      const lanes = view.lanes?.map(g => g.abbr) || [];
+      if (view.thief) lanes.push("thief");
+      const reach = view.haste != null ? "Haste ×" + view.haste : lanes.join(" + ") || "No outer lane";
+      return { type:t.type, level:t.level, site, reach };
+    });
+    const watch = run.forecast.watch;
+    const { damage, snares, saves, stolen } = run.stats;
+    formations.push({ night:run.wave, towers, fire:watch && corners[watch.id],
+      damage:{...damage}, snares, saves, stolen });
+  }
+  function defenseReport(i) {
+    const start = formations[i], end = formations[i+1] || run.stats;
+    const dealt = key => (end.damage[key] || 0) - (start.damage[key] || 0);
+    const total = Object.keys(end.damage).reduce((sum, key) => sum + dealt(key), 0);
+    const score = key => {
+      const n = dealt(key), share = total > 0 ? pct(n / total) : "0%";
+      return '<span class="dealt" style="--share:' + share + '">' + Math.round(n) + ' · ' + share + '</span>';
+    };
+    const fire = end.saves > start.saves ? " saved" : end.stolen > start.stolen ? " stolen" : "";
+    let html = '<b>' + G.waveSpec(start.night).name + '</b> · ' +
+      (start.fire ? start.fire + ' fire' + fire : 'Boss night') +
+      '<div class="defense-row"><span>Chains<small>' + (end.snares - start.snares) +
+      ' snared</small></span>' + score("Bell chain") + '</div>';
+    for (const t of start.towers) {
+      const card = G.CARD[t.type];
+      html += '<div class="defense-row"><span>' + card.name + ' · Lv ' + t.level +
+        '<small>' + t.site + ' · ' + t.reach + '</small></span>' +
+        (t.type === "font" ? '<span>Support</span>' : score(card.name)) + '</div>';
+    }
+    return html + '<small>Opening lanes and share of all damage. Healing, marks and slows also help.</small>';
   }
   function grimoire() {
     let html = '<h2>Grimoire</h2><p>' + run.diff.name + ' · ' + run.map.name + ' · Seed ' + run.seed + '</p>';
@@ -228,6 +283,19 @@
       pct(p.critC) + ' crit  ·  ' + pct(p.critM) + ' crit damage  ·  ' + p.speed + ' speed  ·  ' + p.collectR + ' reach<br>' +
       p.regen + ' HP/s  ·  ' + Math.round(live.dash) + ' dash damage  ·  ' + p.dashDelay + 's cooldown<br>' +
       battleStats() + '</div>';
+    if (formations.length) {
+      html += '<section class="defense-report"><label>Defenses<select id="report-night">' +
+        formations.map((f,i) => '<option value="' + i + '">' + "Night " + f.night + '</option>').reverse().join("") +
+        '</select></label><div id="report-detail" aria-live="polite">' + defenseReport(formations.length-1) + '</div></section>';
+    }
+    const { watch, busy, breaches }=run.forecast;
+    html += '<h3>Night ' + run.forecast.night + ' · ' + G.waveSpec(run.forecast.night).name + '</h3>' +
+      '<p>' + G.waveSpec(run.forecast.night).tip + '</p><div class="ledger">' +
+      busy.map(g=>'<b>' + g.name + ' ' + g.total + '</b> · ' + Object.entries(g.types).map(([k,n])=>
+        G.ENEMIES[k].name + ' ×' + n).join(', ') + (g.elite ? ' · ' + g.elite + ' elite' : '')).join('<br>') +
+      '<br>' + breaches + ' rise inside the cathedral.' +
+      (watch ? ' The ' + (watch.armored ? 'armored ' : '') + 'thief flies ' + directions[watch.id] +
+        ' at ' + fmt(watch.arrive/60) + '.' : '') + '</div>';
     const threats = Object.entries(run.stats.received).sort((a,b) => b[1] - a[1]);
     if (threats.length) {
       html += '<div class="threats"><b>Most damage taken this run</b><br>' +
@@ -263,6 +331,10 @@
     body.innerHTML = contents[page]() + '<button class="primary" id="resume">' +
       (parent ? "Back to " + parent : page === "leave" ? "Keep playing" : run ? "Resume" : "Back") + '</button>';
     $("resume").onclick = () => menu.close();
+    if (page === "book" && formations.length) {
+      const choose = $("report-night");
+      choose.onchange = () => { $("report-detail").innerHTML = defenseReport(Number(choose.value)); };
+    }
     if (page === "settings") {
       for (const k of ["mute","music","effects","fast","reduced","subdued"]) {
         const input = $("setting-" + k);
@@ -315,6 +387,22 @@
   for (const dialog of [dawn, end]) dialog.oncancel = e => e.preventDefault();
 
   // Builder -------------------------------------------------------------
+  const corners = ["NW","NE","SW","SE"];
+  const directions = ["northwest","northeast","southwest","southeast"];
+  const hearths = Array.from({length:4}, () => {
+    const coal=document.createElement("i");
+    coal.innerHTML=icon("flame"); $("coals").appendChild(coal);
+    return coal;
+  });
+  function raid() {
+    const watch=run.forecast.watch;
+    if (!watch || run.phase !== "wave" || !run.lights[watch.id] || run.protected) return "";
+    const corner=corners[watch.id];
+    if (run.thief?.stealAt) return corner + " fire  ·  " + ((run.thief.stealAt-run.tick)/60).toFixed(1)+"s";
+    if (run.thief) return "Defend " + corner + "  ·  " + (run.thief.armor ? "Iron thief" : "Flame thief");
+    if (run.tick>=watch.from && run.tick<watch.arrive) return corner + " thief  ·  " + Math.ceil((watch.arrive-run.tick)/60) + "s";
+    return "";
+  }
   function forecast() {
     const wave = run.wave + Number(run.phase === "build" || run.phase === "pack");
     const night = G.waveSpec(wave);
@@ -324,9 +412,44 @@
       (i < wave - 1 ? "cleared" : i === wave - 1 ? "current" : "") + (item.boss ? " boss" : "") + '"></i>').join("");
     text("omen-name", run.omen.name); text("omen-text", run.omen.desc);
     text("phase-text", night.tip);
+    const { watch, busy, breaches, doors, first }=run.forecast;
+    const counts=busy.map(g=>(busy.length > 3 ? g.abbr : g.name)+" "+g.total).join("   ·   ");
+    text("routes",counts + (breaches ? "   +   " + breaches + " inside" : ""));
+    $("routes").title=busy.map(g=>g.name+" — "+Object.entries(g.types)
+      .map(([k,v])=>v+" "+G.ENEMIES[k].name).join(", ")).join("\n");
+    text("watchword",watch ?
+      (watch.armored ? "Armored thief " : "Thief at ") + fmt(watch.arrive/60) + "  ·  Guard " + corners[watch.id] + " fire" :
+      G.ENEMIES[night.boss].name + "  ·  " + doors[first].abbr + " " + fmt(night.entry));
+    $("watchword").title=night.tip;
   }
   function setContext(message) {
     text("context", message);
+  }
+  function inspectGround() {
+    const {mouse:m,selected:t,barrier}=ui;
+    let note="",lure=false;
+    if(m.inside && !barrier) {
+      const gate=run.forecast.busy.find(g=>Math.hypot(m.x-g.x,m.y-g.y)<56);
+      if(gate) {
+        note=gate.name+"  ·  "+fmt(gate.first/60)+"  ·  "+gate.total+" foes";
+        if(gate.elite)note+="  ·  "+gate.elite+" elite";
+      } else if(t) {
+        const at=GrimCrossing.snap(run,t,{x:Math.round(m.x),y:Math.round(m.y)});
+        if(!run.towerError(t,at.x,at.y)) {
+          const site={...t,x:at.x,y:at.y};
+          const view=Procession.survey(run,site,Cards.towerLive(run,site));
+          if(view.haste!=null)note="Hastes "+view.haste+" nearby tower"+(view.haste===1?"":"s");
+          else {
+            const names=view.lanes.map(g=>g.abbr);
+            if(view.thief){ names.push("thief"); lure=true; }
+            note=names.length ? "Covers  ·  "+names.join(" + ") : "No outer lanes in range";
+          }
+        }
+      }
+    }
+    $("context").classList.toggle("covering",!!note);
+    $("context").classList.toggle("lure",lure);
+    setContext(note || ui.buildNote);
   }
   function select(t) {
     ui.selected = ui.selected === t ? null : t; ui.barrier = false;
@@ -337,7 +460,7 @@
   function inspect() {
     const t = ui.selected, box = $("inspect");
     if (ui.barrier) {
-      box.innerHTML = "<p>Block hostile shots and hurt attackers. You can vault the barricade and shoot over it.</p>";
+      box.innerHTML = "<p>Chain to a nearby tower across a route. The first chain takes ⅓ of a thief’s health. Tap a new wall to reclaim it.</p>";
     } else if (t) {
       const rarity = G.RARITIES[t.rarityIdx], stats = t.body ? Cards.towerLive(run, t) : Cards.towerStats(t);
       const cost = G.PACK.upgradeCosts[t.level - 1];
@@ -355,12 +478,12 @@
         box.appendChild(b);
       }
     } else if (run.freePacks) {
-      box.innerHTML = '<p>' + (!run.wave ? 'Towers inside the ring gain 30% power. Place them on clear stone.' :
-        'A duplicate raises a tower by one level and keeps its best rarity.') + '</p>';
+      box.innerHTML = '<p>' + (!run.wave ? 'Red arrows show the attack. The thief follows gold. Keep one of the four fires lit.' :
+        run.forecast.watch?.armored ? 'Armor halves damage. Cross the gold path with a chain, or dash through the thief.' : G.waveSpec(run.wave+1).tip) + '</p>';
     } else {
       const costs = run.towers.map(t => G.PACK.upgradeCosts[t.level - 1]).filter(Boolean);
       const min = Math.min(...costs);
-      box.innerHTML = '<p>' + (run.ashes >= min ? 'Select a lit tower to overcharge it from ' + min + ' ash. Moving it is free.' :
+      box.innerHTML = '<p>' + (run.freeBarriers && !run.wave ? 'Set a free barricade. Stretch its chain from your tower across a route.' : run.ashes >= min ? 'Select a lit tower to overcharge it from ' + min + ' ash. Moving it is free.' :
         'Select any tower to move it for free.' + (costs.length ? ' Overcharge from ' + min + ' ash.' : ' All towers at maximum level.')) + '</p>';
     }
   }
@@ -392,17 +515,25 @@
       const el = document.createElement("span"); el.className = "slot empty"; el.innerHTML = icon("tower");
       hand.appendChild(el);
     }
+    ui.stakes = ui.barrier ? GrimCrossing.stakes(run) : [];
     inspect();
     const begin = $("btn-begin");
     begin.disabled = free || !!run.hand.length || !!run.choices.length;
     begin.innerHTML = "Begin night " + (run.wave + 1) + icon("moon");
     $("begin-wrap").classList.toggle("watched", !begin.disabled);
-    text("control-note", "Place on open stone  ·  Select a tower to move it");
-    if (ui.barrier) setContext(touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel");
-    else if (ui.selected) setContext(ui.selected.body ? (ui.selected.level >= G.PACK.towerLevelCap ? "Maximum level · Select new ground" : "Select new ground or overcharge") : "Place " + G.CARD[ui.selected.type].name + " on the floor");
-    else if (run.hand.length) setContext("Select your unplaced tower");
-    else if (free) setContext(run.wave ? "Choose a card before night " + (run.wave + 1) : "Choose your first tower");
-    else setContext(run.wave ? "Ready for night " + (run.wave + 1) : (touch.matches ? "Drag to move · Auto-fire" : "WASD to move · Auto-fire · Space to dash"));
+    text("control-note", "Red lanes · dead     /     Gold path · thief     /     Blue perches · +30% reach, fire over walls");
+    if (ui.barrier) {
+      const fresh = run.map.barriers.some(b=>b.fresh);
+      ui.buildNote=ui.stakes.length ? "Gold studs  ·  Chain the thief" :
+        fresh ? "Tap a new wall to reclaim it" :
+        run.towers.length && run.forecast.watch ? "Move a tower to reach the thief" : "Cross a route with the chain";
+    }
+    else if (ui.selected) ui.buildNote=ui.selected.body ? (ui.selected.level >= G.PACK.towerLevelCap ? "Maximum level · Select new ground" : "Select new ground or overcharge") : "Ring +" + pct((run.reward === "blood" && ui.selected.type!=="font" ? G.WORLD.blood : G.WORLD.consecration)-1) + " power  ·  Perch +30% reach";
+    else if (run.hand.length) ui.buildNote="Select your unplaced tower";
+    else if (free) ui.buildNote=run.wave ? "Choose a card before night " + (run.wave + 1) : "Choose your first tower";
+    else if (run.freeBarriers && run.map.barriers.length<G.TERRAIN.barrierMax) ui.buildNote="Free chain  ·  Cross a lane";
+    else ui.buildNote=run.wave ? "Ready for night " + (run.wave + 1) : (touch.matches ? "Drag to move · Auto-fire" : "WASD to move · Auto-fire · Space to dash");
+    inspectGround();
   }
   function boost(t) {
     if (!t?.body) return;
@@ -419,17 +550,24 @@
   }
   function onFloor(spot) {
     if (!run || menu.open || dawn.open) return;
-    const x = Math.round(spot.x), y = Math.round(spot.y);
+    const x = spot.x, y = spot.y;
     if (ui.barrier) {
       const c = Cathedral.col(x), r = Cathedral.row(y);
-      if (!run.raise(c, r)) return toast(run.barrierError(c, r));
+      if (run.reclaim(c,r)) toast("Barricade reclaimed");
+      else if (!run.raise(c, r)) return toast(run.barrierError(c, r));
+      else {
+        const link = run.wires.find(l=>l.wall.c===c && l.wall.r===r);
+        toast(link ? (run.phase==="build" && Procession.intercept(link,run.forecast.watch) ?
+          "Chain across the thief’s path" : "Chain set  ·  " + G.CARD[link.source.type].name) : "Barricade raised  ·  No chain");
+      }
       ui.barrier = false;
     } else if (run.phase === "build") {
       const existing = run.towers.find(t => Math.hypot(t.x - x, t.y - y) < 32);
       if (existing && (!ui.selected || ui.selected.body)) return select(existing);
       const tower = ui.selected;
       if (!tower) return;
-      if (!run.place(tower, x, y)) return toast(run.towerError(tower, x, y));
+      const at=GrimCrossing.snap(run,tower,{x:Math.round(x),y:Math.round(y)});
+      if (!run.place(tower, at.x, at.y)) return toast(run.towerError(tower, at.x, at.y));
       ui.selected = run.hand[0] || null; ui.mouse.inside = false;
     }
     if (run.phase === "build") buildPanel();
@@ -441,6 +579,7 @@
   }
   function startWave() {
     if (!run || menu.open || !run.begin()) return;
+    rememberDefenses();
     ui.selected = null; ui.barrier = false;
     clearInput(); resetClock(); $("app").dataset.phase = "wave";
     $("toast").classList.remove("show");
@@ -459,6 +598,11 @@
   // is no room for the side panel. Give committed attacks first refusal.
   function warning(ready) {
     const p = run.player;
+    if (run.peal && !run.peal.passed) {
+      if (GrimRitual.sheltered(run)) return ["Sheltered", "Stay in cover until the wave passes"];
+      return ["Funeral wave", GrimRitual.arrival(run) < .55 && p.dashCd <= dashBuffer ?
+        "Dash through the burning rim" : "Hide behind stone or dash through"];
+    }
     if (run.hands.length) {
       const cut = p.dashCd <= dashBuffer && run.hands.some(h =>
         h.tick - run.tick <= G.BEAT && GrimRitual.distanceToReach(h,p) < h.width + 160);
@@ -485,6 +629,19 @@
     text("hp-text", Math.ceil(p.hp) + " / " + p.maxHp);
     text("hud-wave", night); text("hud-kills", run.kills);
     text("hud-ashes", run.ashes); text("hud-time", fmt(run.time));
+    const fires=run.lights.filter(Boolean).length;
+    text("fire-count",fires+"/4");
+    const threat=raid();
+    for(const [i,coal] of hearths.entries()) {
+      coal.classList.toggle("out",!run.lights[i]);
+      coal.classList.toggle("marked",!!threat && i===run.forecast.watch.id);
+    }
+    const fireInfo=fires+" of 4 braziers lit. "+(fires===1?"Last fire!":"Keep at least one burning.");
+    $("fires").classList.toggle("last",fires<=1);
+    if ($("fires").title !== fireInfo) {
+      $("fires").setAttribute("aria-label",fireInfo);
+      $("fires").title=fireInfo;
+    }
     $("boss-bar").hidden = !run.boss || !fighting;
     if (run.boss) {
       text("boss-name", G.ENEMIES[run.boss.type].name);
@@ -516,8 +673,9 @@
     }
     const cost = run.freeBarriers ? "Free ×" + run.freeBarriers : G.TERRAIN.barrierCost + " ash";
     text("barrier-label", ui.barrier ? "Cancel" : "Barricade · " + cost);
-    $("btn-barrier").disabled = (!build && !fighting) || !ui.barrier && ((!run.freeBarriers && run.ashes < G.TERRAIN.barrierCost) ||
-      run.map.barriers.length >= G.TERRAIN.barrierMax || !!run.choices.length);
+    const canReclaim = build && run.map.barriers.some(b => b.fresh);
+    const canAdd = (run.freeBarriers || run.ashes>=G.TERRAIN.barrierCost) && run.map.barriers.length<G.TERRAIN.barrierMax;
+    $("btn-barrier").disabled = (!build && !fighting) || !!run.choices.length || (!ui.barrier && !canReclaim && !canAdd);
     $("btn-barrier").setAttribute("aria-pressed", String(ui.barrier));
     const stats = Cards.knightLive(run);
     const html = [["Bolt", Math.round(stats.dmg)], ["Rate", stats.rate.toFixed(1) + "/s"], ["Volley", "×" + p.proj],
@@ -529,7 +687,12 @@
       const left = run.unspawned + run.pending.length + run.enemies.length;
       const total = left + (run.kills - run.stats.nights.reduce((sum, n) => sum + n.kills, 0));
       text("pressure", left + " remaining · " + fmt(run.waveTime));
-      $("progress").style.width = pct(1 - left / Math.max(1, total));
+      const fraction=pct(1 - left / Math.max(1, total));
+      $("progress").style.width = fraction;
+      text("night-caption",threat || ("Night " + night + "  ·  " + G.waveSpec(night).name));
+      $("battle-title").classList.toggle("raid",!!threat);
+      $("siege").firstElementChild.style.width=fraction;
+      text("left", left);
       const flame = run.beacon ? "Touch the golden flame · " + Math.ceil(run.beacon.t) + "s" :
         run.waveTime < G.waveSpec(night).duration * 0.34 ? "Watch for a golden brazier" : "Collect ash to strengthen your build";
       const alarm = warning(ready);
@@ -537,7 +700,10 @@
       const face = settings.subdued ? "knight" : boss?.type || (p.hp < .4 * p.maxHp || run.hands.length ? "choir" : "knight");
       if ($("portrait").dataset.face !== face) $("portrait").dataset.face = face;
       const beat = Math.floor(run.tick / G.BEAT) % 4;
-      for (let i = 0; i < 4; i++) $("beat").children[i].classList.toggle("on", i === beat);
+      for (let i = 0; i < 4; i++) {
+        $("beat").children[i].classList.toggle("on", i === beat);
+        $("pulse").children[i].classList.toggle("on", i === beat);
+      }
       const signal = alarm ? alarm[0] : k.left ? "Echoes · " + k.left :
         ready ? "Knell ready" : "Knell · " + k.charge + " / " + G.KNELL.cost;
       text("meter-text", signal);
@@ -548,12 +714,21 @@
       else if (!run.beacon && run.wave < 3) prompt = "Gather ash to recharge the Knell";
       else if (!run.beacon && night === G.NIGHTS.length) prompt = ready ? "Save the Knell for a volley" : "Gather ash to recharge the Knell";
       if (k.left && !run.aim) prompt = touch.matches ? "Steer with the stick · Touch a target" : "Hold left click to aim the echoes";
+      if (threat) {
+        const side=corners[run.forecast.watch.id];
+        prompt = run.thief?.stealAt ? "Kill the thief  ·  " + threat :
+          !run.thief ? "Thief coming  ·  Guard " + side :
+          run.thief.armor ? "Dash through the thief to break its armor" :
+          run.beacon ? "Touch the " + side + " flame to blast the thief" : "Kill the thief  ·  Guard " + side;
+      } else if (run.protected && !run.beacon && run.tick-run.forecast.watch.arrive<240) {
+        prompt = "Fire saved  ·  " + fires + " still lit";
+      }
       if (alarm) prompt = alarm[1];
       setContext(ui.barrier ? (touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel") : prompt);
-      $("context").classList.toggle("lit", !!run.beacon || ready);
+      $("context").classList.toggle("lit", !!run.beacon || ready || !!threat);
       $("context").classList.toggle("alarm", !!alarm && !ui.barrier);
-      text("flame-status", run.beacon ? "Golden flame · +" + G.WORLD.beaconAsh + " ash, a blast across the floor and a fresh dash" :
-        "Circle · +" + pct(G.WORLD.knightDamage - 1) + " bolt damage, +" + pct(G.WORLD.knightRate - 1) + " fire rate and half knockback");
+      text("flame-status", threat || (run.beacon ? "Golden flame · +" + G.WORLD.beaconAsh + " ash, a blast across the floor and a fresh dash" :
+        "Circle · +" + pct(G.WORLD.knightDamage - 1) + " bolt damage, +" + pct(G.WORLD.knightRate - 1) + " fire rate and half knockback"));
       $("flame-status").classList.toggle("lit", !!run.beacon);
       const boons = [];
       if (p.shieldMax) boons.push(p.shieldCd > 0 ? "Ward " + Math.ceil(p.shieldCd) + "s" : "Ward ready");
@@ -581,8 +756,11 @@
     text("dawn-title", "Night " + n.wave + " cleared" + (n.perfect ? "  ·  Flawless" : ""));
     text("dawn-result", n.kills + " slain  ·  " + fmt(n.sec) + "  ·  " + n.swept + " ash recovered" + (n.perfect ? "  ·  +5 flawless" : ""));
     const p = run.player;
-    text("dawn-stats", Math.ceil(p.hp) + " / " + p.maxHp + " HP" + (Math.round(n.heal) ? " (+" + Math.round(n.heal) + ")" : "") + "  ·  " + run.ashes + " ash");
-    text("dawn-forecast", "Next  ·  " + G.waveSpec(run.wave + 1).name + "  ·  " + run.omen.name + ". " + run.omen.desc);
+    const rescue = n.relit ? "Fire rekindled" : n.saved ? "Fire saved" : n.stolen ? "Fire stolen" : "";
+    text("dawn-stats", (rescue ? rescue+"  ·  " : "") + Math.ceil(p.hp) + " / " + p.maxHp + " HP" + (Math.round(n.heal) ? " (+" + Math.round(n.heal) + ")" : "") + "  ·  " + run.ashes + " ash");
+    const next = G.waveSpec(run.wave + 1), front = run.forecast.busy[0];
+    text("dawn-forecast", "Next  ·  " + next.name + "  ·  " + run.omen.name + ". " + run.omen.desc +
+      " " + front.total + " at the " + front.name.toLowerCase() + " gate. " + next.tip);
     const opts = $("tithe-opts"); opts.replaceChildren();
     run.choices.forEach((key, i) => {
       const reward = G.REWARDS[key], b = document.createElement("button");
@@ -599,7 +777,9 @@
     const scene = won ? "won" : settings.subdued ? "quiet" : "lost";
     $("ending").dataset.scene = scene;
     $("end-art").src = scene === "quiet" ? "assets/title-art.jpg" : "assets/choir/judgement.webp";
-    text("end-title", won ? "Dawn, of a sort" : "The night takes you");
+    const dark = run.stats.cause === "Last light";
+    const unbroken = won && !run.stats.stolen;
+    text("end-title", unbroken ? "Unbroken" : won ? "Dawn, of a sort" : dark ? "The last fire dies" : "The night takes you");
     text("end-kicker", run.diff.name + "  ·  Night " + run.wave + "  ·  Seed " + run.seed);
     const tips = {
       "Cultist hex": "Move across the violet lines. A barricade can catch the shot.",
@@ -611,6 +791,7 @@
       "Brute": "Bait a charge into stone to stun the brute.",
       "Wraith": "Wraiths cross walls. Wait for the blue lane, then sidestep.",
       "Bell toll": "Leave the red circles before their inner rings close.",
+      "Funeral wave": "Hide in the shadow of a wall or barricade, or dash through the ring.",
     };
     const cause = run.stats.cause;
     const hint = tips[cause] || (cause.endsWith("slam") ?
@@ -618,7 +799,9 @@
     const killer = cause.endsWith("slam") ? (cause.startsWith("Vesper") ? "Vesper’s hammer" : "the Abbot’s hammer") :
       cause === "The Grasp" ? "the Grasp" : cause === "Elite’s echo" ? "an elite’s echo" :
       cause === "Ember storm" ? "an ember storm" : "a " + cause.toLowerCase();
-    $("end-stats").innerHTML = '<p>' + (won ? "Vesper is silent. The cathedral is yours." : "Felled by " + killer + ". " + hint) +
+    $("end-stats").innerHTML = '<p>' + (unbroken ? "Vesper is silent. All four fires burned through ten nights." :
+      won ? "Vesper is silent. The cathedral is yours." :
+      dark ? "All four braziers went dark. Chain the gold path and race the thief to the flame." : "Felled by " + killer + ". " + hint) +
       '</p><p>' + fmt(run.time) + '  ·  ' + run.kills + ' slain  ·  ' + run.packsOpened + ' packs  ·  ' +
       run.stats.flames + ' golden flames<br>' + battleStats() + '</p><div class="leaders"><small>Top damage sources</small>' +
       top.map(([key, v]) => '<span>' + key + '<b>' + pct(v / total) + '</b></span>').join("") + '</div>';
@@ -649,6 +832,7 @@
       coda = run.phase === "win" ? 1.45 : run.wave === 5 ? 1 : .62;
       text("hud-kills", run.kills); text("hud-ashes", run.ashes);
       text("pressure", "Night " + run.wave + " cleared");
+      text("left",0); $("siege").firstElementChild.style.width="100%";
       text("meter-text", run.result.perfect ? "Flawless" : run.result.kills + " slain");
       $("meter").classList.remove("urgent");
       for (const id of ["btn-dash","touch-dash","btn-knell","touch-knell","btn-barrier"]) $(id).disabled = true;
@@ -680,6 +864,7 @@
   // Input ---------------------------------------------------------------
   function clearInput() {
     keys.clear(); controls.x = controls.y = 0; controls.dash = controls.knell = false;
+    placementId = null;
     controls.aim = finger = null; stickId = aimId = null;
     $("knob").style.transform = "";
   }
@@ -787,38 +972,61 @@
     queueKnell();
   });
   cv.addEventListener("pointerdown", ev => {
+    placedByTouch=false;
     if (ev.button === 2 && run?.phase === "wave" && !ui.barrier) {
       ev.preventDefault(); queueKnell(); return;
     }
     if (!inGame() || ev.button !== 0) return;
     if (run.phase === "dying") { skipDeath(); return; }
+    if (placementId!=null) return;
     ui.mouse = pos(ev);
+    if (run.phase==="build" && ev.pointerType==="touch" && (ui.selected||ui.barrier)) {
+      placementId=ev.pointerId; cv.setPointerCapture(placementId);
+      return;
+    }
     if (run.phase !== "wave" || ui.barrier || aimId != null) return;
     cv.setPointerCapture(ev.pointerId); aimId = ev.pointerId;
     if (ev.pointerType === "touch" && stickId == null) finger = ui.mouse;
     else controls.aim = ui.mouse;
   });
   cv.addEventListener("pointermove", ev => {
+    if (placementId!=null && ev.pointerId!==placementId) return;
     ui.mouse = pos(ev);
+    if (ev.pointerId===placementId) {
+      const {x,y}=ui.mouse;
+      ui.mouse.inside=x>=0 && y>=0 && x<G.WORLD.w && y<G.WORLD.h;
+    }
     if (ev.pointerId !== aimId) return;
     if (finger) finger = ui.mouse;
     else controls.aim = ui.mouse;
   });
   cv.addEventListener("pointerleave", () => { ui.mouse.inside = false; });
+  cv.addEventListener("pointerup", ev => {
+    if (ev.pointerId!==placementId) return;
+    placementId=null; placedByTouch=true;
+    const spot=pos(ev);
+    ui.mouse.inside=false;
+    if (inGame() && run.phase==="build" && spot.x>=0 && spot.y>=0 && spot.x<G.WORLD.w && spot.y<G.WORLD.h) onFloor(spot);
+  });
   cv.addEventListener("lostpointercapture", ev => {
+    if (placementId===ev.pointerId) { placementId=null; ui.mouse.inside=false; }
     if (aimId !== ev.pointerId) return;
     aimId = controls.aim = finger = null;
   });
   cv.addEventListener("click", ev => {
+    if (placedByTouch) { placedByTouch=false; return; }
     if (coda) { endCoda(); return; }
     if (!inGame()) return;
     if (ev.detail === 2 && run.phase === "build") {
       const xy = pos(ev), t = run.towers.find(o => Math.hypot(o.x - xy.x, o.y - xy.y) < 31);
       if (t && ui.selected === t) { boost(t); return; }
     }
-    onFloor(pos(ev));
+    // A click rounds to whole CSS pixels in some browsers. Commit
+    // the exact same subpixel position used by the visible preview.
+    const at=pos(ev), m=ui.mouse;
+    onFloor(m.inside && Math.hypot(m.x-at.x,m.y-at.y)<5 ? m : at);
   });
-  cv.addEventListener("contextmenu", ev => { ev.preventDefault(); if (inGame() && (ui.barrier || ui.selected)) cancelPlacement(); });
+  cv.addEventListener("contextmenu", ev => { ev.preventDefault(); if (placementId==null && inGame() && (ui.barrier || ui.selected)) cancelPlacement(); });
   const stick = $("stick");
   function steer(ev) {
     if (stickId !== ev.pointerId) return;
@@ -877,7 +1085,11 @@
       }
     }
     soundtrack.tick(run, accumulator);
-    if (!coda && ts >= nextHUD) { updateHUD(); nextHUD = ts + 80; }
+    if (!coda && ts >= nextHUD) {
+      updateHUD();
+      if (run.phase==="build" && !run.choices.length) inspectGround();
+      nextHUD = ts + 80;
+    }
     arena.render(run, ui);
     frames++;
     if (ts - fpsAt >= 1000) { ui.fps = Math.round(frames * 1000 / (ts - fpsAt)); frames = 0; fpsAt = ts; }

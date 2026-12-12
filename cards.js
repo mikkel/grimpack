@@ -24,12 +24,16 @@
   }
 
   // The same contextual stats drive the range preview, inspector and combat.
+  const high = (s,t) => !!s.map?.perch(t.x,t.y);
+  const reach = (s,t) => TOWERS[t.type].range * (high(s,t) ? G.TERRAIN.perchRange : 1);
   function towerLive(s, t) {
     const stats = towerStats(t);
     const blessed = inside(s, t);
-    const boost = blessed ? (s.reward === "blood" && t.type !== "font" ? 1.60 : WORLD.consecration) : 1;
+    const boost = blessed ? (s.reward === "blood" && t.type !== "font" ? WORLD.blood : WORLD.consecration) : 1;
+    stats.high = high(s,t);
+    if (stats.high) stats.range *= G.TERRAIN.perchRange;
     if (t.type === "font") { stats.heal *= boost; return stats; }
-    const font = s.towers.find(f => f.type === "font" && Math.hypot(t.x - f.x, t.y - f.y) <= TOWERS.font.range);
+    const font = s.towers.find(f => f.type === "font" && Math.hypot(t.x - f.x, t.y - f.y) <= reach(s,f));
     if (font) stats.rate *= 1 + towerStats(font).haste;
     if (t.type === "bell" && s.active.has("resonance")) stats.rate *= 1.30;
     if (t.type === "spire" && s.active.has("splinter")) stats.pierce += 2;
@@ -47,7 +51,7 @@
     return hit + " damage · " + (stats.pierce + 1) + " targets";
   }
   function towerReach(stats) {
-    return (stats.rate ? "Every " + number(1 / stats.rate) + "s · " : "") + stats.range + " range";
+    return (stats.rate ? "Every " + number(1 / stats.rate) + "s · " : "") + number(stats.range) + " range";
   }
   function knightLive(s) {
     const p = s.player, blessed = inside(s, p);
@@ -228,5 +232,5 @@
     return G.shuffle(pulls, rand);
   }
 
-  return { item, inside, towerStats, towerLive, towerLabel, towerReach, knightLive, synergyHints, refreshSynergies, effect, apply, eligible, draft };
+  return { item, inside, high, reach, towerStats, towerLive, towerLabel, towerReach, knightLive, synergyHints, refreshSynergies, effect, apply, eligible, draft };
 });

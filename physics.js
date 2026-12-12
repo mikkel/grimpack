@@ -45,7 +45,8 @@
     actor(s.player, "player", 16, 12, { category: PLAYER, mask: STONE | ENEMY | CORPSE });
     function enemy(e) {
       // Even large enemies can squeeze between two adjacent pillars.
-      actor(e, "enemy", Math.min(19, e.r * 0.9), e.mass, { category: ENEMY, mask: e.type === "wraith" ? 0 : 0xffffffff });
+      const spirit=e.type==="wraith" || e.type==="thief";
+      actor(e, "enemy", Math.min(19, e.r * 0.9), e.mass, { category: ENEMY, mask: spirit ? 0 : 0xffffffff });
     }
     function tower(t) {
       if (t.body) Body.setPosition(t.body, { x: t.x, y: t.y });

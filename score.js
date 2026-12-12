@@ -83,7 +83,7 @@
     const hush = bar % 8 === 7 && !boss && !rage && danger < .65;
     const melody = arch[bar % 8];
     const push = bar % 4 === 3;
-    const rising = (wave === 5 && bar === 7) || (wave === 10 && bar === 14);
+    const rising = G.waveSpec(wave).entry === (bar+1)*2;
     const crowd = state.grasp || state.bells;
     const weight = crowd ? .76 : 1;
     const call = (key, pitch, gain, length, pan = 0, delay = 0) =>

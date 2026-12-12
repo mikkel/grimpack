@@ -5,6 +5,14 @@ game and explain how each figure moves. They also list the additional
 Choir of Teeth illustrations. For instruments, effects and recording
 credits, see the [sound notes](../docs/SOUND.md).
 
+## Crossing the aisles
+
+The [new sheet](choir/crossing.webp) contains the flame thief, a gate,
+a buttress and a tower perch. It was made for Grimpack with OpenAI image
+generation and compressed as a 768×768 transparent WebP. The cuts and
+lighting are in [crossing.js](../crossing.js). The gameplay trailer
+and [its poster](../trailer/grasp.png) are game captures.
+
 ## Original Nanoodle and NanoGPT artwork
 
 The following images were generated live through Nanoodle workflow graphs

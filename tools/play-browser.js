@@ -101,10 +101,66 @@ async function handsOn(browser, width, height, touch, tear) {
   await p.waitForSelector("#pack-modal",{state:"hidden"});
   assert.equal(await p.evaluate(()=>runForTest.collection.length),1);
   assert.ok(await p.isDisabled("#btn-begin"));
+  const floor = async (x,y) => {
+    const at = await point(p,x,y);
+    if (touch) await p.touchscreen.tap(...at);
+    else await p.mouse.click(...at);
+  };
+  // A slide previews both lanes and the thief before committing. Move
+  // the tower back to the floor, divert the east gate and undo the wall.
+  if(touch && browserName==="chromium"){
+    const input = await p.context().newCDPSession(p);
+    const drag = async (type,x,y)=>{
+      const [u,v]=await point(p,x,y);
+      await input.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x:u,y:v,id:8}]});
+    };
+    await drag("touchStart",300,420);
+    await drag("touchMove",654,216);
+    await p.waitForFunction(()=>document.querySelector("#context").textContent.includes("E + S + thief"));
+    assert.equal(await p.evaluate(()=>runForTest.towers.length),0);
+    await screen(p,"perch-"+name);
+    await drag("touchEnd",654,216);
+    await input.detach();
+  } else {
+    if (!touch) {
+      await p.mouse.move(...await point(p,654,216));
+      await p.waitForFunction(()=>document.querySelector("#context").textContent.includes("E + S + thief"));
+      await screen(p,"perch-"+name);
+    }
+    await floor(654,216);
+  }
+  assert.deepEqual(await p.evaluate(()=>runForTest.towers.map(t=>[t.x,t.y])),[[660,220]]);
+  await press("#hand .slot:first-child");
   if (touch) await p.touchscreen.tap(...await point(p,480,260));
   else {
-    await p.keyboard.press("ArrowRight"); await p.keyboard.press("Enter");
+    for(let i=0;i<9;i++)await p.keyboard.press("ArrowLeft");
+    for(let i=0;i<2;i++)await p.keyboard.press("ArrowDown");
+    await p.keyboard.press("Enter");
   }
+  const position = await p.evaluate(()=>runForTest.towers.map(t=>[t.x,t.y]));
+  assert.equal(position.length,1);
+  assert.ok(Math.hypot(position[0][0]-480,position[0][1]-260)<5);
+  const lane = () => p.evaluate(()=>runForTest.map.approaches()[1].map(o=>[o.x,o.y]));
+  const direct = await lane();
+  await press("#btn-barrier");
+  const stud = await p.evaluate(()=>GrimCrossing.stakes(runForTest)[0]);
+  assert.ok(stud);
+  assert.match(await p.innerText("#context"),/Gold studs/);
+  await screen(p,"studs-"+name);
+  await floor(stud.x,stud.y);
+  assert.equal(await p.evaluate(()=>Procession.intercept(runForTest.wires[0],runForTest.forecast.watch)),true);
+  await press("#btn-barrier");
+  await floor(stud.x,stud.y);
+  assert.equal(await p.evaluate(()=>runForTest.freeBarriers),1);
+  await press("#btn-barrier");
+  await floor(740,340);
+  assert.notDeepEqual(await lane(),direct);
+  assert.deepEqual(await p.evaluate(()=>[runForTest.wires.length,runForTest.freeBarriers]),[1,0]);
+  await screen(p,"chain-"+name);
+  await press("#btn-barrier");
+  await floor(740,340);
+  assert.deepEqual(await lane(),direct);
+  assert.deepEqual(await p.evaluate(()=>[runForTest.wires.length,runForTest.freeBarriers]),[0,1]);
   assert.ok(await p.isEnabled("#btn-begin"));
   await press("#btn-begin");
   await p.waitForFunction(()=>runForTest.tick>2);
@@ -237,8 +293,10 @@ async function motion(browser) {
   await p.close();
 }
 
-async function fullRun(browser, style, outcome) {
-  const p = await page(browser, 1280, 720);
+async function fullRun(browser, style, outcome, seed=100) {
+  // Some engines deliver only integral CSS pixels for mouse events.
+  // With a board wider than 960 every world pixel can be clicked.
+  const p = await page(browser, 1600, 960, false, "seed="+seed);
   await p.addScriptTag({ path: path.join(__dirname, "bot.js") });
   await p.click("#title-settings");
   await p.check("#setting-fast");
@@ -268,7 +326,7 @@ async function fullRun(browser, style, outcome) {
       }
     };
   }, { style, shots: !!out });
-  let checkedBook = false, checkedDawn = false;
+  let checkedBook = false, checkedDawn = false, firstReport;
   for (let i = 0; i < 180; i++) {
     const [action, arg, x, y] = await p.evaluate(style => {
       const s = runForTest;
@@ -301,6 +359,13 @@ async function fullRun(browser, style, outcome) {
           const choices = await p.evaluate(() => runForTest.choices);
           await p.click("#dawn-book");
           await p.waitForSelector("#menu[data-page=book][open]");
+          firstReport = await p.textContent("#report-detail");
+          assert.match(firstReport, /The Wake/);
+          const dealt = await p.evaluate(() => {
+            const name=GRIM.CARD[runForTest.towers[0].type].name;
+            return Math.round(runForTest.stats.damage[name] || 0);
+          });
+          assert.ok((await p.locator(".defense-row").nth(1).locator(".dealt").innerText()).startsWith(dealt+" · "));
           await p.keyboard.press("Escape");
           await p.waitForSelector("#menu", { state: "hidden" });
           assert.deepEqual(await p.evaluate(() => runForTest.choices), choices);
@@ -322,7 +387,15 @@ async function fullRun(browser, style, outcome) {
         await p.keyboard.press(String(arg + 1));
         await p.waitForSelector("#pack-modal", { state: "hidden" });
         break;
-      case "place": await p.mouse.click(...await point(p, x, y)); break;
+      case "place": {
+        const at = await point(p, x, y);
+        await p.mouse.click(...at.map(Math.round));
+        assert.deepEqual(await p.evaluate(()=>{
+          const t=runForTest.towers.at(-1);
+          return [t.x,t.y];
+        }),[x,y],"Mouse missed the planned location");
+        break;
+      }
       case "upgrade":
         if (!await p.locator("#hand .slot").nth(arg).evaluate(e => e.classList.contains("selected"))) {
           await p.keyboard.press(String(arg + 1));
@@ -344,7 +417,9 @@ async function fullRun(browser, style, outcome) {
         break;
       case "end": {
         assert.equal(arg, outcome);
-        assert.ok(checkedBook);
+        // A motionless knight can die in the opening wave. The book
+        // only appears when the player already owns a card.
+        assert.equal(checkedBook, await p.evaluate(() => runForTest.collection.length > 1));
         await p.waitForSelector("#end-screen[open]");
         await p.waitForFunction(() => document.querySelector("#end-art").naturalWidth > 0);
         await screen(p, style + "-end");
@@ -354,24 +429,35 @@ async function fullRun(browser, style, outcome) {
         assert.ok(await p.locator("#menu .inventory img").count());
         assert.doesNotMatch(await p.innerText("#menu"), /NaN|undefined/);
         if (outcome === "over") assert.ok(await p.isVisible(".threats"));
+        const count = await p.evaluate(() => runForTest.wave);
+        assert.equal(await p.locator("#report-night option").count(), count);
+        assert.equal(await p.inputValue("#report-night"), String(count-1));
         await screen(p, style + "-book");
+        if (firstReport) {
+          await p.selectOption("#report-night","0");
+          assert.equal(await p.textContent("#report-detail"), firstReport, "Earlier placements must survive later upgrades");
+        }
         await p.click("#resume");
         await p.waitForSelector("#menu", {state:"hidden"});
         assert.ok(await p.isVisible("#end-screen"));
         const record = await p.evaluate(() => JSON.parse(localStorage.getItem("grimpack-records")).vigil);
         assert.equal(record.attempts, 1);
         assert.equal(record.wins, Number(outcome === "win"));
-        assert.equal(record.lastSeed, 100);
+        assert.equal(record.lastSeed, seed);
+        if(outcome==="win")assert.equal(record.unbroken||0,+(await p.evaluate(()=>!runForTest.stats.stolen)));
         const kills = await p.evaluate(() => runForTest.kills);
         if (!url.startsWith("file:")) {
           await p.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:{writeText:async link=>{ window.linkForTest = link; }}}));
           await p.click("#btn-share");
           const link = new URL(await p.evaluate(()=>window.linkForTest));
-          assert.equal(link.searchParams.get("seed"), "100");
+          assert.equal(link.searchParams.get("seed"), String(seed));
           assert.equal(link.searchParams.get("mode"), "vigil");
         }
         await p.click("#btn-same");
-        assert.deepEqual(await p.evaluate(() => [runForTest.seed, runForTest.phase, runForTest.kills, runForTest.wave]), [100, "build", 0, 0]);
+        assert.deepEqual(await p.evaluate(() => [runForTest.seed, runForTest.phase, runForTest.kills, runForTest.wave]), [seed, "build", 0, 0]);
+        await p.keyboard.press("g");
+        await p.waitForSelector("#menu[data-page=book][open]");
+        assert.equal(await p.locator("#report-night").count(),0);
         console.log(style, arg, kills, "kills,", record.nights, "completed nights, retry OK");
         await p.close();
         return;
@@ -389,7 +475,12 @@ async function main() {
     await handsOn(b,844,390,true,"svg");
     await handsOn(b,320,568,true,"skip");
     await motion(b);
-    await fullRun(b, "kite", "win");
+    if (process.env.CONTROLS_ONLY) {
+      assert.deepEqual(errors, []);
+      return;
+    }
+    await fullRun(b, "kite", "over");
+    await fullRun(b, "kite", "win",101);
     await fullRun(b, "counter", "win");
     await fullRun(b, "stand", "over");
     assert.deepEqual(errors, []);

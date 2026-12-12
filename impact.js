@@ -23,7 +23,7 @@ window.GrimImpact = function (ctx, settings, tools) {
     const n = TAG.exec(data.txt), id = data.id;
     // A chain reaction can hit a whole rank. One callout is enough to
     // explain the colored hit flashes without obscuring the next attack.
-    if (["SHOCK","ENRAGED","STUN"].includes(data.txt) && texts.some(t => t.txt === data.txt)) return;
+    if (["SHOCK","ENRAGED","STUN","RAMPAGE  +4"].includes(data.txt) && texts.some(t => t.txt === data.txt)) return;
     // Sum near-simultaneous hits on the same body. Stagger later totals so
     // the knight's bolts and a firing line never print on top of each other.
     const same = texts.findLast(t => id != null && t.id === id && (n ? t.hit : t.txt === data.txt));
@@ -146,6 +146,15 @@ window.GrimImpact = function (ctx, settings, tools) {
       if (!settings.reduced && !settings.subdued) focus = { which, duration, t: 0 };
     }
     switch (n) {
+      case "snare":
+        mark(.18);
+        spray(d,5,d.angle-Math.PI*.5,1.21,cinders,233);
+        break;
+      case "unseal": mark(.41); spray(d,18,-Math.PI*.5,2.7,ice,345,1.18);break;
+      case "saved": case "relight":
+        mark(.56);spray(d,24,-Math.PI*.5,1.35,cinders,266,1.46);break;
+      case "stolen":
+        mark(.76);spray(d,19,-Math.PI*.5,1.09,settings.subdued ? cinders : blood,202);break;
       case "shoot": mark(.103); break;
       case "impact": {
         const key = d.crit || type === "return";
@@ -313,6 +322,14 @@ window.GrimImpact = function (ctx, settings, tools) {
       const { x, y, angle } = d;
       ctx.globalAlpha = g * (reduced ? .56 : 1);
       switch (d.kind) {
+        case "snare": star(x,y,angle+.44,12+f*9,"#fff2ac");break;
+        case "unseal": sigil(x,y,58,"#b4deed",k,14);break;
+        case "saved": case "relight":
+          glow(x,y,68*g+12,"#fbb32b9d");
+          sigil(x,y,84,"#ffcc65",k,20);break;
+        case "stolen":
+          glow(x,y,88*g+13,"#170310ce");
+          circle(x,y,68*g+6,"#fd584a",2.6);break;
         case "shoot": {
           const x0 = x + 23 * Math.cos(angle), y0 = y + Math.sin(angle) * 23;
           glow(x0, y0, 25, "#ffbe5281");

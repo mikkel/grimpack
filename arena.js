@@ -1,14 +1,18 @@
 /* Canvas, lighting and effects. The renderer never consumes game randomness. */
-window.GrimArena = function (cv, settings, retryArt, onCastReady) {
+window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   "use strict";
   const G = window.GRIM, { WORLD, TILE, COLS, ROWS } = G, { w: W, h: H } = WORLD;
   const ctx = cv.getContext("2d", { alpha: false });
   const DEBUG = new URLSearchParams(location.search).has("debug");
   const IMG = {}, tau = Math.PI * 2;
-  let groundMap = null, compact = false;
+  let groundMap = null, compact = false, pixels = W;
   if (window.ResizeObserver) new ResizeObserver(entries => {
     const width = entries[0].contentRect.width;
     compact = width > 0 && width < 570;
+    // Paint at the displayed resolution on large and high-density
+    // screens. Detached replays retain the native 960 by 640 frame.
+    if (width>0) pixels = Math.max(W, Math.min(1632, 3*Math.round(width*(window.devicePixelRatio||1)/3)));
+    invalidate?.();
   }).observe(cv);
   const dClamp01 = v => Math.max(0, Math.min(1, v));
   const dSmooth = v => { v = dClamp01(v); return v * v * (3 - 2 * v); };
@@ -24,7 +28,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     const i = new Image();
     if (high) i.fetchPriority = "high";
     i.onerror = retryArt;
-    i.onload = () => onload(i);
+    // The strategy viewer paints a still position on demand. It needs
+    // another draw as the art arrives, without running the game clock.
+    i.onload = () => { onload(i); invalidate?.(); };
     if (high || !deferredArt) i.src = file;
     else deferredArt.push(() => { i.src = file; });
     return i;
@@ -47,17 +53,21 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
   portrait("rubble", "assets/spr/spr-rubble.webp", true);
   portrait("barricade", "assets/spr/spr-barricade.webp");
   for (const id of Object.keys(G.TOWERS)) portrait(id, G.CARD[id].art);
-  const relics = ["brazier", "flame", "gate", "maw", "sunBell"];
+  const relics = ["altar", "skull", "candles", "brazier", "flame", "gate", "maw", "sunBell"];
   for (const id of relics) IMG[id] = { alt: id, width: 0 };
   image("assets/choir/crypt.webp", i => {
     const w = i.naturalWidth / 4, h = i.naturalHeight / 2;
     for (const [index, id] of relics.entries()) {
-      const n = index + 3; // The first three cells contain unused masonry.
+      const n = index;
       const sprite = surface(144), g = sprite.getContext("2d");
       g.imageSmoothingQuality = "high";
       g.drawImage(i, n % 4 * w + 1, Math.floor(n / 4) * h + 1, w - 2, h - 2, 0, 0, 144, 144);
       IMG[id] = sprite;
     }
+    groundMap = null;
+  });
+  const crossing = GrimCrossing(ctx, settings, {
+    IMG, surface, image, circle, glow, diamond, label, shadow, repaint: () => { groundMap = null; },
   });
   // A failed portrait can retry in place. A stalled request must not
   // hold up the instruments, the pack or the rest of the cast forever.
@@ -145,6 +155,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
   const faces = {
     husk:    ["#ff331a", .474, .168, .036, -.006],
     cultist: ["#ebc4ff", .513, .144, .023, 0],
+    thief:   ["#ffbf4c", .505, .134, .02, .005],
     wraith:  ["#c9eaff", .501, .073, .016, 0],
     brute:   ["#ff9b43", .454, .166, .031, -.003],
     plague:  ["#e9d77a", .477, .155, 0, 0],
@@ -166,7 +177,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       }
     }
   }
-  const stature = { husk: 3.61, cultist: 3.97, wraith: 4.21, brute: 3.27, plague: 3.58, abbot: 3.96, vesper: 4.08 };
+  const stature = { husk: 3.61, cultist: 3.97, wraith: 4.21, thief: 4.32, brute: 3.27, plague: 3.58, abbot: 3.96, vesper: 4.08 };
   function scaleOf(e) { return e.r * stature[e.type] * (compact && !e.boss ? 1.07 : 1); }
   function monster(s, e) {
     if (e.dead) return;
@@ -177,7 +188,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       }
       return;
     }
-    const hero = s.player, ghost = e.type === "wraith", moving = !settings.reduced;
+    const hero = s.player, ghost = e.type === "wraith" || e.type === "thief", moving = !settings.reduced;
     const wind = e.windT > 0 ? 1 - e.windT / e.windMax : e.volley ? 1 - e.tollCd / e.tollWind :
       e.aimAngle != null ? 1 - e.fireT / .71 : 0;
     const striking = wind > .35 || e.chargeT > 0 || e.atkPop > 0 || e.slamT > .15;
@@ -198,7 +209,15 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       x += Math.cos(e.impactA || 0) * impact + side * punch + (twitch ? Math.sin(e.twitchFx * 84) * 2 : 0);
       y += bob + 9 * (1 - spawn) - stride * 3 + Math.sin(e.impactA || 0) * impact;
     }
+    if (e === s.thief) {
+      y = Math.max(size*.52+5, Math.min(H-size*.44, y));
+      x = Math.max(size*.39, Math.min(W-size*.39, x));
+    }
     shadow(e.x, e.y + e.r * 1.23, e.r * 1.29);
+    if (e === s.thief) {
+      glow(x, y, size * .84, "#7c225cce");
+      glow(x, y + 4, size * .49, "#ff90175a");
+    }
     if (e.boss || e.elite) {
       const color = e.boss ? "#ff3f3f" : s.diff.vengeance ? "#fd88da" : "#ffd673";
       glow(x, y, size * .81, color + (e.enraged ? "a2" : "4b"));
@@ -219,6 +238,26 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     drawSpr(sprite, 0, 0, size, { walk: moving ? Math.sin(ph + e.wob) : 0,
       lift: moving ? Math.cos(ph + e.wob) : 0, attack: moving ? reach : 0, impulse: moving ? recoil + (twitch ? .23 : 0) : 0,
       flash: recoil * (moving ? .63 : .23) });
+    if (e === s.thief) {
+      const k = moving ? .5 + .5 * Math.cos(ph * 1.61) : .5;
+      glow(0, 1, 12 + k * 9, e.crossed?.size ? "#e14a1599" : "#ffcf53b8");
+      if (e.armor) {
+        // Two iron shutters close over the light. Keep the gold visible
+        // through a slit so it still reads as a lantern at phone size.
+        const plate=ctx.createLinearGradient(0,-17,0,18);
+        plate.addColorStop(0,"#a8c7e0"); plate.addColorStop(.28,"#414453");
+        plate.addColorStop(.71,"#150d1c");plate.addColorStop(1,"#657180");
+        ctx.fillStyle=plate;ctx.strokeStyle="#c3d6ec";ctx.lineWidth=1.25;
+        for (const side of [-1,1]) {
+          ctx.save();ctx.scale(side,1);
+          ctx.beginPath();ctx.moveTo(15,-13);ctx.lineTo(4,-18);ctx.lineTo(2,7);
+          ctx.lineTo(6,18);ctx.lineTo(14,12);ctx.closePath();ctx.fill();ctx.stroke();
+          diamond(9,-7,2,"#dee2db","#373333");
+          ctx.restore();
+        }
+      }
+      if (e.stealAt) glow(0, 0, 22 + k * 9, "#ffed6393");
+    }
     if (!phase && sprite.width) eyes(e.type, size, striking || e.enraged, twitch);
     ctx.restore();
     if (e.staggerT > .14) {
@@ -238,7 +277,16 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       diamond(e.x, h - 6, 4.3, color, "#21111e");
       for (const sign of [-1, 1]) diamond(e.x + sign * 7, h - 7, 2.2, color);
     }
-    if (e.hp < e.maxHp && !e.boss) {
+    if (e === s.thief) {
+      const hx = Math.max(32, Math.min(W-32,e.x));
+      ctx.fillStyle = "#140804"; ctx.fillRect(hx-30, h-4, 60, 8);
+      ctx.fillStyle = "#ffcb63"; ctx.fillRect(hx-28, h-2, 56*Math.max(0,e.hp/e.maxHp), 4);
+      diamond(hx-30,h,3,"#ffdf92","#40240c");
+      diamond(hx+30,h,3,"#ffdf92","#40240c");
+      if(e.armor) {
+        ctx.fillStyle="#9dcce8";ctx.fillRect(hx-26,h+4,52,3);
+      }
+    } else if (e.hp < e.maxHp && !e.boss) {
       const w = 2 * e.r, color = e.elite ? "#ffbc51" : "#fa4b3d";
       ctx.fillStyle = "#12070cea"; ctx.fillRect(e.x - e.r - 1, h - 2, w + 2, 5);
       ctx.fillStyle = color; ctx.fillRect(e.x - e.r, h - 1, w * Math.max(0, e.hp / e.maxHp), 3);
@@ -351,7 +399,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
   function warnings(s) {
     for (const g of s.pending) {
       const k = 1 - g.t / g.delay, r = g.boss ? 35 : 17;
-      const color = g.boss ? "#ff8065" : g.type === "wraith" ? "#a0def5" : "#d26753";
+      const color = g.boss ? "#ff8065" : g.type === "thief" ? "#ffdc71" : g.type === "wraith" ? "#a0def5" : "#d26753";
       ctx.save();
       ctx.globalAlpha = 0.52 + k * 0.48;
       const pit = (g.ring || g.elite || g.boss) && !settings.subdued ? IMG.maw : IMG.gate;
@@ -398,7 +446,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     }
     for (const e of s.enemies) {
       if (e.hiddenNow || e.dead) continue;
-      if (e.aimAngle != null) line(e, e.aimAngle, 245, 1, "#d791ff");
+      if (e.aimAngle != null) {
+        line(e, e.aimAngle, 270, 1.5, "#d791ff");
+        if (e.harmony != null) line(e, e.harmony, 270, 1.5, "#d791ff");
+      }
       if (e.windT > 0) {
         if (e.type === "brute") line(e, e.lane, 220, 46, "#ff8763");
         else line(e, e.lane, 152, 26, "#abe2ff");
@@ -432,8 +483,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     ctx.restore();
   }
   function coverage(s, t, spot, color) {
-    const r = G.TOWERS[t.type].range;
-    const aura = t.type === "bell" || t.type === "font";
+    const r = GrimCards.reach(s, {type:t.type,x:spot.x,y:spot.y});
+    const aura = s.map.perch(spot.x,spot.y) || t.type === "bell" || t.type === "font";
     ctx.save(); ctx.beginPath();
     // Clip the range to actual lines of sight. Auras ignore cover.
     for (let i = 0; i <= 120; i++) {
@@ -453,10 +504,27 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     ctx.strokeStyle = color + "ae"; ctx.lineWidth = 1.5; ctx.setLineDash([7, 5]); ctx.stroke();
     ctx.restore();
   }
-  function preview(s, ui) {
+  function siteLabel(txt, x, y, color) {
+    // A finger covers both the tile and the line below. Leave room to
+    // drag, and keep the whole message on the board at the side gates.
+    const size = compact ? 32 : 16;
+    ctx.save();
+    ctx.font = "700 " + size + "px Source, sans-serif";
+    const pad = compact ? 16 : 9;
+    const half = Math.min(W / 2 - 6, Math.ceil(ctx.measureText(txt).width / 2) + pad);
+    const cx = Math.max(half + 5, Math.min(W - half - 5, x));
+    const cy = compact ? (y < 145 ? y + 135 : y - 96) : (y < H - 70 ? y + 54 : y - 49);
+    ctx.fillStyle = "#09080af0";
+    ctx.fillRect(cx - half, cy - size, 2 * half, size * 1.46);
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - half, cy - size, compact ? 4 : 2, size * 1.46);
+    label(txt, cx, cy, color, size);
+    ctx.restore();
+  }
+  function preview(s, ui, plan) {
     const { mouse, selected, barrier } = ui;
     if (s.phase === "build" && selected) {
-      const spot = mouse.inside ? mouse : selected.body ? selected : null;
+      const spot = plan.spot;
       if (spot) {
         const error = s.towerError(selected, spot.x, spot.y);
         const color = error && mouse.inside ? "#ff625b" : GrimCards.inside(s, spot) ? "#ffd389" : "#a4daff";
@@ -464,17 +532,34 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
         if (mouse.inside) {
           circle(spot.x, spot.y, 26, color, 2, "#00000055");
           drawSprite(IMG[selected.type], spot.x, spot.y, 64, error ? 0.45 : 0.78);
-          const buff = s.reward === "blood" && selected.type !== "font" ? 60 : 30;
-          const txt = error || (GrimCards.inside(s, spot) ? "Consecrated  +" + buff + "%" : "Place here");
-          label(txt, Math.min(W - 89, Math.max(89, spot.x)), spot.y < H - 65 ? spot.y + 51 : spot.y - 39, color, 15);
+          const buff = s.reward === "blood" && selected.type !== "font" ? WORLD.blood : WORLD.consecration;
+          const stats = GrimCards.towerLive(s, {...selected, x:spot.x, y:spot.y});
+          const mark = plan.seat ? "Perch  ·  " + Math.round(stats.range) + " range" :
+            GrimCards.inside(s, spot) ? "Ring  +" + Math.round((buff-1)*100) + "%" :
+            Math.round(stats.range) + " range";
+          const txt = error || mark + (stats.dmg ? "  ·  " + Math.round(stats.dmg) + " hit" : "  ·  +" + stats.heal.toFixed(1) + " HP/s");
+          siteLabel(txt, spot.x, spot.y, color);
         }
+      }
+    }
+    if (barrier && s.phase === "build" && ui.stakes) {
+      for (const {x,y} of ui.stakes) {
+        circle(x, y, 10, "#4b2607", 3.5, "#21100bdb");
+        circle(x, y, 10, "#efaf4f", 1.7);
+        diamond(x, y, 6.5, "#ffdc79", "#9f521f");
       }
     }
     if (barrier && mouse.inside) {
       const c = Cathedral.col(mouse.x), r = Cathedral.row(mouse.y);
-      ctx.fillStyle = s.barrierError(c, r) ? "#da284974" : "#f3bc5477";
+      const error = s.barrierError(c, r), {wire,reclaim} = plan;
+      ctx.fillStyle = reclaim ? "#79daca86" : error ? "#da284974" : wire ? "#9cf5ff66" : "#f3bc5477";
       ctx.fillRect(c*TILE+1, r*TILE+1, TILE-2, TILE-2);
-      drawSprite(IMG.barricade, c*TILE+20, r*TILE+20, TILE*1.35, 0.8);
+      if (!reclaim) drawSprite(IMG.barricade, c*TILE+20, r*TILE+20, TILE*1.35, 0.8);
+      const theft = Procession.intercept(wire, s.forecast.watch);
+      const hint = reclaim ? "Reclaim barricade" : error || (theft ? "Chain  ·  intercept thief" :
+        wire ? "Chain  ·  slow + " + Procession.damage(s.forecast.night,wire.source) + " damage" : "Barricade only");
+      siteLabel(hint, c*TILE+20, r*TILE+20,
+        error && !reclaim ? "#ff8c7e" : theft ? "#ffde87" : "#b9f9ff");
     }
     if (s.aim) {
       const { x, y } = s.aim;
@@ -621,6 +706,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     if (groundMap !== map) {
       lastMark = null;
       const g = ground.getContext("2d", { alpha: false });
+      g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
       g.fillStyle = "#141619"; g.fillRect(0, 0, W, H);
       if (IMG.arena.naturalWidth) {
         g.drawImage(IMG.arena, 0, 0, W, H);
@@ -636,7 +722,11 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
         g.fillStyle = shade; g.fillRect(x - 28, y - 30, 96, 96);
         walls.push([x, y]);
       }
-      for (const [x, y] of walls) masonry(g, x, y);
+      for (const [x, y] of walls) {
+        masonry(g, x, y);
+        crossing.stone(g, map, x, y);
+      }
+      crossing.architecture(g, map);
       for (const b of WORLD.braziers) {
         const light = g.createRadialGradient(b.x, b.y, 1, b.x, b.y, 139);
         light.addColorStop(0, "#ff9b242e"); light.addColorStop(.37, "#fe721615"); light.addColorStop(1, "#c63d0000");
@@ -646,14 +736,15 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     }
     // The floor changes only on a fall. Keep up to 110 stains on one
     // opaque layer. A new final entry also detects the rolling array at cap.
-    if (!decals.length || settings.subdued) { ctx.drawImage(ground, 0, 0); return; }
+    if (!decals.length || settings.subdued) { ctx.drawImage(ground, 0, 0, W, H); return; }
     if (lastMark !== decals[decals.length - 1]) {
       const g = marked.getContext("2d", { alpha: false });
-      g.drawImage(ground, 0, 0);
+      g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+      g.drawImage(ground, 0, 0, W, H);
       impact.floor(decals, g);
       lastMark = decals[decals.length - 1];
     }
-    ctx.drawImage(marked, 0, 0);
+    ctx.drawImage(marked, 0, 0, W, H);
   }
   function fire(b, hot, time) {
     const t = settings.reduced ? 1 : time, r = WORLD.brazierR;
@@ -661,7 +752,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     const beat = hot ? .95 : .67, wind = Math.sin(t * 5.2 + b.x);
     glow(0, -7, r, hot ? "#ff8a216e" : "#ff662231");
     if (hot) circle(0, 0, r, "#f4904593", 1.5);
-    if (!IMG.arena.naturalWidth) drawSprite(IMG.brazier, 0, -4, 53, 1);
+    if (IMG.brazier.width) drawSprite(IMG.brazier, 0, -4, 54, 1);
     glow(0, -4, beat * (35 + 6 * wind), hot ? "#ffbb52e8" : "#ff951e60");
     for (let i = 0; i < 9; i++) {
       const k = (t * .84 + i * .37) % 1;
@@ -757,6 +848,13 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     const { grid, barriers, fog: inFogAt } = s.map;
     const inCircle = (x, y) => GrimCards.inside(s, { x, y });
     const now = clock * 1000;
+    if (cv.width !== pixels) {
+      for (const layer of [cv,ground,marked]) {
+        layer.width = pixels; layer.height = pixels * H / W;
+      }
+      groundMap = null;
+    }
+    ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
     ctx.save();
     ctx.fillStyle = "#08080a"; ctx.fillRect(0, 0, W, H);
     if (shake > 0 && !settings.reduced) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
@@ -804,7 +902,14 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       circle(cw, ch, radius + 3, "#ff7151", 3);
       ctx.globalAlpha = 1;
     }
-    for (const bz of WORLD.braziers) {
+    for (const [index,bz] of WORLD.braziers.entries()) {
+      if (!s.lights[index]) {
+        glow(bz.x,bz.y,89,"#00010aff");
+        glow(bz.x,bz.y,54,"#000007ff");
+        if (IMG.skull.width) drawSprite(IMG.skull,bz.x,bz.y,44,.87);
+        ctx.globalAlpha=.32; ctx.drawImage(mist,bz.x-36,bz.y-51,72,63); ctx.globalAlpha=1;
+        continue;
+      }
       const hot = state === "wave" && enemies.some(e => Math.hypot(e.x - bz.x, e.y - bz.y) < WORLD.brazierR + 6);
       fire(bz, hot, clock);
     }
@@ -826,6 +931,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       ctx.drawImage(mist, x - 59 + 15 * Math.sin(c + t), y - 39 + 11 * Math.cos(r + t), 118, 78);
       ctx.globalAlpha = 1;
     }
+    const plan = crossing.layer(s, ui, clock, compact);
+    if (combat) crossing.funeral(s, compact);
     for (const a of shards) {
       ctx.globalAlpha = Math.min(1, 24 - a.age);
       const r = (a.value > 1 ? 18 : 12.6) + (settings.reduced ? 0 : 1.4 * Math.sin(a.t));
@@ -879,14 +986,16 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     }
     for (const t of towers) {
       const gold = inCircle(t.x, t.y);
-      if (t.type === "font") circle(t.x, t.y, G.TOWERS.font.range, "#f6585f50", 1, "#ee30320e");
+      if (t.type === "font") circle(t.x, t.y, GrimCards.reach(s,t), "#f6585f50", 1, "#ee30320e");
       if (gold) circle(t.x, t.y, 26, "#ffc46b93", 1.5, "#b9661721");
       if (ui.selected === t) circle(t.x, t.y, 32, "#ffdb93", 2);
       const rec = settings.reduced ? 0 : t.recoil * 4, x = t.x - Math.cos(t.faceA) * rec, y = t.y - Math.sin(t.faceA) * rec;
       const swing = !settings.reduced && t.type === "bell" ? Math.sin(clock * 3) * 0.04 + Math.sin(t.tollAnim * 9) * 0.13 * t.tollAnim : 0;
       const fl = !settings.reduced && t.type === "pyre" ? 1 + Math.sin(clock * 11 + t.x) * 0.04 : 1;
       shadow(t.x, t.y + 19, 24);
-      drawSpr(IMG[t.type], x, y - 4, 70, { rot: swing, sx: fl, sy: 1 / fl });
+      const perched=GrimCards.high(s,t);
+      if (perched) glow(x,y-18,43,"#85cdff66");
+      drawSpr(IMG[t.type], x, y - (perched ? 11 : 4), 74, { rot: swing, sx: fl, sy: 1 / fl });
       diamond(t.x, t.y + 29, 8, "#0e0d0a", G.RARITIES[t.rarityIdx].color);
       label(t.level, t.x, t.y + 33, gold ? "#ffe2a1" : "#ddd5c6", 13);
     }
@@ -916,7 +1025,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
       circle(r.x, r.y, distance, r.color, 1 + 1.45 * (1 - k));
     }
     ctx.globalAlpha = 1;
-    for (const e of enemies) monster(s, e);
+    for (const e of enemies) if (e !== s.thief) monster(s, e);
+    if (s.thief) monster(s,s.thief);
     impact.trails(s, trails);
     const D = knight(s, inFogAt(player.x, player.y), cActive);
     for (const b of bolts) projectile(b, false);
@@ -944,7 +1054,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady) {
     }
     ctx.globalAlpha = 1;
     impact.strikes(s); impact.letter();
-    preview(s, ui);
+    if (combat) crossing.drain(s,compact);
+    preview(s, ui, plan);
     ctx.restore();
     impact.veil(s);
     if (state === "dying" && dying) {

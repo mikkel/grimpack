@@ -29,10 +29,12 @@ function assign(seed, work) {
 function scenarios(job) {
   const { seed, profile, route, diff, nights, other } = job;
   const starts = [];
+  let reached = false;
   let target = null,
     original = null;
   play({ seed, profile, route, diff, stop: nights.at(-1) }, (s, phase) => {
     if (phase !== "entry") return;
+    if (nights.includes(s.wave + 1)) reached = true;
     // Hooks record, but never issue or modify, preparation commands.
     if (!original) {
       const open = s.openPack,
@@ -60,6 +62,7 @@ function scenarios(job) {
       };
     }
   });
+  if (reached && !starts.length) throw Error("No observed packs at " + seed);
   return starts;
 }
 
@@ -124,10 +127,16 @@ function compare(job, a, index) {
 function run(job) {
   const { seed, work, diff, profile, route } = job;
   const starts = scenarios(job);
-  if (!starts.length) throw Error("No observed packs at " + seed);
   const all = starts.map((s, i) => compare(job, s, i));
   const rows = all.flatMap((a) => a.rows);
-  save(work, "embers", seed, rows, width, heads, extra);
+  // A knight can die before the first sampled dawn. Keep the seed
+  // in the assigned cohort and record zero observations for it.
+  if (rows.length) save(work, "embers", seed, rows, width, heads, extra);
+  else
+    fs.writeFileSync(
+      path.join(work, "embers-" + seed + ".f32"),
+      Buffer.from(new Uint32Array([width, heads, heads + extra]).buffer),
+    );
   return {
     seed,
     diff,

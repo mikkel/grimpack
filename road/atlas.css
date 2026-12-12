@@ -346,3 +346,44 @@ body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:b
   .journey-saved .mode-select{margin-top:clamp(12px,3vh,30px)}
   #resume-road {min-height:30px; margin-top:4px;}
 }
+
+/* One uninterrupted climb. Fade from cold crags to the valley at the
+   crossing. Both paintings and every live path share an identical scale. */
+#parchment{aspect-ratio:1024/2400;min-height:156.25%}
+#valley,#ascent{position:absolute;display:block;width:100%;height:64%;object-fit:fill;left:0;pointer-events:none}
+#ascent{top:0;z-index:-4}
+#valley{inset:auto 0 0;mask-image:linear-gradient(transparent 19%,#000 30%)}
+#province{display:flex;align-items:center;gap:8px;background:none;padding:0;border:none;text-align:left;
+ font-family:var(--display);font-weight:700;text-shadow:0 1px 4px #080303,0 2px 15px #070508;pointer-events:all}
+#province:after{content:"";width:.35em;height:.35em;border-top:2px solid;border-left:2px solid;transform:rotate(45deg);opacity:.8}
+#pilgrimage[data-looking="2"] #province:after{transform:rotate(225deg)}
+#pursuers{padding:0;background:none;border:none;text-align:left;display:block}
+#province:is(:hover,:focus-visible),#pursuers:is(:hover,:focus-visible){color:#ffca7e}
+.bloodline{fill:none;stroke-linecap:round;pointer-events:none}
+.bloodline path:first-child{stroke:#120306bb;stroke-width:4.7}
+.bloodline path:nth-child(2){stroke:#d9392f;stroke-width:2.4}
+.bloodline path:last-child{stroke:#ffa590;stroke-width:2.4;stroke-dasharray:2 77;animation:following 2.15s linear infinite}
+.bloodline.proposed path:nth-child(2){stroke:#ee6251;stroke-dasharray:5 7}
+.bloodline.proposed path:first-child{stroke-width:3}
+.bloodline.proposed path:last-child{stroke-dasharray:4 75}
+@keyframes following{to{stroke-dashoffset:-79}}
+.lantern{filter:drop-shadow(0 0 5px #ff6105)}
+#pilgrimage.walking:has(.lantern){animation-duration:.57s}
+
+.leaves {margin:14px auto; text-align:left;border:1px solid #694a34;background:#130e0c94;padding:11px 15px;color:#cebead}
+.leaves summary{color:#f4d69e;font-weight:650;cursor:pointer}
+#menu-content .leaves p{font-size:15px;text-align:left;line-height:1.35;color:#d4c4b5;margin:.55em 0 .08em;}
+#menu-content .leaf p.fate{font:14px/1.25 var(--body);color:#d9ac80}
+.leaf{display:flex;gap:10px;margin-top:8px;padding-top:9px;border-top:1px solid #483225;color:#93877a}
+.leaf.lit{color:#ffe9c2}
+.leaf span{flex:none;color:#aa8b67;display:inline-block;font:600 16px var(--display);width:1.5em}
+.leaf.lit span {color:#ffb870}
+.leaf small{margin-left:12px;color:#b5b8ae}
+#menu-content .leaf p,.inscription{font:italic 15px/1.45 Georgia,serif}
+.milestone.familiar:before{content:"";position:absolute;top:11%;right:10%;width:6px;height:6px;transform:rotate(45deg);background:#ffe6c3;box-shadow:0 0 2px 2px #120805,0 0 6px 1px #ff9414;z-index:2}
+#landmark i{display:block;font:italic 15px/1.29 Georgia,serif;color:#d2bda3;margin-top:8px}
+@media(max-height:600px){#landmark i{display:none}}
+
+/* The full-screen decision replaces the arena. Do not let the previous
+   night's counters set the page width underneath the map. */
+#app[data-phase="road"]{display:none}

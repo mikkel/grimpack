@@ -122,7 +122,10 @@
     ],
     [["Vesper’s Belfry", 523, 218, "heart", "crown", "The last rope moves. There is no hand on it."]],
   ];
-  const coords = (node, act) => (act === 2 && node.night === 5 ? { x: 510, y: 1383 } : node);
+  // Both plates cover 1536 units. Overlap them at the Abbot’s Bridge
+  // to give every landmark one permanent position throughout the climb.
+  const extent = 2400;
+  const coords = (node) => ({ x: node.x, y: node.y + (node.night <= 5 ? extent - 1536 : 0) });
   const bossName = (night) => (night < 6 ? "the Abbot" : "Vesper");
   const pick = (a, r) => a[Math.floor(r() * a.length)];
   function graph(seed) {
@@ -209,5 +212,5 @@
     if (gift === "guard") s.player.hp = Math.min(s.player.maxHp, s.player.hp + 32);
     if (boon.kind) s.road.draft = boon.kind;
   }
-  return { graph, create, options, enter, collect, fields, gifts, companies, coords, bossName };
+  return { graph, create, options, enter, collect, fields, gifts, companies, coords, extent, bossName };
 });

@@ -17,7 +17,7 @@ const modes = ["vigil", "torment"];
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
 // Deliberately independent of a Python environment. Mirrors learn.py.
-function fingerprint({ includePolicy = true } = {}) {
+function fingerprint({ includePolicy = true, source = (file) => fs.readFileSync(path.join(root, file)) } = {}) {
   const sha = createHash("sha256");
   for (const file of [
     "engine.js",
@@ -37,7 +37,7 @@ function fingerprint({ includePolicy = true } = {}) {
     "hunt-tracker.js",
     ...(includePolicy ? ["hunt-policy.js"] : []),
   ])
-    sha.update(fs.readFileSync(path.join(root, file)));
+    sha.update(source(file));
   return sha.digest("hex");
 }
 

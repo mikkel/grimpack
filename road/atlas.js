@@ -37,7 +37,31 @@ window.BellAtlas = function (controls) {
   }
   const available = () => plans[selected];
   const inView = () => (early ? available().early : available());
-  const coord = (point) => J.coords(point, act);
+  const coord = J.coords;
+  const province = $("province");
+  const opposite = () => (Number(box.dataset.looking) === 1 ? 2 : 1);
+  function region() {
+    if (!box.open || !land.offsetHeight) return;
+    const at = ((hills.scrollTop + hills.clientHeight * 0.48) / land.offsetHeight) * J.extent;
+    const looking = at < coord(s.road.sites[4][0]).y - 72 ? 2 : 1;
+    if (+box.dataset.looking === looking) return;
+    box.dataset.looking = looking;
+    province.textContent = looking === 1 ? "I · The Cinder Vale" : "II · The Ascent";
+    province.title = looking === 1 ? "Scout the Ascent" : "Revisit the Cinder Vale";
+    province.setAttribute("aria-label", province.textContent + ". " + province.title);
+  }
+  hills.addEventListener("scroll", region, { passive: true });
+  province.onclick = () => {
+    markScout(null);
+    center(s.road.sites[opposite() === 1 ? 1 : 7][1]);
+    cue({ name: "scout", x: 480 });
+  };
+  $("pursuers").onclick = () => {
+    const boss = s.road.sites[act === 1 ? 4 : 9][0];
+    markScout(null);
+    center(boss);
+    cue({ name: "scout", x: boss.x });
+  };
   // Break up the lines with short spurs. A fixed seed, not fresh jitter
   // on each selection, gives them a stable place in the painting.
   function line(a, b) {
@@ -67,7 +91,7 @@ window.BellAtlas = function (controls) {
   }
   function center(target = available().site, smooth = true) {
     if (!box.open) return;
-    const top = land.offsetHeight * (coord(target).y / 1536) - hills.clientHeight * 0.48;
+    const top = land.offsetHeight * (coord(target).y / J.extent) - hills.clientHeight * 0.48;
     hills.scrollTo({ top, behavior: settings.reduced || !smooth ? "instant" : "smooth" });
   }
   function markScout(site) {
@@ -96,13 +120,14 @@ window.BellAtlas = function (controls) {
     else if (site.night <= available().site.night) context = "This road is closed to you.";
     else if (site.company) context = "Ahead · " + company([site.company]) + " · " + J.gifts[site.gift].short;
     else context = G.waveSpec(site.night).tip;
+    if (RoadBook.held.has(site.id)) context += "<br><i>" + RoadBook.fragment(site.id) + "</i>";
     $("landmark").innerHTML =
       '<span class="eyebrow">Night ' + site.night + "</span><b>" + site.name + "</b><p>" + context + "</p>";
     for (const pin of stones.children) pin.classList.toggle("examined", pin.dataset.point === site.id);
     panel.hidden = false;
     panel.classList.toggle(
       "at-top",
-      (coord(site).y / 1536) * land.offsetHeight - hills.scrollTop > hills.clientHeight * 0.5,
+      (coord(site).y / J.extent) * land.offsetHeight - hills.scrollTop > hills.clientHeight * 0.5,
     );
   }
   close.onclick = () => markScout(null);
@@ -117,7 +142,7 @@ window.BellAtlas = function (controls) {
     const labels = new Set(plans.map((o) => o.site.id));
     const roads = [],
       pins = [];
-    for (const row of s.road.sites.slice(act === 1 ? 0 : 4, act === 1 ? 5 : 10)) {
+    for (const row of s.road.sites) {
       for (const site of row) {
         const { id, night } = site;
         const pt = coord(site),
@@ -160,8 +185,9 @@ window.BellAtlas = function (controls) {
         pin.type = "button";
         pin.className = "milestone " + appearance + (boss ? " great" : "");
         pin.style.left = pt.x / 10.24 + "%";
-        pin.style.top = pt.y / 15.36 + "%";
+        pin.style.top = (100 * pt.y) / J.extent + "%";
         pin.dataset.point = id;
+        if (RoadBook.held.has(id) && !past) pin.classList.add("familiar");
         if (pt.x < 190) pin.classList.add("near-west");
         if (pt.x > 834) pin.classList.add("near-east");
         if (label) pin.setAttribute("aria-pressed", String(hot));
@@ -180,10 +206,10 @@ window.BellAtlas = function (controls) {
           (fire ? icon("bell") : glyph) +
           "</span>" +
           (tag ? '<span class="site-label">' + tag + "</span>" : "");
-        if (label) pin.querySelector(".glyph").dataset.number = pos+1;
+        if (label) pin.querySelector(".glyph").dataset.number = pos + 1;
         pin.onclick = () => (label ? choose(pos) : markScout(site));
         pins.push(pin);
-        if (night >= (act === 1 ? 5 : 10)) continue;
+        if (night === 10) continue;
         for (const j of site.exits) {
           const target = s.road.sites[night][j],
             dest = target.id;
@@ -211,7 +237,52 @@ window.BellAtlas = function (controls) {
         }
       }
     }
-    const order = ["other", "future", "next", "passed", "fork", "toward"];
+    // Carry the same red silk into battle. A dashed thread is only a
+    // warning. Ringing now removes it. Solid threads are already pledged.
+    const plan = inView();
+    const debt = plan.chief ? plan.band : s.road.shadows;
+    const boss = s.road.sites[act === 1 ? 4 : 9][0];
+    const procession = new Set(debt.map((o) => o.id));
+    if (plans.length === 2 && plan.passed) procession.add(plan.passed.id);
+    const goal = coord(boss);
+    for (const id of procession) {
+      const start = coord(s.road.sites.flat().find((o) => o.id === id));
+      const west = start.x < 512;
+      const x = west ? 30 : 994,
+        rise = goal.y + Math.max(26, (start.y - goal.y) * 0.15);
+      const path =
+        "M" +
+        start.x +
+        " " +
+        start.y +
+        " C" +
+        x +
+        " " +
+        (start.y - 95) +
+        " " +
+        x +
+        " " +
+        rise +
+        " " +
+        goal.x +
+        " " +
+        goal.y;
+      const proposed = plans.length === 2 && id === plan.passed?.id;
+      roads.push({
+        kind: "pursuit",
+        svg:
+          '<g class="bloodline' +
+          (proposed ? " proposed" : "") +
+          '"><path d="' +
+          path +
+          '"/><path d="' +
+          path +
+          '"/><path d="' +
+          path +
+          '"/></g>',
+      });
+    }
+    const order = ["other", "future", "pursuit", "next", "passed", "fork", "toward"];
     $("roads").innerHTML = roads
       .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
       .map((o) => o.svg)
@@ -343,6 +414,7 @@ window.BellAtlas = function (controls) {
       "</div><p>" +
       breaches +
       " rise inside. " +
+      (plan.band.length ? "Cross a red cord to release a tower. " : "") +
       G.waveSpec(site.night).tip +
       "</p>";
     markers();
@@ -379,8 +451,19 @@ window.BellAtlas = function (controls) {
       return;
     }
     cue({ name: "travel", x: destination.site.x });
+    const path = $("roads").querySelector(".toward path");
+    if (path) {
+      const light = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      light.setAttribute("class", "lantern");
+      light.innerHTML =
+        '<circle r="22" fill="#fa540055"/><circle r="11" fill="#ffa250"/><circle r="6" fill="#fffdda"/><animateMotion dur=".47s" fill="freeze" path="' +
+        path.getAttribute("d") +
+        '"/>';
+      $("roads").appendChild(light);
+      light.lastElementChild.beginElement?.();
+    }
     box.classList.add("walking");
-    setTimeout(finish, 430);
+    setTimeout(finish, path ? 570 : 430);
   }
   function open(run, scenery, visiting = false) {
     if (box.open) return;
@@ -396,12 +479,12 @@ window.BellAtlas = function (controls) {
     selected = 0;
     early = false;
     markScout(null);
-    const name = act === 1 ? "valley" : "ascent";
+    box.dataset.looking = "";
     box.dataset.act = act;
     box.dataset.night = night;
     box.classList.toggle("first-step", first);
-    picture.src = "assets/road/" + name + ".webp";
-    $("province").textContent = act === 1 ? "I · The Cinder Vale" : "II · The Ascent";
+    if (!picture.src) picture.src = "assets/road/valley.webp";
+    if (!$("ascent").src) $("ascent").src = "assets/road/ascent.webp";
     const flames = s.lights
       .map((on) => '<span class="' + (on ? "lit" : "out") + '">' + icon("flame") + "</span>")
       .join("");
@@ -437,6 +520,10 @@ window.BellAtlas = function (controls) {
                 : "") +
           "</span>"
         : "<b>Four fires. Ten nights.</b><span>Defeat the Abbot, then Vesper.</span>";
+    if (!review && s.phase === "road" && s.road.discovery) {
+      const b = $("road-last").querySelector("b");
+      b.textContent += " · " + RoadBook.held.size + "/21 found";
+    }
     fork.hidden = plans.length === 1;
     fork.replaceChildren();
     for (const [i, plan] of plans.entries()) {
@@ -457,6 +544,7 @@ window.BellAtlas = function (controls) {
     readout();
     $("road-side").scrollTop = 0;
     center(available().site, false);
+    region();
     go.focus({ preventScroll: true });
     if (!visiting) cue({ name: act === 2 ? "ascent" : "valley", x: 480 });
   }

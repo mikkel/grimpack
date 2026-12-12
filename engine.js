@@ -74,6 +74,7 @@
     const cue = (name, spot, data) => {
       if (emit) emit("cue", { name, x: spot.x, y: spot.y, tick: s.tick, ...data });
     };
+    const cords = company && Road.Cords.create(s,rules,{cue,floating,burst,ring});
     const rite = Ritual.create(s, { hurt, takeHit, shove, cue, floating, shake });
     const untilBeat = (minimum, grid = BEAT) =>
       (Ritual.nextBeat(s.tick, Math.ceil(minimum * HZ), grid) - s.tick) / HZ;
@@ -281,12 +282,13 @@
         nightStats.hunt = hunt.counts;
       }
       schedule(); rite.begin(); emberTime = 4; flameTime = spec.thief?.entry ?? Math.round(spec.duration * 0.34);
-      banner("Night " + s.wave + "  ·  " + spec.name);
+      banner("Night " + s.wave + "  ·  " + (s.road ? map.name : spec.name));
       return true;
     }
     function finish(won) {
       s.phase = won ? "win" : "over"; s.dying = null;
       rite.clear();
+      cords?.clear();
       sound(won ? "win" : "lose");
     }
     function dawn() {
@@ -306,6 +308,7 @@
       s.result = nightStats; s.stats.nights.push(nightStats);
       cue("dawn", p, { perfect, final: s.wave === 10 });
       rite.clear();
+      cords?.clear();
       s.shards = []; s.bolts = []; s.ebolts = []; s.zones = []; s.blasts = []; s.zaps = []; s.wrecks = [];
       // Bodies still falling at dawn settle into the stone. Keep the
       // stains, but no moving obstacles or live hitboxes in the builder.
@@ -374,6 +377,7 @@
       s.pending.push({ x, y, type: plan.type, edge:plan.from || plan.ring ? null : edge, ring: !!plan.ring, elite: !!plan.elite, boss, arrive, delay, t: delay });
       if (plan.company) {
         s.pending.at(-1).company=plan.company;
+        cords.cast(plan);
         if (plan.leader) {
           const file=s.road.current.band.find(b=>b.id===plan.company);
           const words=file.home+"  ·  "+file.count+(spec.boss?" elite ":" ")+file.name.toLowerCase();
@@ -743,7 +747,7 @@
       }
       for (const t of s.towers) {
         t.cd -= dt; t.recoil = Math.max(0, t.recoil - 6 * dt); t.tollAnim = Math.max(0, t.tollAnim - 2.6 * dt);
-        if (t.cd > 0 && t.type !== "font") continue;
+        if (t.bound || (t.cd > 0 && t.type !== "font")) continue;
         const st = Cards.towerLive(s, t);
         if (t.type === "font") {
           if (dist(p, t) <= st.range) mend(st.heal * dt);
@@ -1267,6 +1271,7 @@
       rite.step(input);
       if (s.phase !== "wave") return;
       map.updateFlow(p);
+      cords?.step();
       tripwires(); fire(); projectiles();
       if (s.phase !== "wave") return;
       hazards();

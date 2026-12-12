@@ -7,11 +7,11 @@
   else root.RoadStalker = build(root.RoadNets, root.RoadModels, root.GrimTracking);
 })(globalThis, function (Nets, models, Vision) {
   "use strict";
-  const network = models.pursuit && Nets.routed(models.pursuit);
+  const network = Nets.routed(models.pursuit);
   const clip = (x) => Math.max(-1, Math.min(1, x));
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   function create(s, rules) {
-    if (rules.pursuit === false || (!network && !rules.sight)) return null;
+    if (rules.pursuit === false) return null;
     const map = s.map;
     function measure(sample, base) {
       const terrain = map.field;
@@ -52,7 +52,7 @@
         return input;
       },
       forecast(input, base) {
-        if (!network || rules.sight) return base;
+        if (rules.sight) return base;
         const correction = network(input);
         return base.map((v, i) => v + clip(correction[i]) * Vision.scales[i >> 1]);
       },

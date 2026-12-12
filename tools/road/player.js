@@ -8,11 +8,70 @@
       require("../tactician.js"),
       require("../bot.js"),
       require("../../hunt/knight.js"),
+      require("../../road/cords.js"),
+      require("../../road/council.js"),
     );
-  else root.RoadPlayer = build(root.GRIM, root.Tactician, root.TestPlayer, root.ParticleKnight);
-})(globalThis, function (G, T, B, weights) {
+  else
+    root.RoadPlayer = build(
+      root.GRIM,
+      root.Tactician,
+      root.TestPlayer,
+      root.ParticleKnight,
+      root.RoadCords,
+      root.RoadCouncil,
+    );
+})(globalThis, function (G, T, B, weights, Cords, Council) {
   "use strict";
+  // Extend the frozen knight only on the new terrain. Never inspect a
+  // target before a rope is drawn, nor a hazard before its warning.
+  function readGround(s, defending, period) {
+    const p = s.player;
+    const hazards = [];
+    const field = s.map.field;
+    if (field?.kind === "vent") {
+      for (const [i, spot] of field.marks.entries()) {
+        const time = field.remaining(s.tick, i);
+        if (time <= 60) hazards.push({ time: time / 60, spot });
+      }
+    }
+    if (!s.cords?.length && !hazards.length) return null;
+    const danger = (q, t) =>
+      hazards.some((h) => Math.hypot(q.x - h.spot.x, q.y - h.spot.y) < field.radius + 8 && h.time < t);
+    const rope = s.cords?.map((c) => ({ c, d: Cords.distance(c, p) })).sort((a, b) => a.d - b.d)[0];
+    return (q, jump) => {
+      let v = danger(q, period + 0.12) ? -5 : danger(q, 0.53) ? -1 : 0;
+      if (!rope) return v;
+      const future = Cords.distance(rope.c, q);
+      let cut = future <= 21;
+      if (jump)
+        for (let i = 1; !cut && i < 5; i++)
+          cut = Cords.distance(rope.c, { x: p.x + ((q.x - p.x) * i) / 5, y: p.y + ((q.y - p.y) * i) / 5 }) < 20;
+      const close = Math.min(1, 149 / rope.d);
+      v += Math.max(-1, Math.min(1, (rope.d - future) / 42)) * (defending ? 0.66 : 1.67) * close;
+      if (cut) v += defending ? 1.8 : 3.4;
+      return v;
+    };
+  }
+  // Take only the suggestions a human receives on selecting a tower.
+  // When there is no second mark, all three policies follow the skull.
+  function suggest(kind) {
+    return (s, t) => {
+      const [crowd, guard] = Council.advise(s, t);
+      if (!guard || kind === "crowd") return crowd;
+      if (kind === "guard") return guard;
+      const sentries = s.towers
+        .filter((o) => o !== t && o.type !== "font")
+        .filter((o) => Council.forecast(s, o, o).coverage >= 0.5);
+      return sentries.length || t.type === "pyre" ? crowd : guard;
+    };
+  }
   const profiles = {
+    skull: { terrain: readGround, suggest: suggest("crowd") },
+    flame: { terrain: readGround, suggest: suggest("guard") },
+    mixed: { terrain: readGround, suggest: suggest("mixed") },
+    reader: { terrain: readGround },
+    patient: { terrain: readGround, every: 18 },
+    touch: { terrain: readGround, every: 18, auto: true },
     adept: {},
     step: { every: 18 },
     veteran: { motion: "counter" },

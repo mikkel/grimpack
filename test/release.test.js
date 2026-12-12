@@ -265,15 +265,21 @@ test("the pack, player, tracker and held-out records agree", () => {
     assert.equal(report.weights, digest(JSON.stringify(player)));
     assert.equal(report.policy, digest(JSON.stringify(preferences)));
     if (process.env.VERIFY_RELEASE) {
+      // The old study measured the cathedral release. Recompute its
+      // original input hashes from that immutable revision. Bell Road
+      // has its own simulation receipts and live compatibility replays.
+      const { execFileSync } = require("node:child_process");
+      const revision = "bbe97f17d21fa91090c446d38eef8943a8c71607";
+      const source = file => execFileSync("git",["show",revision+":"+file],{cwd:root});
       assert.equal(
         search.digest,
         digest(
-          fingerprint({ includePolicy: false }) +
+          fingerprint({ includePolicy: false, source }) +
             read("docs/run-reports/v22-players.json") +
             read("tools/train-hunt.py"),
         ),
       );
-      assert.equal(report.digest, fingerprint());
+      assert.equal(report.digest, fingerprint({source}));
     }
     assert.match(report.outcomes, /^[a-f0-9]{64}$/);
     assert.equal(report.games, report === mobile ? 960 : 2880);
@@ -391,7 +397,11 @@ test("both cuts of the recorded duel match the default spectator and its caption
   const take = require("../docs/run-reports/v23-duel.json");
   const html = read("hunt/index.html");
   assert.ok(html.includes('value="' + take.seed + '"'));
-  assert.equal(take.version, require("../package.json").version);
+  // This film remains the original v23 take. Its URLs and the
+  // player use the current cache tag, its recording receipt is fixed.
+  assert.equal(take.version, "23.0.0");
+  assert.equal(require("node:crypto").createHash("sha256").update(read("docs/run-reports/v23-duel.json")).digest("hex"),
+    "c25bdd102665764f6bd03a0cc467d7732b953060b7400533a01c875b196d2586");
   assert.equal(take.clip.seed, take.seed);
   assert.equal(take.clip.night, take.fall.night);
   assert.equal(take.hunt, "over");

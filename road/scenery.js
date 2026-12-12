@@ -284,6 +284,151 @@ window.RoadScenery = function (settings, retry, invalidate) {
       if (field.kind === "mire") mire(g, p, field.radius, t, map.site.region === "ice");
     }
   }
+  const sigil = new Map();
+  function advice(g, tips, mouse, compact, clock) {
+    if (!tips?.length) return;
+    for (const h of tips) {
+      const d = mouse.inside ? Math.hypot(mouse.x - h.x, mouse.y - h.y) : 9999;
+      if (d < 26) continue;
+      const r = compact ? 24 : 17,
+        accent = h.icon === "flame" ? "#ffca70" : h.icon === "skull" ? "#eee6d3" : "#ff9a9c";
+      if (!sigil.has(h.icon)) {
+        const paths = document.querySelectorAll("#i-" + h.icon + " path");
+        sigil.set(
+          h.icon,
+          Array.from(paths, (p) => [new Path2D(p.getAttribute("d")), p.hasAttribute("fill")]),
+        );
+      }
+      g.save();
+      const on = !settings.reduced ? 2 * Math.sin(clock * 2.2) : 0;
+      color(g, h.x, h.y, 2 * r + on, accent + "77", accent + "00");
+      ring(g, h, r + 4 + 0.7 * on, accent + "b8", 1.3);
+      ring(g, h, r, "#160e0abc", 5);
+      ring(g, h, r, accent, 1.6, 1, "#0c0805ef");
+      g.translate(h.x, h.y);
+      g.scale(r / 16, r / 16);
+      g.translate(-12, -12);
+      g.fillStyle = g.strokeStyle = accent;
+      g.lineWidth = 2;
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      for (const [path, fill] of sigil.get(h.icon))
+        if (fill) g.fill(path);
+        else g.stroke(path);
+      g.restore();
+    }
+  }
+  function binding(g, s, t, labels, compact) {
+    if (!s.cords?.length) return;
+    g.save();
+    for (const [i, c] of s.cords.entries()) {
+      const a = c.from,
+        b = c.tower,
+        dx = b.x - a.x,
+        dy = b.y - a.y;
+      const n = Math.hypot(dx, dy),
+        alarm = !b.bound;
+      const progress = alarm ? (s.tick - c.first) / (c.ties - c.first) : (c.end - s.tick) / (c.end - c.ties);
+      const pulse = settings.reduced ? 0 : Math.sin(7 * t);
+      if (!labels) {
+        // A cut is tested against the exact straight segment. The braided
+        // silk winds around it, never distorting the endpoints or hit area.
+        g.save();
+        g.translate(a.x, a.y);
+        g.rotate(Math.atan2(dy, dx));
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(n, 0);
+        g.strokeStyle = "#210306ef";
+        g.lineWidth = alarm ? 7 : 9;
+        g.stroke();
+        g.lineWidth = alarm ? 3 : 5;
+        g.strokeStyle = alarm ? "#ff4e3b" : "#ce0f2f";
+        g.stroke();
+        const shift = settings.reduced ? 0 : -t * 44;
+        g.setLineDash([6, 10]);
+        g.lineDashOffset = shift;
+        g.lineWidth = 2.2;
+        g.strokeStyle = alarm ? "#ffd5b9" : "#ff7060";
+        g.stroke();
+        g.setLineDash([]);
+        for (let x = 17; x < n - 11; x += 29) {
+          g.fillStyle = x / n < progress ? "#ffac73" : "#862134";
+          g.beginPath();
+          g.moveTo(x - 3, 0);
+          g.lineTo(x - 5, 6);
+          g.lineTo(x + 3, 0);
+          g.lineTo(x + 5, -6);
+          g.fill();
+        }
+        g.restore();
+        color(g, b.x, b.y, 58, alarm ? "#ff6d3045" : "#df091799", "#91001500");
+        ring(g, b, 31, "#210510", 6);
+        ring(g, b, 31, "#c4202a", 3);
+        ring(g, b, 31, alarm ? "#fff2c9" : "#ff8173", 3.4, progress);
+        continue;
+      }
+      // Bell seal at a silenced tower. The cut instruction follows the
+      // rope and disappears on contact, including before silence starts.
+      if (b.bound) {
+        g.save();
+        g.translate(b.x, b.y - 19);
+        ring(g, { x: 0, y: 0 }, 15, "#f65d48", 2, 1, "#280509ed");
+        g.fillStyle = "#ffbc89";
+        g.beginPath();
+        g.moveTo(-9, 5);
+        g.quadraticCurveTo(-5, 3, -5, -4);
+        g.quadraticCurveTo(0, -11, 5, -4);
+        g.quadraticCurveTo(5, 3, 9, 5);
+        g.fill();
+        ring(g, { x: 0, y: 7 }, 1.5, "#ffbc89", 1);
+        g.beginPath();
+        g.moveTo(9, -10);
+        g.lineTo(-9, 10);
+        g.lineWidth = 5;
+        g.strokeStyle = "#290006";
+        g.stroke();
+        g.strokeStyle = "#fa4e4a";
+        g.lineWidth = 2;
+        g.stroke();
+        g.restore();
+      }
+      if (i === 0 && (s.tick - c.first < 154 || s.wave === 2)) {
+        const x = Math.max(62, Math.min(898, a.x + 0.54 * dx));
+        const y = Math.max(28, Math.min(604, a.y + 0.54 * dy));
+        const align = y < 70 ? 27 : -22;
+        g.save();
+        g.translate(x, y);
+        if (Math.hypot(s.player.x - x, s.player.y - y - align) > 66) {
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.font = "bold " + (compact ? 18 : 15) + "px Source, sans-serif";
+          g.lineWidth = 4;
+          g.strokeStyle = "#1a0404";
+          g.fillStyle = "#ffdfbf";
+          g.strokeText("Cross to cut", 0, align);
+          g.fillText("Cross to cut", 0, align);
+          g.strokeStyle = "#390103";
+          g.lineWidth = 6;
+          const h = 7 + 1.6 * pulse;
+          g.beginPath();
+          g.moveTo(-5, -h - 4);
+          g.lineTo(0, -h);
+          g.lineTo(5, -h - 4);
+          g.moveTo(-5, h + 4);
+          g.lineTo(0, h);
+          g.lineTo(5, h + 4);
+          g.stroke();
+          g.strokeStyle = "#ffe5b1";
+          g.lineWidth = 2.5;
+          g.stroke();
+        }
+        g.restore();
+      }
+    }
+    g.restore();
+  }
   function animation(g, s, time) {
     const map = s.map;
     if (!map.site) return;
@@ -411,6 +556,8 @@ window.RoadScenery = function (settings, retry, invalidate) {
     plate,
     crown,
     animation,
+    binding,
+    advice,
     survey,
     release() {
       peek = null;

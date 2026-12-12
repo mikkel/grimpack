@@ -216,6 +216,27 @@ def evaluate(name, data, prediction):
         score["model"] = misses(prediction.clamp(-1,1) - y)
         score["release"] = misses(y)
         score["stand"] = misses(y + other)
+    elif name in ("pitch","cord"):
+        score["flat_rmse"] = y.std(0, unbiased=False).tolist()
+        # Each board is logged as one contiguous group of candidate towers.
+        target=(y[:,0]+.45*y[:,1]).numpy()
+        inferred=(prediction[:,0]+.45*prediction[:,1]).numpy()
+        meta=other.numpy()
+        rows=[]
+        start=0
+        while start < len(target):
+            end=start+int(meta[start,0])
+            assert start<end<=len(target) and np.all(meta[start:end,0]==end-start)
+            a=target[start:end]
+            if len(a)>1 and np.ptp(a)>0:
+                best=a.max()
+                raw=a[meta[start:end,1].argmax()]
+                model=a[inferred[start:end].argmax()]
+                rows.append((a.mean(),raw,model,best,float(raw==best),float(model==best)))
+            start=end
+        score["contested"] = len(rows)
+        keys=("uniform","nominalDps","model","oracle","nominalBest","modelBest")
+        score["choice"]=dict(zip(keys,np.mean(rows,axis=0).tolist()))
     elif name == "director":
         score["flat"] = y.std(dim=0,unbiased=False).tolist()
         score["mean"] = y.mean(0).tolist()
@@ -236,6 +257,21 @@ def train(name, samples, folder, steps=2400, batch=256, digest=None):
     for split in ("train", "guard"):
         a, b, _ = samples[split]
         inputs[split] = a, (b - mean) / std
+    # Different seed blocks can produce the exact same observation,
+    # especially on an empty lane. Reserve only contexts that never occur
+    # in training for PG's guard. Do not inspect the validation/test blocks.
+    # Hash raw f32 after canonicalising -0 to +0. Preserve draw order.
+    def keys(tensor):
+        a = tensor.numpy()
+        return map(bytes, np.where(a == 0, np.float32(0), a))
+    seen = set(keys(x))
+    ga, gb = inputs["guard"]
+    keep = torch.tensor([key not in seen for key in keys(ga)])
+    del seen
+    removed = len(ga) - int(keep.sum())
+    if removed:
+        inputs["guard"] = ga[keep], gb[keep]
+        print(name,"excluded repeated guard observations",removed,flush=True)
     rng = torch.Generator().manual_seed(1)
     def draw(split, count):
         a, b = inputs[split]
@@ -281,6 +317,8 @@ def train(name, samples, folder, steps=2400, batch=256, digest=None):
               "rows": {k: len(v[0]) for k, v in samples.items()}, "validation": trace,
               "data": digest, "sha256": hashlib.sha256(data.encode()).hexdigest(),
               "test": results, "rowUpdates": p.birth_death.diagnostics()["counters"]}
+    if removed:
+        report["excludedGuardRows"] = removed
     (folder / f"{name}.json").write_text(data)
     for suffix, obj in (("probe", probe), ("report", report)):
         (folder / f"{name}-{suffix}.json").write_text(json.dumps(obj, indent=2, allow_nan=False)+"\n")

@@ -279,6 +279,7 @@
         if (!s[cmd](...args)) throw Error("Illegal " + cmd + " at " + s.seed + " dawn " + s.wave);
       });
     const layout = options.layout || "adapt";
+    const site = (t) => options.suggest?.(s, t) || chooseSite(s, t, w, layout, points);
     let points;
     const old = s.towers.slice();
     let bought = 0;
@@ -295,7 +296,7 @@
       }
       if (s.hand.length) {
         const t = s.hand[0],
-          pt = chooseSite(s, t, w, layout, points);
+          pt = site(t);
         act("place", t, pt.x, pt.y);
         continue;
       }
@@ -322,7 +323,7 @@
       }
       if (!options.stationary && old.length && layout !== "core") {
         const t = old.shift(),
-          pt = chooseSite(s, t, w, layout, points);
+          pt = site(t);
         if (pt !== t) act("place", t, pt.x, pt.y);
         continue;
       }
@@ -458,6 +459,7 @@
     const dash = !toll && canDash && (guard || urgent || closest < 100 + w.cut * 40 || near > 1);
     const target = options.auto ? null : aim(s, w, defend);
     const period = slow ? 0.28 : 0.2;
+    const terrain = options.terrain?.(s,defend,period);
     const guide = {
       x: center.x + Math.cos(s.waveTime * 1.39) * (78 + 38 * w.orbit),
       y: center.y + Math.sin(s.waveTime * 1.39) * (77 + 38 * w.orbit),
@@ -491,6 +493,7 @@
         blocked = travel < far - 2;
       const coverTime = jump ? 0.27 : toll ? 0.235 : p.invuln;
       let value = -(jump ? 2.25 + 1.3 * w.patience : 0);
+      if (terrain) value += terrain(dest,jump);
       if (blocked) value -= jump ? 2.4 : 1;
       value -= gap(guide, dest) * 0.009 * (1 - 0.55 * w.orbit);
       if (gap(dest, center) < s.radius) value += 0.42;

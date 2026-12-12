@@ -9,6 +9,7 @@
       require("./volley.js"),
       require("./stalker.js"),
       require("./ledger.js"),
+      require("./cords.js"),
     );
   else
     root.RoadCampaign = build(
@@ -18,8 +19,9 @@
       root.RoadVolley,
       root.RoadStalker,
       root.RoadLedger,
+      root.RoadCords,
     );
-})(globalThis, function (G, Journey, Chapter, Volley, Stalker, Ledger) {
+})(globalThis, function (G, Journey, Chapter, Volley, Stalker, Ledger, Cords) {
   "use strict";
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const places = [];
@@ -96,5 +98,5 @@
       physics.tower(t);
     }
   }
-  return { start, dawn, travel, unpack, Ledger, trap: Chapter.trap, eye: Stalker.create };
+  return { start, dawn, travel, unpack, Ledger, Cords, trap: Chapter.trap, eye: Stalker.create };
 });

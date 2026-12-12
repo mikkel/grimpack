@@ -14,8 +14,8 @@
   else root.RoadSeer = build(root.GRIM, root.GrimCards, root.Procession, root.RoadNets, root.RoadModels);
 })(globalThis, function (G, Cards, March, Nets, Models) {
   "use strict";
-  const nightSight = Models.pitch && Nets.routed(Models.pitch);
-  const closeSight = Models.cord && Nets.routed(Models.cord);
+  const nightSight = Nets.routed(Models.pitch);
+  const closeSight = Nets.routed(Models.cord);
   const roles = ["spire", "frost", "gallows", "bell", "pyre"];
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const unit = (x) => Math.max(0, Math.min(1, x));
@@ -70,7 +70,7 @@
     }
     return [seen / Math.max(whole, 1), outside / 320, aligned / 250];
   }
-  function pitch(s, t) {
+  function pitch(s, t, view) {
     const st = Cards.towerLive(s, t);
     const { map, forecast } = s,
       p = s.player;
@@ -93,6 +93,14 @@
       if (door.types.wraith) spirit += (door.types.wraith / 32) * corridors(map, [door, map.circle], t, st)[0];
     }
     const focus = fire && corridors(map, fire.path, t, st);
+    if (view)
+      Object.assign(view, {
+        mean: mix[0],
+        main,
+        max,
+        focus: fire ? focus[0] : boss,
+        end: fire ? +covers(s, t, st, fire) : +covers(s, t, st, map.circle),
+      });
     return [
       ...base(s, t, st),
       mass / 180,

@@ -523,7 +523,7 @@ async function check(b) {
       assert.equal(await p.getAttribute("#toggle", "aria-label"), "Play");
       assert.equal(new URL(p.url()).searchParams.get("tick"), "1142");
       const challenged = new URL(await p.locator("#challenge").evaluate((el) => el.href));
-      assert.deepEqual(Object.fromEntries(challenged.searchParams), { seed: "464361", mode: "torment" });
+      assert.deepEqual(Object.fromEntries(challenged.searchParams), { seed: "464361", mode: "torment", journey:"0" });
       await p.tap("#pin");
       await p.waitForFunction(
         () =>

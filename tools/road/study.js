@@ -63,6 +63,10 @@ function play(
     record = false,
     learn = false,
     trace = false,
+    drill = null,
+    checkpoint = null,
+    decision = null,
+    stop = 10,
   },
   watch,
 ) {
@@ -74,18 +78,36 @@ function play(
     difficulty: diff,
     horde,
     campaign: true,
+    checkpoint,
     rules: { ...rules, sight: sensor?.sight, dealt: reading?.dealt },
   });
   const p = s.player,
     nights = [],
     rows = [];
   let width;
-  for (let i = 0; i < 10; i++) {
+  for (let i = s.wave; i < stop; i++) {
     if (s.phase === "road") {
-      const choice = control.choose(s);
+      if (watch) watch(s, "fork");
+      const choice = decision || control.choose(s);
+      decision = null;
       if (!s.travel(choice.site.id, !!choice.called)) throw Error("Bad fork " + seed);
     }
     const plan = s.road.current;
+    // Lab-only dose comparison. Keep the live difficulty object immutable.
+    if (drill) {
+      const old = G.DIFFS[diff];
+      const heat = Math.max(0, (i - 1) / 8);
+      const speed = 1 + (drill.shots || 0) * heat;
+      s.diff = {
+        ...old,
+        extraSpeed: old.extraSpeed + (drill.speed || 0),
+        extraHP: old.extraHP + (drill.armor || 0),
+        thief: old.thief * (1 + (drill.theft || 0) * heat),
+        shots: Object.fromEntries(
+          Object.entries(old.shots).map(([k, v]) => [k, k === "reflectRadius" ? v : Math.round(v * speed)]),
+        ),
+      };
+    }
     if (watch) watch(s, "entry");
     control.build(s);
     if (s.phase !== "wave" || s.wave !== i + 1) throw Error("Preparation failed at " + seed + " " + i);
@@ -182,12 +204,19 @@ function play(
       dashes: amount("dashes"),
       trips: amount("snares"),
       shots: volley.launches,
+      towersRead: volley.reads,
       landed: volley.landed,
       hitsByBolts: volley.hits,
       turned: volley.turns,
       reassigned: volley.swaps,
       read: volley.assessments,
       delayed: volley.bells,
+      spells: volley.cords,
+      cuts: volley.cut,
+      averted: volley.earlyCuts,
+      binds: volley.bound,
+      silent: +(volley.silentTicks / 60).toFixed(2),
+      targets: volley.targets,
       peak,
       quiet: idle / 10,
       hot: ratio(hot),
@@ -240,10 +269,10 @@ function play(
     nights,
   };
 }
-async function pool(jobs, parallel, onResult) {
+async function pool(jobs, parallel, onResult, script = __filename) {
   if (!jobs.length || !Number.isInteger(parallel) || parallel < 1) throw Error("Invalid batch");
   let cursor = 0;
-  const workers = Array.from({ length: Math.min(parallel, jobs.length) }, () => new Worker(__filename));
+  const workers = Array.from({ length: Math.min(parallel, jobs.length) }, () => new Worker(script));
   try {
     await Promise.all(
       workers.map(
@@ -330,7 +359,7 @@ async function main() {
   });
   if (v.output) out.end();
 }
-if (!isMainThread) parentPort.on("message", (job) => parentPort.postMessage(play(job)));
+if (!isMainThread && require.main === module) parentPort.on("message", (job) => parentPort.postMessage(play(job)));
 else if (require.main === module)
   main().catch((err) => {
     console.error(err);

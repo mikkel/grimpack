@@ -8,7 +8,7 @@
 <meta name="description" content="Carry four fires through a haunted valley. Choose your road, draft towers and survive ten nights. Play free in your browser.">
 <meta property="og:title" content="GRIMPACK — The Bell Road">
 <meta property="og:description" content="One grave-knight, ten nights and a fresh pack at dawn. Can you silence the Mother of Bells?">
-<meta property="og:image" content="https://mikkel.github.io/grimpack/assets/title-art.jpg">
+<meta property="og:image" content="https://mikkel.github.io/grimpack/assets/road/cover.webp">
 <link rel="stylesheet" href="style.css?v=24.0.0">
 <link rel="stylesheet" href="road/atlas.css?v=24.0.0">
 <link rel="icon" href="assets/pack.jpg">
@@ -30,9 +30,12 @@
 <script defer src="road/pilgrimage.js?v=24.0.0"></script>
 <script defer src="road/masonry.js?v=24.0.0"></script>
 <script defer src="road/survey.js?v=24.0.0"></script>
+<script defer src="road/seer.js?v=24.0.0"></script>
+<script defer src="road/council.js?v=24.0.0"></script>
 <script defer src="road/chapter.js?v=24.0.0"></script>
 <script defer src="road/stalker.js?v=24.0.0"></script>
 <script defer src="road/ledger.js?v=24.0.0"></script>
+<script defer src="road/cords.js?v=24.0.0"></script>
 <script defer src="road/campaign.js?v=24.0.0"></script>
 <script defer src="engine.js?v=24.0.0"></script>
 <script defer src="score.js?v=24.0.0"></script>
@@ -44,6 +47,7 @@
 <script defer src="road/scenery.js?v=24.0.0"></script>
 <script defer src="arena.js?v=24.0.0"></script>
 <script defer src="pack.js?v=24.0.0"></script>
+<script defer src="road/book.js?v=24.0.0"></script>
 <script defer src="road/atlas.js?v=24.0.0"></script>
 <script defer src="game.js?v=24.0.0"></script>
 </head>
@@ -69,7 +73,7 @@
 
 <noscript>Grimpack needs JavaScript to run.</noscript>
 <section id="title-screen" aria-label="Main menu" inert>
-  <img class="title-art" src="assets/title-art.jpg" alt="" fetchpriority="high">
+  <img class="title-art" src="assets/road/cover.webp" alt="" fetchpriority="high">
   <div class="title-shade"></div>
   <div id="sparks" aria-hidden="true"></div>
   <div class="corner-controls">
@@ -205,15 +209,15 @@
   <div id="roadworld">
     <div id="hills" tabindex="0" role="region" aria-label="The Bell Road. Scroll to scout ahead.">
       <div id="parchment">
-        <img id="valley" alt="">
+        <img id="ascent" alt=""><img id="valley" alt="">
         <div id="road-mist" aria-hidden="true"></div>
-        <svg id="roads" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg id="roads" viewBox="0 0 1024 2400" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div id="stones"></div>
       </div>
     </div>
     <div class="road-vignette"></div>
     <div class="territory">
-      <div><span class="eyebrow">The Bell Road</span><h2 id="province"></h2></div>
+      <div><span class="eyebrow">The Bell Road</span><h2><button id="province" title="Look across the bridge"></button></h2></div>
       <div class="road-tools">
         <button id="road-book" class="icon-btn" title="Grimoire (G)" aria-label="Grimoire"><svg><use href="#i-book"/></svg></button>
         <button id="road-audio" class="icon-btn sound-toggle" aria-label="Mute"><svg><use href="#i-audio"/></svg></button>
@@ -246,7 +250,7 @@
         </div>
         <div id="road-price" aria-live="polite" aria-atomic="true"></div>
         <button id="summon" aria-pressed="false"><span class="seal-ring"><svg><use href="#i-bell"/></svg></span><span id="summon-words"></span><kbd>B</kbd></button>
-        <div id="pursuers"></div>
+        <button id="pursuers" title="Find the next boss"></button>
       </div>
       <div class="walk">
         <button id="road-travel" class="primary"><span></span><svg><use href="#i-arrow"/></svg></button>

@@ -463,6 +463,12 @@ window.GrimAudio = function (settings, options) {
           distant("thunder", large ? .429 : name === "pyre" ? .23 : .302, large ? -3 : 2, .96);
         }
         break;
+      case "bind":
+        hit("rake", .22, -6); voice("whisper", .22, -4); distant("peal", .28, -5); break;
+      case "hush":
+        hit("mute", .26, -3); voice("gasp", .18, -4); break;
+      case "unbound":
+        hit("break", .32, 5); answer("harp", .28, 7); break;
       case "gate":
         if (once(1.86)) voice(data.ring ? "whisper" : "gasp", data.ring ? .17 : .116, -2.4);
         break;

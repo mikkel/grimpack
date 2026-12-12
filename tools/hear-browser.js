@@ -78,7 +78,7 @@ async function trial(browser, mode) {
       route.fulfill({status:200,contentType:"text/javascript",body:"/* offline */"}));
   }
   await page.addInitScript(monitor, mode);
-  await page.goto(url + (url.includes("?") ? "&" : "?") + "seed=100", {timeout:60000});
+  await page.goto(url + (url.includes("?") ? "&" : "?") + "seed=100&journey=0", {timeout:60000});
   await page.addScriptTag({path:path.join(__dirname,"bot.js")});
   await page.evaluate(() => {
     const create = GrimEngine.create;

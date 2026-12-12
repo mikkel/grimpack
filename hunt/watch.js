@@ -78,7 +78,7 @@
   function updateLink(night) {
     const query = new URLSearchParams({ seed, mode: difficulty });
     if (view === "classic") query.set("horde", "classic");
-    $("challenge").href = (location.protocol === "file:" ? "index.html" : "./") + "?" + query;
+    $("challenge").href = (location.protocol === "file:" ? "index.html" : "./") + "?" + query + (view==="classic"?"":"&journey=0");
     if (night > 1) query.set("night", night);
     const tick = seeking ? seekTick : paused ? game().tick : 0;
     if (tick > 0) query.set("tick", tick);

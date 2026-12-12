@@ -12,6 +12,7 @@
       require("./trained.js"),
       require("./masonry.js"),
       require("./survey.js"),
+      require("./council.js"),
     );
   else
     root.RoadChapter = build(
@@ -23,11 +24,12 @@
       root.RoadModels,
       root.RoadMasonry,
       root.RoadSurvey,
+      root.RoadCouncil,
     );
-})(globalThis, function (G, Cards, March, Journey, Nets, Models, Ground, Survey) {
+})(globalThis, function (G, Cards, March, Journey, Nets, Models, Ground, Survey, Council) {
   "use strict";
   const draw = Nets.draw(Models.masonry);
-  const read = Models.director && Nets.routed(Models.director);
+  const read = Nets.routed(Models.director);
   const clamp = (x, l = 0, h = 1) => Math.min(h, Math.max(l, x));
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const total = (a, f) => a.reduce((v, item, i) => v + f(item, i), 0);
@@ -246,7 +248,7 @@
   function level(s, plan, settings) {
     const a = plan.survey,
       n = plan.site.night;
-    const prediction = read && settings.director !== false ? Array.from(read(plan.features)) : null;
+    const prediction = settings.director !== false ? Array.from(read(plan.features)) : null;
     plan.prediction = prediction;
     const prev = s.road.current;
     const varied = prev
@@ -262,7 +264,8 @@
       fit = -Math.abs(crowd - target) * 3.4 - Math.abs(risk - (s.diff.vengeance ? 0.5 : 0.25)) * 1.4;
       if (!plan.chief) fit -= 1.3 * Math.abs(theft - (s.diff.vengeance ? 0.38 : 0.18));
     }
-    return a.merit + varied - safety + fit;
+    const trade = settings.council === false || plan.called ? 0 : Council.quality(s, plan);
+    return a.merit + varied - safety + fit + trade;
   }
   function choices(s, offer, settings = {}, only = null) {
     const { site } = offer;
@@ -283,6 +286,7 @@
         { seed: s.seed, map, lights: s.lights, diff: s.diff, hunt: s.hunt, omen, road: { current: plan } },
         site.night,
       );
+      map.field = field(map, plan.forecast);
       plan.features = features(s, plan);
       if (only == null) plan.score = level(s, plan, settings);
       list.push(plan);
@@ -326,7 +330,6 @@
     return Journey.options(s).map((offer) => {
       const plans = choices(s, offer, settings);
       const chosen = plans.reduce((a, b) => (a.score >= b.score ? a : b));
-      chosen.map.field = field(chosen.map, chosen.forecast);
       if (chosen.passed) {
         chosen.early = ringNow(s, chosen);
         chosen.early.score = level(s, chosen.early, settings);

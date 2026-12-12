@@ -293,7 +293,7 @@ window.GrimCrossing = function (ctx, settings, art) {
     if (prep && ui.selected) {
       const t = ui.selected;
       const spot = m.inside
-        ? GrimCrossing.snap(s, t, { x: Math.round(m.x), y: Math.round(m.y) })
+        ? GrimCrossing.snap(s, t, { x: Math.round(m.x), y: Math.round(m.y) },ui.hints)
         : t.body
           ? t
           : null;
@@ -450,7 +450,9 @@ window.GrimCrossing = function (ctx, settings, art) {
 
 // Taps, keyboard confirmation and the range ghost use the exact same
 // landing point. A perch never steals a legal tap if its centre is full.
-window.GrimCrossing.snap = function (s, t, spot) {
+window.GrimCrossing.snap = function (s, t, spot, hints) {
+  const advice=hints?.find(p=>Math.hypot(spot.x-p.x,spot.y-p.y)<=22);
+  if(advice&&!s.towerError(t,advice.x,advice.y))return advice;
   const seat = s.map.perch(spot.x, spot.y, GRIM.TERRAIN.perchRadius + 6);
   if (seat && !s.towerError(t, seat.x, seat.y)) return seat;
   const field = s.map.field;

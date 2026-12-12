@@ -24,7 +24,7 @@ async function page(browser, width, height, hasTouch = false, query = "seed=100"
   p.on("pageerror", e => { errors.push(e.stack); console.error(e); });
   p.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
   p.on("response", r => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });
-  await p.goto(url + (url.includes("?") ? "&" : "?") + query);
+  await p.goto(url + (url.includes("?") ? "&" : "?") + query + "&journey=0");
   await p.evaluate(() => document.fonts.ready);
   // Attach only to the public factory in this isolated page. No test API,
   // alternate balance constants or cheats are shipped to players.

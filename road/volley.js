@@ -30,6 +30,13 @@
         by: {},
         bells: 0,
         echoes: 0,
+        reads: 0,
+        cords: 0,
+        cut: 0,
+        earlyCuts: 0,
+        bound: 0,
+        silentTicks: 0,
+        targets: [],
       };
       return stats;
     }

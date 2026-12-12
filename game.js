@@ -27,7 +27,7 @@
     catch { return { ...defaults }; }
   };
   const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* private browsing */ } };
-  const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false,
+  const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false, hints:true,
     subdued: matchMedia("(prefers-reduced-motion: reduce)").matches,
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
   const settings = read("grimpack-settings", defaults);
@@ -99,7 +99,7 @@
   // HUD refresh can cost a player up to 80 ms of a dodge window.
   const refreshHUD = new Set(["hurt", "dash", "knell", "ready", "reach", "sever", "claw", "counter",
     "flame", "answer", "warn", "blast", "inhale", "volley", "enrage", "answeringBell",
-    "undertone", "funeral", "shelter", "pursuit", "siphon", "saved", "stolen", "unseal"]);
+    "bind", "hush", "unbound", "undertone", "funeral", "shelter", "pursuit", "siphon", "saved", "stolen", "unseal"]);
   function emit(type, data) {
     if (type === "cue") {
       soundtrack.cue(data); arena.event(type, data, run);
@@ -164,7 +164,8 @@
     r.lastHorde = run.horde;
     // Keep earlier all-time records intact. Count new encounters with
     // each pack separately so a switch to Classic is easy to compare.
-    const key = run.horde === "classic" ? "classic" : "hunt";
+    const key = run.road ? "road" : run.horde === "classic" ? "classic" : "hunt";
+    r.lastRoad=!!run.road;
     const previous = r[key];
     const runs = Number.isSafeInteger(previous?.runs) ? previous.runs : 0;
     const wins = Number.isSafeInteger(previous?.wins) ? previous.wins : 0;
@@ -185,6 +186,10 @@
     difficulty = mode;
     $("btn-hunt").href = watchSeed(startingSeed);
     document.body.classList.toggle("travelling", onRoad);
+    const art = onRoad ? "assets/road/cover.webp" : "assets/title-art.jpg";
+    if (cover.getAttribute("src") !== art) cover.src = art;
+    document.querySelector(".tagline").textContent = onRoad ?
+      "Take the road. Carry the fire. Silence the bells." : "One grave-knight. Ten nights. Four dying fires.";
     resumeButton();
     text("pack-name", onRoad ? "The Bell Road" : horde === "classic" ? "Classic monsters" : "Choir of Teeth");
     for (const id of ["vigil", "torment"]) $("diff-" + id).setAttribute("aria-pressed", id === mode);
@@ -276,10 +281,11 @@
         '<p>' + name + ' · ' + pack.wins + ' of ' + pack.runs + ' won</p>' : '';
       content += '<div><h3>' + diff.name + '</h3>' + (!r ? '<p>No runs yet</p>' :
         '<p>' + (+r.wins) + ' wins in ' + (+r.attempts) + ' runs</p><p>Best · ' + (+r.nights) + ' nights · ' + (+r.kills) + ' slain</p>' +
-        (r.hunt && r.classic ? versus(r.hunt, "Hunting pack") + versus(r.classic, "Classic pack") : '') +
+        versus(r.road,"The Bell Road")+versus(r.hunt, "Hunting pack") + versus(r.classic, "Classic pack") +
         (r.time ? '<p>Fastest dawn · ' + fmt(r.time) + '</p><p>Unbroken · ' + (Number(r.unbroken) || 0) + '</p>' : '')) + '</div>';
     }
     content += '</div>';
+    content+=RoadBook.register();
     const last = records[difficulty];
     if (["hunt","classic"].includes(last?.lastHorde) && Number.isInteger(last.lastSeed) &&
         Number.isInteger(last.lastNight) && last.lastNight >= 1 && last.lastNight <= 10)
@@ -287,13 +293,14 @@
         watchSeed(last.lastSeed >>> 0, +last.lastNight, last.lastHorde) +
         '">Watch the knight on your last ' + G.DIFFS[difficulty].name + ' seed →</a></p>';
     if (+legacy.nights) content += '<p class="muted">Earlier version · reached Night ' + (+legacy.nights) + ' · ' + (+legacy.wins) + ' wins</p>';
-    return content + '<form id="seed-form"><label for="seed">Replay a cathedral seed</label><div><input id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Seed number" value="' +
+    return content + '<form id="seed-form"><label for="seed">Replay a seed</label><div><input id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Seed number" value="' +
       (startingSeed ?? (records[difficulty]?.lastSeed == null ? "" : records[difficulty].lastSeed >>> 0)) + '"><button class="action">Use seed</button></div></form>' +
       (location.protocol === "file:" ? "" : '<a class="trials-link" href="strategy/?mode=' + difficulty + '">Compare tower strategies →</a>');
   }
   function guide() {
     return '<h2>Field guide</h2><p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>' +
-      '<div class="tips"><h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night, or spend ash to overcharge it. Each tower gains a new ability at level 4.</p>' +
+      '<div class="tips">' + (onRoad?RoadBook.guide():"") +
+      '<h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night, or spend ash to overcharge it. Each tower gains a new ability at level 4.</p>' +
       '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Wraiths fly over stone.</p>' +
       (horde === "hunt" ? '<h3>Break the hunt</h3><p>A pair of copper fangs marks a flanker. A second hunter may hold back until you dash. Switch sides after a dodge, break sight behind stone or vanish into fog. Once a warning appears, the attack direction is fixed.</p>' : '') +
       '<h3>Keep a fire lit</h3><p>The gold path leads to a brazier. Kill the flame thief before it drains the fire. If all four go dark, the run ends. On Vigil, defeating the Abbot relights one. Win without ever losing a fire to earn an Unbroken victory.</p>' +
@@ -301,7 +308,7 @@
       '<p>In barricade mode, gold studs mark places where a chain can catch the thief. Try moving a tower if none appear. A busy lane can break the wall before the thief arrives.</p>' +
       '<h3>Take the high ground</h3><p>On a blue perch, towers reach 30% farther and fire over stone. A tower in the ring hits harder. Point at the floor or slide a finger to preview. Release on the floor to place. Pale arrows show what is in range. A lane counts when you cover a full tile before the ring.</p>' +
       '<h3>Hold the circle</h3><p>Inside the ring, bolts hit 15% harder and fire 10% faster. Towers gain 15% damage or healing. Every ' + G.WORLD.deepenEvery + ' seconds the ring shrinks and the dead quicken.</p>' +
-      '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. You fire at the nearest visible foe and favor nearby thieves. To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
+      '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. '+(onRoad?'You fire automatically, favoring close threats and thieves.':'You fire at the nearest visible foe and favor nearby thieves.')+' To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
       '<h3>Ring the Knell</h3><p>Start with one toll. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three strikes follow on the beat. Hold your aim to choose their prey. Collect the glowing coals to charge the bell. Three gold marks under the knight mean it’s ready. Ringing it costs no ash.</p>' +
       '<h3>Turn the attack</h3><p>Enemy shots have a slit pupil. Dash through a shot to send it back, through a charging foe to interrupt, or across a blast as it hits. A counter recharges the bell and returns half a second of dash time.</p>' +
       '<h3>Escape the Grasp</h3><p>Leave the long red lane. It hits the monsters too. When the rim turns turquoise, dash across it to sever the hand. A nearby Knell can cut it at any time.</p>' +
@@ -309,8 +316,8 @@
       '<h3>Read the floor</h3><p>Step out of warning circles and charge lanes. Walls stop shots. Fog hides you from cultists and conceals enemies. Barricades catch enemy shots and hurt attackers. You can vault them and shoot over them.</p>' +
       '<h3>Chase the flame</h3><p>Touch the golden brazier to stun and damage the horde, clear enemy shots, refresh your dash and gain ' + G.WORLD.beaconAsh + ' ash. Gather loose ash for packs, upgrades and barricades. At dawn you keep half of what remains on the floor.</p>' +
       '<h3>Torment</h3><p>Fallen elites leave a pink star. After a second it fires along the six marked paths. Shots fly faster. Dash closer to reflect them. From Night 3, cultists split their shots and thieves carry armor. Until they start to drain the fire, they take half damage from everything except braziers and the golden flame. Dash through a thief or catch it on a chain to break the armor. Thieves drain faster and the Abbot leaves lost fires cold. Dawn heals less and packs have better odds.</p>' +
-      '<h3>At dawn</h3><p>Pick one blessing. Open three packs in one dawn and the third and later packs are foil, with higher rarities. Two packs without a Rare guarantee a Rare or better in the next one. Every 25 kills without getting hurt earns 4 ash. Finish without a hit or a stolen flame for 5 more.</p></div>' +
-      '<p class="muted">F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
+      '<h3>At dawn</h3><p>'+(onRoad?'Your next free pack travels with you. ':'Pick one blessing. ')+'Open three packs in one dawn and the third and later packs are foil, with higher rarities. Two packs without a Rare guarantee a Rare or better in the next one. Every 25 kills without getting hurt earns 4 ash. Finish without a hit or a stolen flame for 5 more.</p></div>' +
+      '<p class="muted">'+(onRoad?'R reviews the road while building · ':'')+'F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
   }
   function settingsContent() {
     return '<h2>' + (run ? 'Paused' : 'Settings') + '</h2><div class="setting-list">' +
@@ -319,6 +326,7 @@
       '<label>Mute all<input id="setting-mute" type="checkbox" ' + (settings.muted ? 'checked' : '') + '></label>' +
       ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
         '" type="range" min="0" max="1" step="0.05" value="' + Number(settings[k]) + '"></label>').join("") +
+      (onRoad ? '<label>Tower suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
       '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
@@ -388,7 +396,7 @@
         (h.reads ? '<br>The pack adjusted ' + count(h.reads,'attack') + ' to your recent sidesteps.' : '') +
         '</div>';
     }
-    return html;
+    return html+RoadBook.page(run,start.night);
   }
   function grimoire() {
     let html = '<h2>Grimoire</h2><p>' + run.diff.name + ' · ' + run.map.name + ' · Seed ' + run.seed + '</p>';
@@ -409,6 +417,7 @@
       pct(p.critC) + ' crit  ·  ' + pct(p.critM) + ' crit damage  ·  ' + p.speed + ' speed  ·  ' + p.collectR + ' reach<br>' +
       p.regen + ' HP/s  ·  ' + Math.round(live.dash) + ' dash damage  ·  ' + p.dashDelay + 's cooldown<br>' +
       battleStats() + '</div>';
+    if (run.road) html+=RoadBook.chronicle(run);
     if (run.hunt) {
       const h = run.hunt.counts;
       html += '<h3>The hunt</h3>' +
@@ -424,6 +433,9 @@
         formations.map((f,i) => '<option value="' + i + '">' + "Night " + f.night + '</option>').reverse().join("") +
         '</select></label><div id="report-detail" aria-live="polite">' + defenseReport(formations.length-1) + '</div></section>';
     }
+    if(run.road)html+=RoadBook.approach();
+    if(run.phase==="road")html+=RoadBook.passage(run);
+    else{
     const { watch, busy, breaches }=run.forecast;
     html += '<h3>Night ' + run.forecast.night + ' · ' + G.waveSpec(run.forecast.night).name + '</h3>' +
       '<p>' + G.waveSpec(run.forecast.night).tip + '</p><div class="ledger">' +
@@ -432,6 +444,7 @@
       '<br>' + breaches + ' rise inside the cathedral.' +
       (watch ? ' The ' + (watch.armored ? 'armored ' : '') + 'thief flies ' + directions[watch.id] +
         ' at ' + fmt(watch.arrive/60) + '.' : '') + '</div>';
+    }
     const threats = Object.entries(run.stats.received).sort((a,b) => b[1] - a[1]);
     if (threats.length) {
       html += '<div class="threats"><b>Most damage taken this run</b><br>' +
@@ -488,6 +501,11 @@
         try { history.replaceState(null, "", url.href); } catch { /* Direct file playback. */ }
         selectDiff(difficulty);
       };
+      if ($("setting-hints")) $("setting-hints").onchange = ev => {
+        settings.hints = ev.target.checked;
+        saveSettings();
+        if (run?.phase==="build") buildPanel();
+      };
       for (const k of ["mute","music","effects","fast","reduced","subdued"]) {
         const input = $("setting-" + k);
         input.oninput = () => {
@@ -520,7 +538,7 @@
   for (const id of ["btn-book","pack-book","dawn-book","end-book"]) $(id).onclick = () => showMenu("book");
   $("diff-vigil").onclick = () => selectDiff("vigil");
   $("diff-torment").onclick = () => selectDiff("torment");
-  $("btn-start").onclick = () => savedRoad()?.info.packsOpened ? showMenu("replace") : start(startingSeed);
+  $("btn-start").onclick = () => savedRoad()?.info.figures.packsOpened ? showMenu("replace") : start(startingSeed);
   $("btn-title").onclick = mainMenu;
   $("btn-again").onclick = () => start();
   $("btn-same").onclick = () => start(run.seed);
@@ -568,7 +586,7 @@
     $("night-road").innerHTML = G.NIGHTS.map((item, i) => '<i class="' +
       (i < wave - 1 ? "cleared" : i === wave - 1 ? "current" : "") + (item.boss ? " boss" : "") + '"></i>').join("");
     text("omen-name", run.omen.name); text("omen-text", run.omen.desc);
-    text("phase-text", night.tip);
+    text("phase-text", run.road?.current.band.length ? "Cross a red cord to free your tower." : night.tip);
     const { watch, busy, breaches, doors, first }=run.forecast;
     const counts=busy.map(g=>(busy.length > 3 ? g.abbr : g.name)+" "+g.total).join("   ·   ");
     text("routes",counts + (breaches ? "   +   " + breaches + " inside" : ""));
@@ -591,7 +609,7 @@
         note=gate.name+"  ·  "+fmt(gate.first/60)+"  ·  "+gate.total+" foes";
         if(gate.elite)note+="  ·  "+gate.elite+" elite";
       } else if(t) {
-        const at=GrimCrossing.snap(run,t,{x:Math.round(m.x),y:Math.round(m.y)});
+        const at=GrimCrossing.snap(run,t,{x:Math.round(m.x),y:Math.round(m.y)},ui.hints);
         if(!run.towerError(t,at.x,at.y)) {
           const site={...t,x:at.x,y:at.y};
           const view=Procession.survey(run,site,Cards.towerLive(run,site));
@@ -673,6 +691,7 @@
       const el = document.createElement("span"); el.className = "slot empty"; el.innerHTML = icon("tower");
       hand.appendChild(el);
     }
+    ui.hints = run.road && settings.hints && ui.selected ? RoadCouncil.advise(run,ui.selected) : [];
     ui.stakes = ui.barrier ? GrimCrossing.stakes(run) : [];
     inspect();
     const begin = $("btn-begin");
@@ -691,6 +710,10 @@
     else if (free) ui.buildNote=run.wave ? "Choose a card before night " + (run.wave + 1) : "Choose your first tower";
     else if (run.freeBarriers && run.map.barriers.length<G.TERRAIN.barrierMax) ui.buildNote="Free chain  ·  Cross a lane";
     else ui.buildNote=run.wave ? "Ready for night " + (run.wave + 1) : (touch.matches ? "Drag to move · Auto-fire" : "WASD to move · Auto-fire · Space to dash");
+    if (ui.hints.length) {
+      ui.buildNote = "Try a spot  ·  " + (ui.hints[0].icon==="heart" ? "Heart for healing" :
+        (ui.hints.length===2 ? "Skull for crowds  ·  Flame for thief" : "Skull for crowds"));
+    }
     inspectGround();
   }
   function boost(t) {
@@ -724,7 +747,7 @@
       if (existing && (!ui.selected || ui.selected.body)) return select(existing);
       const tower = ui.selected;
       if (!tower) return;
-      const at=GrimCrossing.snap(run,tower,{x:Math.round(x),y:Math.round(y)});
+      const at=GrimCrossing.snap(run,tower,{x:Math.round(x),y:Math.round(y)},ui.hints);
       if (!run.place(tower, at.x, at.y)) return toast(run.towerError(tower, at.x, at.y));
       ui.selected = run.hand[0] || null; ui.mouse.inside = false;
     }
@@ -897,6 +920,10 @@
       } else if (run.protected && !run.beacon && run.tick-run.forecast.watch.arrive<240) {
         prompt = "Fire saved  ·  " + fires + " still lit";
       }
+      if (!threat && run.cords?.length) {
+        const tower = run.cords[0].tower;
+        prompt = tower.bound ? "Cross the red cord to free " + G.CARD[tower.type].name : "Cross the red cord before it silences a tower";
+      }
       if (alarm) prompt = alarm[1];
       setContext(ui.barrier ? (touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel") : prompt);
       $("context").classList.toggle("lit", !!run.beacon || ready || !!threat);
@@ -980,6 +1007,10 @@
       '</p><p>' + fmt(run.time) + '  ·  ' + run.kills + ' slain  ·  ' + run.packsOpened + ' packs  ·  ' +
       run.stats.flames + ' golden flames<br>' + battleStats() + '</p><div class="leaders"><small>Top damage sources</small>' +
       top.map(([key, v]) => '<span>' + key + '<b>' + pct(v / total) + '</b></span>').join("") + '</div>';
+    if(run.road) {
+      const note = run.phase==="win" ? RoadBook.fragment("10.0") : "The road ends at "+run.map.name+".";
+      $("end-stats").innerHTML += '<p class="inscription">'+note+'</p>';
+    }
     text("btn-again", "New " + run.diff.name.toLowerCase() + " run");
     $("end-watch").href = watchSeed(run.seed, run.wave);
     text("end-watch", "Watch the knight · Night " + run.wave);
@@ -1002,6 +1033,7 @@
   function transition() {
     clearInput(); ui.selected = null; ui.barrier = false;
     clearTimeout(bannerTimer); $("wave-banner").classList.remove("show");
+    if (run.road && ["road","win"].includes(run.phase)) RoadBook.record(run);
     if (run.phase === "road") saveRoad();
     if (["dying","over","win"].includes(run.phase)) saveRoad(true);
     if (run.phase === "over" || run.phase === "win") recordRun();

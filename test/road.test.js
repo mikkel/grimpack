@@ -1,0 +1,462 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const G = require("../balance.js");
+const Cards = require("../cards.js");
+const Engine = require("../engine.js");
+const March = require("../procession.js");
+const Floor = require("../cathedral.js");
+const Pilgrimage = require("../road/pilgrimage.js");
+const Masonry = require("../road/masonry.js");
+const Chapter = require("../road/chapter.js");
+const Ledger = require("../road/ledger.js");
+const Survey = require("../road/survey.js");
+const Cords = require("../road/cords.js");
+const Sight = require("../road/sight.js");
+const Seer = require("../road/seer.js");
+const Volley = require("../road/volley.js");
+const Council = require("../road/council.js");
+const Player = require("../tools/road/player.js");
+const models = require("../road/trained.js");
+const Nets = require("../road/nets.js");
+const { sha } = require("../tools/road/bundle.js");
+const reports = require("../docs/run-reports/v24-models.json");
+const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const game = (seed = 100, opts = {}) => Engine.create({ seed, campaign: true, ...opts });
+const total = (a) => a.reduce((v, x) => v + x, 0);
+const close = (a, b, margin = 1e-6) => assert.ok(Math.abs(a - b) < margin, a + " vs " + b);
+const shot = (s) =>
+  s.road.offers.map((o) => [
+    o.site.id,
+    o.proposal,
+    o.assault,
+    o.score,
+    o.forecast,
+    o.gift,
+    o.band,
+    o.council,
+    o.prediction,
+  ]);
+function resume(s) {
+  const saved = s.checkpoint();
+  assert.ok(saved && saved.length < 200000);
+  const next = Engine.create({ checkpoint: saved });
+  assert.deepEqual(JSON.parse(next.checkpoint()), JSON.parse(saved));
+  assert.deepEqual(next.map.grid, s.map.grid);
+  assert.deepEqual(next.forecast, s.forecast);
+  assert.deepEqual(shot(next), shot(s));
+  return next;
+}
+function play(s, pilot) {
+  assert.equal(s.phase, "wave");
+  assert.equal(s.checkpoint(), null);
+  assert.deepEqual(s.forecast, s.road.current.forecast);
+  let input;
+  while (s.phase === "wave" && s.tick < 9000) {
+    if (s.tick % pilot.interval === 0) input = pilot.steer(s);
+    s.step(input);
+    input.knell = input.dash = false;
+  }
+  assert.notEqual(s.phase, "wave");
+  return s;
+}
+
+test("the served ParticleGAN blocks agree with independent trainer probes and hashes", () => {
+  for (const k of ["masonry", "stride", "opportunity", "director", "pursuit", "pitch", "cord"])
+    assert.ok(models[k], k);
+  assert.deepEqual(Object.keys(models), Object.keys(reports));
+  for (const [key, m] of Object.entries(models)) {
+    const r = reports[key];
+    assert.equal(sha(m), r.sha256);
+    const f = m.encode ? Nets.routed(m) : Nets.generator(m);
+    const { input, output, maxError } = r.probe;
+    assert.ok(maxError < 1e-4);
+    const a = Array.from(f(input));
+    assert.equal(a.length, output.length);
+    a.forEach((x, i) => close(x, output[i], 1e-4));
+    f(input.map(() => 0));
+    assert.deepEqual(Array.from(f(input)), a);
+    assert.throws(() => f([]));
+  }
+});
+
+test("all twenty-one landmarks are reachable and every choice offers a different company and gift", () => {
+  for (let seed = 0; seed < 40; seed++) {
+    const rows = Pilgrimage.graph(seed);
+    assert.equal(rows.flat().length, 21);
+    assert.equal(new Set(rows.flat().map((n) => n.name)).size, 21);
+    let ways = [1];
+    for (const [i, row] of rows.entries()) {
+      assert.equal(row.length, ways.length);
+      assert.ok(ways.every((v) => v > 0));
+      const after = rows[i + 1];
+      if (!after) break;
+      const next = after.map(() => 0);
+      for (const point of row) {
+        const doors = point.exits.map((j) => after[j]);
+        assert.equal(doors.length, Math.min(2, after.length));
+        if (doors.length === 2) {
+          assert.notEqual(doors[0].company.code, doors[1].company.code);
+          assert.notEqual(doors[0].gift, doors[1].gift);
+        }
+        for (const d of doors) {
+          assert.ok(Pilgrimage.coords(point).y > Pilgrimage.coords(d).y);
+          next[d.index] += ways[point.index];
+        }
+      }
+      ways = next;
+    }
+    assert.deepEqual(ways, [128]);
+  }
+});
+
+test("seeded floor controls leave a route to every fire, gate and usable perch", () => {
+  const draw = Nets.draw(models.masonry),
+    rand = G.rng(6945408);
+  const hashes = new Set();
+  for (let k = 0; k < 8; k++)
+    for (const site of Pilgrimage.graph(8200 + k).flat()) {
+      const z = draw(rand);
+      const m = Masonry.create(site, z, site.seed);
+      assert.ok(Floor.connected(m.grid, m.circle));
+      assert.equal(m.seats.length, 4);
+      assert.equal(m.fires.length, 4);
+      assert.equal(m.gates.length, 4);
+      assert.ok(m.open(m.circle.x, m.circle.y + 62, 16));
+      for (const p of m.seats) {
+        assert.ok(m.open(p.x, p.y, 20) && !m.entrance(p.x, p.y) && !m.fog(p.x, p.y));
+        assert.ok(m.fires.every((f) => gap(f, p) >= 42));
+        assert.equal(m.perch(p.x, p.y), p);
+      }
+      for (const p of m.fires) {
+        assert.ok(m.open(p.x, p.y, 33));
+        assert.ok(m.gates.some((g) => gap(g, p) >= 138 && gap(g, p) <= 470));
+        assert.ok(m.route(m.circle, p).length > 0);
+      }
+      assert.ok(m.approaches().every((p) => p.length > 1));
+      const survey = Survey.read(m);
+      assert.ok(Number.isFinite(survey.merit));
+      close(total(survey.pressure), 1);
+      hashes.add(m.grid.flat().join(""));
+    }
+  assert.ok(hashes.size >= 160);
+});
+
+test("mixed and pure games report defensible bounds, even if the solver stops early", () => {
+  for (const k of [1, 5, 48, 2048]) {
+    const a = Survey.contest(
+      [
+        [1, 0],
+        [0, 1],
+        [0.2, 0.2],
+      ],
+      k,
+    );
+    assert.ok(a.lower <= 0.5 && a.upper >= 0.5);
+    close(total(a.support), 1);
+    close(total(a.pressure), 1);
+    if (k === 2048) assert.ok(a.upper - a.lower < 0.05);
+  }
+  const fixed = Survey.contest([
+    [0.1, 0.1],
+    [0.6, 0.9],
+    [0.3, 0.3],
+  ]);
+  close(fixed.value, 0.6);
+});
+
+test("a dawn is a genuine commitment and the early bell never rerolls the floor or thief", () => {
+  const p = Player.create("reader");
+  const initial = game();
+  assert.equal(initial.road.current.site.name, "Cinder Gate");
+  assert.equal(initial.travel("2.0"), false);
+  p.build(initial);
+  play(initial, p);
+  assert.equal(initial.phase, "road");
+  assert.equal(initial.begin(), false);
+  assert.equal(initial.openPack(), false);
+  assert.equal(initial.travel("5.0"), false);
+  assert.equal(initial.road.offers.length, 2);
+  const result = new Set();
+  for (const fork of initial.road.offers)
+    for (const early of [false, true]) {
+      const s = resume(initial);
+      const plan = early ? fork.early : fork;
+      const skipped = fork.passed;
+      assert.equal(fork.early.map, fork.map);
+      assert.deepEqual(fork.early.forecast.watch, fork.forecast.watch);
+      assert.deepEqual(
+        fork.early.forecast.tickets.filter((t) => t.company !== skipped.id),
+        fork.forecast.tickets,
+      );
+      assert.equal(fork.early.forecast.tickets.length - fork.forecast.tickets.length, skipped.count);
+      assert.equal(s.travel(fork.site.id, early), true);
+      assert.equal(s.travel(fork.site.id, !early), false);
+      assert.deepEqual(s.forecast, plan.forecast);
+      assert.equal(s.road.shadows.length, early ? 0 : 1);
+      assert.equal(s.road.current.gift, early ? null : fork.gift);
+      assert.ok(s.forecast.tickets.filter((t) => t.company).every((t) => !t.elite));
+      assert.equal(s.road.current.band.length, early ? 2 : 1);
+      const copy = resume(s);
+      assert.deepEqual(s.openPack(), copy.openPack());
+      assert.equal(s.checkpoint(), null);
+      assert.equal(s.travel(fork.site.id), false);
+      const kind = Pilgrimage.gifts[plan.gift]?.kind;
+      if (kind) assert.ok(s.pack.some((c) => c.rarityIdx > 0 && G.CARD[c.id].kind === kind));
+      assert.ok(s.takeCard(0));
+      assert.ok(copy.takeCard(0));
+      resume(s);
+      assert.equal(s.towers.filter((t) => s.towerError(t, t.x, t.y)).length, 0);
+      result.add(s.road.current.site.id + early);
+    }
+  assert.equal(result.size, 4);
+});
+
+test("reload at every fork, before every fight and after a tower is placed gives the same whole campaign", () => {
+  function run(reload) {
+    const pilot = Player.create("reader");
+    let s = game();
+    const swap = () => {
+      if (reload) s = resume(s);
+    };
+    const reaches = [],
+      tiles = new Set();
+    for (let night = 1; night <= 10; night++) {
+      if (night !== 1) {
+        swap();
+        assert.equal(s.phase, "road");
+        const dest = pilot.choose(s);
+        const shadows = s.road.shadows.map((c) => c.id);
+        const boss = G.waveSpec(night).boss;
+        const before = s.towers.map((t) => [t.type, t.level]);
+        const early = night === 2 || night === 6;
+        if (boss) {
+          assert.equal(s.travel(dest.site.id, true), false);
+          assert.deepEqual(
+            dest.band.map((c) => c.id),
+            shadows,
+          );
+          assert.ok(shadows.length > 0);
+          const companies = dest.forecast.tickets.filter((t) => t.company);
+          assert.equal(companies.length, total(dest.band.map((c) => c.count)));
+          assert.ok(companies.every((t) => t.elite));
+        }
+        assert.ok(s.travel(dest.site.id, early));
+        assert.deepEqual(
+          s.towers.map((t) => [t.type, t.level]),
+          before,
+        );
+        if (boss) assert.equal(s.road.shadows.length, 0);
+      }
+      swap();
+      const plan = s.road.current;
+      assert.equal(plan.site.night, night);
+      assert.ok(plan.features.every(Number.isFinite) && plan.prediction.every(Number.isFinite));
+      assert.ok(plan.proposal >= 0 && plan.proposal < 8);
+      tiles.add(s.map.grid.flat().join(""));
+      const original = s.forecast;
+      pilot.build(s, (op, ...args) => {
+        if (op === "begin") return;
+        assert.ok(s[op](...args));
+      });
+      assert.deepEqual(s.forecast, original);
+      swap();
+      for (const t of s.towers) {
+        const saved = s.checkpoint();
+        const hints = Council.advise(s, t);
+        assert.ok(hints.length > 0 && hints.length <= 2);
+        for (const mark of hints) {
+          assert.ok(!s.towerError(t, mark.x, mark.y));
+          assert.ok(Number.isFinite(mark.horde + mark.guard));
+          if (mark.icon === "flame") {
+            const site = { ...t, x: mark.x, y: mark.y };
+            assert.ok(March.survey(s, site, Cards.towerLive(s, site)).thief);
+          }
+        }
+        assert.equal(s.checkpoint(), saved);
+      }
+      assert.ok(s.begin());
+      play(s, pilot);
+      assert.ok(s.phase === "road" || s.phase === "win", s.phase);
+      assert.equal(s.cords.length, 0);
+      assert.ok(!s.towers.some((t) => t.bound));
+      assert.ok(s.volley.launches >= s.volley.landed && s.volley.hits >= s.volley.landed);
+      if (plan.band.length) assert.ok(s.volley.reads >= 1);
+      reaches.push([night, s.tick, s.player.hp, s.stats.stolen, s.knell.charge]);
+    }
+    assert.equal(tiles.size, 10);
+    assert.equal(s.phase, "win");
+    const meters = s.stats.nights.map((n) => n.volley);
+    for (const k of ["swaps", "assessments", "leads", "turns", "cords", "cut", "reads"])
+      assert.ok(total(meters.map((m) => m[k])) > 0, k);
+    return { reaches, stats: s.stats, track: s.road.track, items: s.collection };
+  }
+  assert.deepEqual(run(true), run(false));
+});
+
+test("slots reject bad map references, non-plain labels and unsafe sizes", () => {
+  const a = game(),
+    checkpoint = a.checkpoint();
+  for (const change of [
+    (d) => (d.track[0].id = "3.2"),
+    (d) => (d.seed = -1),
+    (d) => (d.version = 0),
+    (d) => (d.draws = 1e9),
+    (d) => (d.player.hp = 0),
+    (d) => (d.phase = "wave"),
+    (d) => (d.stats.cause = "<i>"),
+    (d) => (d.track[0].gift = "constructor"),
+    (d) => (d.lights = [false, false, false, false]),
+    (d) => (d.current.proposal = 999),
+  ]) {
+    const d = JSON.parse(checkpoint);
+    change(d);
+    assert.throws(() => Engine.create({ checkpoint: JSON.stringify(d) }));
+  }
+  assert.throws(() => Ledger.parse('{"__proto__":{}}'));
+  assert.throws(() => Ledger.parse(" ".repeat(200001) + checkpoint));
+  assert.equal(Engine.create().checkpoint, undefined);
+});
+
+test("a company warns once, selects a free attack tower and can be cut before or after binding", () => {
+  const s = game();
+  const pilot = Player.create("reader");
+  pilot.build(s);
+  const first = s.towers[0];
+  const font = { ...first, type: "font", x: s.map.circle.x, y: s.map.circle.y - 80 };
+  s.towers.push(font);
+  const events = [];
+  const cords = Cords.create(
+    s,
+    {},
+    {
+      cue: (name) => events.push(name),
+      floating() {},
+      ring() {},
+      burst() {},
+    },
+  );
+  const gate = s.map.gates[2];
+  const ticket = { edge: gate.side, leader: true, company: "2.0" };
+  s.tick = 30;
+  cords.cast({ ...ticket, leader: false });
+  assert.equal(s.cords.length, 0);
+  cords.cast(ticket);
+  cords.cast(ticket);
+  assert.equal(s.cords.length, 1);
+  assert.equal(s.cords[0].tower, first);
+  assert.equal(s.volley.reads, 1);
+  assert.equal(s.cords[0].ties, 135);
+  Object.assign(s.player, { x: -100, y: -100 });
+  s.tick = 134;
+  cords.step();
+  assert.ok(!first.bound);
+  s.tick = 135;
+  cords.step();
+  assert.ok(first.bound);
+  assert.equal(s.volley.bound, 1);
+  first.cd = 5;
+  Object.assign(s.player, { x: first.x, y: first.y });
+  s.tick++;
+  cords.step();
+  assert.equal(first.cd, 0);
+  assert.equal(s.cords.length, 0);
+  assert.ok(!first.bound);
+  assert.equal(s.volley.cut, 1);
+  assert.equal(s.volley.earlyCuts, 0);
+  cords.cast(ticket);
+  s.player.x = (first.x + gate.x) / 2;
+  s.player.y = (first.y + gate.y) / 2;
+  cords.step();
+  assert.equal(s.volley.earlyCuts, 1);
+  assert.deepEqual(events, ["bind", "hush", "unbound", "bind", "unbound"]);
+  Object.assign(s.player, { x: -100, y: -100 });
+  cords.cast({ ...ticket, elite: true });
+  const c = s.cords[0];
+  assert.equal(c.end - c.ties, 11 * 60);
+  s.tick = c.end - 1;
+  cords.step();
+  assert.ok(first.bound);
+  s.tick++;
+  cords.step();
+  assert.ok(!first.bound);
+  assert.equal(s.cords.length, 0);
+});
+
+test("the knight and towers respect hidden enemies, manual focus and small correction budgets", () => {
+  const s = game();
+  const pilot = Player.create("reader");
+  pilot.build(s);
+  while (s.phase === "wave" && !s.enemies.some((e) => !e.hiddenNow && !e.dead)) s.step({});
+  const foe = s.enemies.find((e) => !e.hiddenNow && !e.dead);
+  assert.ok(foe);
+  const from = s.player,
+    tower = s.towers[0],
+    live = { high: true, dmg: 17, boltSpeed: 620 };
+  const aim = Volley.create(s);
+  aim.begin();
+  const a = Sight.opportunity(s, foe, from, 0.21);
+  const b = Seer.cord(s, tower);
+  const shadow = { ...foe, x: foe.x + 2, hiddenNow: true, elite: true };
+  s.enemies.push(shadow);
+  assert.deepEqual(Sight.opportunity(s, foe, from, 0.21), a);
+  assert.deepEqual(Seer.cord(s, tower), b);
+  s.aim = { x: 20, y: 30 };
+  assert.equal(aim.select(from, 1000, "knight", live), undefined);
+  s.aim = null;
+  assert.notEqual(aim.select(tower, 1000, "spire", live), shadow);
+  for (const type of ["knight", "pyre", "spire", "return", "gallows", "frost"])
+    for (const spread of [0, 0.08]) {
+      const bolt = {
+        type,
+        age: 0,
+        target: foe,
+        stats: live,
+        x: foe.x - 222,
+        y: foe.y - 110,
+        vx: 620,
+        vy: 0,
+        hits: new Set(),
+      };
+      aim.launch(bolt, spread);
+      const straight = !!spread || ["gallows", "return", "pyre"].includes(type);
+      assert.equal(!!bolt.steer, !straight);
+      for (let k = 0; k < 10; k++) {
+        s.tick += 5;
+        aim.steer(bolt);
+        close(Math.hypot(bolt.vx, bolt.vy), 620);
+        assert.ok(Math.abs(Math.atan2(bolt.vy, bolt.vx)) <= 0.087001);
+      }
+      if (straight) assert.equal(bolt.vy, 0);
+      else assert.ok(bolt.vy > 0);
+    }
+});
+
+test("cinder vents give a full second of warning and hit either side on the displayed tick", () => {
+  const s = game(),
+    logs = [];
+  const land = s.map.field;
+  const point = { x: 200, y: 300 };
+  Object.assign(land, { kind: "vent", radius: 57, marks: [point, { x: 600, y: 280 }] });
+  s.wave = 2;
+  const enemy = { ...point, r: 12 };
+  s.enemies.push(enemy);
+  Object.assign(s.player, point);
+  const api = {
+    cue: (k, p) => logs.push([k, s.tick, p.x]),
+    hurt: () => logs.push(["dead", s.tick]),
+    takeHit: () => logs.push(["living", s.tick]),
+    burst() {},
+    ring() {},
+  };
+  for (s.tick = 1; s.tick <= 360; s.tick++) Chapter.trap(s, api);
+  assert.deepEqual(logs, [
+    ["crack", 120, 600],
+    ["pyre", 180, 600],
+    ["crack", 300, 200],
+    ["pyre", 360, 200],
+    ["dead", 360],
+    ["living", 360],
+  ]);
+});

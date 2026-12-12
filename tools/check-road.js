@@ -1,0 +1,329 @@
+/* Browser checks for the Bell Road. Use the normal UI for the draft,
+   placement, map and save slot. Fast-forward only via ordinary knight
+   inputs to the very same 60 Hz engine. No test hooks ship in the game. */
+"use strict";
+const pw = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const base = new URL(process.env.GAME_URL || pathToFileURL(path.resolve(__dirname, "../index.html")));
+const url = new URL("?mode=vigil&seed=100", base);
+const browser = process.env.BROWSER || "chromium";
+const errors = [];
+const shots = process.env.SHOTS;
+async function shot(p, id) {
+  if (!shots) return;
+  await fs.mkdir(shots, { recursive: true });
+  await p.screenshot({ path: path.join(shots, browser + "-" + id + ".jpg"), quality: 90 });
+}
+async function open(p) {
+  await p.goto(url.href, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(
+    () => window.GrimEngine && !document.getElementById("title-screen").hasAttribute("inert"),
+  );
+  await p.evaluate(() => document.fonts.ready);
+  for (const file of ["tools/bot", "tools/tactician", "hunt/knight", "tools/road/player"]) {
+    await p.addScriptTag({ path: path.resolve(__dirname, "..", file + ".js") });
+  }
+  await p.evaluate(() => {
+    const create = GrimEngine.create;
+    GrimEngine.create = (opts) => {
+      let steering = {};
+      const s = (window.live = create(opts));
+      const step = s.step;
+      const pilot = (window.pilot = RoadPlayer.create("reader"));
+      s.step = (input) => {
+        if (!window.skipBattle || s.phase !== "wave") return step(input);
+        for (let i = 0; i < 400 && s.phase === "wave"; i++) {
+          if (s.tick % pilot.interval === 0) steering = pilot.steer(s);
+          step(steering);
+          steering.dash = steering.knell = false;
+        }
+      };
+      return s;
+    };
+  });
+}
+async function page(b, touch) {
+  const p = await b.newPage({
+    hasTouch: touch,
+    viewport: touch ? { width: 390, height: 844 } : { width: 1380, height: 900 },
+  });
+  p.setDefaultTimeout(30000);
+  p.setDefaultNavigationTimeout(60000);
+  p.on("pageerror", (e) => {
+    errors.push(e.stack);
+    console.error(e.message);
+  });
+  p.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.status() + " " + r.url());
+  });
+  p.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await p.addInitScript(() =>
+    localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, fast: true, reduced: true })),
+  );
+  await open(p);
+  return p;
+}
+async function windows(p, night) {
+  const dimensions = process.env.SMOKE
+    ? [
+        [390, 844],
+        [1280, 720],
+      ]
+    : [
+        [320, 568],
+        [360, 740],
+        [390, 844],
+        [430, 932],
+        [568, 320],
+        [667, 375],
+        [844, 390],
+        [768, 1024],
+        [1024, 768],
+        [1280, 720],
+        [1380, 900],
+        [1920, 1080],
+      ];
+  for (const [width, height] of dimensions) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const check = await p.evaluate(() => {
+      const test = (id) => {
+        const b = document.querySelector(id),
+          r = b.getBoundingClientRect();
+        return b.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2));
+      };
+      const pins = [...document.querySelectorAll("#stones [aria-pressed]")];
+      const all = pins.map((pin) => test('[data-point="' + pin.dataset.point + '"]'));
+      return {
+        go: test("#road-travel"),
+        pins: all,
+        steps: document.querySelectorAll(".milestone").length,
+        wide: document.documentElement.scrollWidth > innerWidth + 1,
+        ...(document.documentElement.scrollWidth > innerWidth + 1
+          ? {
+              overflow: [...document.querySelectorAll("body>*:not(dialog),#app *")]
+                .map((e) => [e.id || e.className + "", Math.round(e.getBoundingClientRect().right)])
+                .filter((r) => r[1] > innerWidth + 1)
+                .slice(0, 14),
+            }
+          : {}),
+        texts: document.getElementById("road-side").scrollWidth - document.getElementById("road-side").clientWidth,
+      };
+    });
+    const label = [browser, night, width, height, JSON.stringify(check)].join(" ");
+    await shot(p, night + "-" + width);
+    assert.ok(
+      !check.wide &&
+        check.texts <= 2 &&
+        check.go &&
+        check.steps === 21 &&
+        check.pins.length &&
+        check.pins.every(Boolean),
+      label,
+    );
+  }
+  await p.setViewportSize({ width: 1380, height: 900 });
+}
+async function point(p, spot, touch = false) {
+  const box = await p.locator("#game").boundingBox();
+  const x = box.x + (box.width * spot.x) / 960,
+    y = box.y + (box.height * spot.y) / 640;
+  if (touch) await p.touchscreen.tap(x, y);
+  else await p.mouse.click(x, y);
+}
+async function resume(p) {
+  const old = await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil"));
+  assert(old);
+  await open(p);
+  await p.waitForSelector("#resume-road");
+  await p.click("#resume-road");
+  await p.waitForFunction(() => !!window.live);
+  const saved = await p.evaluate(() => live.checkpoint(live.history));
+  assert.deepEqual(JSON.parse(saved), JSON.parse(old), "slot changed when restored");
+}
+async function card(p) {
+  await p.waitForSelector(".gcard:enabled");
+  const at = await p.evaluate(() => {
+    let index;
+    try {
+      pilot.build(live, (action, i) => {
+        if (action !== "takeCard") throw Error("Expected draft");
+        index = i;
+        throw 1;
+      });
+    } catch (e) {
+      if (e !== 1) throw e;
+    }
+    return index;
+  });
+  await p.locator(".gcard").nth(at).click();
+  await p.waitForFunction(() => live.phase === "build");
+}
+async function drive(p, n) {
+  await p.evaluate(() => {
+    // Stop before begin so that the UI captures and saves the actual build.
+    pilot.build(live, (cmd, ...args) => {
+      if (cmd !== "begin" && !live[cmd](...args)) throw Error("Unplayable build " + cmd);
+    });
+    window.skipBattle = true;
+    const b = document.getElementById("btn-barrier");
+    b.click();
+    b.click();
+  });
+  await p.click("#btn-begin");
+  await p.waitForSelector("#pilgrimage[open],#end-screen[open]");
+  const out = await p.evaluate(() => [
+    live.phase,
+    live.wave,
+    live.tick,
+    live.map.name,
+    live.lights.filter(Boolean).length,
+    live.volley?.launches,
+    live.volley?.cords,
+  ]);
+  console.log(browser, ...out);
+  assert.equal(out[1], n);
+  assert.equal(out[0], n === 10 ? "win" : "road");
+}
+async function mobile(b) {
+  const p = await page(b, true);
+  await p.tap("#btn-start");
+  await p.tap("#road-travel");
+  await p.waitForSelector(".gcard:enabled");
+  const before = await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx]));
+  await resume(p);
+  await p.tap("#road-travel");
+  await p.waitForSelector(".gcard:enabled");
+  assert.deepEqual(await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx])), before);
+  await p.locator(".gcard").first().tap();
+  await p.waitForFunction(() => live.hand.length === 1);
+  const candidate = await p.evaluate(() => RoadCouncil.advise(live, live.hand[0])[0]);
+  assert(candidate);
+  await shot(p, "touch-omen");
+  await point(p, candidate, true);
+  await p.waitForFunction(() => live.towers.length === 1);
+  assert.deepEqual(await p.evaluate(() => [live.towers[0].x, live.towers[0].y]), [candidate.x, candidate.y]);
+  await p.tap("#btn-barrier");
+  const stake = await p.evaluate(
+    () =>
+      GrimCrossing.stakes(live)[0] ||
+      Array.from({ length: 384 }, (_, k) => ({ c: k % 24, r: Math.floor(k / 24) }))
+        .filter((p) => !live.barrierError(p.c, p.r))
+        .map((p) => Procession.foot(p.c, p.r))[0],
+  );
+  await point(p, stake, true);
+  await p.waitForFunction(() => live.map.barriers.length === 1);
+  await resume(p);
+  assert.equal(await p.evaluate(() => live.map.barriers.length), 1);
+  await p.tap("#btn-barrier");
+  await point(p, stake, true);
+  await p.waitForFunction(() => !live.map.barriers.length);
+  await p.tap("#btn-pause");
+  await p.tap("#see-atlas");
+  await p.waitForSelector("#pilgrimage[open]");
+  await p.tap("#road-travel");
+  await p.waitForFunction(() => live.phase === "build");
+  await p.tap("#btn-begin");
+  await p.waitForFunction(() => live.tick > 8);
+  await resume(p);
+  assert.equal(await p.evaluate(() => live.phase), "build");
+  await p.tap("#btn-pause");
+  await p.tap("#rest-here");
+  await shot(p, "saved");
+  await p.tap("#btn-start");
+  await p.waitForSelector("#start-over");
+  await p.tap("#resume");
+  await p.tap("#resume-road");
+  await p.tap("#btn-pause");
+  await p.tap('#menu [data-page="leave"]');
+  await p.tap("#abandon");
+  assert.equal(await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil")), null);
+  await p.close();
+}
+async function climb(b) {
+  const p = await page(b, false);
+  await p.click("#btn-start");
+  for (let n = 1; n <= 10; n++) {
+    await p.waitForSelector("#pilgrimage[open]");
+    if (n === 1 || n === 8) await windows(p, n);
+    if (n === 1 || n === 6) {
+      await p.click("#province");
+      await p.waitForFunction(
+        (a) => document.querySelector("#pilgrimage").dataset.looking === a,
+        n === 1 ? "2" : "1",
+      );
+      await p.click("#find-me");
+    }
+    if (n === 2 || n === 8) {
+      await resume(p);
+      await p.waitForSelector("#pilgrimage[open]");
+      await p.keyboard.press("g");
+      await p.waitForSelector("#menu[open]");
+      assert.match(await p.innerText("#menu-content"), /At the fork/);
+      await p.click("#resume");
+      await p.keyboard.press("2");
+      await p.waitForSelector('#fork button:nth-child(2)[aria-pressed="true"]');
+      await p.keyboard.press("1");
+      await p.waitForSelector('#fork button:first-child[aria-pressed="true"]');
+      await p.click("#floor-preview");
+      await p.waitForSelector("#road-inspect[open]");
+      await shot(p, "inspect-" + n);
+      await p.keyboard.press("Escape");
+      await p.waitForSelector("#road-inspect[open]", { state: "detached" });
+      await p.keyboard.press("b");
+      assert.equal(await p.getAttribute("#summon", "aria-pressed"), "true");
+      if (n === 8) await p.click("#summon");
+    } else if (n > 1) {
+      await p.evaluate(() => {
+        if (live.road.offers.length < 2) return;
+        const order = pilot.choose(live);
+        document.querySelectorAll("#fork button")[live.road.offers.indexOf(order)].click();
+      });
+    }
+    const chosen = await p.evaluate(() => document.querySelector("#stones .chosen").dataset.point);
+    await shot(p, "road-" + n);
+    await p.click("#road-travel");
+    await card(p);
+    assert.equal(await p.evaluate(() => live.map.site.id), chosen);
+    if (n === 2) {
+      assert.deepEqual(
+        await p.evaluate(() => [live.road.current.gift, live.road.shadows.length, live.road.current.band.length]),
+        [null, 0, 2],
+      );
+    }
+    if (n === 5 || n === 10) await resume(p);
+    await shot(p, "build-" + n);
+    await drive(p, n);
+    if (process.env.SMOKE && n === 2) break;
+  }
+  if (!process.env.SMOKE) {
+    assert.equal(await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil")), null);
+    await p.click("#end-book");
+    assert.equal(await p.locator(".leaf").count(), 10);
+    await p.selectOption("#report-night", "0");
+    assert.match(await p.innerText("#report-detail"), /Cinder Gate/);
+    await p.click("#resume");
+    await p.click("#btn-title");
+    await p.click("#btn-records");
+    assert.match(await p.innerText("#menu-content"), /10 of 21 places/);
+  }
+  await p.close();
+}
+(async () => {
+  const b = await pw[browser].launch();
+  try {
+    if (!process.env.CLIMB) await mobile(b);
+    await climb(b);
+    assert.deepEqual(errors, []);
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

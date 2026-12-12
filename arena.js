@@ -596,6 +596,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   function preview(s, ui, plan) {
     const { mouse, selected, barrier } = ui;
     if (s.phase === "build" && selected) {
+      if(s.road)scenery?.advice(ctx,ui.hints,mouse,compact,clock);
       const spot = plan.spot;
       if (spot) {
         const error = s.towerError(selected, spot.x, spot.y);
@@ -606,7 +607,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
           drawSprite(IMG[selected.type], spot.x, spot.y, 64, error ? 0.45 : 0.78);
           const buff = s.reward === "blood" && selected.type !== "font" ? WORLD.blood : WORLD.consecration;
           const stats = GrimCards.towerLive(s, {...selected, x:spot.x, y:spot.y});
-          const mark = plan.seat ? "Perch  ·  " + Math.round(stats.range) + " range" :
+          const mark = stats.echo ? "Echo · +25%" : plan.seat ? "Perch  ·  " + Math.round(stats.range) + " range" :
             GrimCards.inside(s, spot) ? "Ring  +" + Math.round((buff-1)*100) + "%" :
             Math.round(stats.range) + " range";
           const txt = error || mark + (stats.dmg ? "  ·  " + Math.round(stats.dmg) + " hit" : "  ·  +" + stats.heal.toFixed(1) + " HP/s");
@@ -1005,6 +1006,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       ctx.globalAlpha = 1;
     }
     const plan = crossing.layer(s, ui, clock, compact);
+    if (combat && s.road) scenery?.binding(ctx,s,clock,false,compact);
     if (combat) crossing.funeral(s, compact);
     for (const a of shards) {
       ctx.globalAlpha = Math.min(1, 24 - a.age);
@@ -1145,6 +1147,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     ctx.globalAlpha = 1;
     impact.strikes(s); impact.letter();
+    if (combat && s.road) scenery?.binding(ctx,s,clock,true,compact);
     if (combat) crossing.drain(s,compact);
     preview(s, ui, plan);
     if (ui.pin) prediction(player,ui.pin.point);

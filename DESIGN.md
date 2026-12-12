@@ -2,7 +2,9 @@
 
 > This is the original pitch and preserves the early rules. See the
 > [player guide](README.md) for the current game and the
-> [balance notes](docs/BALANCE.md) for v20 playtest results.
+> [balance notes](docs/BALANCE.md) for v21 playtest results.
+> The current [score](docs/SOUND.md) and [visual design](docs/ART.md)
+> follow the knight's counters, the Knell and the Grasp.
 
 **Name:** GRIMPACK
 **Tagline:** *Crack the seal. Raise your towers. Survive the night.*

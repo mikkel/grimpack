@@ -709,3 +709,36 @@ who dodged could spend two minutes on the last night alone.
 - The test players now use the same 60 Hz combat engine and Matter.js
   bodies as the browser. The [balance notes](docs/BALANCE.md) cover
   11 play styles across both modes, including the failed runs.
+
+## v21 (2026-12-12) — Choir of Teeth
+
+The first Grasp reaches for the knight twelve seconds into the first
+night. You have two seconds to decide. Step aside and it will tear
+through its own side. Dash through the turquoise rim on the last beat
+and you cut it off. When two hands lock on in the later nights, the
+second lands one beat after the first.
+
+- The Knell repels the closest enemies on the button press. Three bells
+  answer on the beat. You can steer each one separately. Picking up ash
+  and cutting through monsters refill the bell. A counter returns half
+  a second of dash recovery. A dash through incoming fire sends the
+  shots back toward the dead.
+- The [score](docs/SOUND.md) follows a 120 BPM pulse. The ten nights
+  have different progressions. The music listens to the crowd around
+  the knight, wounds, incoming spells and the two bosses. Cold steel,
+  monster voices and a distant bell answer the player. The synthesis
+  tools and the pinned source list for 43 recordings are in
+  [tools/sound](tools/sound).
+- [New paintings](docs/ART.md) cover the nave, the cast, the moving
+  knight, the grasping hands, the title and both endings. The knight
+  recoils and crumples, the dead lunge out of their gates and something
+  watches from the floor when health runs low. Soften horror effects
+  and Reduce motion are separate settings.
+- The HUD marks the beat, the turquoise counter window and the next
+  aisle to ring during Vesper's second chorus. The Grimoire and the
+  results screen count Knells, counters, reflections and severed hands.
+  Returning from pause accepts a dodge immediately.
+- On [64 new seeds](docs/BALANCE.md), the evasive player won 23 Torment
+  runs. Adding deliberate counters brought that to 38. Combining those
+  counters with the Knell reached 46. The stationary players won none.
+  All 2,304 scripted runs ended in a victory or a defeat.

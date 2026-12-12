@@ -48,6 +48,21 @@ function observer() {
   }
   return { sight, label, finish: (work, seed) => save(work, "pursuit", seed, rows, width, 6, 6) };
 }
+// Lab-only dose comparison. Keep the live difficulty object immutable.
+function amplify(diff, night, drill) {
+  const old = G.DIFFS[diff];
+  const heat = Math.max(0, (night - 2) / 8);
+  const speed = 1 + (drill.shots || 0) * heat;
+  return {
+    ...old,
+    extraSpeed: old.extraSpeed + (drill.speed || 0),
+    extraHP: old.extraHP + (drill.armor || 0),
+    thief: old.thief * (1 + (drill.theft || 0) * heat),
+    shots: Object.fromEntries(
+      Object.entries(old.shots).map(([k, v]) => [k, k === "reflectRadius" ? v : Math.round(v * speed)]),
+    ),
+  };
+}
 function play(
   {
     seed,
@@ -93,21 +108,7 @@ function play(
       if (!s.travel(choice.site.id, !!choice.called)) throw Error("Bad fork " + seed);
     }
     const plan = s.road.current;
-    // Lab-only dose comparison. Keep the live difficulty object immutable.
-    if (drill) {
-      const old = G.DIFFS[diff];
-      const heat = Math.max(0, (i - 1) / 8);
-      const speed = 1 + (drill.shots || 0) * heat;
-      s.diff = {
-        ...old,
-        extraSpeed: old.extraSpeed + (drill.speed || 0),
-        extraHP: old.extraHP + (drill.armor || 0),
-        thief: old.thief * (1 + (drill.theft || 0) * heat),
-        shots: Object.fromEntries(
-          Object.entries(old.shots).map(([k, v]) => [k, k === "reflectRadius" ? v : Math.round(v * speed)]),
-        ),
-      };
-    }
+    if (drill) s.diff = amplify(diff, i + 1, drill);
     if (watch) watch(s, "entry");
     control.build(s);
     if (s.phase !== "wave" || s.wave !== i + 1) throw Error("Preparation failed at " + seed + " " + i);
@@ -365,4 +366,4 @@ else if (require.main === module)
     console.error(err);
     process.exitCode = 1;
   });
-module.exports = { play, pool };
+module.exports = { play, pool, save, amplify };

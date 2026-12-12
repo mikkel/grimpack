@@ -71,6 +71,7 @@
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-fork" viewBox="0 0 24 24"><path d="M12 22v-6C12 10 5 12 5 6V2m0 0L1 6m4-4 4 4m3 10c0-6 7-4 7-10V2m0 0-4 4m4-4 4 4"/></symbol>
   <symbol id="i-skull" viewBox="0 0 24 24"><path d="M8 17H5l-2-3V9a9 8 0 0 1 18 0v5l-2 3h-3v4H8zM11 19v2m2-2v2"/><path fill="currentColor" stroke="none" d="M6 9l5 1.5q-1 4-4 2.2Q5.5 12 6 9m12 0-5 1.5q1 4 4 2.2Q18.5 12 18 9M12 13l-1.6 3h3.2z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.5 14A10 10 0 0 1 10 2.5 9.7 9.7 0 1 0 21.5 14Z"/><path d="m17 2 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8 21c-7-4-3-10 .7-14.5 0 3 2 4 2 4 1.8-2 2-5 1.5-9 6.4 5 10 16 3.8 19.5M10 22c-1.5-2.8 1-4.4 2.6-7.6 2.4 4 2.4 6.3 1.4 7.6z"/></symbol>
@@ -245,7 +246,9 @@
     </div>
     <div id="road-footer">
       <div><button id="show-mark" aria-label="Find my mark" hidden></button><div id="road-last"></div></div>
-      <button class="text-btn" id="find-me" aria-label="Center the map on your position"><svg><use href="#i-flame"/></svg>Find me</button>
+      <div id="road-actions">
+        <button class="text-btn" id="weigh" hidden aria-keyshortcuts="C" title="Compare both roads (C)"><svg><use href="#i-fork"/></svg>Compare</button>
+        <button class="text-btn" id="find-me" aria-label="Center the map on your position"><svg><use href="#i-flame"/></svg>Find me</button></div>
     </div>
     <div id="scouting" hidden>
       <button class="icon-btn" id="close-scout" aria-label="Close landmark"><svg><use href="#i-close"/></svg></button>
@@ -284,10 +287,19 @@
   <button class="icon-btn" id="fold-map" aria-label="Close preview"><svg><use href="#i-close"/></svg></button>
   <header class="inspection-head">
     <h2 id="inspection"></h2>
+    <button id="also-weigh" class="text-btn" hidden aria-keyshortcuts="C"><svg><use href="#i-fork"/></svg>Compare</button>
     <button id="try-posts" class="text-btn" hidden><svg><use href="#i-tower"/></svg><span>Plan towers</span></button>
   </header>
   <canvas width="960" height="640" aria-label="Routes, towers and four fires"></canvas>
   <div id="road-recon"></div>
+  <div id="crossroads" hidden>
+    <div id="compare-floors"></div>
+    <div id="compare-actions">
+      <button id="both-early" aria-pressed="false" aria-keyshortcuts="B"><svg><use href="#i-bell"/></svg><span></span><kbd>B</kbd></button>
+      <button id="road-ask" aria-expanded="false" aria-controls="road-counsel" aria-keyshortcuts="H" hidden><svg><use href="#i-moon"/></svg>Ask the Double <kbd>H</kbd></button>
+    </div>
+    <div id="road-counsel" hidden aria-live="polite"></div>
+  </div>
   <button id="finish-inspect" class="text-btn">Back to the road</button>
   <div id="post-table" hidden>
     <div class="eyebrow">Your travelling towers</div>

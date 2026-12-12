@@ -97,3 +97,81 @@
  #post-ideas button{font-size:12px;gap:3px}
  #post-units{gap:4px}
 }
+
+/* Both landscapes are already rolled. Align the present and future
+   costs so they can be compared without switching back and forth. */
+#road-actions{display:flex;align-items:center;pointer-events:auto;gap:9px}
+#weigh{color:#ffe1a7;text-shadow:inherit}
+#also-weigh{border:1px solid #ab7849a6;background:#180e09b8;color:#ffe0ab;padding:7px 11px;font-size:15px;gap:.4em}
+#road-inspect:is(.laying,.weighing) #also-weigh,#road-inspect.weighing :is(#try-posts,#road-recon),
+#road-inspect.weighing>canvas{display:none}
+#road-inspect.weighing{width:min(97vw,1190px,max(720px,121vh))}
+#compare-floors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left}
+#compare-floors button{display:grid;grid-row:span 8;grid-template-rows:subgrid;align-items:start;justify-items:start;
+  gap:5px 0;text-align:left;color:#e9dfd1;line-height:1.22;font-size:clamp(14px,1.5vw,18px);
+  background:#0d0c0b82;border:1px solid #b395595e;padding:12px;transition:border-color .18s}
+#compare-floors button[aria-pressed=true]{background:linear-gradient(#3321199e,#2917138c);border-color:#d49552}
+#compare-floors button strong{display:flex;gap:.6em;align-items:center;color:#ffe7bf;
+  font:700 1.24em/1.15 var(--display)}
+#compare-floors kbd{font:700 13px/1.2 var(--body);padding:1px 6px}
+#road-inspect #compare-floors canvas{width:100%;margin:4px 0;float:none}
+#compare-floors b{color:#f2c688}
+#compare-floors span{width:100%}
+#compare-floors span b{display:inline-block;margin-right:.35em;color:#ffb595}
+#compare-floors .future{border-block:1px solid #d5a86542;padding:6px 0;margin:3px 0;align-self:stretch}
+#compare-floors .future b{color:#ffdf95}
+#compare-floors em{color:#ffe8bd;display:flex;align-items:center;gap:.6em;justify-self:end;
+  font:700 1em var(--body);padding:6px 0 0}
+#compare-floors em svg{width:1em;height:1em}
+#compare-actions,#road-counsel{display:flex;gap:8px;align-items:stretch;justify-content:center;margin:12px 0 7px}
+#compare-actions button,#road-counsel button{background:#0e0b0ac2;border:1px solid #c28f594d;color:#ffdfad;
+  font-size:clamp(14px,1.45vw,18px);padding:.45em 1em}
+#both-early[aria-pressed=true]{background:#5b261e;border-color:#e48c64}
+#road-counsel{flex-wrap:wrap;border-top:1px solid #c28f594d;padding-top:10px}
+#road-counsel button{display:grid;gap:4px;line-height:1.15;text-align:center;flex:1}
+#road-counsel button span{color:#e0e0de;font-size:.95em}
+#road-counsel small{width:100%;font-size:14px;line-height:1.2;color:#d6beb0}
+#compare-floors button:is(:hover,:focus-visible),#also-weigh:hover,#compare-actions button:hover,
+#road-counsel button:hover{border-color:#ffdb9b;background-color:#35241d}
+@supports not (grid-template-rows:subgrid) {
+  #compare-floors button{grid-row:auto;grid-template-columns:1fr}
+}
+@media(max-width:990px),(max-height:680px) {
+  #road-actions{gap:0}
+  #weigh,#find-me{font-size:13px;padding:4px 8px}
+  #weigh svg{width:1em;height:1em}
+  #compare-floors{gap:8px}
+  #compare-floors button{padding:8px}
+}
+@media(max-width:540px),(max-height:540px) and (orientation:landscape) {
+  #road-actions{gap:8px}
+  #weigh,#find-me{padding:4px 0}
+  #road-actions #weigh{padding:4px 7px;border:1px solid #c0955c68;background:#140f0da6}
+  #road-actions #find-me svg,#weigh svg{display:none}
+  #road-actions{white-space:nowrap}
+  .dual #road-last span{display:none}
+  #also-weigh,#road-inspect #try-posts{font-size:14px;padding:6px 7px}
+  #also-weigh svg,#road-inspect:not(.laying) #try-posts svg{display:none}
+  .inspection-head:has(#also-weigh:not([hidden])){padding-right:31px;gap:6px;flex-wrap:wrap}
+  #road-inspect.weighing{padding:12px 9px}
+  #compare-floors{gap:5px}
+  #compare-floors button{padding:6px;line-height:1.17;gap:4px 0;font-size:13.5px}
+  #compare-floors button strong{font-size:1.12em;gap:4px}
+  #compare-floors span b{display:block}
+  #compare-floors kbd{display:none}
+  #compare-actions button,#road-counsel button{padding:7px 5px;gap:5px;flex:1}
+  #compare-actions kbd{display:none}
+  #compare-actions svg{width:1.12em;height:1.12em}
+}
+@media(max-height:540px) and (orientation:landscape) {
+ .dual #road-last{display:none}
+ #road-actions{margin-left:auto}
+}
+
+@media(max-width:550px), (max-height:540px) and (max-width:720px) {
+  #road-inspect:not(.laying,.weighing) .inspection-head:has(#also-weigh:not([hidden])){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-right:0}
+  #road-inspect:not(.laying) .inspection-head:has(#also-weigh:not([hidden])) #inspection{
+    grid-column:1/-1;line-height:1.18;min-height:28px;padding-right:40px}
+  #road-inspect:not(.laying) :is(#try-posts,#also-weigh){min-height:36px}
+}

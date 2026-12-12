@@ -450,7 +450,7 @@ window.BellAtlas = function (controls) {
         );
     }
     $("road-price").innerHTML = words;
-    ring.hidden = !pair;
+    $("weigh").hidden = $("also-weigh").hidden = ring.hidden = !pair;
     ring.setAttribute("aria-pressed", String(early));
     $("summon-words").innerHTML = early
       ? "<b>Bell rung early</b> <small>Undo and take the blessing</small>"
@@ -655,17 +655,168 @@ window.BellAtlas = function (controls) {
     go.focus({ preventScroll: true });
     if (!visiting) cue({ name: act === 2 ? "ascent" : "valley", x: 480 });
   }
+  // All four offers have already been rolled. Reading them never
+  // spends the gift, commits to the fight or redraws a pack.
+  const twins = $("crossroads"),
+    pair = $("compare-floors"),
+    answer = $("road-counsel");
+  function inspect(pos) {
+    const fromPair = !twins.hidden;
+    if (fromPair) {
+      twins.hidden = answer.hidden = true;
+      pair.replaceChildren();
+      details.classList.remove("weighing");
+      choose(pos);
+    }
+    if (!details.open) details.showModal();
+    desk.open(s, inView(), paint);
+    if (fromPair) $("also-weigh").focus({ preventScroll: true });
+    details.scrollTop = 0;
+  }
+  function floor(plan, pos) {
+    const b = document.createElement("button");
+    const { watch, doors, first } = plan.forecast;
+    const field = J.fields[plan.map.field.kind];
+    const thief = watch
+      ? (watch.armored ? "Iron thief" : "Thief") +
+        " · " +
+        doors[watch.edge].abbr +
+        " → " +
+        corners[watch.id] +
+        " · " +
+        Math.round(watch.arrive / 60) +
+        "s"
+      : "First · " + doors[first].name;
+    const gift = J.gifts[plan.gift];
+    const boss = J.bossName(plan.site.night);
+    b.setAttribute("aria-pressed", String(selected === pos));
+    b.setAttribute("aria-keyshortcuts", String(pos + 1));
+    b.innerHTML =
+      "<strong><kbd>" +
+      (pos + 1) +
+      "</kbd>" +
+      plan.site.name +
+      "</strong>" +
+      '<canvas width="720" height="480" aria-hidden="true"></canvas>' +
+      "<b>" +
+      field.name +
+      "</b><span>" +
+      thief +
+      "</span>" +
+      '<span class="future"><b>' +
+      (early ? "No blessing" : gift.name) +
+      "</b>" +
+      (early ? "Both companies fight here." : gift.desc) +
+      "</span>" +
+      "<span><b>Tonight</b>" +
+      company(plan.band) +
+      "</span>" +
+      "<span><b>With " +
+      boss +
+      "</b>" +
+      (early ? "No new elites" : company([plan.passed]) + " as elites") +
+      "</span>" +
+      "<em>Inspect " +
+      icon("arrow") +
+      "</em>";
+    b.onclick = () => inspect(pos);
+    paint.survey(b.querySelector("canvas"), s, plan);
+    return b;
+  }
+  function compare() {
+    if (closing || plans.length !== 2 || details.classList.contains("laying")) return;
+    if (!details.open) details.showModal();
+    details.classList.add("weighing");
+    twins.hidden = false;
+    $("inspection").textContent = "Night " + plans[0].site.night + " · Two roads";
+    pair.replaceChildren(...plans.map((p, i) => floor(early ? p.early : p, i)));
+    $("both-early").setAttribute("aria-pressed", String(early));
+    $("both-early").querySelector("span").textContent = early ? "Undo early bell" : "Ring early";
+    $("road-ask").hidden = !(settings.hints && RoadFates.ready);
+    $("road-ask").setAttribute("aria-expanded", String(!answer.hidden));
+  }
+  function openPair() {
+    compare();
+    pair.children[selected]?.focus({ preventScroll: true });
+    details.scrollTop = 0;
+  }
+  function consult() {
+    const ask = $("road-ask");
+    if (twins.hidden || ask.hidden) return;
+    if (!answer.hidden) {
+      answer.hidden = true;
+      ask.setAttribute("aria-expanded", "false");
+      return;
+    }
+    const result = RoadFates.compare(s, plans);
+    if (!result) return;
+    const tonight = result.rows.reduce((a, b) => (a.tonight <= b.tonight ? a : b)).plan;
+    answer.replaceChildren();
+    function tip(label, plan) {
+      const b = document.createElement("button");
+      const pos = plans.findIndex((p) => plan === p || plan === p.early);
+      const ringNow = plans[pos].early === plan;
+      b.innerHTML =
+        "<span>" +
+        label +
+        "</span><b>" +
+        plan.site.name +
+        " · " +
+        (ringNow ? "Ring early" : J.gifts[plan.gift].short) +
+        "</b>";
+      b.onclick = () => {
+        if (early !== ringNow) toggle();
+        inspect(pos);
+      };
+      answer.append(b);
+    }
+    tip("Fewer wounds tonight", tonight);
+    tip("Safer through " + J.bossName(tonight.site.night), result.best);
+    const note = document.createElement("small");
+    note.textContent = "The Double guesses before the draft. Select a forecast to inspect it.";
+    answer.append(note);
+    ask.setAttribute("aria-expanded", "true");
+    answer.hidden = false;
+    answer.scrollIntoView({ block: "nearest" });
+  }
+  $("weigh").onclick = $("also-weigh").onclick = openPair;
+  $("both-early").onclick = () => {
+    toggle();
+    compare();
+  };
+  $("road-ask").onclick = consult;
   function key(e) {
     if (!box.open) return false;
-    if (details.open) return true;
     const k = e.key.toLowerCase();
-    if (e.repeat && [" ", "enter", "b", "f", "g", "r", "p"].includes(k)) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return true;
+    if (details.open) {
+      if (details.classList.contains("laying")) return true;
+      const action =
+        k === "c" && twins.hidden
+          ? openPair
+          : twins.hidden
+            ? null
+            : k === "b"
+              ? $("both-early").onclick
+              : k === "h"
+                ? consult
+                : k === "1" || k === "2"
+                  ? () => inspect(+k - 1)
+                  : null;
+      if (action) {
+        e.preventDefault();
+        if (!e.repeat) action();
+      }
+      return true;
+    }
+    if (e.repeat && [" ", "enter", "b", "f", "g", "r", "p", "c"].includes(k)) {
       e.preventDefault();
       return true;
     }
     if (k === "g") book();
     else if (k === "p") options();
     else if (k === "r" && review) commit();
+    else if (k === "c") openPair();
     else if (k === "b") toggle();
     else if (k === "f" && !review) commit();
     else if (["arrowleft", "1", "arrowright", "2"].includes(k)) {
@@ -691,12 +842,16 @@ window.BellAtlas = function (controls) {
   $("floor-preview").onclick = () => {
     if (closing) return;
     cue({ name: RoadTimetable.tell(inView()) ? "remembered" : "scout", x: 480 });
-    details.showModal();
-    details.scrollTop = 0;
-    desk.open(s, inView(), paint);
+    inspect(selected);
   };
   $("finish-inspect").onclick = $("fold-map").onclick = () => details.close();
   details.onclose = () => {
+    if (!twins.hidden) {
+      twins.hidden = answer.hidden = true;
+      pair.replaceChildren();
+      details.classList.remove("weighing");
+      $("inspection").textContent = inView().site.name;
+    }
     desk.close();
     if (box.open) paint.survey(survey, s, inView());
   };

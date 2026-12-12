@@ -154,17 +154,17 @@ async function consult(p, touch) {
   else await p.keyboard.press("h");
   await p.waitForSelector(".gcard.favored");
   const seen = await p.evaluate(() => ({
-    id: [...document.querySelectorAll(".gcard")].findIndex(c=>c.classList.contains("favored")),
+    id: [...document.querySelectorAll(".gcard")].findIndex((c) => c.classList.contains("favored")),
     hand: live.pack.map(({ id, rarityIdx }) => [id, rarityIdx]),
     ashes: live.ashes,
   }));
-  assert.deepEqual(seen,expected);
-  assert.match(await p.textContent("#pack-prompt"),/tonight/);
-  assert.equal(await p.locator(".gcard.favored:enabled").count(),1);
-  await shot(p,touch?"touch-advice":"pack-advice");
+  assert.deepEqual(seen, expected);
+  assert.match(await p.textContent("#pack-prompt"), /tonight/);
+  assert.equal(await p.locator(".gcard.favored:enabled").count(), 1);
+  await shot(p, touch ? "touch-advice" : "pack-advice");
   await p.click("#pack-ask");
-  assert.equal(await p.locator(".gcard.favored").count(),0);
-  assert.equal(await p.getAttribute("#pack-ask","aria-pressed"),"false");
+  assert.equal(await p.locator(".gcard.favored").count(), 0);
+  assert.equal(await p.getAttribute("#pack-ask", "aria-pressed"), "false");
 }
 async function card(p) {
   await p.waitForSelector(".gcard:enabled");
@@ -261,7 +261,7 @@ async function mobile(b) {
   assert.equal(await p.evaluate(() => live.road.mark), "3.0");
   await p.tap("#road-travel");
   await p.waitForSelector(".gcard:enabled");
-  if (await p.evaluate(()=>RoadEmbers.ready)) await consult(p,true);
+  if (await p.evaluate(() => RoadEmbers.ready)) await consult(p, true);
   const before = await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx]));
   await resume(p);
   await p.waitForSelector("#stones .goal");
@@ -355,6 +355,48 @@ async function climb(b) {
       if (n === 2) assert.match(await p.innerText("#show-mark"), /Leaves The Bone Quay behind/);
       await p.keyboard.press("1");
       await p.waitForSelector('#fork button:first-child[aria-pressed="true"]');
+      const before = await p.evaluate(() => live.checkpoint());
+      if (n === 2) await p.click("#weigh");
+      else await p.keyboard.press("c");
+      await p.waitForSelector("#crossroads");
+      assert.equal(await p.locator("#compare-floors canvas").count(), 2);
+      assert.deepEqual(
+        await p.locator("#compare-floors strong").allTextContents(),
+        await p.evaluate(() => live.road.offers.map((q, i) => i + 1 + q.site.name)),
+      );
+      await shot(p, "compare-" + n);
+      await p.keyboard.press("b");
+      await p.waitForSelector('#both-early[aria-pressed="true"]');
+      assert.equal(
+        await p
+          .locator("#compare-floors .future")
+          .first()
+          .innerText()
+          .then((x) => x.includes("No blessing")),
+        true,
+      );
+      if (await p.evaluate(() => RoadFates.ready)) {
+        await p.keyboard.press("h");
+        await p.waitForSelector("#road-counsel button");
+        const pick = await p.evaluate(() => {
+          const { best } = RoadFates.compare(live);
+          return [best.site.name, String(!!best.called)];
+        });
+        await shot(p, "counsel-" + n);
+        await p.locator("#road-counsel button").last().click();
+        await p.waitForSelector("#road-recon");
+        assert.equal(await p.innerText("#inspection"), pick[0]);
+        assert.equal(await p.getAttribute("#summon", "aria-pressed"), pick[1]);
+        await p.click("#also-weigh");
+      }
+      if ((await p.getAttribute("#both-early", "aria-pressed")) === "true") await p.click("#both-early");
+      await p.keyboard.press("2");
+      await p.waitForSelector("#road-recon");
+      assert.equal(await p.getAttribute("#fork button:nth-child(2)", "aria-pressed"), "true");
+      await p.keyboard.press("c");
+      await p.locator("#compare-floors button").first().click();
+      await p.click("#finish-inspect");
+      assert.equal(await p.evaluate(() => live.checkpoint()), before);
       await p.click("#floor-preview");
       await p.waitForSelector("#road-inspect[open]");
       assert.equal(await p.locator("#road-recon li").count(), 2);
@@ -417,9 +459,9 @@ async function climb(b) {
       await p.waitForSelector(".gcard:enabled");
       assert.deepEqual(await p.evaluate(() => live.towers.map((t) => [t.x, t.y])), planned);
     }
-    if (n===3 && await p.evaluate(()=>RoadEmbers.ready)) {
+    if (n === 3 && (await p.evaluate(() => RoadEmbers.ready))) {
       await p.waitForSelector(".gcard:enabled");
-      await consult(p,false);
+      await consult(p, false);
     }
     await card(p);
     assert.equal(await p.evaluate(() => live.map.site.id), chosen);

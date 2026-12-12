@@ -220,6 +220,8 @@ canvas:focus-visible {outline-color:#a08553;outline-offset:1px}
 #context.lit,#flame-status.lit {color:#ffcf71}
 #context.alarm {color:#ffa293;font-weight:700}
 #touch-controls {display:none}
+#app.fallen :is(.action,#stick,#beat,#boons,#control-note) {visibility:hidden}
+#app.fallen #context {color:#ffd5be}
 #side {display:flex;flex-direction:column;min-height:0;min-width:0;gap:0;padding:0 clamp(13px,1.24vw,20px);border:1px solid #61503b;background:linear-gradient(120deg,#201b17a8,transparent 40%),#121214;box-shadow:inset 0 0 0 3px #090909,inset 0 0 0 4px #2f281f}
 #side>div {padding:clamp(13px,1.8vh,20px) 0}
 #side>div+div {border-top:1px solid #473927}
@@ -701,19 +703,19 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
   #inspect {font-size:13px}
   #inspect .upgrade {min-height:31px;margin-top:4px}
   #btn-begin {min-height:36px;font-size:14px;padding:7px 3px}
-  #app:is([data-phase=wave],[data-phase=dying]) {grid-template-columns:1fr min(calc(150dvh - 118px),100% - 204px) 1fr;grid-template-rows:auto auto auto;row-gap:4px;column-gap:7px;
+  #app[data-phase=wave] {grid-template-columns:1fr min(calc(150dvh - 118px),100% - 204px) 1fr;grid-template-rows:auto auto auto;row-gap:4px;column-gap:7px;
     width:min(100% - 10px,calc(150dvh + 230px));padding:3px 0;align-items:center}
-  #app:is([data-phase=wave],[data-phase=dying]) #topbar {grid-area:1/1/2/-1;padding:0 4vw;gap:12px}
-  #app:is([data-phase=wave],[data-phase=dying]) #topbar .slain,
-  #app:is([data-phase=wave],[data-phase=dying]) #topbar #btn-mute {display:flex}
-  #app:is([data-phase=wave],[data-phase=dying]) #topbar #hp-text,
-  #app:is([data-phase=wave],[data-phase=dying]) .count b {font-size:15px}
-  #app:is([data-phase=wave],[data-phase=dying]) #topbar .track {display:block}
-  #app:is([data-phase=wave],[data-phase=dying]) #side {display:none}
-  #app:is([data-phase=wave],[data-phase=dying]) :is(.board,#action-bar,#touch-controls) {display:contents}
-  #app:is([data-phase=wave],[data-phase=dying]) #stage {grid-area:2/2}
-  #app:is([data-phase=wave],[data-phase=dying]) #context {grid-area:3/1/4/-1;font-size:14px;min-height:22px;text-align:center}
-  #app:is([data-phase=wave],[data-phase=dying]) #btn-barrier {grid-area:2/3;align-self:start;flex-direction:column;width:100%;max-width:124px;margin:6px auto 0;font-size:13px;gap:1px}
+  #app[data-phase=wave] #topbar {grid-area:1/1/2/-1;padding:0 4vw;gap:12px}
+  #app[data-phase=wave] #topbar .slain,
+  #app[data-phase=wave] #topbar #btn-mute {display:flex}
+  #app[data-phase=wave] #topbar #hp-text,
+  #app[data-phase=wave] .count b {font-size:15px}
+  #app[data-phase=wave] #topbar .track {display:block}
+  #app[data-phase=wave] #side {display:none}
+  #app[data-phase=wave] :is(.board,#action-bar,#touch-controls) {display:contents}
+  #app[data-phase=wave] #stage {grid-area:2/2}
+  #app[data-phase=wave] #context {grid-area:3/1/4/-1;font-size:14px;min-height:22px;text-align:center}
+  #app[data-phase=wave] #btn-barrier {grid-area:2/3;align-self:start;flex-direction:column;width:100%;max-width:124px;margin:6px auto 0;font-size:13px;gap:1px}
   #app[data-phase=wave] #stick {grid-area:2/1;width:min(100%,24vh,142px);justify-self:center;margin-top:10vh}
   #app[data-phase=wave] #touch-dash,#app[data-phase=wave] #btn-dash {grid-area:2/3;align-self:end;justify-self:center;margin:0 0 4vh;width:min(94%,21vh,106px);min-width:0;display:grid}
   #app[data-phase=wave] .knell {grid-area:2/3;align-self:center;justify-self:center;margin:0 0 3vh;width:min(92%,19vh,90px);min-width:0}

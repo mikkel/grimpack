@@ -16,8 +16,8 @@ async function screen(p, name) {
   await mkdir(out, { recursive: true });
   await p.screenshot({ path: path.join(out, name + ".png"), animations:"disabled" });
 }
-async function page(browser, width, height, hasTouch = false, query = "seed=100") {
-  const p = await browser.newPage({ viewport: { width, height }, hasTouch });
+async function page(browser, width, height, hasTouch = false, query = "seed=100", reducedMotion = "no-preference") {
+  const p = await browser.newPage({ viewport: { width, height }, hasTouch, reducedMotion });
   p.setDefaultTimeout(12000);
   // A fresh remote context also fetches fonts, music and artwork.
   p.setDefaultNavigationTimeout(45000);
@@ -166,6 +166,51 @@ async function handsOn(browser, width, height, touch, tear) {
   await press("#abandon");
   assert.ok(await p.isVisible("#title-screen"));
   console.log(name, id, tear, "draft, placement, dash, Knell, pause and leave OK");
+  await p.close();
+}
+
+async function motion(browser) {
+  const p = await page(browser, 1280, 720, false, "seed=100", "reduce");
+  const stride = /\/choir\/knight\.webp/;
+  let loads = 0;
+  p.on("request", req => { if (stride.test(req.url())) loads++; });
+  await p.click("#btn-start");
+  assert.ok(await p.locator("body.reduced").count());
+  await p.keyboard.press("f");
+  await p.waitForSelector(".gcard:enabled");
+  await p.keyboard.press("2");
+  await p.waitForSelector("#pack-modal", {state:"hidden"});
+  await p.mouse.click(...await point(p,480,260));
+  await p.click("#btn-begin");
+  await p.waitForFunction(()=>runForTest.tick > 5);
+  await p.keyboard.press("p");
+  assert.ok(await p.isChecked("#setting-subdued"));
+  assert.ok(await p.isChecked("#setting-reduced"));
+  assert.equal(loads,0);
+  const paused = await p.evaluate(()=>runForTest.tick);
+  const sheet = p.waitForRequest(stride);
+  await p.uncheck("#setting-reduced");
+  await sheet;
+  assert.ok(await p.isChecked("#setting-subdued"));
+  assert.equal(await p.locator("body.reduced").count(),0);
+  await p.check("#setting-reduced");
+  await p.uncheck("#setting-reduced");
+  assert.equal(loads,1);
+  assert.equal(await p.evaluate(()=>runForTest.tick),paused);
+  await p.click("#resume");
+  await p.keyboard.press("Space");
+  await p.waitForFunction(()=>runForTest.stats.dashes===1);
+  await p.waitForSelector("#btn-knell:enabled");
+  await p.mouse.move(...await point(p,300,380));
+  await p.mouse.down({button:"left"});
+  await p.waitForFunction(()=>Math.abs(runForTest.aim?.x-300)<3);
+  await p.mouse.down({button:"right"});
+  await p.mouse.up({button:"right"});
+  await p.waitForFunction(()=>runForTest.stats.knells===1);
+  assert.ok(await p.evaluate(()=>Math.abs(runForTest.aim?.x-300)<3));
+  await p.mouse.up({button:"left"});
+  await p.waitForFunction(()=>runForTest.aim===null);
+  console.log("Motion, horror settings, immediate dodge on resume and right-click while aiming OK");
   await p.close();
 }
 
@@ -320,6 +365,7 @@ async function main() {
     await handsOn(b,390,844,true,"tap");
     await handsOn(b,844,390,true,"svg");
     await handsOn(b,320,568,true,"skip");
+    await motion(b);
     await fullRun(b, "kite", "win");
     await fullRun(b, "counter", "win");
     await fullRun(b, "stand", "over");

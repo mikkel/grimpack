@@ -56,9 +56,11 @@ window.GrimArena = function (cv, settings, retryArt) {
   atlas("reliquary", ["spire", "bell", "pyre", "frost", "gallows", "font", "barricade", "rubble"]);
   let prepared = false;
   function prepare() {
+    // Turning motion back on during a run may be the first time we need
+    // the stride sheet. atlas() installs its placeholders synchronously.
+    if (!settings.reduced && !IMG.stride1) atlas("knight", poses);
     if (prepared) return;
     prepared = true;
-    if (!settings.reduced) atlas("knight", poses);
     atlas("assault", ["hitHero", ...cast.slice(1).map(id => "attack-" + id)]);
     IMG.visions = image("assets/choir/visions.webp", () => {});
   }
@@ -156,7 +158,7 @@ window.GrimArena = function (cv, settings, retryArt) {
     const wind = e.windT > 0 ? 1 - e.windT / e.windMax : e.volley ? 1 - e.tollCd / e.tollWind :
       e.aimAngle != null ? 1 - e.fireT / .71 : 0;
     const striking = wind > .35 || e.chargeT > 0 || e.atkPop > 0 || e.slamT > .15;
-    const action = striking || (!settings.subdued && ((e.type === "husk" && e.gaitPulse > .7) ||
+    const action = striking || (moving && !settings.subdued && ((e.type === "husk" && e.gaitPulse > .7) ||
       (e.type === "plague" && e.hp < e.maxHp * .4) || (ghost && e.ambushT > .15)));
     const id = "attack-" + e.type, attack = action && IMG[id]?.width > 0;
     const sprite = IMG[attack ? id : e.type];
@@ -418,7 +420,8 @@ window.GrimArena = function (cv, settings, retryArt) {
     }
     g.globalAlpha = .87; g.drawImage(img, x - 6, y - 7, 52, 49); g.globalAlpha = 1;
   }
-  const ground = surface(W, H);
+  const ground = surface(W, H), marked = surface(W, H);
+  let lastMark;
   function knight(s, inFog, cActive) {
     const p = s.player, dying = s.dying, motion = !settings.reduced;
     const dash = p.dashT > 0, moving = Math.hypot(p.vx, p.vy) > 25;
@@ -453,7 +456,7 @@ window.GrimArena = function (cv, settings, retryArt) {
     if (dying) {
       sprite = "hero"; size = 66; center = .634;
       const t = dying.t, kneel = dSmooth((t - .28) / .46), fall = dSmooth((t - 1.13) / .68);
-      if (kneel > .3) { sprite = "kneel"; size = 78; center = .577; }
+      if (motion && kneel > .3) { sprite = "kneel"; size = 78; center = .577; }
       lean = (motion ? Math.sin(t * 35) * .08 * (1 - kneel) : 0) + fall * .87 * dying.fallDir;
       x = p.x + fall * 11 * dying.fallDir; y = p.y - 4 + fall * 12;
       if (!settings.subdued) {
@@ -498,9 +501,10 @@ window.GrimArena = function (cv, settings, retryArt) {
     return { _px: x, _py: y };
   }
 
-  function floor(map) {
+  function floor(map, decals) {
     if (groundMap !== map) {
-      const g = ground.getContext("2d");
+      lastMark = null;
+      const g = ground.getContext("2d", { alpha: false });
       g.fillStyle = "#141619"; g.fillRect(0, 0, W, H);
       if (IMG.arena.naturalWidth) g.drawImage(IMG.arena, 0, 0, W, H);
       const walls = [];
@@ -521,7 +525,16 @@ window.GrimArena = function (cv, settings, retryArt) {
       }
       groundMap = map;
     }
-    ctx.drawImage(ground, 0, 0);
+    // The floor changes only on a fall. Keep up to 110 stains on one
+    // opaque layer. A new final entry also detects the rolling array at cap.
+    if (!decals.length || settings.subdued) { ctx.drawImage(ground, 0, 0); return; }
+    if (lastMark !== decals[decals.length - 1]) {
+      const g = marked.getContext("2d", { alpha: false });
+      g.drawImage(ground, 0, 0);
+      impact.floor(decals, g);
+      lastMark = decals[decals.length - 1];
+    }
+    ctx.drawImage(marked, 0, 0);
   }
   function fire(b, hot, time) {
     const t = settings.reduced ? 1 : time, r = WORLD.brazierR;
@@ -605,7 +618,7 @@ window.GrimArena = function (cv, settings, retryArt) {
     ctx.fillStyle = "#08080a"; ctx.fillRect(0, 0, W, H);
     if (shake > 0 && !settings.reduced) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
     impact.camera(s, delta);
-    floor(s.map);
+    floor(s.map, decals);
     impact.apparition(s);
     for (const block of s.map.blocks.values()) {
       if (block.kind !== "rubble") continue;
@@ -614,7 +627,6 @@ window.GrimArena = function (cv, settings, retryArt) {
       drawSpr(IMG.rubble, x + 20, y + 20, TILE * 1.3, { alpha: 0.55 + 0.45 * block.hp / G.TERRAIN.rubbleHp });
     }
     if (!settings.reduced) for (const em of embers) { const tw2 = 0.35 + Math.sin(now / 300 + em.ph) * 0.2; ctx.fillStyle = `rgba(255,150,60,${tw2})`; ctx.fillRect(em.x - 1.2, em.y - 1.2, 2.4, 2.4); }
-    impact.floor(s);
     // Twelve notches mark the exact buff radius. Three stones answer on
     // each beat of the bar. Keep their glow below the red warning layer.
     const cActive = inCircle(player.x, player.y), placing = state === "build" && ui.selected;
@@ -687,7 +699,7 @@ window.GrimArena = function (cv, settings, retryArt) {
       const t = d.t, dur = d.dur;
       const jerkK = !settings.reduced && t < 0.1 ? 1 - t / 0.1 : 0;
       const jx = d.x + d.kbx * 5 * jerkK, jy = d.y + d.kby * 5 * jerkK;
-      const spasm = !settings.reduced && t > 0.08 && t < 0.45 ? 1 - t / 0.45 : 0;
+      const spasm = !settings.reduced && !settings.subdued && t > 0.08 && t < 0.45 ? 1 - t / 0.45 : 0;
       const rotJ = Math.sin(t * 55) * 0.16 * spasm, xJ = Math.sin(t * 61) * 1.8 * spasm;
       const k = dSmooth((t - 0.35) / Math.max(0.05, dur - 0.35));
       const sy = 1 - 0.42 * k, rot = d.fallSide * 1.35 * Math.pow(k, 1.3) + rotJ, sinkY = 7 * k, sc = d.r * 3.4;
@@ -703,30 +715,31 @@ window.GrimArena = function (cv, settings, retryArt) {
       }
     }
     for (const c of corpses) {
-      const rot = (c.rotZ != null ? c.rotZ : c.dir * Math.min(1, c.t / 0.45) * 1.45) + (c.spin || 0) + (c.jerk || 0) * 0.10 * c.dir;
+      const jerk = settings.reduced || settings.subdued ? 0 : c.jerk || 0;
+      const rot = (c.rotZ ?? c.dir * 1.45) + (settings.reduced ? 0 : c.spin || 0) + jerk * .1 * c.dir;
       const sink = c.t > 3.6 ? (c.t - 3.6) * 6 : 0;
       const al = 0.58 * dClamp01(4 - c.t);
       const csy = c.sy || 1;
       impact.pool(c.x, c.y + c.s * .25, c.s * .56, .62);
       shadow(c.x, c.y + c.s * 0.42, c.s * 0.5);
-      drawSpr(IMG[c.type], c.x, c.y + sink - (c.jerk || 0) * 2, c.s * 0.94, { rot, alpha: al, sy: csy, sx: 1 + (1 - csy) * 0.35 });
+      drawSpr(IMG[c.type], c.x, c.y + sink - jerk * 2, c.s * 0.94, { rot, alpha: al, sy: csy, sx: 1 + (1 - csy) * 0.35 });
     }
     for (const t of towers) {
       const gold = inCircle(t.x, t.y);
       if (t.type === "font") circle(t.x, t.y, G.TOWERS.font.range, "#f6585f50", 1, "#ee30320e");
       if (gold) circle(t.x, t.y, 26, "#ffc46b93", 1.5, "#b9661721");
       if (ui.selected === t) circle(t.x, t.y, 32, "#ffdb93", 2);
-      const rec = t.recoil * 4, x = t.x - Math.cos(t.faceA) * rec, y = t.y - Math.sin(t.faceA) * rec;
-      const swing = t.type === "bell" ? Math.sin(clock * 3) * 0.04 + Math.sin(t.tollAnim * 9) * 0.13 * t.tollAnim : 0;
-      const fl = t.type === "pyre" ? 1 + Math.sin(clock * 11 + t.x) * 0.04 : 1;
+      const rec = settings.reduced ? 0 : t.recoil * 4, x = t.x - Math.cos(t.faceA) * rec, y = t.y - Math.sin(t.faceA) * rec;
+      const swing = !settings.reduced && t.type === "bell" ? Math.sin(clock * 3) * 0.04 + Math.sin(t.tollAnim * 9) * 0.13 * t.tollAnim : 0;
+      const fl = !settings.reduced && t.type === "pyre" ? 1 + Math.sin(clock * 11 + t.x) * 0.04 : 1;
       shadow(t.x, t.y + 19, 24);
       drawSpr(IMG[t.type], x, y - 4, 70, { rot: swing, sx: fl, sy: 1 / fl });
       diamond(t.x, t.y + 29, 8, "#0e0d0a", G.RARITIES[t.rarityIdx].color);
       label(t.level, t.x, t.y + 33, gold ? "#ffe2a1" : "#ddd5c6", 13);
     }
     grasp.draw(s);
-    warnings(s);
-    if (s.beacon) {
+    if (combat) warnings(s);
+    if (combat && s.beacon) {
       const b = s.beacon;
       sparkPath(b);
       const pulse = settings.reduced ? 0 : Math.sin(clock * 6);
@@ -758,7 +771,8 @@ window.GrimArena = function (cv, settings, retryArt) {
     for (const z of zaps) {
       ctx.strokeStyle = `rgba(255,233,168,${1 - z.t / z.ttl})`; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(z.x1, z.y1);
-      const mx = (z.x1 + z.x2) / 2 + (Math.random() * 18 - 9), my = (z.y1 + z.y2) / 2 + (Math.random() * 18 - 9);
+      const mx = (z.x1 + z.x2) / 2 + (settings.reduced ? 0 : Math.random() * 18 - 9);
+      const my = (z.y1 + z.y2) / 2 + (settings.reduced ? 0 : Math.random() * 18 - 9);
       ctx.lineTo(mx, my); ctx.lineTo(z.x2, z.y2); ctx.stroke();
     }
     // particles & texts
@@ -770,25 +784,16 @@ window.GrimArena = function (cv, settings, retryArt) {
     impact.veil(s);
     if (state === "dying" && dying) {
       const t = dying.t, cx = D._px, cy = D._py;
+      // Let the last movement of the enemies recede behind the wisp.
+      ctx.fillStyle = "rgba(4,0,8," + .42 * dSmooth(t / 2.1) + ")";
+      ctx.fillRect(0, 0, W, H);
       const inner = 720 - 590 * dSmooth(t / 3.6);
       const vg2 = ctx.createRadialGradient(cx, cy, Math.max(60, inner), cx, cy, Math.max(60, inner) + 400);
       vg2.addColorStop(0, "rgba(2,0,2,0)"); vg2.addColorStop(1, `rgba(2,0,2,${0.97 * Math.min(1, 0.2 + t / 3.4)})`);
       ctx.fillStyle = vg2; ctx.fillRect(0, 0, W, H);
-      const bh = 48 * dSmooth(t / 1.4);
+      const bh = Math.max(0, Math.min(48, cy - 38, H - cy - 38)) * dSmooth(t / 1.4);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh);
-      if (t > 1.45 && !D.snatched) {
-        const k = dClamp01((t - 1.45) / 1.55), oy = cy - (1 - Math.pow(1 - k, 2)) * 118;
-        D._orbY = oy;
-        const og = ctx.createRadialGradient(cx, oy, 0, cx, oy, 30);
-        og.addColorStop(0, "rgba(234,244,255,0.85)"); og.addColorStop(0.35, "rgba(160,200,255,0.28)"); og.addColorStop(1, "rgba(160,200,255,0)");
-        ctx.fillStyle = og; ctx.beginPath(); ctx.arc(cx, oy, 30, 0, 6.283); ctx.fill();
-        ctx.fillStyle = "#f4faff"; ctx.beginPath(); ctx.arc(cx, oy, 5 - 1.6 * k, 0, 6.283); ctx.fill();
-      }
       grasp.snatch(cx, cy, dying);
-      if (D.snatched && D.snatchT && t < D.snatchT + 0.45) {
-        ctx.strokeStyle = `rgba(160,200,255,${0.5 * (1 - (t - D.snatchT) / 0.45)})`; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(cx, D._orbY != null ? D._orbY : cy - 118); ctx.lineTo(cx, cy + 6); ctx.stroke();
-      }
       if (!settings.subdued) for (const de of deathEyes) {
         const o = dClamp01((t - de.delay) / 0.6); if (o <= 0) continue;
         if (((t * 0.37 + de.ph) % 3.7) > 3.55) continue;

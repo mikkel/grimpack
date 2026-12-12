@@ -87,19 +87,17 @@ window.GrimImpact = function (ctx, settings, tools) {
     g.beginPath(); g.ellipse(-2, 0, 18, 13, 0, 0, tau); g.fill();
     return tile;
   }
-  function pool(x, y, r, alpha) {
+  function pool(x, y, r, alpha, g = ctx) {
     if (settings.subdued) return;
     const tile = stain(Math.abs(Math.floor(x * 11 + y * 7)) % 6);
-    ctx.globalAlpha = clamp(alpha);
-    ctx.drawImage(tile, x - r * 1.92, y - r * 1.31, r * 3.84, r * 2.62);
-    ctx.globalAlpha = 1;
+    g.globalAlpha = clamp(alpha);
+    g.drawImage(tile, x - r * 1.92, y - r * 1.31, r * 3.84, r * 2.62);
+    g.globalAlpha = 1;
   }
-  function floor(s) {
-    if (settings.subdued) return;
-    const stains = s.decals;
-    for (let i = 0; i < stains.length; i++) {
-      const d = stains[i];
-      pool(d.x, d.y, d.r, d.a * (.5 + .96 * i / stains.length));
+  function floor(decals, g) {
+    for (let i = 0; i < decals.length; i++) {
+      const d = decals[i];
+      pool(d.x, d.y, d.r, d.a * (.5 + .96 * i / decals.length), g);
     }
   }
 

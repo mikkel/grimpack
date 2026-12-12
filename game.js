@@ -68,7 +68,7 @@
   }
   function mute() {
     settings.muted = !settings.muted;
-    if (!settings.muted) soundtrack.open();
+    if (run && !settings.muted) soundtrack.open();
     saveSettings();
     if ($("setting-mute")) $("setting-mute").checked = settings.muted;
     if (!settings.muted) sound("place");
@@ -77,10 +77,14 @@
     text("toast", message); $("toast").classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
   }
+  // Put an alarm on screen in the same frame as its tell. The regular
+  // HUD refresh can cost a player up to 80 ms of a dodge window.
+  const refreshHUD = new Set(["hurt", "dash", "knell", "ready", "reach", "sever", "claw", "counter",
+    "flame", "answer", "warn", "blast", "inhale", "volley", "enrage", "answeringBell"]);
   function emit(type, data) {
     if (type === "cue") {
       soundtrack.cue(data); arena.event(type, data, run);
-      if (["hurt","dash","knell","ready","reach","sever","claw","counter","flame","answer"].includes(data.name)) nextHUD = 0;
+      if (refreshHUD.has(data.name)) nextHUD = 0;
     }
     else if (type === "sound") sound(data);
     else if (type === "log") {
@@ -121,6 +125,9 @@
     $("btn-start").querySelector("span").textContent = mode === "vigil" ? "Begin the Vigil" : "Begin Torment";
   }
   function start(seed) {
+    // Begin is a user gesture. Let title controls respond without opening
+    // an audio device on the first contact with the glass.
+    soundtrack.open();
     if (end.open) end.close();
     if (menu.open) menu.close();
     if (dawn.open) dawn.close();
@@ -245,7 +252,9 @@
         const input = $("setting-" + k);
         input.oninput = () => {
           settings[k === "mute" ? "muted" : k] = input.type === "checkbox" ? input.checked : Number(input.value);
-          soundtrack.open(); saveSettings();
+          if (run && k === "reduced") arena.prepare();
+          if (run) soundtrack.open();
+          saveSettings();
         };
       }
       for (const btn of body.querySelectorAll("button[data-page]")) btn.onclick = () => showMenu(btn.dataset.page);
@@ -261,7 +270,9 @@
     if (!menu.open) menu.showModal();
     menu.scrollTop = 0; music();
   }
-  menu.addEventListener("close", () => { clearInput(); resetClock(); music(); });
+  // Opening the modal clears input. Its close event can arrive a frame
+  // after play has resumed, by which time a fresh dodge may be waiting.
+  menu.addEventListener("close", () => { resetClock(); music(); });
   $("close-menu").onclick = () => menu.close();
   $("title-settings").onclick = $("btn-pause").onclick = () => showMenu();
   $("btn-guide").onclick = $("run-guide").onclick = () => showMenu("guide");
@@ -429,6 +440,28 @@
   $("btn-barrier").onclick = toggleBarrier;
 
   // HUD and the transitions at dawn ------------------------------------
+  // The bottom line is also visible on phones in landscape, where there
+  // is no room for the side panel. Give committed attacks first refusal.
+  function warning(ready) {
+    const p = run.player;
+    if (run.hands.length) {
+      const cut = p.dashCd <= dashBuffer && run.hands.some(h =>
+        h.tick - run.tick <= G.BEAT && GrimRitual.distanceToReach(h,p) < h.width + 160);
+      const ring = ready && run.hands.some(h => GrimRitual.distanceToReach(h,p) <= h.width + G.KNELL.radius);
+      if (cut) return ["Sever now", "Dash across the lane to sever"];
+      if (ring) return ["The Grasp", "Leave the red lane or ring the Knell"];
+      return ["The Grasp", "Stay clear of the red lane"];
+    }
+    const slam = run.blasts.find(b => b.kind === "slam");
+    if (slam) return ["Hammer falling", "Get outside the hammer ring"];
+    const bell = run.blasts.find(b => b.kind === "chorus");
+    if (bell) {
+      const side = bell.y < 100 ? "North" : bell.x > 850 ? "East" : bell.y > 540 ? "South" : "West";
+      return [side + " bell", side + " bell · Sidestep the lines"];
+    }
+    if (run.boss?.volley) return ["Volley incoming", "Volley · Slip between the lines"];
+    if (run.blasts.some(b => b.kind === "toll")) return ["Bell toll", "Step out of the red rings"];
+  }
   function updateHUD() {
     const p = run.player, fighting = run.phase === "wave", build = run.phase === "build" || run.phase === "pack";
     const night = Math.min(10, run.wave + Number(build));
@@ -454,7 +487,7 @@
       if (btn.querySelector("span").textContent !== dashText) btn.querySelector("span").textContent = dashText;
     }
     const k = run.knell, ready = GrimRitual.canToll(run);
-    $("btn-knell").hidden = !fighting;
+    $("btn-knell").hidden = !fighting && run.phase !== "dying";
     for (const btn of [$("btn-knell"), $("touch-knell")]) {
       btn.disabled = !ready;
       btn.style.setProperty("--charge", pct(k.charge / G.KNELL.cost));
@@ -468,7 +501,7 @@
     }
     const cost = run.freeBarriers ? "Free ×" + run.freeBarriers : G.TERRAIN.barrierCost + " ash";
     text("barrier-label", ui.barrier ? "Cancel" : "Barricade · " + cost);
-    $("btn-barrier").disabled = !ui.barrier && ((!run.freeBarriers && run.ashes < G.TERRAIN.barrierCost) ||
+    $("btn-barrier").disabled = (!build && !fighting) || !ui.barrier && ((!run.freeBarriers && run.ashes < G.TERRAIN.barrierCost) ||
       run.map.barriers.length >= G.TERRAIN.barrierMax || !!run.choices.length);
     $("btn-barrier").setAttribute("aria-pressed", String(ui.barrier));
     const stats = Cards.knightLive(run);
@@ -484,27 +517,26 @@
       $("progress").style.width = pct(1 - left / Math.max(1, total));
       const flame = run.beacon ? "Touch the golden flame · " + Math.ceil(run.beacon.t) + "s" :
         run.waveTime < G.waveSpec(night).duration * 0.34 ? "Watch for a golden brazier" : "Collect ash to strengthen your build";
-      const windowOpen = run.hands.some(h => h.tick - run.tick <= G.BEAT);
+      const alarm = warning(ready);
       const boss = run.boss || run.pending.find(g => g.boss);
       const face = settings.subdued ? "knight" : boss?.type || (p.hp < .4 * p.maxHp || run.hands.length ? "choir" : "knight");
       if ($("portrait").dataset.face !== face) $("portrait").dataset.face = face;
       const beat = Math.floor(run.tick / G.BEAT) % 4;
       for (let i = 0; i < 4; i++) $("beat").children[i].classList.toggle("on", i === beat);
-      const canCut = p.dashCd <= dashBuffer;
-      const signal = run.hands.length ? (windowOpen ? (canCut || ready ? "Sever now" : "Get clear") : "The Grasp") :
-        run.boss?.volley ? "Volley incoming" : k.left ? "Echoes · " + k.left :
+      const signal = alarm ? alarm[0] : k.left ? "Echoes · " + k.left :
         ready ? "Knell ready" : "Knell · " + k.charge + " / " + G.KNELL.cost;
       text("meter-text", signal);
-      $("meter").classList.toggle("urgent", !!run.hands.length || !!run.boss?.volley);
+      $("meter").classList.toggle("urgent", !!alarm);
       let prompt = flame;
       if (run.wave === 1 && run.waveTime < 5) prompt = touch.matches ? "Drag to move · Dash through foes" : "WASD to move · Space to dash through foes";
       else if (!run.beacon && ready && !run.stats.knells && run.wave <= 2) prompt = touch.matches ? "Tap Knell to repel the horde" : "Press E to repel the horde";
       else if (!run.beacon && run.wave < 3) prompt = "Gather ash to recharge the Knell";
-      if (run.hands.length) prompt = windowOpen && canCut ? "Dash across the lane to sever" :
-        ready ? "Leave the red lane or ring the Knell" : "Move out of the red lane";
+      else if (!run.beacon && night === G.NIGHTS.length) prompt = ready ? "Save the Knell for a volley" : "Gather ash to recharge the Knell";
+      if (k.left && !run.aim) prompt = touch.matches ? "Steer with the stick · Touch a target" : "Hold left click to aim the echoes";
+      if (alarm) prompt = alarm[1];
       setContext(ui.barrier ? (touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel") : prompt);
       $("context").classList.toggle("lit", !!run.beacon || ready);
-      $("context").classList.toggle("alarm", !!run.hands.length);
+      $("context").classList.toggle("alarm", !!alarm && !ui.barrier);
       text("flame-status", run.beacon ? "Golden flame · +" + G.WORLD.beaconAsh + " ash, a blast across the floor and a fresh dash" :
         "Circle · +" + pct(G.WORLD.knightDamage - 1) + " bolt damage, +" + pct(G.WORLD.knightRate - 1) + " fire rate and half knockback");
       $("flame-status").classList.toggle("lit", !!run.beacon);
@@ -517,7 +549,10 @@
       text("boon-items", boons.join("  ·  "));
       text("boon-pairs", combos.join("  ·  "));
       $("boons").hidden = !boons.length && !combos.length;
-    } else $("context").classList.remove("lit", "alarm");
+    } else {
+      $("context").classList.remove("lit", "alarm");
+      if (run.phase === "dying" && run.dying.t >= 1.5) setContext(touch.matches ? "Tap the arena to skip" : "Space to skip");
+    }
   }
   const rewardIcon = { braziers: "flame", doors: "wall", blood: "tower", crypts: "cards", hoard: "flame",
     silence: "moon", bell: "dash", pray: "heart", stones: "wall" };
@@ -607,10 +642,23 @@
       $("context").classList.remove("alarm");
       return;
     }
+    // Keep the combat layout until the fall finishes, especially on phones
+    // where removing the stick would move the entire arena under a thumb.
+    if (run.phase === "dying") {
+      $("app").classList.add("fallen");
+      setContext("The night closes in…");
+      text("pressure", "Fallen · " + fmt(run.waveTime));
+      text("meter-text", run.stats.cause);
+      $("meter").classList.remove("urgent");
+      text("phase-text", "The bells call for another soul.");
+      text("flame-status", "");
+      updateHUD();
+      return;
+    }
+    $("app").classList.remove("fallen");
     $("app").dataset.phase = run.phase;
     $("touch-controls").hidden = true;
     updateHUD();
-    if (run.phase === "dying") setContext("The night closes in…");
     if (run.phase === "over") showEnd();
   }
 
@@ -716,6 +764,13 @@
     return { x: (ev.clientX - box.left) / box.width * G.WORLD.w,
       y: (ev.clientY - box.top) / box.height * G.WORLD.h, inside: true };
   }
+  // A mouse sends pointerdown only for the first button. Pressing the
+  // right button while holding a target still has to ring the Knell.
+  cv.addEventListener("mousedown", ev => {
+    if (ev.button !== 2 || !(ev.buttons & 1) || ui.barrier) return;
+    ev.preventDefault();
+    queueKnell();
+  });
   cv.addEventListener("pointerdown", ev => {
     if (ev.button === 2 && run?.phase === "wave" && !ui.barrier) {
       ev.preventDefault(); queueKnell(); return;
@@ -777,10 +832,20 @@
   // back, and no healing for waiting on a build or pack screen.
   function resetClock() { last = 0; accumulator = nextHUD = 0; }
   let frames = 0, fpsAt = 0;
-  function frame(ts) {
+  function frame() {
     requestAnimationFrame(frame);
     if (!coda && !inGame()) { last = 0; soundtrack.tick(run); return; }
+    // The animation timestamp can refer to the previous presentation.
+    // Sample the clock as we start work so a queued frame catches up now.
+    const ts = performance.now();
     const delta = last ? Math.max(0, Math.min(0.15, (ts - last) / 1000)) : 0;
+    // A still build screen needs no more than 30 redraws a second. In a
+    // fight the conductor can run on every refresh, even above 60 Hz.
+    if (last && !coda && run.phase === "build" && delta < .031) return;
+    if (last && !coda && run.phase === "wave" && accumulator + delta < Engine.dt) {
+      soundtrack.tick(run, accumulator + delta);
+      return;
+    }
     last = ts;
     arena.tick(delta);
     if (coda) {

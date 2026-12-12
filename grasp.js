@@ -141,13 +141,39 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
     }
   }
   function snatch(x, y, dying) {
-    if (settings.reduced || settings.subdued || dying.t < 1.63) return;
-    ctx.save();
-    ctx.translate(x, 0); ctx.rotate(Math.PI / 2);
     const t = dying.t;
-    const snare = clamp((t - 2.7) / .3);
-    const tip = (y - 74) * (.63 * clamp((t - 1.63) / .79) + .37 * snare * snare);
-    limb(tip * (1 - clamp((t - 3.15) / .62)), t >= 3 ? 3 : t > 2.69 ? 2 : 1, 1.64, t, "#ff3b17");
+    if (t < 1.45) return;
+    // Reach from the opposite wall when the knight falls near the top.
+    // The wisp and the closing fingers must meet inside the letterbox.
+    const { w, h } = GRIM.WORLD, below = y < 245;
+    const dir = below ? -1 : 1, edge = below ? h : 0;
+    const cx = Math.max(132, Math.min(w - 132, x));
+    const cy = y - dir * 118;
+    const escape = clamp((t - 1.45) / 1.55), rise = 1 - (1 - escape) ** 2;
+    const ox = x + (cx - x) * rise, oy = y + (cy - y) * rise;
+    const caught = dying.snatched, since = caught ? t - dying.snatchT : 0;
+    ctx.save();
+    if (!caught || since < .42) {
+      ctx.globalAlpha = caught ? 1 - since / .42 : 1;
+      const radius = caught ? 37 + since * 46 : 28;
+      glow(ox, oy, radius, "#a0ceff76");
+      ctx.strokeStyle = "#b2dcffad"; ctx.lineWidth = caught ? 3 : 1.6;
+      ctx.beginPath(); ctx.moveTo(x, y + 4);
+      ctx.quadraticCurveTo(x + Math.sin(t * 5) * 13, (oy+y) / 2, ox, oy); ctx.stroke();
+      if (!caught) {
+        ctx.fillStyle = "#f4faff"; ctx.beginPath(); ctx.arc(ox, oy, 5 - 1.6 * escape, 0, tau); ctx.fill();
+      } else {
+        ctx.lineWidth = 2 * ctx.globalAlpha;
+        ctx.beginPath(); ctx.arc(ox, oy, 7 + 37 * Math.sqrt(since), 0, tau); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (!settings.reduced && !settings.subdued && t >= 1.63) {
+      ctx.translate(cx, edge); ctx.rotate(dir * Math.PI / 2);
+      const snare = clamp((t - 2.7) / .3);
+      const tip = (Math.abs(edge - cy) + 65) * (.60 * clamp((t - 1.63) / .79) + .40 * snare ** 2);
+      limb(tip * (1 - clamp((t - 3.15) / .62)), caught ? 3 : t > 2.69 ? 2 : 1, 1.64, t, "#ff3b17");
+    }
     ctx.restore();
   }
   return { draw, resolve, snatch, reset: () => { retreat = []; } };

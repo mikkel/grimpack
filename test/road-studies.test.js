@@ -163,3 +163,36 @@ test("paired comparisons include fallen campaigns and keep their deaths in the d
   assert.deepEqual(v.bootstrap95.wins, [-1, 0]);
   assert.throws(() => paired(a, b.reverse()));
 });
+
+test("the road counts repeated companies together and gives each a separate warning", () => {
+  const vm = require("node:vm");
+  const fs = require("node:fs");
+  const window = {};
+  const Raid = require("../road/raid.js");
+  vm.runInNewContext(fs.readFileSync(require.resolve("../road/timetable.js"), "utf8"), { window, RoadRaid: Raid });
+  const T = window.RoadTimetable;
+  const band = [
+    { id: "3.0", home: "The Bone Quay", name: "Wraiths", count: 4 },
+    { id: "4.1", home: "Chapel of Hands", name: "Wraiths", count: 5 },
+  ];
+  const forecast = {
+    doors: [{ name: "North" }, { name: "East" }],
+    tickets: band.map(({ id }, edge) => ({
+      company: id,
+      leader: true,
+      elite: true,
+      arrive: 240 + 300 * edge,
+      edge,
+    })),
+  };
+  const plan = { chief: "abbot", band, forecast };
+  const at = (tick) => T.returning({ tick, road: { current: plan } });
+  assert.equal(T.company(band), "9 wraiths");
+  assert.equal(at(59), "");
+  assert.equal(at(60), "North in 3s · The Bone Quay");
+  assert.equal(at(239), "North in 1s · The Bone Quay");
+  assert.equal(at(240), "");
+  assert.equal(at(480), "East in 1s · Chapel of Hands");
+  assert.equal(at(540), "");
+  assert.equal(T.returning({ tick: 60, road: { current: { ...plan, chief: null } } }), "");
+});

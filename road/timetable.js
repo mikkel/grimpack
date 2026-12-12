@@ -22,6 +22,26 @@ window.RoadTimetable = (() => {
       "The thief expects a guard at the fire.",
     ][index];
   }
+  // A boss may call two groups of the same kind. The summary counts
+  // enemies, while the timetable preserves every origin and arrival.
+  function company(band) {
+    const counts = new Map();
+    for (const b of band) counts.set(b.name, (counts.get(b.name) || 0) + b.count);
+    return [...counts].map(([name, n]) => n + " " + name.toLowerCase()).join(" · ");
+  }
+  const arrivals = new WeakMap();
+  function returning(s) {
+    const plan = s.road?.current;
+    if (!plan?.chief || !plan.band.length) return "";
+    if (!arrivals.has(plan))
+      arrivals.set(
+        plan,
+        RoadRaid.events(plan).filter((e) => e.elite && e.home),
+      );
+    const next = arrivals.get(plan).find((e) => e.tick > s.tick);
+    if (!next || next.tick - s.tick > 180) return "";
+    return next.gate + " in " + Math.ceil((next.tick - s.tick) / 60) + "s · " + next.home;
+  }
   function intent(plan) {
     if (plan.chief)
       return plan.band.length ? "The companies you passed return as elites." : "No company reached the bell.";
@@ -58,5 +78,5 @@ window.RoadTimetable = (() => {
       "</ol></section>"
     );
   }
-  return { show, intent, tell };
+  return { show, intent, tell, company, returning };
 })();

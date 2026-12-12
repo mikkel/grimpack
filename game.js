@@ -949,6 +949,7 @@
       } else if (run.protected && !run.beacon && run.tick-run.forecast.watch.arrive<240) {
         prompt = "Fire saved  ·  " + fires + " still lit";
       }
+      if (!threat && run.road && !run.beacon && !k.left) prompt = RoadTimetable.returning(run) || prompt;
       if (!threat && run.cords?.length) {
         const {tower,home,elder} = run.cords[0];
         const company = elder && run.road.current.band.find(o=>o.id===home);

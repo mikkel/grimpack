@@ -161,7 +161,7 @@
     const boss = J.bossName(p.site.night);
     if (p.chief)
       return p.band.length
-        ? "Returning as elites · " + p.band.map(band).join(", ")
+        ? "Returning as elites · " + RoadTimetable.company(p.band)
         : "Every company was called early. Only the usual guard remains.";
     if (!p.band.length) return "Four fires. Keep at least one lit through ten nights.";
     if (p.called) return "Fight " + p.band.map(band).join(" and ") + " here. Neither joins " + boss + ".";

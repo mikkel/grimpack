@@ -35,9 +35,7 @@ window.BellAtlas = function (controls) {
   };
 
   let s, paint, plans, act, selected, early, review, here, scout, first, closing;
-  function company(band) {
-    return band.map((b) => b.count + " " + b.name.toLowerCase()).join(" · ");
-  }
+  const company = RoadTimetable.company;
   const available = () => plans[selected];
   const inView = () => (early ? available().early : available());
   const coord = J.coords;

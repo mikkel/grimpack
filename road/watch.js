@@ -201,9 +201,15 @@
         : "The thief chooses before the knight opens its pack. Every gate in the timetable is locked.",
     );
     if (!f?.orders) return;
+    const difference =
+      f.neutral === f.pick
+        ? ""
+        : " On this floor, ignoring past placements would give " + RoadRaid.names[f.orders[f.neutral].form] + ".";
     text(
       "scheme",
-      "What the thief predicted before the draft. Higher scores mean more danger, combining approach, theft, injury and nearby foes. The thief commits to the lit row before the knight chooses a defense. These estimates use a 0–100 scale.",
+      "The thief chose the lit row before the draft. Higher scores mean more danger on a 0–100 scale, combining approach, theft, injury and nearby foes. The last line shows how often it expects each defense." +
+        difference +
+        (v.plan.called ? " The estimates precede the early bell." : ""),
     );
     const rows = f.matrix.map((row, i) => {
       const order = f.orders[i],
@@ -227,10 +233,15 @@
         "</tr>"
       );
     });
+    const weights = f.mix.map((n) => Math.floor(n * 100));
+    const leftovers = f.mix.map((v, i) => ({ i, rest: v * 100 - weights[i] })).sort((a, b) => b.rest - a.rest);
+    for (let n = 100 - weights.reduce((a, b) => a + b); n > 0; n--) weights[leftovers[n - 1].i]++;
     $("matrix").innerHTML =
       '<table aria-label="Predicted danger by attack and defense"><thead><tr><th>Raid</th><th>Read</th><th>Hold</th><th>Crowd</th><th>Fire</th></tr></thead><tbody>' +
       rows.join("") +
-      "</tbody></table>";
+      '</tbody><tfoot><tr><th scope="row">Expected</th>' +
+      weights.map((w) => "<td>" + w + "%</td>").join("") +
+      "</tr></tfoot></table>";
   }
   function prepare() {
     const s = game(),

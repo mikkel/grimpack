@@ -184,6 +184,28 @@
     };
   }
 
+  // Compare the same fire, lane and traffic measurements both as absolute
+  // numbers and as differences from the other available raids. Keep each
+  // player's four replies together, in RoadRaid.styles order.
+  const contrasts = [
+    18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 35, 38, 41, 43, 44, 45, 51, 59, 60, 61,
+  ];
+  function assess(observations, predict = read) {
+    const mean = (a, k) => (a[0][k] + a[1][k] + a[2][k] + a[3][k]) / 4;
+    const raw = observations.map((x) => {
+      const relative = contrasts.map((k) => 2 * (x[k] - mean(observations, k)));
+      return Array.from(predict(x.concat(relative)));
+    });
+    const danger = raw.map((y) =>
+      Raid.styles.map((_, j) => {
+        return utility.reduce((v, w, k) => v + w * clip(y[4 * j + k]), 0);
+      }),
+    );
+    // The independent last four outputs estimate the change in danger
+    // for each defense. Center them on the same mean before blending.
+    const difference = raw.map((y, i) => danger[i].map((v, k) => y[16 + k] - v));
+    return danger.map((row, i) => row.map((v, k) => clip(v + 0.5 * (difference[i][k] - mean(difference, k)))));
+  }
   function choose(s, plan, mix, settings = {}) {
     if (settings.raids === false || !plan.site.company || !plan.assault.thief) return plan;
     const orders = Raid.options(s, plan);
@@ -195,20 +217,12 @@
       );
     if (!read) return plan;
     const trials = orders.map((r) => Raid.propose(s, plan, r));
-    const matrix = trials.map((variant) => {
-      const x = Raid.features(s, variant);
-      return Raid.styles.map((style) => {
-        const forecast = read(Raid.context(x, style));
-        return dot(
-          utility,
-          Array.from(forecast, (v) => clip(v)),
-        );
-      });
-    });
+    const matrix = assess(trials.map((variant) => Raid.features(s, variant)));
     const result = compare(matrix, mix, !!s.diff.vengeance, plan.site.night);
     const best = trials[result.pick];
-    best.strategy = { ...result, mix, matrix, orders };
+    const neutral = compare(matrix, prior, !!s.diff.vengeance, plan.site.night).pick;
+    best.strategy = { ...result, mix, matrix, orders, neutral };
     return best;
   }
-  return { formation, habits, evidence, compare, choose, prior: prior.slice(), utility: utility.slice() };
+  return { formation, habits, evidence, compare, assess, choose, prior: prior.slice(), utility: utility.slice() };
 });

@@ -692,7 +692,7 @@ window.BellAtlas = function (controls) {
   ring.onclick = toggle;
   $("floor-preview").onclick = () => {
     if (closing) return;
-    cue({ name: "scout", x: 480 });
+    cue({ name: RoadTimetable.tell(inView()) ? "remembered" : "scout", x: 480 });
     details.showModal();
     details.scrollTop = 0;
     desk.open(s, inView(), paint);

@@ -16,23 +16,71 @@ START = 713200
 SPLITS = {"train": (0, 576), "guard": (576, 672),
           "validation": (672, 768), "test": (768, 864)}
 STYLES = ("adapt","stay","crowd","flame")
+UTILITY = torch.tensor([.36,.32,.22,.10])
+# Watch geometry, perch reach, support and congestion. Also keep their
+# absolute values so a narrow advantage on a weak board stays narrow.
+CONTRASTS = [*range(18,32),35,38,41,43,44,45,51,59,60,61]
+
+
+def relative(a):
+    m = a.reshape(-1,4,a.shape[-1])
+    return (m-m.mean(axis=1,keepdims=True)).reshape(a.shape)
+
+
+def prepare(pack):
+    x, y, index = pack
+    if not (torch.all(x[:,:80].reshape(-1,4,80)==x[::4,None,:80])
+            and torch.all(x[:,80:].reshape(-1,4,4)==torch.eye(4)[None])):
+        raise ValueError("Defensive replies must share the pre-draft observation")
+    raw = x[::4,:80]
+    dx = relative(raw)[:,CONTRASTS]*2
+    labels = y.reshape(-1,4,4)
+    changes = relative(labels@UTILITY)
+    return (torch.cat([raw,dx],axis=1),
+            torch.cat([labels.flatten(1),changes],axis=1), pack)
+
+
+def serve(prediction):
+    # One forward per attack. Jointly predict all 4 actions with 4
+    # measurements each, plus the relative advantage of this raid against
+    # each placement rule. Demean across attacks, separately by defender.
+    outcomes = prediction[:,:16].reshape(-1,4,4)
+    raw = outcomes.clamp(0,1)@UTILITY
+    advantages = prediction[:,16:]
+    return (raw + .5*relative(advantages-raw)).clamp(0,1)
+
 
 
 def scores(name, data, prediction):
-    x, y, index = data
-    score = evaluate(name, data, prediction)
+    pack = data[2]
+    x, y, index = pack
+    forecast = prediction[:,:16].reshape(-1,4)
+    score = evaluate(name, pack, forecast)
+    score["forwardPasses"] = len(prediction)
+    score["contrastFeatures"] = CONTRASTS
+    score["styles"] = list(STYLES)
+    score["utility"] = [.36, .32, .22, .10]
     score["target"] = ["approach", "stole", "injury", "pressure"]
     score["flat"] = y.std(0, unbiased=False).tolist()
     score["mean"] = y.mean(0).tolist()
-    score["prediction"] = prediction.clamp(0,1).mean(0).tolist()
+    score["prediction"] = forecast.clamp(0,1).mean(0).tolist()
     v = index.reshape(-1,4,4,6).numpy()
     if not (np.all(v[:,:,:,1]==np.arange(4)[None,:,None]) and
             np.all(v[:,:,:,2]==np.arange(4)[None,None,:])):
         raise ValueError("Expected a complete attack by defense matrix")
     assert np.all(v[:,:,:,0]==v[:,0:1,0:1,0])
-    weight = torch.tensor([.36,.32,.22,.1])
-    value=(y@weight).reshape(-1,4,4).numpy()
-    predicted=(prediction.clamp(0,1)@weight).reshape(-1,4,4).numpy()
+    value=(y@UTILITY).reshape(-1,4,4).numpy()
+    predicted=serve(prediction).reshape(-1,4,4).numpy()
+    score["pressureRMSE"]=float(np.mean((value-predicted)**2)**.5)
+    def corr(rows, dim):
+        return rows-rows.mean(axis=dim,keepdims=True)
+    def within(f):
+        return float(np.corrcoef(f(value).flatten(),f(predicted).flatten())[0,1])
+    score["correlations"] = {
+        "attack": within(lambda t: corr(t,1)),
+        "reply": within(lambda t: corr(t,2)),
+        "interaction": within(lambda t: corr(corr(t,1),2))
+    }
     risk=lambda a: np.mean(a,axis=2)
     # The status quo is the score's original thief (form zero).
     # The walking distance is an alternative heuristic using the known map.
@@ -60,9 +108,9 @@ def scores(name, data, prediction):
 
 def fit(work):
     digest=hashlib.sha256()
-    data={name:read(work,"raid",range(START+a,START+b),digest)
+    data={name:prepare(read(work,"raid",range(START+a,START+b),digest))
           for name,(a,b) in SPLITS.items()}
-    return train("raid",data,work,steps=5600,batch=384,digest=digest.hexdigest(),metrics=scores)
+    return train("raid",data,work,steps=4800,batch=256,digest=digest.hexdigest(),metrics=scores)
 
 
 if __name__=="__main__":

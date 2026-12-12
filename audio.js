@@ -353,6 +353,9 @@ window.GrimAudio = function (settings, options) {
       case "scout":
         if (once(.09)) { hit("frame", .169, -8, .32); hit("harp", .23, pan<0 ? -5 : 1, 1.3, .041); }
         break;
+      case "remembered":
+        if (once(1.8)) { hit("harp", .187, -5, 1.2); voice("whisper", .174 * subtle, -4, .15); }
+        break;
       case "summon": hit("bell", .38, -9, 3.7); voice("choirfall", .27, -7, .2); break;
       case "travel": hit("roll", .179, -7, .75); hit("timp", .305, 0, .78, .27); break;
       case "crack": hit("steel", .31, -3, .56); hit("scrape", .17, 0, .71); break;

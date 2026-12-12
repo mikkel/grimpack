@@ -17,8 +17,6 @@ const { total, by, mean, intervals } = require("./statistics.js");
 const dot = (a, b) => total(a, (x, j) => x * b[j]);
 const average = (a) => total(a) / a.length;
 const argmin = (a) => a.indexOf(Math.min(...a));
-const argmax = (a) => a.indexOf(Math.max(...a));
-const clip = (x) => Math.min(1, Math.max(0, x));
 const min = (row) => Math.min(...row);
 const max = (row) => Math.max(...row);
 const transpose = (a) => a[0].map((_, i) => a.map((row) => row[i]));
@@ -59,7 +57,7 @@ function information(truth) {
 function solve(cells, hard, night, forms, mix = Strategy.prior) {
   const matrix = (f) => cells.map((row) => row.map(f));
   const actual = matrix((o) => dot(Strategy.utility, o.y));
-  const projected = matrix((o) => dot(Strategy.utility, o.estimated));
+  const projected = matrix((o) => o.pressure ?? dot(Strategy.utility, o.estimated));
   const stolen = matrix((o) => o.y[1]);
   const fallen = matrix((o) => o.fell);
   const choice = Strategy.compare(projected, mix, hard, night).pick;
@@ -123,7 +121,8 @@ function load(buffer, read) {
   const games = [];
   for (let p = 12; p < buffer.length; p += 16 * size) {
     const rows = [],
-      forms = [];
+      forms = [],
+      obs = [];
     let night, hard;
     for (let i = 0; i < 4; i++) {
       const row = [];
@@ -142,13 +141,16 @@ function load(buffer, read) {
           [night, i, j, hard, forms[i], x[n - 4 + j], x[4 + order]],
           [here, arm, style, !!x[1], order, 1, 1],
         );
-        const estimated = Array.from(read(x), clip);
-        row.push({ estimated, y, fell });
+        if (!j) obs.push(x.slice(0, 80));
+        else assert.deepEqual(obs[i], x.slice(0, 80));
+        row.push({ y, fell });
       }
       rows.push(row);
     }
     assert.equal(new Set(forms).size, 4);
     assert.equal(forms[0], 0);
+    const pressure = Strategy.assess(obs, read);
+    for (const [i, row] of rows.entries()) for (const [j, cell] of row.entries()) cell.pressure = pressure[i][j];
     games.push(solve(rows, hard, night, forms));
   }
   return games;
@@ -219,6 +221,7 @@ function report(work, model, start, count) {
       changedTheft: (x) => x.mixedTheft,
       reversals: (x) => x.theoretical.trade,
       answerGain: (x) => x.theoretical.gain,
+      strongHabitGain: (x) => average(x.columns.map((column) => column.strongHabit)),
     }),
     replicates: 2000,
     difficulty: by(rows, (x) => (x.hard ? "torment" : "vigil"), summary),

@@ -8,11 +8,25 @@ window.RoadTimetable = (() => {
     "Two neighbouring gates. Keep both approaches in reach.",
     "Opposite gates. Let the first company come to you.",
   ];
+  // Only claim the enemy changed its mind when replaying the same
+  // comparison without history actually picks a different attack.
+  function tell(plan) {
+    const decision = plan.strategy;
+    if (!decision || decision.neutral === decision.pick || !Number.isInteger(decision.neutral)) return "";
+    const index = decision.mix.indexOf(Math.max(...decision.mix));
+    if (decision.mix[index] < 0.39) return "";
+    return [
+      "The thief expects you to cover both fronts.",
+      "The thief expects your towers to stay put.",
+      "The thief expects you to watch the crowd.",
+      "The thief expects a guard at the fire.",
+    ][index];
+  }
   function intent(plan) {
     if (plan.chief)
       return plan.band.length ? "The companies you passed return as elites." : "No company reached the bell.";
     if (!plan.raid) return "The thief follows the gold path. Meet it at the fire.";
-    return notes[plan.raid.form];
+    return [notes[plan.raid.form], tell(plan)].filter(Boolean).join(" ");
   }
   function show(plan, subdued = false) {
     const name = plan.chief ? "The great bell" : plan.raid ? RoadRaid.names[plan.raid.form] : "The thief";
@@ -44,5 +58,5 @@ window.RoadTimetable = (() => {
       "</ol></section>"
     );
   }
-  return { show, intent };
+  return { show, intent, tell };
 })();

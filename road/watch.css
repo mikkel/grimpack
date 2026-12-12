@@ -86,6 +86,7 @@ summary{color:#e5bd82;padding:10px 0;font-weight:700}
 #matrix :is(th,td){padding:5px 8px;border-top:1px solid var(--line);white-space:nowrap}
 #matrix th:first-child{text-align:left}
 #matrix thead th{font-weight:500;color:#cdbaa3}
+#matrix tfoot{font-size:.93em;color:#b5d7db}
 #matrix .held{color:#ffce82;background:#4e342940}
 #matrix .held td.chosen{font-weight:700;color:#fff5d4;outline:1px solid #946843;outline-offset:-1px}
 #towers{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:10px}

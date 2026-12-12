@@ -196,3 +196,26 @@ test("the road counts repeated companies together and gives each a separate warn
   assert.equal(at(540), "");
   assert.equal(T.returning({ tick: 60, road: { current: { ...plan, chief: null } } }), "");
 });
+
+test("a useful placement choice needs a living answer and a saved fire", () => {
+  const { measure } = require("../tools/road/ground-report.js");
+  const line = (loss, fire, death) => ({ loss, seconds: 18, hot: 0.3, y: [loss / 88, fire, death, 0.2, 0.05, 0] });
+  const a = line(29, 0, 0),
+    b = line(14, 1, 0),
+    c = line(12, 0, 1);
+  const board = measure([a, b, a, c]);
+  assert.equal(board.cleanSwing, 1);
+  assert.equal(board.kept, 0.5);
+  assert.equal(board.safest, board.adapt);
+  assert.equal(board.trade, true);
+  assert.equal(board.hpRange, 17);
+  const bad = measure([b, b, c, c]);
+  assert.equal(bad.contest, 1);
+  assert.equal(bad.cleanSwing, 0);
+  assert.equal(bad.possible, 0);
+  assert.equal(bad.trade, false);
+  const good = measure([a, a, a, a]);
+  assert.equal(good.contest, 0);
+  assert.equal(good.safest, good.peak);
+  assert.equal(good.costOfStaying, 0);
+});

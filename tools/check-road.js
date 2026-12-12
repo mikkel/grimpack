@@ -144,6 +144,28 @@ async function resume(p) {
   const saved = await p.evaluate(() => live.checkpoint(live.history));
   assert.deepEqual(JSON.parse(saved), JSON.parse(old), "slot changed when restored");
 }
+async function consult(p, touch) {
+  const expected = await p.evaluate(() => {
+    const hand = live.pack.map(({ id, rarityIdx }) => [id, rarityIdx]);
+    const prediction = RoadEmbers.compare(live);
+    return { id: prediction.index, hand, ashes: live.ashes };
+  });
+  if (touch) await p.tap("#pack-ask");
+  else await p.keyboard.press("h");
+  await p.waitForSelector(".gcard.favored");
+  const seen = await p.evaluate(() => ({
+    id: [...document.querySelectorAll(".gcard")].findIndex(c=>c.classList.contains("favored")),
+    hand: live.pack.map(({ id, rarityIdx }) => [id, rarityIdx]),
+    ashes: live.ashes,
+  }));
+  assert.deepEqual(seen,expected);
+  assert.match(await p.textContent("#pack-prompt"),/tonight/);
+  assert.equal(await p.locator(".gcard.favored:enabled").count(),1);
+  await shot(p,touch?"touch-advice":"pack-advice");
+  await p.click("#pack-ask");
+  assert.equal(await p.locator(".gcard.favored").count(),0);
+  assert.equal(await p.getAttribute("#pack-ask","aria-pressed"),"false");
+}
 async function card(p) {
   await p.waitForSelector(".gcard:enabled");
   const at = await p.evaluate(() => {
@@ -239,6 +261,7 @@ async function mobile(b) {
   assert.equal(await p.evaluate(() => live.road.mark), "3.0");
   await p.tap("#road-travel");
   await p.waitForSelector(".gcard:enabled");
+  if (await p.evaluate(()=>RoadEmbers.ready)) await consult(p,true);
   const before = await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx]));
   await resume(p);
   await p.waitForSelector("#stones .goal");
@@ -393,6 +416,10 @@ async function climb(b) {
     if (planned) {
       await p.waitForSelector(".gcard:enabled");
       assert.deepEqual(await p.evaluate(() => live.towers.map((t) => [t.x, t.y])), planned);
+    }
+    if (n===3 && await p.evaluate(()=>RoadEmbers.ready)) {
+      await p.waitForSelector(".gcard:enabled");
+      await consult(p,false);
     }
     await card(p);
     assert.equal(await p.evaluate(() => live.map.site.id), chosen);

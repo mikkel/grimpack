@@ -36,6 +36,7 @@
 <script defer src="road/survey.js?v=24.0.0"></script>
 <script defer src="road/seer.js?v=24.0.0"></script>
 <script defer src="road/council.js?v=24.0.0"></script>
+<script defer src="road/embers.js?v=24.0.0"></script>
 <script defer src="road/raid.js?v=24.0.0"></script>
 <script defer src="road/stratagem.js?v=24.0.0"></script>
 <script defer src="road/chapter.js?v=24.0.0"></script>
@@ -414,7 +415,8 @@
     </div>
     <div id="pack-cards" hidden tabindex="-1" role="group" aria-labelledby="pack-heading"></div>
     <div class="pack-caption">
-      <p id="pack-prompt"></p>
+      <p id="pack-prompt" aria-live="polite" aria-atomic="true"></p>
+      <button id="pack-ask" type="button" class="text-btn" aria-pressed="false" aria-controls="pack-prompt pack-cards" hidden>Ask the Double <kbd>H</kbd></button>
       <button id="pack-book" class="text-btn"><svg><use href="#i-book"/></svg>Grimoire <kbd>G</kbd></button>
       <button id="quick-reveal" class="text-btn">Reveal now <kbd>Space</kbd></button>
     </div>

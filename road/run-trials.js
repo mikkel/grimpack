@@ -24,6 +24,7 @@ importScripts(
   "../road/survey.js?v=24.0.0",
   "../road/seer.js?v=24.0.0",
   "../road/council.js?v=24.0.0",
+  "../road/embers.js?v=24.0.0",
   "../road/raid.js?v=24.0.0",
   "../road/stratagem.js?v=24.0.0",
   "../road/chapter.js?v=24.0.0",

@@ -3,9 +3,14 @@
    Rarity, prices and chances are always left with the dealer. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports)
-    module.exports = build(require("../balance.js"), require("../cards.js"));
-  else root.RoadEmbers = build(root.GRIM, root.GrimCards);
-})(globalThis, function (G, C) {
+    module.exports = build(
+      require("../balance.js"),
+      require("../cards.js"),
+      require("./nets.js"),
+      require("./trained.js"),
+    );
+  else root.RoadEmbers = build(root.GRIM, root.GrimCards, root.RoadNets, root.RoadModels);
+})(globalThis, function (G, C, Nets, models) {
   "use strict";
   const clamp = (v) => Math.max(0, Math.min(1, v));
   const towers = Object.keys(G.TOWERS);
@@ -124,5 +129,45 @@
       (tower * s.ashes) / 150,
     ];
   }
-  return { situation, effect };
+  // The utility is a comparison *within this pack*. Wounds and
+  // seconds of danger can move the result even when all three choices
+  // usually survive. Preserve the option of taking a risk for later.
+  const costs = [0.32, 0.21, 0.07, 0.12, 0.1, 0.1, 0.05, 0.03];
+  const forward = models.embers ? Nets.routed(models.embers) : null;
+  function compare(s, infer = forward) {
+    const pack = s.pack;
+    if (!infer || !pack || !s.road || pack.length < 2) return null;
+    const shared = situation(s);
+    const effects = pack.map((pull) => effect(s, pull));
+    const mean = (rows) => rows[0].map((_, i) => rows.reduce((v, r) => v + r[i], 0) / rows.length);
+    const avg = mean(effects);
+    const outputs = effects.map((e) => Array.from(infer(shared.concat(e.map((v, i) => 2 * (v - avg[i]))))));
+    const base = mean(outputs);
+    const ranked = outputs
+      .map((result, index) => {
+        const change = result.map((v, i) => v - base[i]);
+        const loss = costs.reduce((v, w, i) => v + w * change[i], 0);
+        return { index, loss, change };
+      })
+      .sort((a, b) => a.loss - b.loss || a.index - b.index);
+    const best = ranked[0],
+      next = ranked[1];
+    const gap = next.loss - best.loss;
+    const impact = best.change.map((v, i) => costs[i] * (next.change[i] - v));
+    // The strongest gain over the runner-up. These are estimates of a
+    // single fight. The draft and all purchases still belong to the player.
+    const reason = [
+      "survive",
+      "hold the fire",
+      "take fewer blows",
+      "keep more health",
+      "stay out of danger",
+      "finish sooner",
+      "keep the dead back",
+      "thin the crowd",
+    ];
+    const focus = impact.indexOf(Math.max(...impact));
+    return { index: best.index, gap, focus, reason: reason[focus], ranked };
+  }
+  return { situation, effect, compare, ready: !!forward, costs };
 });

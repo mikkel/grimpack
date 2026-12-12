@@ -1,4 +1,4 @@
-/* A test player, also used in the optional spectator.
+/* A test player, also used in the optional spectator and practice room.
    Reconsider tower positions against the marked approaches each dawn.
    In combat, compare short moves, dashes and a bell using visible threats.
    No save states, peeking at the spawn list or second tries. */
@@ -291,7 +291,8 @@
       // Refusing the omen can turn the forecast back into wraiths.
       points ||= pressure(s, w, options);
       if (s.pack) {
-        act("takeCard", s.pack.indexOf(best(s.pack, (pull) => cardValue(s, pull, w))));
+        const usual = s.pack.indexOf(best(s.pack, (pull) => cardValue(s, pull, w)));
+        act("takeCard", options.prefer?.(s, usual) ?? usual);
         continue;
       }
       if (s.hand.length) {

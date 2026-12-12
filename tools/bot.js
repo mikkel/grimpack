@@ -1,5 +1,5 @@
-// Test players only. Both the CLI and the browser smoke test use these
-// choices. The production page never loads this file.
+// Baseline players for simulation and browser tests. The optional
+// practice knight also uses the movement and placement helpers.
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports) module.exports = build(require("../balance.js"), require("../cards.js"));
   else root.TestPlayer = build(root.GRIM, root.GrimCards);

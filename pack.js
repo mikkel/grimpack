@@ -289,6 +289,27 @@ window.GrimPack = function (settings, sound, onTake) {
     el.onclick = () => select(index);
     return el;
   }
+  const ask = $("pack-ask");
+  function consult() {
+    if (!ready || chosen || ask.hidden || !modal.open) return;
+    const reading = ask.getAttribute("aria-pressed") === "true" ? null : RoadEmbers.compare(run);
+    const prompt = $("pack-prompt");
+    ask.setAttribute("aria-pressed", String(!!reading));
+    for (const [i, card] of Array.from(tray.children).entries()) {
+      const marked = reading?.index === i;
+      card.classList.toggle("favored", marked);
+      if (marked) card.setAttribute("aria-describedby", "pack-prompt");
+      else card.removeAttribute("aria-describedby");
+    }
+    if (reading) {
+      const pull = run.pack[reading.index];
+      const name = G.CARD[pull.id].name;
+      prompt.textContent = name + " · " + (reading.gap < .003 ? "A close call tonight." :
+        "To " + reading.reason + " tonight.");
+      sound("flip");
+    } else prompt.textContent = "Take one. The rest burn.";
+  }
+  ask.onclick = consult;
   function enable() {
     if (ready) return;
     ready = true;
@@ -298,6 +319,7 @@ window.GrimPack = function (settings, sound, onTake) {
     tray.focus({ preventScroll: true });
     $("quick-reveal").hidden = true;
     $("pack-book").hidden = !run.collection.length;
+    ask.hidden = !(run.road && settings.hints && RoadEmbers.ready);
     $("pack-prompt").textContent = "Take one. The rest burn.";
   }
   function showPackCards(quick = false) {
@@ -328,10 +350,13 @@ window.GrimPack = function (settings, sound, onTake) {
   function select(i) {
     if (!ready || chosen || !run.pack[i]) return;
     chosen = true;
+    ask.hidden = true;
     clear();
     $("pack-book").hidden = true;
     for (const [index, el] of [...tray.children].entries()) {
       el.disabled = true;
+      el.classList.remove("favored");
+      el.removeAttribute("aria-describedby");
       el.classList.add(i === index ? "chosen" : "burning");
     }
     sound("toll");
@@ -345,6 +370,8 @@ window.GrimPack = function (settings, sound, onTake) {
   function open(s) {
     if (!s.openPack()) return false;
     clear(); run = s; revealed = ready = chosen = false;
+    ask.hidden = true;
+    ask.setAttribute("aria-pressed", "false");
     tray.hidden = true; wrapper.hidden = false;
     // The draft is fixed as soon as the pack opens. Fetch the
     // illustrations under the wrapper so the tear gives them a head start.
@@ -365,6 +392,9 @@ window.GrimPack = function (settings, sound, onTake) {
   $("quick-reveal").onclick = reveal;
   modal.addEventListener("keydown", e => {
     if ((e.code === "Space" || e.key === "Enter") && !ready) { e.preventDefault(); reveal(); }
+    else if (e.key.toLowerCase() === "h" && !e.ctrlKey && !e.metaKey && !e.altKey && !ask.hidden && !e.repeat) {
+      e.preventDefault(); consult();
+    }
     else if (/^[1-5]$/.test(e.key) && !e.repeat) { e.preventDefault(); select(Number(e.key) - 1); }
   });
   return { open };

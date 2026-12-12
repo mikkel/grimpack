@@ -11,6 +11,7 @@
       require("../../road/cords.js"),
       require("../../road/council.js"),
       require("../../road/calls.js"),
+      require("../../road/embers.js"),
     );
   else
     root.RoadPlayer = build(
@@ -21,8 +22,9 @@
       root.RoadCords,
       root.RoadCouncil,
       root.RoadCalls,
+      root.RoadEmbers,
     );
-})(globalThis, function (G, T, B, weights, Cords, Council, Calls) {
+})(globalThis, function (G, T, B, weights, Cords, Council, Calls, Embers) {
   "use strict";
   // Extend the frozen knight only on the new terrain. Never inspect a
   // target before a rope is drawn, nor a hazard before its warning.
@@ -75,12 +77,22 @@
       return sentries.length || t.type === "pyre" ? crowd : guard;
     };
   }
+  function prefer(s, usual) {
+    const forecast = Embers.compare(s);
+    if (!forecast) return usual;
+    const old = forecast.ranked.find((r) => r.index === usual);
+    // A late draft only needs to keep the knight alive until the bell.
+    // At the outset retain a long-term plan when the difference is small.
+    const edge = old.loss - forecast.ranked[0].loss;
+    return edge >= (s.wave === 9 ? 0 : s.wave < 3 ? 0.025 : 0.012) ? forecast.index : usual;
+  }
   const profiles = {
     skull: { terrain: readGround, suggest: suggest("crowd") },
     flame: { terrain: readGround, suggest: suggest("guard") },
     mixed: { terrain: readGround, suggest: suggest("mixed") },
     reader: { terrain: readGround },
-    double: { terrain: respond },
+    double: { terrain: respond, prefer },
+    counsel: { terrain: readGround, prefer },
     patient: { terrain: readGround, every: 18 },
     touch: { terrain: readGround, every: 18, auto: true },
     adept: {},

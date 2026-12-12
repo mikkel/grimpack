@@ -1,10 +1,11 @@
 /* Canvas, lighting and effects. The renderer never consumes game randomness. */
-window.GrimArena = function (cv, settings) {
+window.GrimArena = function (cv, settings, retryArt) {
   "use strict";
   const G = window.GRIM, { WORLD, TILE, COLS, ROWS } = G, { w: W, h: H } = WORLD;
   const ctx = cv.getContext("2d", { alpha: false });
   const DEBUG = new URLSearchParams(location.search).has("debug");
   const IMG = {}, tau = Math.PI * 2;
+  let groundMap = null;
   const dClamp01 = v => Math.max(0, Math.min(1, v));
   const dSmooth = v => { v = dClamp01(v); return v * v * (3 - 2 * v); };
   // Downsample the large cutouts once. A warm rim separates the player
@@ -14,7 +15,10 @@ window.GrimArena = function (cv, settings) {
     const i = new Image(); IMG[id] = i;
     i.alt = id;
     if (id === "arena" || id === "hero") i.fetchPriority = "high";
-    if (id !== "arena") i.onload = () => {
+    i.onerror = retryArt;
+    i.onload = () => {
+      if (id === "wall" || id === "arena") groundMap = null;
+      if (id === "arena") return;
       const sprite = document.createElement("canvas");
       const size = G.ENEMIES[id]?.r > 24 ? 320 : 176;
       sprite.width = sprite.height = size;
@@ -265,7 +269,6 @@ window.GrimArena = function (cv, settings) {
   }
   const ground = document.createElement("canvas");
   ground.width = W; ground.height = H;
-  let groundMap = null;
   function floor(map) {
     if (groundMap !== map) {
       const g = ground.getContext("2d");
@@ -282,7 +285,7 @@ window.GrimArena = function (cv, settings) {
           g.fillStyle = "#f8cf824a"; g.fillRect(x + 2, y + 2, TILE - 4, 1.5);
         }
       }
-      if (IMG.arena.complete && IMG.wall.width) groundMap = map;
+      groundMap = map;
     }
     ctx.drawImage(ground, 0, 0);
   }

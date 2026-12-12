@@ -33,7 +33,23 @@
     if (!["attempts", "wins", "nights", "kills", "time"].every(k => Number.isFinite(records[id]?.[k]))) delete records[id];
   }
   const legacy = read("grimpack-best", { nights: 0, kills: 0, wins: 0 });
-  const arena = GrimArena(cv, settings);
+  // Retry interrupted art once, including the detached images used by
+  // the canvas. WebKit can cache a failed request under the original URL.
+  function retryArt({ target: img }) {
+    if (!(img instanceof HTMLImageElement) || !img.src) return;
+    const url = new URL(img.src);
+    if (url.searchParams.has("retry")) return;
+    const wasAttached = img.isConnected;
+    function retry() {
+      if (img.src !== url.href || img.naturalWidth || (wasAttached && !img.isConnected)) return;
+      url.searchParams.set("retry", "1");
+      img.src = url.href;
+    }
+    if (navigator.onLine === false) window.addEventListener("online", retry, { once: true });
+    else setTimeout(retry, 1500);
+  }
+  document.addEventListener("error", retryArt, true);
+  const arena = GrimArena(cv, settings, retryArt);
 
   // Use a small, reusable set of voices. Several dozen simultaneous media
   // elements used to compete with input and physics on late nights.

@@ -27,6 +27,7 @@ importScripts(
   "../road/embers.js?v=24.0.0",
   "../road/raid.js?v=24.0.0",
   "../road/stratagem.js?v=24.0.0",
+  "../road/fates.js?v=24.0.0",
   "../road/chapter.js?v=24.0.0",
   "../road/calls.js?v=24.0.0",
   "../road/stalker.js?v=24.0.0",

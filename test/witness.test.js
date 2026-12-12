@@ -91,12 +91,33 @@ test("travellers see equipment, companies and the map, never the cards they migh
   const menu = s.road.offers.flatMap((o) => [o, o.early]);
   assert.equal(menu.length, 4);
   const values = menu.map((o) => Fates.features(s, o));
+  const before = s.checkpoint();
+  assert.equal(
+    Fates.compare(s, [menu[0]], () => []),
+    null,
+  );
+  const see = [];
+  const scratch = new Float64Array(11);
+  const comparison = Fates.compare(s, s.road.offers, (x) => {
+    see.push(x);
+    scratch[0] = [0.3, 0.15, 0.48, 0.1][see.length - 1];
+    return scratch;
+  });
+  assert.equal(see.length, 4);
+  assert.equal(comparison.best, menu[3]);
+  assert.ok(see.every((x) => x.length === 132 && x.every(Number.isFinite)));
+  for (let j = 38; j < 127; j++) assert.ok(Math.abs(see.reduce((v, x) => v + x[j], 0)) < 1e-10);
+  assert.ok(Math.abs(comparison.rows.reduce((v, r) => v + r.cost, 0)) < 1e-10);
+  assert.equal(s.checkpoint(), before);
   assert.equal(new Set(values.map((r) => r.join(","))).size, 4);
   const fog = { ...s, seed: 293, hunt: null, step: null, pack: [{ id: "seal" }], input: { x: 3 }, enemies: [] };
   for (const [i, o] of menu.entries()) {
     assert.ok(values[i].every(Number.isFinite));
     const board = { ...o, score: 15, proposal: 3, strategy: {}, features: null, prediction: null };
     assert.deepEqual(values[i], Fates.features(fog, board));
+    assert.deepEqual(Fates.prepare(s, o), Fates.prepare(fog, { ...board, prediction: o.prediction }));
+    assert.deepEqual(see[i].slice(0, 38), values[i].slice(0, 38));
+    assert.deepEqual(see[i].slice(127), values[i].slice(69, 74));
   }
 });
 test("paired analysis attributes either kind of choice and preserves ties", () => {

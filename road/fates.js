@@ -3,9 +3,15 @@
    battle and the obligation it leaves at the next great bell. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports)
-    module.exports = build(require("../balance.js"), require("../cards.js"), require("./pilgrimage.js"));
-  else root.RoadFates = build(root.GRIM, root.GrimCards, root.BellRoad);
-})(globalThis, function (G, Cards, J) {
+    module.exports = build(
+      require("../balance.js"),
+      require("../cards.js"),
+      require("./pilgrimage.js"),
+      require("./nets.js"),
+      require("./trained.js"),
+    );
+  else root.RoadFates = build(root.GRIM, root.GrimCards, root.BellRoad, root.RoadNets, root.RoadModels);
+})(globalThis, function (G, Cards, J, Nets, models) {
   "use strict";
   const codes = ["h", "b", "w", "p", "c"];
   const kinds = ["spire", "frost", "pyre", "gallows", "bell", "font"];
@@ -146,5 +152,98 @@
       ...future(s, site),
     ];
   }
-  return { features };
+  // Shared public valuation used by the original simulated player.
+  // One observation among many. Its picks are never training labels.
+  const number = (s, k) => s.towers.filter((t) => t.type === k).reduce((sum, t) => sum + t.level, 0);
+  function strength(s, band) {
+    if (!band) return 0;
+    const power = {
+      w: 1.25 - 0.16 * number(s, "bell") - 0.05 * number(s, "frost"),
+      b: 1.06 - 0.09 * number(s, "gallows") - 0.06 * s.player.pierce,
+      h: 0.82 - 0.11 * number(s, "pyre") - 0.06 * number(s, "spire"),
+      c: 1.17 - 0.06 * number(s, "frost") - 0.05 * number(s, "gallows"),
+      p: 1.08 - 0.09 * number(s, "pyre") - 0.06 * s.player.pierce,
+    };
+    return Math.max(0.16, power[band.code]);
+  }
+  function reward(s, gift) {
+    const p = s.player;
+    const missing = p.maxHp - p.hp;
+    const value = {
+      guard: Math.min(1.65, 0.045 * missing),
+      forge: 1.19,
+      coin: 1.11 - Math.min(0.51, s.ashes / 220),
+      relic: s.owned.ward && s.owned.chalice ? 0.56 : 1.09,
+      rampart: s.towers.length < 3 ? 1.16 : 0.86,
+      steel: 1.04,
+      power: 0.3 + Math.min(0.63, 0.17 * s.towers.length),
+      storm: 0.48 + Math.min(0.59, p.dmg * p.rate * 0.0045),
+      hush: 0.69,
+    };
+    return value[gift] || 0;
+  }
+  function cost(s, plan, depth = 1) {
+    const { gift, site, passed, forecast } = plan;
+    let score = reward(s, gift) - strength(s, passed) * 0.88 - strength(s, site.company) * 0.28;
+    if (forecast) {
+      const danger = forecast.watch;
+      if (danger) {
+        const nearest = plan.map.seats.filter((pt) => Math.hypot(pt.x - danger.x, pt.y - danger.y) < 245);
+        const weight = s.lights.filter(Boolean).length === 1 ? 2.1 : 1;
+        score += weight * (nearest.length * 0.21 - (0.32 * plan.survey.walks[danger.id]) / 560);
+      }
+      score += 0.23 * (plan.survey.high - plan.survey.core) + 0.26 * plan.survey.value;
+      if (plan.map.field.kind === "vent") score -= 0.09;
+      if (plan.map.field.kind === "echo" && s.towers.length >= 3) score += 0.09;
+    }
+    if (depth && site.exits.length === 2) {
+      const exits = site.exits.map((j) => s.road.sites[site.night][j]);
+      const future = exits.map((item, j) =>
+        cost(s, { site: item, gift: item.gift, passed: exits[1 - j].company }, depth - 1),
+      );
+      score += 0.52 * Math.max(...future);
+    }
+    return score;
+  }
+  const forward = models.fates && Nets.routed(models.fates);
+  const weights = [0.54, 0.16, 0.13, 0.1, 0.07];
+  // Inputs are either knowable now, or a contrast with the other
+  // three choices on this exact morning. No peeking at a pack, a
+  // future board or the step the player is going to take.
+  function prepare(s, plan) {
+    const x = features(s, plan);
+    const danger = plan.prediction || [0, 0, 0];
+    return {
+      shared: x.slice(0, 38),
+      choice: x
+        .slice(38, 123)
+        .concat(1.5 * Number(cost(s, plan, 2).toFixed(4)), 4 * danger[0], 5 * danger[1], 5 * danger[2]),
+      company: x.slice(69, 74),
+    };
+  }
+  function centered(rows) {
+    const mean = rows[0].map((_, j) => rows.reduce((v, row) => v + row[j], 0) / rows.length);
+    return rows.map((x) => x.map((v, i) => v - mean[i]));
+  }
+  // Preserve object identity when a viewer, play study or player
+  // asks which of the visible plans the Double would choose.
+  function compare(s, offers = s.road.offers, infer = forward) {
+    if (!infer || offers.length !== 2 || !offers.every((o) => o.early)) return null;
+    const plans = offers.flatMap((o) => [o, o.early]);
+    const blocks = plans.map((plan) => prepare(s, plan));
+    const options = centered(blocks.map((row) => row.choice));
+    const results = blocks.map((row, i) => Array.from(infer(row.shared.concat(options[i], row.company))));
+    const rows = centered(results).map((change, i) => ({
+      plan: plans[i],
+      cost: weights.reduce((t, w, j) => t + w * change[j], 0),
+      tonight: change[4],
+      theft: change[5],
+      bell: change[8],
+      fall: change[0],
+      change,
+    }));
+    const best = rows.reduce((a, b) => (a.cost <= b.cost ? a : b));
+    return { rows, best: best.plan };
+  }
+  return { features, prepare, compare, cost, reward, strength, weights, ready: !!forward };
 });

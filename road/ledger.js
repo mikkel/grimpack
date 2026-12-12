@@ -69,7 +69,7 @@
       track: s.road.track,
       draft: s.road.draft,
       arrival: s.road.arrival,
-      current: take(here, ["proposal", "features", "score", "prediction", "council"]),
+      current: take(here, ["proposal", "features", "score", "prediction", "council", "raid", "strategy"]),
       history,
     });
   }
@@ -166,8 +166,9 @@
     const state = { ...s, lights: d.arrival };
     const at = d.current.proposal;
     let here = Chapter.choices(state, last, rules, at)[0];
+    here = Chapter.restoreOrder(state, here, d.current.raid);
     if (d.track.at(-1).called) here = Chapter.ringNow(state, here);
-    Object.assign(here, take(d.current, ["features", "prediction", "score", "council"]));
+    Object.assign(here, take(d.current, ["features", "prediction", "score", "council", "strategy"]));
     road.current = here;
     s.map = here.map;
     for (const rock of [...s.map.blocks.values()]) {

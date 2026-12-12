@@ -272,11 +272,17 @@ async function climb(b) {
       await p.waitForSelector('#fork button:first-child[aria-pressed="true"]');
       await p.click("#floor-preview");
       await p.waitForSelector("#road-inspect[open]");
+      assert.equal(await p.locator("#road-recon li").count(), 2);
+      assert.match(await p.locator("#road-recon li.thief").innerText(), /thief.*fire/i);
       await shot(p, "inspect-" + n);
       await p.keyboard.press("Escape");
       await p.waitForSelector("#road-inspect[open]", { state: "detached" });
       await p.keyboard.press("b");
       assert.equal(await p.getAttribute("#summon", "aria-pressed"), "true");
+      await p.click("#floor-preview");
+      await p.waitForSelector("#road-inspect[open]");
+      assert.equal(await p.locator("#road-recon li").count(), 3);
+      await p.click("#finish-inspect");
       if (n === 8) await p.click("#summon");
     } else if (n > 1) {
       await p.evaluate(() => {

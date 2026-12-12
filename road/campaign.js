@@ -26,6 +26,25 @@
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const places = [];
   for (let y = 20; y < 640; y += 40) for (let x = 20; x < 960; x += 40) places.push({ x, y });
+  // Torment's published ramp is fixed in advance. The thief gets the
+  // largest increase. Heat never depends on hits, cards or performance.
+  function difficulty(mode, night, settings = {}) {
+    const base = G.DIFFS[mode];
+    if (!base.vengeance || settings.ramp === false || night < 3) return base;
+    const late = (night - 2) / 8;
+    return {
+      ...base,
+      extraSpeed: base.extraSpeed + 0.135,
+      extraHP: base.extraHP + 0.365,
+      thief: base.thief * (1 + 0.81 * late),
+      shots: Object.fromEntries(
+        Object.entries(base.shots).map(([kind, v]) => [
+          kind,
+          kind === "reflectRadius" ? v : Math.round(v * (1 + 0.14 * late)),
+        ]),
+      ),
+    };
+  }
   function start(s, settings, checkpoint) {
     s.road = Journey.create(s.seed);
     if (checkpoint) Ledger.restore(s, checkpoint, settings);
@@ -35,13 +54,14 @@
       Journey.enter(s.road, first);
       s.map = first.map;
     }
+    s.diff = difficulty(s.difficulty, s.road.current.site.night, settings);
     return Volley.create(s, settings);
   }
   function dawn(s, settings) {
     s.phase = "road";
     s.road.offers = Chapter.build(s, settings);
   }
-  function travel(s, id, ring) {
+  function travel(s, id, ring, settings) {
     if (s.phase !== "road") return null;
     const path = s.road.offers.find((o) => o.site.id === id);
     const offer = ring ? path?.early : path;
@@ -69,6 +89,7 @@
       steerY: 0,
       firedAt: -100,
     });
+    s.diff = difficulty(s.difficulty, offer.site.night, settings);
     Journey.collect(s, offer);
     return previous;
   }
@@ -98,5 +119,16 @@
       physics.tower(t);
     }
   }
-  return { start, dawn, travel, unpack, Ledger, Cords, trap: Chapter.trap, eye: Stalker.create };
+  return {
+    start,
+    dawn,
+    travel,
+    unpack,
+    Ledger,
+    Cords,
+    difficulty,
+    formation: Chapter.formation,
+    trap: Chapter.trap,
+    eye: Stalker.create,
+  };
 });

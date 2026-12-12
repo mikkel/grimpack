@@ -44,13 +44,14 @@ window.RoadScenery = function (settings, retry, invalidate) {
       invalidate?.();
       if (peek?.canvas.isConnected) survey(peek.canvas, peek.s, peek.plan);
     };
-    img.src = "assets/road/" + name + ".webp";
+    img.src = name === "rubble" ? "assets/spr/spr-rubble.webp" : "assets/road/" + name + ".webp";
     return img;
   }
   function prepare(plan, priority) {
     request(plan.site.region, priority);
     request("reliquaries");
     request("sigils");
+    request("rubble");
   }
   function plate(g, map) {
     if (!map.site) return false;
@@ -485,8 +486,15 @@ window.RoadScenery = function (settings, retry, invalidate) {
         if (tile === "f" || tile === "r") {
           if (tile === "f") color(g, x + 20, y + 20, 45, "#9fb8c082", "#74899000");
           else {
-            g.fillStyle = "#625955";
-            g.fillRect(x + 4, y + 4, 32, 32);
+            const rubble = request("rubble");
+            if (rubble.naturalWidth) {
+              g.save();
+              g.translate(x + 20, y + 20);
+              g.rotate(0.23 * Math.sin(x + y));
+              g.scale(c % 2 ? 1 : -1, 1);
+              g.drawImage(rubble, -25, -25, 50, 50);
+              g.restore();
+            } else ring(g, { x: x + 20, y: y + 20 }, 14, "#847369", 2, 1, "#453e39");
           }
           continue;
         }
@@ -548,6 +556,20 @@ window.RoadScenery = function (settings, retry, invalidate) {
       color(g, p.x, p.y, 68, "#ff990ad6", "#e14b0700");
       ring(g, p, 14, "#ffb817", 5, 1, "#fff6b7");
       if (i === w?.id) ring(g, p, 36, "#ffde75", 6);
+    }
+    // Only the enlarged inspector has room for compass marks. Keep
+    // their names aligned with the timeline, even when a gate is quiet.
+    if (canvas.width >= W) {
+      g.font = "700 27px Source, system-ui";
+      g.textBaseline = "middle";
+      g.textAlign = "center";
+      for (const d of forecast.busy) {
+        const x = Math.max(23, Math.min(W - 23, d.x)),
+          y = Math.max(23, Math.min(H - 23, d.y));
+        ring(g, { x, y }, 20, "#ffd395", 2, 1, "#260905f0");
+        g.fillStyle = "#ffeabc";
+        g.fillText(d.abbr, x, y);
+      }
     }
     g.restore();
   }

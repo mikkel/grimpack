@@ -362,13 +362,11 @@ body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:b
 .bloodline{fill:none;stroke-linecap:round;pointer-events:none}
 .bloodline path:first-child{stroke:#120306bb;stroke-width:4.7}
 .bloodline path:nth-child(2){stroke:#d9392f;stroke-width:2.4}
-.bloodline path:last-child{stroke:#ffa590;stroke-width:2.4;stroke-dasharray:2 77;animation:following 2.15s linear infinite}
+.bloodline path:nth-child(3){stroke:#ffa590;stroke-width:2.4;stroke-dasharray:2 77;animation:following 2.15s linear infinite}
 .bloodline.proposed path:nth-child(2){stroke:#ee6251;stroke-dasharray:5 7}
 .bloodline.proposed path:first-child{stroke-width:3}
-.bloodline.proposed path:last-child{stroke-dasharray:4 75}
+.bloodline.proposed path:nth-child(3){stroke-dasharray:4 75}
 @keyframes following{to{stroke-dashoffset:-79}}
-.lantern{filter:drop-shadow(0 0 5px #ff6105)}
-#pilgrimage.walking:has(.lantern){animation-duration:.57s}
 
 .leaves {margin:14px auto; text-align:left;border:1px solid #694a34;background:#130e0c94;padding:11px 15px;color:#cebead}
 .leaves summary{color:#f4d69e;font-weight:650;cursor:pointer}
@@ -387,3 +385,67 @@ body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:b
 /* The full-screen decision replaces the arena. Do not let the previous
    night's counters set the page width underneath the map. */
 #app[data-phase="road"]{display:none}
+
+/* The portraits hang above their seals. Pointer targets remain on the
+   road itself, clear of neighbouring forks. */
+.wayfarer {pointer-events:none;position:absolute;bottom:50%;width:calc(var(--size)*1.78);aspect-ratio:1;
+ background:url(../assets/road/wayfarers.webp) 0 0/200% 200% no-repeat;
+ filter:drop-shadow(0 3px 1px #080606) drop-shadow(0 0 9px #170907);z-index:1}
+.wayfarer.pilgrim{margin-left:-10%;bottom:40%;width:calc(var(--size)*1.58)}
+.wayfarer.west{transform:scaleX(-1);margin-left:10%}
+.wayfarer.pilgrim:before,.wayfarer.vesper:before,.wayfarer.abbot:before{
+ content:"";position:absolute;inset:-36% -18% 57% 35%;
+ background:radial-gradient(#ffca6c80,#ff731636 26%,transparent 67%);mix-blend-mode:screen;
+ animation:torch-glow 1.8s ease-in-out infinite alternate;
+}
+.wayfarer.vesper{background-position:100% 100%}
+.wayfarer.abbot{background-position:0 100%}
+.wayfarer:is(.vesper,.abbot){bottom:57%;mask-image:linear-gradient(#000 73%,#000b 87%,transparent 100%)}
+.wayfarer:is(.abbot,.vesper):before{inset:19% 10% 13%;background:radial-gradient(#ff470155,transparent 60%)}
+#stones .distant .wayfarer{opacity:.75;filter:sepia(.35) drop-shadow(0 0 6px #140100)}
+#stones .with-figure:is(.chosen,.current) .wayfarer.pilgrim{width:calc(var(--size)*1.66);bottom:45%}
+#stones .current.with-figure .glyph svg,.first-step #stones .with-figure .glyph svg{opacity:.24}
+#stones .with-figure .site-label{z-index:2}
+@keyframes torch-glow{0%,48%{opacity:.68}60%,100%{opacity:.94}78%{opacity:.76}}
+/* One moving coal per member of the company that was actually passed. */
+.bloodline path.marchers:last-child{stroke-width:5;stroke:#ffab80;stroke-dasharray:.012 .988;animation:company-climb 3.8s linear infinite}
+@keyframes company-climb{to{stroke-dashoffset:-1}}
+.lantern{filter:drop-shadow(0 0 4px #fe6c17b0)}
+#pilgrimage.walking:has(.lantern){animation-duration:.68s}
+#pilgrimage.walking:has(.lantern) .milestone .pilgrim {visibility:hidden}
+@media(max-width:720px) {
+ .wayfarer:is(.abbot,.vesper){width:calc(var(--size)*1.32);bottom:56%}
+ #stones .with-figure.current .wayfarer.pilgrim{width:calc(var(--size)*1.29)}
+}
+
+#road-inspect{width:min(94vw,1080px,max(720px,114vh));padding-bottom:14px}
+#road-inspect canvas{width:min(100%,77vh)}
+#road-recon{margin-top:9px}
+#road-recon .scout-key{font-size:1em;color:#bfb4aa}
+#road-recon .scout-key strong:first-child{color:#ff9b88}
+#road-recon .scout-key strong:nth-child(2){color:#ffcf6b}
+#road-recon .scout-key strong:nth-child(3){color:#96e5ff}
+.scout-notes{display:grid;grid-template-columns:minmax(0,.89fr) minmax(0,1.4fr);gap:20px;padding-top:8px;border-top:1px solid #d2a97436}
+.scout-notes .gates{padding:6px 0 0 20px;border-left:1px solid #cf9e6b42;color:#dacec1}
+.scout-notes .gates details{margin:9px 0}
+.scout-notes .gates summary{cursor:pointer;color:var(--gold);padding:3px 0}
+.scout-notes .gates summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#road-recon .gates p{font-size:1em;line-height:1.25;margin:4px 0}
+#road-recon .gates>b{margin:0}
+#road-recon .timetable>div b{color:#ffdfac}
+#road-recon .timetable .effigy{width:64px}
+@media(max-width:760px){
+ #road-inspect{padding:14px}
+ .scout-notes{grid-template-columns:1fr;gap:8px}
+ .scout-notes .gates{border:none;border-top:1px solid #cf9e6b47;padding:10px 0 0}
+ #road-recon .timetable .effigy{width:53px}
+}
+@media(max-height:670px) and (min-width:761px){
+ #road-inspect{width:min(1080px,96vw);padding:15px}
+ #road-inspect canvas{float:left;width:51%;margin:8px 15px 10px 0}
+ #road-recon{font-size:14px}
+ #road-recon .scout-key{font-size:13px}
+ #road-recon .scout-notes{display:block;overflow:hidden}
+ #road-recon .gates{border:none;border-top:1px solid #ce9d6544;padding:12px 0 0;margin-top:4px}
+ #finish-inspect{clear:both;display:block;margin:auto}
+}

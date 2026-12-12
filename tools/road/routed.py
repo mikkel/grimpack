@@ -245,7 +245,7 @@ def evaluate(name, data, prediction):
     return score
 
 
-def train(name, samples, folder, steps=2400, batch=256, digest=None):
+def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=evaluate):
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(0)
@@ -307,7 +307,7 @@ def train(name, samples, folder, steps=2400, batch=256, digest=None):
     i, model, served = chosen
     v, target, _ = samples["test"]
     pred = served.routed_forward(v) * std + mean
-    results = evaluate(name, samples["test"], pred)
+    results = metrics(name, samples["test"], pred)
     # Export a parity probe from validation, separate from final evaluation.
     val = samples["validation"][0][:16]
     probe = {"x": val.tolist(), "y": (served.routed_forward(val) * std + mean).tolist()}

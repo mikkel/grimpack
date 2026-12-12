@@ -100,7 +100,7 @@
     // Dawn ---------------------------------------------------------------
     function travel(id,ringEarly=false) {
       if (!s.road) return false;
-      const prev=Road.travel(s,id,ringEarly);
+      const prev=Road.travel(s,id,ringEarly,rules);
       if (!prev) return false;
       map=s.map;
       if (hunt) {
@@ -275,6 +275,7 @@
       nightStats = { wave: s.wave, hits: 0, hpLost: 0, startAsh: s.ashes, kills: 0, flame: false, perfect: false };
       if (company) {
         nightStats.site=map.site.id;
+        nightStats.formation=Road.formation(s);
         nightStats.volley=s.volley=company.begin();
       }
       if (hunt) {

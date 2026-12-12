@@ -201,7 +201,7 @@ window.RoadBook = (() => {
   function guide() {
     return (
       "<h3>The Bell Road</h3><p>Take one road and its blessing. The other company joins the next boss as elites. Or ring early with B to fight both here while they’re mortal. The blessing pays the toll.</p>" +
-      "<p>Scroll or tap the region name to scout the climb. Look ahead for a blessing your build needs. A dashed red thread shows who will march to the boss. A solid thread means they’re on their way.</p>" +
+      "<p>Scroll or tap the region name to scout the climb. Look ahead for a blessing your build needs. A dashed red thread shows who will march to the boss. A solid thread means they’re on their way. Tap the battlefield to see who arrives, where and when.</p>" +
       "<h3>Break the red cord</h3><p>Each company tries to silence one tower. Walk across the red cord, or touch the tower, to cut it and ready another shot. You can do this before the bell closes. The spell from a returning company lasts longer.</p>" +
       "<h3>Read the signs</h3><p>Select a tower. A skull suggests a position for the crowd. A flame suggests a different position to catch the thief. A heart marks a healing spot. These are estimates. Inspect the lanes, then place the tower wherever you want. Turn suggestions off in Settings.</p>" +
       "<p>Drag the dead through blue pools to slow them. Leave a red grate before the rim fills. Its fire burns both sides. A white seal speeds up a tower by 25% or increases a Font’s healing.</p>" +
@@ -209,7 +209,7 @@ window.RoadBook = (() => {
     );
   }
   function approach() {
-    return '<details class="leaves"><summary>How the hunt works</summary><p>Small networks trained with ParticleGAN run here on your device. The road draws eight plans for each place and weighs the approaches, your last fight and where a tower could stand. You see the chosen gates before you buy a card.</p><p>The pack forecasts movement from earlier sightings. A company estimates which tower is about to hurt it most. Once a spell starts, its target stays fixed.</p><p>Towers consider the shots already on their way and look for lines or clusters. Bolts can correct by five degrees in total. Hold your aim to choose your own target.</p></details>';
+    return '<details class="leaves"><summary>How the hunt works</summary><p>Small networks trained with ParticleGAN run here on your device. The road draws eight plans for each place and weighs the approaches, your last fight and where a tower could stand. The thief compares four attacks against four ways to set towers. It remembers how you defended past fires. You see the chosen gates before you buy a card, and they stay fixed.</p><p>The pack forecasts movement from earlier sightings. A company estimates which tower is about to hurt it most. Once a spell starts, its target stays fixed.</p><p>Towers consider the shots already on their way and look for lines or clusters. Bolts can correct by five degrees in total. Hold your aim to choose your own target.</p></details>';
   }
   return { held, record, fragment, chronicle, register, page, passage, guide, approach };
 })();

@@ -236,6 +236,9 @@ function play(
         Object.keys(s.stats.damage).map((k) => [k, Math.round(s.stats.damage[k] - (pre[k] || 0))]),
       );
       result.features = plan.features;
+      result.order = plan.raid;
+      result.decision = plan.strategy;
+      result.opening = s.stats.nights.at(-1)?.formation;
     }
     if (record) {
       rows.push(...plan.features, result.near, Math.min(1, hit / 45), result.stolen);

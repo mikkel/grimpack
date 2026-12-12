@@ -13,6 +13,8 @@
       require("./masonry.js"),
       require("./survey.js"),
       require("./council.js"),
+      require("./raid.js"),
+      require("./stratagem.js"),
     );
   else
     root.RoadChapter = build(
@@ -25,8 +27,10 @@
       root.RoadMasonry,
       root.RoadSurvey,
       root.RoadCouncil,
+      root.RoadRaid,
+      root.RoadStratagem,
     );
-})(globalThis, function (G, Cards, March, Journey, Nets, Models, Ground, Survey, Council) {
+})(globalThis, function (G, Cards, March, Journey, Nets, Models, Ground, Survey, Council, Raid, Strategy) {
   "use strict";
   const draw = Nets.draw(Models.masonry);
   const read = Nets.routed(Models.director);
@@ -326,10 +330,27 @@
     alternate.features = features(s, alternate);
     return alternate;
   }
+  function restoreOrder(s, plan, saved) {
+    if (!saved) return plan;
+    const order = Raid.options(s, plan).find((o) => o.form === saved.form && o.i === saved.i && o.j === saved.j);
+    if (!order) throw Error("Invalid thief order");
+    return Raid.propose(s, plan, order);
+  }
   function build(s, settings = {}) {
+    const mix = Strategy.habits(s);
     return Journey.options(s).map((offer) => {
-      const plans = choices(s, offer, settings);
-      const chosen = plans.reduce((a, b) => (a.score >= b.score ? a : b));
+      // First discard weak layouts on static grounds. Let the thief
+      // compare three close contenders with the same player history.
+      const list = choices(s, offer, settings).sort((a, b) => b.score - a.score);
+      const top = offer.site.company && settings.raids !== false ? Math.min(3, list.length) : 1;
+      const candidates = list.slice(0, top).map((o) => {
+        const reply = Strategy.choose(s, o, mix, settings);
+        if (reply === o) return o;
+        reply.features = features(s, reply);
+        reply.score = level(s, reply, settings) + (reply.strategy?.quality || 0);
+        return reply;
+      });
+      const chosen = candidates.reduce((a, b) => (a.score >= b.score ? a : b));
       if (chosen.passed) {
         chosen.early = ringNow(s, chosen);
         chosen.early.score = level(s, chosen.early, settings);
@@ -337,5 +358,5 @@
       return chosen;
     });
   }
-  return { build, choices, field, features, trap, ranks, ringNow };
+  return { build, choices, field, features, trap, ranks, ringNow, restoreOrder, formation: Strategy.formation };
 });

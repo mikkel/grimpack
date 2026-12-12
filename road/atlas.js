@@ -201,10 +201,22 @@ window.BellAtlas = function (controls) {
         );
         pin.title = site.name + (site.gift && night > ink.night ? " · " + watch : "");
         const fire = (hot && early && firstChoice) || (skipped && early);
+        // Keep a single traveller on the road. The seat is still
+        // clickable when the miniature projects beyond its edge.
+        const presence = current
+          ? "pilgrim"
+          : boss && !past && !settings.subdued
+            ? night === 5
+              ? "abbot"
+              : "vesper"
+            : "";
+        if (presence) pin.classList.add("with-figure");
+        const direction = current && ink.x < pt.x ? " west" : "";
         pin.innerHTML =
           '<span class="focus-beacon"></span><span class="glyph">' +
           (fire ? icon("bell") : glyph) +
           "</span>" +
+          (presence ? '<span aria-hidden="true" class="wayfarer ' + presence + direction + '"></span>' : "") +
           (tag ? '<span class="site-label">' + tag + "</span>" : "");
         if (label) pin.querySelector(".glyph").dataset.number = pos + 1;
         pin.onclick = () => (label ? choose(pos) : markScout(site));
@@ -268,6 +280,8 @@ window.BellAtlas = function (controls) {
         " " +
         goal.y;
       const proposed = plans.length === 2 && id === plan.passed?.id;
+      const lineCount = debt.find((b) => b.id === id)?.count;
+      const dots = lineCount ? '<path class="marchers" d="' + path + '" pathLength="' + lineCount + '" />' : "";
       roads.push({
         kind: "pursuit",
         svg:
@@ -279,7 +293,9 @@ window.BellAtlas = function (controls) {
           path +
           '"/><path d="' +
           path +
-          '"/></g>',
+          '"/>' +
+          dots +
+          "</g>",
       });
     }
     const order = ["other", "future", "pursuit", "next", "passed", "fork", "toward"];
@@ -298,6 +314,8 @@ window.BellAtlas = function (controls) {
     const threat = watch
       ? (watch.armored ? "Iron thief" : "Thief") +
         " · " +
+        doors[watch.edge].abbr +
+        " → " +
         corners[watch.id] +
         " fire · " +
         Math.round(watch.arrive / 60) +
@@ -391,12 +409,20 @@ window.BellAtlas = function (controls) {
     $("floor-preview").title = "Inspect " + site.name;
     $("inspection").textContent = site.name;
     $("road-recon").innerHTML =
-      "<p><strong>Red</strong> · First approach &nbsp; <strong>Gold</strong> · Thief &nbsp; <strong>Blue</strong> · Perch</p>" +
-      "<p>" +
-      threat +
-      ". " +
+      '<p class="scout-key"><strong>Red</strong> · Approach &nbsp; <strong>Gold</strong> · Thief &nbsp; <strong>Blue</strong> · Perch</p>' +
+      '<div class="scout-notes">' +
+      RoadTimetable.show(plan, settings.subdued) +
+      '<section class="gates"><b>' +
+      weather.name +
+      "</b> · " +
       weather.desc +
-      "</p><div>" +
+      "<details " +
+      (matchMedia("(min-width:761px)").matches ? "open" : "") +
+      "><summary>" +
+      plan.forecast.tickets.length +
+      " enemies · " +
+      breaches +
+      " rise inside</summary>" +
       busy
         .map(
           (g) =>
@@ -411,12 +437,11 @@ window.BellAtlas = function (controls) {
             "</p>",
         )
         .join("") +
-      "</div><p>" +
-      breaches +
-      " rise inside. " +
-      (plan.band.length ? "Cross a red cord to release a tower. " : "") +
-      G.waveSpec(site.night).tip +
-      "</p>";
+      "</details><p>" +
+      (plan.band.length
+        ? "Cross the red cord before a company silences your tower."
+        : G.waveSpec(site.night).tip) +
+      "</p></section></div>";
     markers();
   }
   function choose(pos) {
@@ -456,14 +481,18 @@ window.BellAtlas = function (controls) {
       const light = document.createElementNS("http://www.w3.org/2000/svg", "g");
       light.setAttribute("class", "lantern");
       light.innerHTML =
-        '<circle r="22" fill="#fa540055"/><circle r="11" fill="#ffa250"/><circle r="6" fill="#fffdda"/><animateMotion dur=".47s" fill="freeze" path="' +
+        '<circle r="24" fill="#fa540055"/><circle r="10" fill="#ffc661"/><circle r="6" fill="#fffdda"/>' +
+        '<g transform="scale(' +
+        (destination.site.x < here.x ? -1 : 1) +
+        ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="assets/road/wayfarers.webp"/></svg></g>' +
+        '<animateMotion dur=".58s" fill="freeze" path="' +
         path.getAttribute("d") +
         '"/>';
       $("roads").appendChild(light);
       light.lastElementChild.beginElement?.();
     }
     box.classList.add("walking");
-    setTimeout(finish, path ? 570 : 430);
+    setTimeout(finish, path ? 680 : 430);
   }
   function open(run, scenery, visiting = false) {
     if (box.open) return;
@@ -585,6 +614,7 @@ window.BellAtlas = function (controls) {
     if (closing) return;
     cue({ name: "scout", x: 480 });
     details.showModal();
+    details.scrollTop = 0;
     paint.survey(details.querySelector("canvas"), s, inView());
   };
   $("finish-inspect").onclick = $("fold-map").onclick = () => details.close();

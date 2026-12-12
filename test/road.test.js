@@ -11,6 +11,7 @@ const Pilgrimage = require("../road/pilgrimage.js");
 const Masonry = require("../road/masonry.js");
 const Chapter = require("../road/chapter.js");
 const Ledger = require("../road/ledger.js");
+const Raid = require("../road/raid.js");
 const Survey = require("../road/survey.js");
 const Cords = require("../road/cords.js");
 const Sight = require("../road/sight.js");
@@ -52,12 +53,27 @@ function play(s, pilot) {
   assert.equal(s.phase, "wave");
   assert.equal(s.checkpoint(), null);
   assert.deepEqual(s.forecast, s.road.current.forecast);
+  const announced = Raid.events(s.road.current);
+  assert.equal(announced.length, s.road.current.band.length + 1);
+  const seen = new Set();
   let input;
   while (s.phase === "wave" && s.tick < 9000) {
     if (s.tick % pilot.interval === 0) input = pilot.steer(s);
     s.step(input);
     input.knell = input.dash = false;
+    for (const row of announced)
+      if (!seen.has(row) && s.tick >= row.tick - 1) {
+        assert.equal(s.tick, row.tick - 1);
+        const visitor = s.pending.find(
+          (g) =>
+            g.arrive === row.tick && g.edge === row.edge && (row.id ? g.company === row.id : g.type === row.kind),
+        );
+        assert.ok(visitor, row.name + " due at " + row.gate);
+        if (row.id) assert.equal(visitor.elite, row.elite);
+        seen.add(row);
+      }
   }
+  assert.equal(seen.size, announced.length);
   assert.notEqual(s.phase, "wave");
   return s;
 }
@@ -459,4 +475,81 @@ test("cinder vents give a full second of warning and hit either side on the disp
     ["dead", 360],
     ["living", 360],
   ]);
+});
+
+test("the thief's four orders preserve the count, never target a dark fire, and survive loading", () => {
+  const Strategy = require("../road/stratagem.js");
+  const pilot = Player.create("reader");
+  const s = game(90, { difficulty: "torment" });
+  pilot.build(s);
+  play(s, pilot);
+  const snap = s.checkpoint();
+  for (const form of [0, 1, 2, 3]) {
+    const copy = Engine.create({ checkpoint: snap, rules: { order: form } });
+    const r = copy.road.offers[1];
+    assert.equal(r.raid.form, form);
+    const { watch } = r.forecast;
+    const tickets = r.forecast.tickets.filter((t) => t.company);
+    const file = tickets.find((t) => t.leader);
+    const delta = (file.edge + 4 - watch.edge) % 4;
+    assert.equal(tickets.length, r.site.company.count);
+    const rows = Raid.events(r.early);
+    assert.deepEqual(
+      rows.map((o) => o.tick),
+      [watch.arrive - [2, 1, 2.5, 3.5][form] * 60, watch.arrive, watch.arrive + 120],
+    );
+    assert.equal(rows[0].id, r.site.company.id);
+    assert.equal(rows[2].home, r.passed.home);
+    assert.ok(rows.every((o) => !o.elite));
+    assert.equal(r.forecast.tickets.length, s.road.offers[1].forecast.tickets.length);
+    if (form === 1) assert.equal(delta, 0);
+    if (form === 2) assert.ok(delta === 1 || delta === 3);
+    if (form === 3) assert.equal(delta, 2);
+    const x = Raid.context(Raid.features(copy, r), "adapt");
+    assert.equal(x.length, 84);
+    assert.ok(x.every(Number.isFinite));
+    const last = { ...copy, lights: [false, false, true, false] };
+    const amended = { ...r, assault: { ...r.assault, thief: { i: 2, j: 2 } } };
+    assert.ok(Raid.options(last, amended).every((t) => t.j === 2));
+    const at = copy.road.offers[1];
+    assert.ok(copy.travel(at.site.id, form % 2 === 1));
+    assert.deepEqual(copy.forecast, form % 2 === 1 ? at.early.forecast : at.forecast);
+    const loaded = Engine.create({ checkpoint: copy.checkpoint() });
+    assert.deepEqual(loaded.forecast, copy.forecast);
+    assert.deepEqual(loaded.road.current.raid, at.raid);
+    const imposter = JSON.parse(copy.checkpoint());
+    imposter.current.raid.form = 42;
+    assert.throws(() => Engine.create({ checkpoint: JSON.stringify(imposter) }));
+  }
+  const mix = Strategy.habits(s);
+  close(total(mix), 1);
+  assert.ok(mix.every((n) => n > 0));
+  const trial = Strategy.compare(
+    [
+      [0.4, 0.1, 0.2, 0.1],
+      [0.2, 0.5, 0.1, 0.3],
+      [0.2, 0.1, 0.6, 0.1],
+      [0.1, 0.2, 0.3, 0.4],
+    ],
+    mix,
+    true,
+    9,
+  );
+  assert.ok(trial.low <= trial.saddle && trial.saddle <= trial.high && trial.change >= 0);
+});
+
+test("Torment's heat ramp is public, bounded and independent of the player's choices", () => {
+  const Road = require("../road/campaign.js");
+  const old = JSON.stringify(G.DIFFS);
+  let prev = G.DIFFS.torment;
+  for (let night = 1; night <= 10; night++) {
+    const active = Road.difficulty("torment", night);
+    assert.deepEqual(Road.difficulty("vigil", night), G.DIFFS.vigil);
+    assert.deepEqual(Road.difficulty("torment", night, { ramp: false }), G.DIFFS.torment);
+    assert.ok(active.thief >= prev.thief);
+    assert.ok(active.extraSpeed >= prev.extraSpeed);
+    assert.equal(active.shots.reflectRadius, prev.shots.reflectRadius);
+    prev = active;
+  }
+  assert.equal(JSON.stringify(G.DIFFS), old);
 });

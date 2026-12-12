@@ -14,7 +14,7 @@
   "use strict";
   const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
   const cap = (n, max = 1) => Math.max(0, Math.min(max, n));
-  const names = ["Diversion", "Escort", "Pincer", "False alarm"];
+  const names = ["Diversion", "Escort", "Pincer", "Decoy"];
   const styles = ["adapt", "stay", "crowd", "flame"];
   const reduce = (a, f) => a.reduce((n, o) => n + f(o), 0);
 
@@ -196,5 +196,32 @@
   function context(base, style) {
     return [...base, ...styles.map((k) => +(k === style))];
   }
-  return { options, propose, order, names, styles, features, context };
+  // Only leaders get a place on the timeline. Use the real entrance
+  // ticks, not the earlier warning, even at a half-second interval.
+  function events(plan) {
+    const { doors, watch, tickets } = plan.forecast;
+    return tickets
+      .filter((t) => t.boss || t.type === "thief" || (t.company && t.leader))
+      .sort((a, b) => a.arrive - b.arrive)
+      .map((t) => {
+        const row = { tick: t.arrive, edge: t.edge, gate: doors[t.edge].name };
+        if (t.boss) return { ...row, kind: t.type, name: G.ENEMIES[t.type].name };
+        if (t.type === "thief")
+          return {
+            ...row,
+            kind: "thief",
+            name: (watch.armored ? "Iron thief" : "Thief") + " → " + ["NW", "NE", "SW", "SE"][watch.id] + " fire",
+          };
+        const band = plan.band.find((b) => b.id === t.company);
+        return {
+          ...row,
+          kind: "company",
+          id: band.id,
+          home: band.home,
+          elite: t.elite,
+          name: band.count + (t.elite ? " elite " : " ") + band.name.toLowerCase(),
+        };
+      });
+  }
+  return { options, propose, order, names, styles, features, context, events };
 });

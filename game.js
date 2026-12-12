@@ -592,10 +592,12 @@
     text("routes",counts + (breaches ? "   +   " + breaches + " inside" : ""));
     $("routes").title=busy.map(g=>g.name+" — "+Object.entries(g.types)
       .map(([k,v])=>v+" "+G.ENEMIES[k].name).join(", ")).join("\n");
-    text("watchword",watch ?
+    const tactic=run.road?.current.raid;
+    text("watchword",tactic ?
+      RoadRaid.names[tactic.form]+" · "+doors[watch.edge].abbr+" thief "+fmt(watch.arrive/60)+" → "+corners[watch.id]+" fire" : watch ?
       (watch.armored ? "Armored thief " : "Thief at ") + fmt(watch.arrive/60) + "  ·  Guard " + corners[watch.id] + " fire" :
       G.ENEMIES[night.boss].name + "  ·  " + doors[first].abbr + " " + fmt(night.entry));
-    $("watchword").title=night.tip;
+    $("watchword").title=run.road ? RoadTimetable.intent(run.road.current) : night.tip;
   }
   function setContext(message) {
     text("context", message);

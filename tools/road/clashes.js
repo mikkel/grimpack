@@ -11,9 +11,9 @@ const Player = require("./player.js");
 const E = require("../../engine.js"),
   G = require("../../balance.js");
 const Words = require("../../road/calls.js");
-const initial = 2209410,
-  width = 96,
-  heads = 10,
+const initial = 2210058,
+  width = 112,
+  heads = 14,
   extra = 9;
 const horizon = Words.length + 60;
 const cap = (v) => Math.min(1, Math.max(0, v));
@@ -96,6 +96,10 @@ function duel(job, scene, row, column) {
         hazard: 0,
         count: 0,
         travel: 0,
+        exposure: 0,
+        ash: s.stats.ashPicked,
+        blockedFlame: 0,
+        incoming: 0,
       };
     },
   };
@@ -119,6 +123,11 @@ function duel(job, scene, row, column) {
       const [a, b] = pressure(s);
       data.melee += a;
       data.hazard += b;
+      data.exposure += +(s.hunt?.call != null);
+      if (s.thief || s.stats.stolen > data.lost) {
+        data.blockedFlame += s.thief ? cap(s.thief.hp / s.thief.maxHp) : 1;
+      }
+      data.incoming += s.enemies.reduce((n, e) => n + (!e.dead && e.born <= data.at && !e.hiddenNow ? 1 : 0), 0);
       data.count++;
     }
     if (dt >= horizon) break;
@@ -143,6 +152,10 @@ function duel(job, scene, row, column) {
     end,
     cap(s.stats.dashes - dash),
     cap(s.stats.knells - bell),
+    cap((s.stats.ashPicked - data.ash) / 32),
+    cap((data.blockedFlame * 6) / horizon),
+    cap((data.incoming * 6) / (10 * horizon)),
+    cap((data.exposure * 6) / Words.length),
   ];
   return { x, y, at, damage, hp, hits: cuts, travel };
 }

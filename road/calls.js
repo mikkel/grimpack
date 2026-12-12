@@ -83,6 +83,12 @@
   // Capture the group at the time of the sighting. Never re-read the
   // knight, projectiles, inputs or cooldowns when an order comes due.
   function read(s, o) {
+    // Count which side of a running target a pack could actually
+    // reach. Encode all angles relative to the visible last stride.
+    const speed = hypot(o.features[2] || 0, o.features[3] || 0);
+    const ax = speed ? (o.features[2] || 0) / speed : 0,
+      ay = speed ? (o.features[3] || 0) / speed : 0;
+    const sides = new Float32Array(16);
     let n = 0,
       front = 0,
       lines = 0,
@@ -103,6 +109,38 @@
         y = e.y - o.y,
         d = hypot(x, y) || 1;
       if (d > 330) continue;
+      const unitX = x / d,
+        unitY = y / d;
+      const bearing = unitX * ax + unitY * ay;
+      const cross = unitY * ax - unitX * ay;
+      const side = e.flank || 1;
+      const incoming = Math.max(0, 1 - d / 330);
+      const ready =
+        !e.boss &&
+        e.type !== "cultist" &&
+        !e.centerLane &&
+        !(e.windT > 0 || e.chargeT > 0 || e.staggerT > 0 || e.aimAngle != null || e.phaseT > 0);
+      const wing = ready && d > 68 && d < 284;
+      if (wing) {
+        sides[0] += 1;
+        sides[1] += incoming;
+        sides[2] += incoming * side;
+        sides[3] += incoming * (cross * side);
+        sides[4] += incoming * bearing;
+        sides[5] += incoming * Math.abs(cross);
+        sides[6] += incoming * unitX;
+        sides[7] += incoming * unitY;
+        sides[8] += incoming * unitX * side;
+        sides[9] += incoming * unitY * side;
+        sides[10] += (incoming * (e.speed || 0)) / 135;
+        sides[11] += incoming * +!!e.route;
+      }
+      if (ready && d <= 68) sides[12] += 1;
+      if (!ready) sides[13] += incoming;
+      if (d < nearest) {
+        sides[14] = bearing;
+        sides[15] = +ready;
+      }
       nearest = Math.min(nearest, d);
       n++;
       if (d < 140) close++;
@@ -120,6 +158,7 @@
       weight += +!!e.elite;
     }
     if (n < 2 || nearest > 233 || !front) return null;
+    o.wings = Array.from(sides, (v, i) => clamp(i < 14 ? v / 4 : v));
     const a = s.forecast.watch?.arrive;
     return [
       +!!s.diff.vengeance,
@@ -155,6 +194,7 @@
       ...o.path.map((v, i) => clamp(v / Vision.scales[i >> 1])),
       clamp(o.vx / 225),
       clamp(o.vy / 225),
+      ...o.wings,
     ];
   }
   // The first stance keeps the same choices as the original knight.

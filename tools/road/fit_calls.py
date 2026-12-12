@@ -14,32 +14,32 @@ import torch
 from paired import effect, coefficient
 from routed import read, train, evaluate
 
-START = 2209410
+START = 2210058
 SPLITS = {"train": (0, 1458), "guard": (1458, 1620),
           "validation": (1620, 1836), "test": (1836, 2160)}
 LABELS = ["damage", "contact", "theft", "death", "near", "hazards",
-          "kills", "done", "dash", "bell"]
+          "kills", "done", "dash", "bell", "ash", "thief", "survivors", "exposure"]
 ORDERS = ["flank", "rush", "feint"]
 REPLIES = ["read", "break", "kite"]
 # Enemies value unprotected contact and crowding as well as actual
 # damage. A quick death fills the remaining exposure measurements.
-COST = [.24, .12, .09, .10, .29, .10, 0, 0, .06, 0]
+COST = [.24, .12, .09, .10, .29, .10, 0, 0, .06, 0, 0, 0, 0, 0]
 
 
 def inspect(pack):
     x, y, meta = pack
-    if (x.shape[1], y.shape[1], meta.shape[1]) != (96, 10, 9):
+    if (x.shape[1], y.shape[1], meta.shape[1]) != (112, 14, 9):
         raise ValueError("Wrong record type")
     if not len(x) or len(x) % 9 or not torch.all((y >= 0) & (y <= 1)):
         raise ValueError("Incomplete duel")
-    assert torch.all(x.view(-1, 9, 96) == x[::9, None, :])
+    assert torch.all(x.view(-1, 9, 112) == x[::9, None, :])
     m = meta.view(-1, 3, 3, 9)
     for i in [0, 1, 4, 6]:
         assert torch.all(m[:, :, :, i] == m[:, 0:1, 0:1, i])
     assert torch.all(m[:, :, :, 2] == torch.arange(3)[None, :, None])
     assert torch.all(m[:, :, :, 3] == torch.arange(3))
     assert torch.all((10*x[:, 1]).round() == meta[:, 1])
-    return x[::9], y.view(-1, 3, 3, 10), m
+    return x[::9], y.view(-1, 3, 3, 14), m
 
 
 def prepare(pack):

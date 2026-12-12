@@ -557,6 +557,39 @@
             break;
           }
         }
+        // Each call spends the same movement budget in a different
+        // direction. The pack only knows a dash once it shows up in
+        // the delayed sightings. Telegraphs and escorts retain priority.
+        const signal = tactics.call;
+        if (signal && !e.boss && !tail && !order.evade && d < 284 && d > 52) {
+          const elapsed = tick - signal.at;
+          const afterDodge = lastDash >= signal.at - interval;
+          // Rush abandons the arc and runs at the knight. For the other
+          // orders keep ranged troops outside, since they already glide.
+          if (signal.row === 1 && (!archer || d > 147)) {
+            tx = old.x;
+            ty = old.y;
+            order.direct = 1;
+          } else if (!archer && role !== "guard") {
+            // Flank splits round the target. Each wing turns inward
+            // once it reaches the escape lane. Feint holds off longer,
+            // then collapses on the new line as the dodge ends.
+            const arc = signal.row === 0 ? e.flank : (Math.sign(lateral) || sign);
+            if (d > 68 && (signal.row === 0 ? d > 138 || elapsed < 53 : elapsed < 91 && !afterDodge)) {
+              const f = signal.row === 0 ? 76 : 24;
+              const side = (signal.row === 0 ? 80 : 106) * arc;
+              tx = e.x + f * a.x - side * a.y;
+              ty = e.y + f * a.y + side * a.x;
+              order.direct = 0;
+              order.circling = true;
+            } else {
+              const next = forecast(0.55, 0.35 * old.vx, 0.35 * old.vy, 0.88);
+              tx = old.x + next.x * forward;
+              ty = old.y + next.y * forward;
+              order.direct = 0.25;
+            }
+          }
+        }
         const n = range(tx - e.x, ty - e.y);
         if (n < 1) continue;
         const moveX = (tx - e.x) / n,
@@ -595,7 +628,8 @@
       )
         return normal;
       const delta = Math.atan2(Math.sin(o.angle - normal), Math.cos(o.angle - normal));
-      const strength = level * unit((d - 45) / 51) * (1 - (o.direct || 0));
+      const strength = (o.circling ? Math.max(.82,level) : level) *
+        unit((d - 45) / 51) * (1 - (o.direct || 0));
       if (!o.used && Math.abs(delta * strength) > 0.16) {
         o.used = true;
         if (o.evade) counts.escapes++;

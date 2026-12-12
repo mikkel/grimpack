@@ -461,6 +461,9 @@
     const target = options.auto ? null : aim(s, w, defend);
     const period = slow ? 0.28 : 0.2;
     const terrain = options.terrain?.(s,defend,period);
+    // Optional final say among the moves this player can actually make.
+    // Remains absent on earlier knights and all player-controlled steps.
+    const choices = options.footwork ? [] : null;
     const guide = {
       x: center.x + Math.cos(s.waveTime * 1.39) * (78 + 38 * w.orbit),
       y: center.y + Math.sin(s.waveTime * 1.39) * (77 + 38 * w.orbit),
@@ -558,9 +561,13 @@
       )
         value += 4.5;
       value -= danger * (1 + 0.48 * w.dodge);
-      if (value > best) {
-        best = value;
-        winner = { x: a.x, y: a.y, dash: jump, knell: toll, aim: target };
+      if (choices || value > best) {
+        const input = { x: a.x, y: a.y, dash: jump, knell: toll, aim: target };
+        if (choices) choices.push({ input, dest, travel, danger, value, blocked, coverTime });
+        if (value > best) {
+          best = value;
+          winner = input;
+        }
       }
     }
     for (const a of moves) {
@@ -570,6 +577,7 @@
     // Preserve the original eight-way policy for the archived studies.
     if (options.recover && !canMove) {
       best = -Infinity;
+      if (choices) choices.length = 0;
       for (const a of turns) option(a, false, true);
     }
     // If stopping beats every full stride, also score a short step to
@@ -580,6 +588,10 @@
       const x = (goal.x - p.x) / far,
         y = (goal.y - p.y) / far;
       if (x * x + y * y < 1) option({ x, y, dx: x, dy: y }, false, true);
+    }
+    if (choices && choices.length > 1) {
+      const chosen = options.footwork({ s, scene, period, choices, winner, defend, threats });
+      if (chosen && choices.some(c => c.input === chosen)) return chosen;
     }
     return winner;
   }

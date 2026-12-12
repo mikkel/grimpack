@@ -5,6 +5,7 @@ window.GrimAudio = function (settings) {
   const { STEP, rest, night } = GrimScore;
   const Audio = window.AudioContext || window.webkitAudioContext;
   const clip = new Map(), active = new Set(), recent = new Map();
+  const scheduled = new Map();
   const ratio = pitch => 2 ** (pitch / 12);
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const between = (lo, hi) => lo + (hi - lo) * Math.random();
@@ -40,7 +41,14 @@ window.GrimAudio = function (settings) {
     if (!ctx) return;
     while (banks.length) {
       const [, table, data] = banks.shift();
-      const bytes = Uint8Array.from(atob(data), ch => ch.charCodeAt(0));
+      // Avoid constructing an intermediate array of a million strings.
+      let bytes;
+      if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(data);
+      else {
+        const raw = atob(data);
+        bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      }
       ctx.decodeAudioData(bytes.buffer).then(buffer => {
         const pcm = buffer.getChannelData(0), hz = buffer.sampleRate;
         let peak = 0;
@@ -104,7 +112,11 @@ window.GrimAudio = function (settings) {
     if (ctx.state !== "running") ctx.resume().catch(() => {});
   }
   for (const event of ["pointerdown", "keydown", "touchend", "click"]) {
-    document.addEventListener(event, open, { capture: true, passive: true });
+    // Only resume an interrupted device here. Initializing the entire room
+    // between pointerdown and touchstart can cause a browser to drop the tap.
+    document.addEventListener(event, () => {
+      if (ctx && ctx.state !== "running") open();
+    }, { capture: true, passive: true });
   }
 
   // These short, quiet stand-ins keep essential feedback immediate even
@@ -115,10 +127,11 @@ window.GrimAudio = function (settings) {
       ["bell", 293.66, 1.4, .02], ["bolt", 157, .14, .77], ["dash", 91, .28, .96],
       ["punch", 53, .3, .6], ["flip", 220, .09, .78], ["set", 126, .19, .13],
     ]) {
-      const buffer = ctx.createBuffer(1, Math.round(secs * ctx.sampleRate), ctx.sampleRate);
+      const hz = Math.min(ctx.sampleRate, 16000);
+      const buffer = ctx.createBuffer(1, Math.round(secs * hz), hz);
       const a = buffer.getChannelData(0);
       for (let i = 0; i < a.length; i++) {
-        const t = i / ctx.sampleRate, b = 2 * Math.PI * t * f;
+        const t = i / hz, b = 2 * Math.PI * t * f;
         const tone = Math.sin(b) + .35 * Math.sin(2.002 * b) + .17 * Math.sin(4.06 * b);
         a[i] = (.29 * tone * (1 - noise) + noise * between(-.49, .49)) *
           Math.min(1, 200 * t) * Math.exp(-t * 6.5 / secs);
@@ -131,9 +144,10 @@ window.GrimAudio = function (settings) {
     param.cancelScheduledValues(t);
     param.setTargetAtTime(to, t, length);
   }
-  function volume() {
+  function volume(quiet = off || muted()) {
     if (!ctx || unavailable) return;
-    fade(master.gain, muted() ? 0 : .9, .009);
+    // Gate the room return as well as the dry channels on pause or mute.
+    fade(master.gain, quiet ? 0 : .9, .007);
     fade(score.gain, settings.music * 1.19, .02);
     fade(detail.gain, settings.effects * .84, .012);
   }
@@ -143,6 +157,7 @@ window.GrimAudio = function (settings) {
     v.level.gain.setTargetAtTime(0, t, seconds / 4);
     v.source.stop(t + seconds);
     active.delete(v);
+    if (v.key) scheduled.delete(v.key);
   }
   function release(all) {
     for (const v of active) if (all || !v.priority) stop(v, all ? .025 : .17);
@@ -159,10 +174,14 @@ window.GrimAudio = function (settings) {
   function play(key, at, pitch, amp, pan, length, priority) {
     const sample = clip.get(key);
     if (!sample || amp <= 0 || (priority ? !settings.effects : !settings.music)) return;
-    const limit = priority === 1 ? 32 : priority === 0 ? 39 : 46;
+    const limit = priority === 1 ? 32 : priority === 0 ? 39 : priority === 2 ? 44 : 46;
     if (active.size >= limit) {
-      const victim = Array.from(active).find(v => v.priority === 1 || v.end < at + .056 ||
-        (priority > 1 && v.priority < priority));
+      // A bell scheduled a second ahead must not silence a warning that
+      // is still playing now. Steal incidental sounds before the score.
+      const voices = Array.from(active);
+      const victim = voices.find(v => v.priority === 1) ||
+        voices.find(v => v.end < ctx.currentTime + .056) ||
+        (priority > 1 && voices.find(v => v.priority < priority));
       if (victim) stop(victim, .022);
       else return;
     }
@@ -180,7 +199,7 @@ window.GrimAudio = function (settings) {
     level.gain.linearRampToValueAtTime(0, end);
     source.buffer = sample.buffer; source.playbackRate.value = speed;
     source.connect(level);
-    const v = { source, level, priority, end };
+    const v = { source, level, priority, end, at };
     source.onended = () => {
       active.delete(v);
       source.disconnect(); level.disconnect();
@@ -189,6 +208,54 @@ window.GrimAudio = function (settings) {
     active.add(v);
     source.start(at, sample.start);
     source.stop(end);
+    return v;
+  }
+
+  // Known strikes belong on the audio timeline alongside the instruments.
+  // Only the bell note is predictable. Whether it hits someone, and what
+  // it hits, are resolved by the simulation when that beat actually arrives.
+  const echoPitch = n => [0, 7, 8, 0][n];
+  const aislePitch = b => b.y < 100 ? 0 : b.x > 850 ? 1 : b.y > 540 ? -2 : -5;
+  const position = x => clamp(((x ?? 480) - 480) * .00137, -.72, .72);
+  function struck(key) {
+    const v = scheduled.get(key);
+    if (!v) return false;
+    scheduled.delete(key);
+    if (v.at <= ctx.currentTime + .04) return true;
+    // A stalled device can leave an attack in the future after the hit
+    // has already happened. Replace it now, and don't play a second copy.
+    stop(v, .006);
+    return false;
+  }
+  function scheduleBells(run) {
+    function bell(key, tick, pitch, gain, pan, length) {
+      const at = origin + tick / GrimEngine.HZ;
+      const old = scheduled.get(key + tick);
+      if (old) {
+        // Ordinary frame jitter leaves the whole phrase intact. After a
+        // clock discontinuity move only notes which haven't sounded yet.
+        if (old.at <= ctx.currentTime + .02 || Math.abs(old.at - at) <= .068) return;
+        stop(old, .006);
+      }
+      const v = play("bell", at, pitch, gain, pan, length, 3);
+      if (v) { v.key = key + tick; scheduled.set(v.key, v); }
+    }
+    // Commit a whole phrase to one clock. Web Audio can then carry the
+    // rhythm across a dropped video frame. On resume only future strokes
+    // remain in the simulation, so no missed note is replayed.
+    const k = run.knell;
+    for (let i = 0; i < k.left; i++) {
+      const n = GRIM.KNELL.echoes - k.left + i + 1;
+      bell("answer", k.next + i * GRIM.BEAT, echoPitch(n), run.enemies.length ? .345 : .164,
+        position((run.aim || run.player).x), 1.3);
+    }
+    for (const b of run.blasts) if (b.kind === "chorus") {
+      bell("aisle", b.due, aislePitch(b), .39, position(b.x), 1.9);
+    }
+  }
+  function cancelBells() {
+    for (const v of scheduled.values()) if (v.at > ctx.currentTime) stop(v, .008);
+    scheduled.clear();
   }
 
   function sync(run, paused) {
@@ -197,8 +264,9 @@ window.GrimAudio = function (settings) {
       run.phase === "pack" || run.phase === "build" ? "altar" : "end";
     const quiet = paused || muted() || !run;
     if (!ctx || unavailable) return;
-    volume();
+    volume(quiet);
     if (mode === next && quiet === off) return;
+    cancelBells();
     release(quiet || (mode === "end" && next !== "end"));
     recent.clear();
     fade(hook.gain, 1, .035);
@@ -224,6 +292,7 @@ window.GrimAudio = function (settings) {
       const pressure = GrimRitual.pressure(run);
       crowd = clamp((run.enemies.length + run.towers.length + run.bolts.length * .63 - 5) / 17);
       threat += (pressure - threat) * (lastTime < 0 ? 1 : 1 - Math.exp(-Math.max(0, now - lastTime) * 5));
+      if (settings.effects) scheduleBells(run);
     }
     lastTime = now;
     cursor = Math.max(cursor, Math.ceil((elapsed - .085) / STEP));
@@ -245,7 +314,7 @@ window.GrimAudio = function (settings) {
           const remain = hand.tick - i * GRIM.BEAT / 2;
           if (remain > 0 && remain <= GRIM.BEAT * 3) {
             const pan = (hand.x / GRIM.WORLD.w - .5) * 1.44;
-            play("steel", time, remain <= GRIM.BEAT ? 1 : -5, .29, pan, .41, 2);
+            play("steel", time, remain <= GRIM.BEAT ? 1 : -5, .29, pan, .41, 3);
           }
         }
       }
@@ -253,9 +322,9 @@ window.GrimAudio = function (settings) {
   }
 
   function cue(data) {
-    if (!ctx || unavailable || settings.muted || !settings.effects || document.hidden) return;
+    if (!ctx || unavailable || off || settings.muted || !settings.effects || document.hidden) return;
     const { name, type } = data, now = ctx.currentTime;
-    const pan = clamp(((data.x ?? 480) - 480) * .00137, -.72, .72);
+    const pan = position(data.x);
     // Mark a groove with the tails of actions. Never postpone the action
     // itself. The cue and the sound of its impact are always immediate.
     const response = clamp(origin + (Math.ceil((now - origin + .045) / STEP)) * STEP - now, .04, STEP + .046);
@@ -307,6 +376,7 @@ window.GrimAudio = function (settings) {
         break;
       case "kill": {
         if (data.boss) {
+          for (const [id, v] of scheduled) if (id.startsWith("aisle")) stop(v, .008);
           duck(.33, .74); hit("thunder", .74, -3, 2.6, 0, 0, 3);
           voice("choirfall", .48, type === "vesper" ? 1 : -4);
           answer("peal", .42, 0); break;
@@ -345,8 +415,8 @@ window.GrimAudio = function (settings) {
         hit("peal", .64, 0, 2.9, 0, 0, 3); hit("drum", .69, 0);
         hit("choir", .208, 0, 2.12, 0, -.32); break;
       case "answer": {
-        const pitch = [0, 7, 8, 0][data.n];
-        hit("bell", data.empty ? .164 : .345, pitch, 1.3);
+        const pitch = echoPitch(data.n);
+        if (!struck("answer" + data.tick)) hit("bell", data.empty ? .164 : .345, pitch, 1.3, 0, pan, 3);
         if (!data.empty) {
           hit("frame", .44, -2); hit("low", .35, pitch > 4 ? pitch - 12 : 0, .55);
           if (data.n === 3) hit("thunder", .357, 1);
@@ -412,8 +482,9 @@ window.GrimAudio = function (settings) {
       case "volley":
         hit("peal", .431, 1, 2.4); hit("hex", .34, -3); break;
       case "answeringBell":
+        if (!data.echo && struck("aisle" + data.tick)) break;
         if (once(data.echo ? .165 : .078)) {
-          const pitch = data.echo ? 1 : data.y < 100 ? 0 : data.x > 850 ? 1 : data.y > 540 ? -2 : -5;
+          const pitch = data.echo ? 1 : aislePitch(data);
           hit("bell", data.echo ? .21 : .39, pitch, 1.9, 0, pan, 3);
         }
         break;

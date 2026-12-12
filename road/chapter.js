@@ -342,7 +342,8 @@
       // First discard weak layouts on static grounds. Let the thief
       // compare three close contenders with the same player history.
       const list = choices(s, offer, settings).sort((a, b) => b.score - a.score);
-      const top = offer.site.company && settings.raids !== false ? Math.min(3, list.length) : 1;
+      const top =
+        settings.landscape || (offer.site.company && settings.raids !== false) ? Math.min(3, list.length) : 1;
       const candidates = list.slice(0, top).map((o) => {
         const reply = Strategy.choose(s, o, mix, settings);
         if (reply === o) return o;
@@ -350,7 +351,9 @@
         reply.score = level(s, reply, settings) + (reply.strategy?.quality || 0);
         return reply;
       });
-      const chosen = candidates.reduce((a, b) => (a.score >= b.score ? a : b));
+      // The offline experiment can select a different member of this exact shortlist.
+      candidates.sort((a, b) => b.score - a.score);
+      const chosen = settings.landscape?.(s, candidates) ?? candidates[0];
       if (chosen.passed) {
         chosen.early = ringNow(s, chosen);
         chosen.early.score = level(s, chosen.early, settings);

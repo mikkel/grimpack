@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="road/atlas.css?v=24.0.0">
 <link rel="stylesheet" href="road/table.css?v=24.0.0">
 <link rel="stylesheet" href="road/forge.css?v=24.0.0">
+<link rel="stylesheet" href="road/echo.css?v=24.0.0">
 <link rel="icon" href="assets/pack.jpg">
 <script defer src="balance.js?v=24.0.0"></script>
 <script defer src="cards.js?v=24.0.0"></script>
@@ -57,6 +58,12 @@
 <script defer src="road/forge.js?v=24.0.0"></script>
 <script defer src="road/table.js?v=24.0.0"></script>
 <script defer src="road/atlas.js?v=24.0.0"></script>
+<script defer src="tools/bot.js?v=24.0.0"></script>
+<script defer src="tools/tactician.js?v=24.0.0"></script>
+<script defer src="hunt/knight.js?v=24.0.0"></script>
+<script defer src="tools/road/player.js?v=24.0.0"></script>
+<script defer src="road/echo.js?v=24.0.0"></script>
+<script defer src="road/practice.js?v=24.0.0"></script>
 <script defer src="game.js?v=24.0.0"></script>
 </head>
 <body>
@@ -158,6 +165,7 @@
         <div id="boss-bar" hidden><label id="boss-name"></label><div class="track"><div id="boss-fill"></div></div></div>
         <div id="wave-banner" role="status"></div>
         <div id="toast" role="status"></div>
+        <button id="echo-ready" hidden>Move or tap to resume</button>
         <div class="frame" aria-hidden="true"></div>
       </div>
       <div id="action-bar">
@@ -320,11 +328,41 @@
   <div id="end-stats"></div>
   <div class="run-review">
     <button id="end-book" class="text-btn"><svg><use href="#i-book"/></svg>Review build <kbd>G</kbd></button>
+    <button id="end-echo" class="text-btn" hidden></button>
     <a id="end-watch" class="text-btn" aria-label="Watch the ParticleGAN knight play this seed">Watch this seed</a>
   </div>
   <button id="btn-again" class="primary">Another Vigil</button>
   <div class="end-links"><button id="btn-same" class="text-btn">Retry this seed</button><button id="btn-share" class="text-btn">Copy seed link</button><button id="btn-title" class="text-btn">Main menu</button></div>
   <input id="share-fallback" aria-label="Seed link" readonly hidden>
+</dialog>
+<dialog id="rehearsal" class="sheet" aria-labelledby="echo-title" aria-describedby="echo-copy">
+  <button class="icon-btn" id="echo-close" aria-label="Back to results"><svg><use href="#i-close"/></svg></button>
+  <p id="echo-kicker" class="eyebrow"></p>
+  <h2 id="echo-title">The Ashen Double</h2>
+  <div class="echo-layout">
+    <section aria-label="Footsteps">
+      <canvas id="echo-floor" width="960" height="640" aria-label="Your path in gold. Crosses mark wounds. The last practice path appears in blue."></canvas>
+      <div id="echo-mark"><time id="echo-time"></time><span id="echo-event"></span><b id="echo-health"></b></div>
+      <div id="echo-strip">
+        <div id="echo-notches" aria-hidden="true"></div>
+        <input id="echo-seek" aria-label="Review the night" type="range" min="0" step="1">
+      </div>
+      <div class="echo-skip">
+        <button class="text-btn" id="echo-prev">‹ Earlier wound</button>
+        <button class="text-btn" id="echo-next">Next wound ›</button>
+      </div>
+    </section>
+    <section aria-label="Practice the last night">
+      <div id="echo-summary"></div>
+      <p id="echo-copy">Choose a moment to try again, or watch the trained knight use your towers. Move to take control.</p>
+      <button id="echo-branch" class="primary"></button>
+      <div class="echo-choices">
+        <button id="echo-restart" class="text-btn">From the start</button>
+        <button id="echo-watch" class="text-btn">Watch the double</button>
+      </div>
+      <p id="echo-state" role="status"></p>
+    </section>
+  </div>
 </dialog>
 <dialog id="pack-modal" aria-label="Open a pack">
   <div class="pack-stage">

@@ -1,0 +1,117 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const E = require("../engine.js");
+const P = require("../tools/road/player.js");
+const Echo = require("../road/echo.js");
+
+function build(r, pilot) {
+  if (r.phase === "road") {
+    const dest = pilot.choose(r);
+    assert.ok(r.travel(dest.site.id, r.wave === 1));
+  }
+  pilot.build(r, (cmd, ...args) => {
+    if (cmd !== "begin") assert.ok(r[cmd](...args));
+  });
+  const saved = r.checkpoint();
+  assert.ok(r.begin());
+  return Echo.remember(saved, r);
+}
+const state = (s) => [
+  s.phase,
+  s.tick,
+  s.player.x,
+  s.player.y,
+  s.player.hp,
+  s.kills,
+  s.ashes,
+  s.knell.charge,
+  s.stats.stolen,
+  s.stats.dashes,
+  s.volley.cut,
+];
+test("Replay the same battle command for command, then give the knight to the player", () => {
+  const r = E.create({ campaign: true, difficulty: "torment", seed: 74 });
+  const pilot = P.create("reader");
+  for (let round = 1; round <= 3; round++) {
+    const m = build(r, pilot);
+    assert.equal(m.night, round);
+    const trial = m.tryAgain(P.create("reader"));
+    assert.ok(trial.watching);
+    assert.equal(m.first, undefined);
+    let cmd = {};
+    while (r.phase === "wave") {
+      if (r.tick % pilot.interval === 0) cmd = pilot.steer(r);
+      m.step(cmd);
+      if (r.tick === 399) assert.ok(trial.takeOver());
+      trial.step(cmd);
+      cmd.knell = cmd.dash = false;
+      assert.deepEqual(state(trial.game), state(r));
+    }
+    assert.ok(m.first.won);
+    assert.equal(m.previous.pilot, "both");
+    assert.equal(m.previous.handoff, 398);
+    assert.equal(m.previous.damage, m.first.damage);
+    assert.equal(m.previous.cut, m.first.cut);
+    assert.deepEqual(m.previous.points, m.first.points);
+    assert.equal(m.first.points[0].t, 0);
+    assert.equal(m.first.points.at(-1).t, r.tick);
+    assert.ok(!trial.takeOver());
+    assert.equal(m.scene().phase, "build");
+  }
+});
+test("Rewind to a chosen instant including dash, aim, stake purchases and a fall", () => {
+  const r = E.create({ campaign: true, difficulty: "torment", seed: 75 });
+  const pilot = P.create("bare");
+  const m = build(r, pilot);
+  const pos = [],
+    aim = { x: 0, y: 50 };
+  let bought = false;
+  while (r.phase === "wave" && r.tick < 6500) {
+    if (r.tick === 102) {
+      for (let j = 0; j < 360 && !bought; j++) bought = m.raise(j % 24, Math.floor(j / 24));
+    }
+    aim.x = r.tick % 935;
+    m.step({ aim, dash: r.tick === 25 || r.tick === 237, knell: r.tick === 433 });
+    pos.push(state(r));
+  }
+  assert.ok(bought);
+  assert.equal(r.phase, "dying");
+  const loss = JSON.stringify(m.first);
+  assert.equal(
+    m.first.damage,
+    Object.values(r.stats.received).reduce((a, b) => a + b, 0),
+  );
+  assert.equal(m.first.points.filter((p) => p.hit).length, r.stats.hits);
+  assert.ok(m.first.points.at(-1).event.includes(m.first.cause));
+  for (let i = 0; i < 300 && r.phase === "dying"; i++) {
+    r.step();
+    r.skipDeath();
+  }
+  assert.equal(r.phase, "over");
+  const source = state(r);
+  const tick = m.first.ticks - 18;
+  const events = [];
+  const practice = m.tryAgain(null, (...args) => events.push(args), tick);
+  assert.equal(practice.ready, false);
+  assert.equal(practice.seek(50), false);
+  assert.deepEqual(state(practice.game), pos[49]);
+  while (!practice.seek(57)) {}
+  assert.deepEqual(state(practice.game), pos[tick - 1]);
+  assert.equal(events.length, 0);
+  assert.equal(m.previous, undefined);
+  while (practice.game.phase === "wave") practice.step();
+  assert.ok(events.length > 0);
+  assert.equal(m.previous.pilot, "self");
+  assert.equal(m.previous.from, tick);
+  assert.equal(JSON.stringify(m.first), loss);
+  assert.deepEqual(state(r), source);
+  assert.throws(() => m.tryAgain(null, null, m.first.ticks));
+});
+test("Practice cannot be entered with a build in progress or a legacy run", () => {
+  const r = E.create({ campaign: true, seed: 7 });
+  assert.throws(() => Echo.remember(r.checkpoint(), r));
+  const s = E.create();
+  P.create().build(s, (cmd, ...args) => s[cmd](...args));
+  assert.throws(() => Echo.remember("x", s));
+});

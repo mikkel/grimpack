@@ -16,6 +16,7 @@
   let onRoad = query.get("journey") !== "0" && horde !== "classic";
   const pilgrimage = $("pilgrimage");
   let run = null, startingSeed = initialSeed, journal = [], keys = new Set();
+  let echo = null, practice = null, review = null;
   const ui = { mouse: { x: 480, y: 240, inside: false }, selected: null, barrier: false, fps: 0 };
   const controls = { x: 0, y: 0, aim: null, dash: false, knell: false };
   // A press in the last eight frames of recovery gets the next dodge.
@@ -60,7 +61,7 @@
   let arena;
   const soundtrack = GrimAudio(settings, { deferSamples: true });
   const sound = name => soundtrack.cue({ name });
-  const music = () => soundtrack.sync(run, menu.open, pilgrimage.open);
+  const music = () => soundtrack.sync(run, menu.open || !!practice?.waiting, pilgrimage.open);
   function preload() {
     if (arena) return;
     arena = GrimArena(cv, settings, retryArt, () => {
@@ -224,7 +225,7 @@
     if (saved) text("resume-road","Continue " + G.DIFFS[difficulty].name + "  ·  Night " + (saved.wave+1) + "  →");
   }
   function saveRoad(remove = false) {
-    if (!canSave || !run?.road || (!remove && !["road","build"].includes(run.phase))) return;
+    if (practice || !canSave || !run?.road || (!remove && !["road","build"].includes(run.phase))) return;
     try {
       const key = slot(run.difficulty);
       // A newer tab may now own this road. Do not erase its progress.
@@ -251,7 +252,7 @@
     if (end.open) end.close();
     if (menu.open) menu.close();
     if (dawn.open) dawn.close();
-    arena.reset(); journal = []; formations = []; clearInput();
+    arena.reset(); journal = []; formations = []; echo = null; clearInput();
     ui.selected = null; ui.barrier = false; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
@@ -273,7 +274,7 @@
   }
   function mainMenu() {
     atlas.close();
-    run = null; clearInput(); music();
+    run = null; echo = null; clearInput(); music();
     if (end.open) end.close();
     if (menu.open) menu.close();
     $("app").hidden = true; $("title-screen").hidden = false;
@@ -340,7 +341,9 @@
       (run ? '<div class="menu-links">' +
         (run.road && !pilgrimage.open && run.phase==="build" ? '<button class="text-btn" id="see-atlas">View road</button>' : '') +
         (run.road && canSave ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
-        '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button><button class="text-btn" data-page="leave">Abandon run</button></div>' :
+        '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button>' +
+        (practice ? '<button class="text-btn" id="end-practice">Back to practice</button>' :
+          '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' :
         '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
   }
   function battleStats() {
@@ -503,6 +506,7 @@
       choose.onchange = () => { $("report-detail").innerHTML = defenseReport(Number(choose.value)); };
     }
     if (page === "settings") {
+      if ($("end-practice")) $("end-practice").onclick = leavePractice;
       if ($("rest-here")) $("rest-here").onclick = () => { saveRoad(); mainMenu(); };
       if ($("see-atlas")) $("see-atlas").onclick = () => { menu.close(); showRoad(true); };
       if (!run) $("setting-journey").onchange = $("setting-classic").onchange = ev => {
@@ -751,6 +755,7 @@
   }
   function toggleBarrier() {
     if (!run || !["build","wave"].includes(run.phase) || $("btn-barrier").disabled) return;
+    if (practice && takeControl()) return;
     ui.selected = null; ui.barrier = !ui.barrier;
     if (run.phase === "build") buildPanel();
     updateHUD(); cv.focus({ preventScroll: true });
@@ -761,7 +766,7 @@
     if (ui.barrier) {
       const c = Cathedral.col(x), r = Cathedral.row(y);
       if (run.reclaim(c,r)) toast("Barricade reclaimed");
-      else if (!run.raise(c, r)) return toast(run.barrierError(c, r));
+      else if (!(run.phase === "wave" && echo && !practice ? echo.raise(c,r) : run.raise(c, r))) return toast(run.barrierError(c, r));
       else {
         const link = run.wires.find(l=>l.wall.c===c && l.wall.r===r);
         toast(link ? (run.phase==="build" && Procession.intercept(link,run.forecast.watch) ?
@@ -787,12 +792,17 @@
   function startWave() {
     if (!run || menu.open) return;
     saveRoad();
+    const sealed = run.road && run.checkpoint();
     if (!run.begin()) return;
+    echo = sealed ? RoadEcho.remember(sealed,run) : null;
+    rememberDefenses();
+    enterWave();
+  }
+  function enterWave() {
     ui.nativeSize = false;
     samples = late = elapsed = 0;
     sidestepsRead = 0;
     lastRead = -Infinity;
-    rememberDefenses();
     ui.selected = null; ui.barrier = false;
     clearInput(); resetClock(); $("app").dataset.phase = "wave";
     $("toast").classList.remove("show");
@@ -886,10 +896,11 @@
       }
     }
     const cost = run.freeBarriers ? "Free ×" + run.freeBarriers : G.TERRAIN.barrierCost + " ash";
-    text("barrier-label", ui.barrier ? "Cancel" : "Barricade · " + cost);
+    const watching = practice?.attempt.watching;
+    text("barrier-label", watching ? "Take control" : ui.barrier ? "Cancel" : "Barricade · " + cost);
     const canReclaim = build && run.map.barriers.some(b => b.fresh);
     const canAdd = (run.freeBarriers || run.ashes>=G.TERRAIN.barrierCost) && run.map.barriers.length<G.TERRAIN.barrierMax;
-    $("btn-barrier").disabled = (!build && !fighting) || !!run.choices.length || (!ui.barrier && !canReclaim && !canAdd);
+    $("btn-barrier").disabled = (!build && !fighting) || !!run.choices.length || (!watching && !ui.barrier && !canReclaim && !canAdd);
     $("btn-barrier").setAttribute("aria-pressed", String(ui.barrier));
     const stats = Cards.knightLive(run);
     const html = [["Bolt", Math.round(stats.dmg)], ["Rate", stats.rate.toFixed(1) + "/s"], ["Volley", "×" + p.proj],
@@ -903,7 +914,7 @@
       text("pressure", left + " remaining · " + fmt(run.waveTime));
       const fraction=pct(1 - left / Math.max(1, total));
       $("progress").style.width = fraction;
-      text("night-caption",threat || ("Night " + night + "  ·  " + (run.road ? run.map.name : G.waveSpec(night).name)));
+      text("night-caption",threat || (watching ? "Watching the double" : (practice ? "Practice " : "Night ") + night + "  ·  " + (run.road ? run.map.name : G.waveSpec(night).name)));
       $("battle-title").classList.toggle("raid",!!threat);
       $("siege").firstElementChild.style.width=fraction;
       text("left", left);
@@ -1045,12 +1056,69 @@
     }
     text("btn-again", "New " + run.diff.name.toLowerCase() + " run");
     $("end-watch").href = watchSeed(run.seed, run.wave, run.horde, !!run.road, run.road ? BellRoad.trace(run.road) : "");
-    text("end-watch", "Watch the knight · Night " + run.wave);
-    $("end-watch").setAttribute("aria-label", "Watch the ParticleGAN knight on this seed from Night " + run.wave);
+    $("end-echo").hidden = !echo?.first;
+    text("end-echo","Practice night " + run.wave);
+    text("end-watch", run.road ? "Watch this route" : "Watch the knight · Night " + run.wave);
+    $("end-watch").setAttribute("aria-label", "Watch the ParticleGAN knight on this " +
+      (run.road ? "route" : "seed") + " from Night " + run.wave);
     $("btn-share").hidden = location.protocol === "file:";
     text("btn-share", "Copy seed link");
     $("share-fallback").hidden = true;
     end.showModal();
+  }
+  // Practice has its own engine and a private journal. Never dispatch
+  // campaign transitions, records, map unlocks or saves from this run.
+  function openPractice() {
+    if (!echo?.first || !end.open) return;
+    review ||= RoadPractice({paint:arena.scenery,fmt,emit,enter:enterPractice});
+    review.open(echo);
+  }
+  $("end-echo").onclick = openPractice;
+  function enterPractice(attempt,from) {
+    end.close();
+    practice = {attempt,source:run,journal,waiting:from>0};
+    run = attempt.game;
+    journal = [];
+    arena.reset();
+    $("app").dataset.practice = attempt.watching ? "watch" : "play";
+    $("echo-ready").hidden = !practice.waiting;
+    text("mode-name",attempt.watching ? "The double" : "Practice");
+    enterWave();
+    arena.render(run,ui);
+    if (!practice.waiting)
+      emit("banner",attempt.watching ? "Move to take control" : "Practice  ·  Night " + run.wave);
+  }
+  function takeControl() {
+    if (!practice) return false;
+    if (practice.waiting) {
+      practice.waiting = false;
+      $("echo-ready").hidden = true;
+      resetClock(); music();
+      cv.focus({preventScroll:true});
+    }
+    if (!practice.attempt.takeOver()) return false;
+    $("app").dataset.practice = "play";
+    text("mode-name","Practice");
+    clearTimeout(bannerTimer); $("wave-banner").classList.remove("show");
+    toast("You have control");
+    updateHUD(); cv.focus({preventScroll:true});
+    return true;
+  }
+  $("echo-ready").onclick = takeControl;
+  function leavePractice() {
+    if (!practice) return;
+    if (menu.open) menu.close();
+    run = practice.source;
+    journal = practice.journal;
+    practice = null;
+    delete $("app").dataset.practice;
+    $("app").dataset.phase = run.phase;
+    $("touch-controls").hidden = $("echo-ready").hidden = true;
+    $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
+    text("mode-name",run.diff.name);
+    clearInput(); resetClock(); ui.barrier = false;
+    arena.reset(); arena.render(run,ui);
+    music(); updateHUD(); showEnd(); openPractice();
   }
   function endCoda() {
     coda = 0;
@@ -1115,9 +1183,11 @@
   }
   function inGame() { return run && !coda && !menu.open && !pilgrimage.open && !dawn.open && !end.open && !["road", "pack", "win", "over"].includes(run.phase); }
   function queueDash() {
+    if (practice && inGame()) takeControl();
     if (inGame() && run.phase === "wave" && run.player.dashCd <= dashBuffer) controls.dash = true;
   }
   function queueKnell() {
+    if (practice && inGame()) takeControl();
     if (inGame() && GrimRitual.canToll(run)) controls.knell = true;
   }
   function keyInput() {
@@ -1153,7 +1223,7 @@
       if ((k === "p" || (k === "g" && menuPage === "book") || (k === "u" && menuPage === "forge")) && !ev.repeat) menu.close();
       return;
     }
-    if (atlas.key(ev)) return;
+    if ($("rehearsal").open || atlas.key(ev)) return;
     if (dawn.open && /^[123]$/.test(k) && !ev.repeat) { pickReward(Number(k) - 1); return; }
     if (run && k === "g" && !ev.repeat) { showMenu("book"); return; }
     if (!inGame()) return;
@@ -1172,9 +1242,12 @@
       if (k === "enter" && ui.mouse.inside && ev.target === cv) { ev.preventDefault(); onFloor(ui.mouse); return; }
     }
     if (run.phase === "wave") {
+      if (practice && k === "enter" && ev.target === cv && !ev.repeat) {
+        ev.preventDefault(); takeControl(); return;
+      }
       if (k === "e") { ev.preventDefault(); if (!ev.repeat) queueKnell(); return; }
       if (["w","a","s","d","arrowup","arrowleft","arrowdown","arrowright"].includes(k)) {
-        ev.preventDefault(); keys.add(k); return;
+        ev.preventDefault(); if (practice) takeControl(); keys.add(k); return;
       }
       if (k === " " || k === "shift") {
         ev.preventDefault(); if (!ev.repeat) queueDash();
@@ -1235,6 +1308,7 @@
       return;
     }
     if (run.phase !== "wave" || ui.barrier || aimId != null) return;
+    if (practice) takeControl();
     cv.setPointerCapture(ev.pointerId); aimId = ev.pointerId;
     if (ev.pointerType === "touch" && stickId == null) finger = ui.mouse;
     else controls.aim = ui.mouse;
@@ -1288,6 +1362,7 @@
   }
   stick.onpointerdown = e => {
     if (stickId != null) return;
+    if (practice && inGame()) takeControl();
     stickId = e.pointerId; stick.setPointerCapture(e.pointerId); steer(e);
   };
   stick.onpointermove = steer;
@@ -1321,7 +1396,7 @@
   }
   function frame() {
     requestAnimationFrame(frame);
-    if (!coda && !inGame()) { last = 0; soundtrack.tick(run); return; }
+    if (practice?.waiting || (!coda && !inGame())) { last = 0; soundtrack.tick(run); return; }
     // The animation timestamp can refer to the previous presentation.
     // Sample the clock as we start work so a queued frame catches up now.
     const ts = performance.now();
@@ -1344,7 +1419,12 @@
       while (accumulator >= Engine.dt) {
         accumulator -= Engine.dt;
         const before = run.phase;
-        run.step(keyInput());
+        const input = keyInput();
+        if (practice) {
+          practice.attempt.step(input);
+          if (run.phase !== "wave") { leavePractice(); return; }
+        } else if (echo && before === "wave") echo.step(input);
+        else run.step(input);
         if (run.tick % G.BEAT === 0) nextHUD = 0;
         if (before !== run.phase) { transition(); accumulator = 0; break; }
       }

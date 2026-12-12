@@ -23,9 +23,7 @@ async function open(p) {
     () => window.GrimEngine && !document.getElementById("title-screen").hasAttribute("inert"),
   );
   await p.evaluate(() => document.fonts.ready);
-  for (const file of ["tools/bot", "tools/tactician", "hunt/knight", "tools/road/player"]) {
-    await p.addScriptTag({ path: path.resolve(__dirname, "..", file + ".js") });
-  }
+  assert.ok(await p.evaluate(() => !!window.RoadPlayer));
   await p.evaluate(() => {
     const create = GrimEngine.create;
     GrimEngine.create = (opts) => {

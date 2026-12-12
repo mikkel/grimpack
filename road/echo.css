@@ -1,0 +1,87 @@
+/* The Ashen Double */
+#end-echo {color:var(--gold);font-weight:700}
+#rehearsal {width:min(915px,96vw);--pad:clamp(16px,2.4vw,28px);background:
+  linear-gradient(140deg,#301d14a8 0%,#0f0e10e8 40%,#151418eb),
+  url(../assets/road/gate.webp) center/cover,#101013}
+#echo-close {position:absolute;top:12px;right:12px}
+#echo-kicker {padding-inline:30px}
+#rehearsal h2 {margin:5px auto 19px}
+.echo-layout {display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:clamp(14px,2vw,25px);text-align:left}
+.echo-layout section {min-width:0}
+#echo-floor {display:block;width:100%;height:auto;border:1px solid #a17b52;outline:1px solid #4d372b;outline-offset:2px;background:#0a0909}
+#echo-mark,#echo-strip {position:relative}
+#echo-mark {display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:10px 0 0;
+ font-variant-numeric:tabular-nums;font-size:15px}
+#echo-mark b {color:var(--gold);white-space:nowrap}
+#echo-event {text-align:center;font-size:14px;color:#f6c6ac}
+#echo-seek {width:100%;margin:0;height:29px;accent-color:var(--gold);cursor:ew-resize}
+#echo-notches {position:absolute;left:9px;right:9px;pointer-events:none;top:4px;height:19px}
+#echo-notches i {position:absolute;border-left:2px solid #ed6946;height:100%}
+.echo-choices,.echo-skip {display:flex;gap:8px;justify-content:space-between}
+.echo-choices {margin-top:6px}
+.echo-choices button,.echo-skip button {min-height:33px;text-align:center}
+.echo-choices button {color:#f4d6a8;font-weight:700}
+.echo-skip button:disabled {color:#aba298;cursor:default}
+#echo-summary>div {display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 6px;
+ border-bottom:1px solid #664e35bf;padding:8px 0;font-variant-numeric:tabular-nums}
+#echo-summary small {grid-column:1/-1;font-size:14px;color:#d0c4ae}
+#echo-summary strong {font-weight:500}
+#rehearsal #echo-copy {margin:15px 0 0;line-height:1.37;font-size:16px}
+#rehearsal #echo-branch {font-size:clamp(14px,1.7vw,18px);letter-spacing:.02em;padding-inline:6px}
+#rehearsal #echo-state {font-size:14px;color:#c0b6a8;line-height:1.25;text-align:center;margin:13px 0 0}
+#echo-ready {position:absolute;bottom:7%;left:50%;transform:translateX(-50%);border:1px solid #d0965d;
+  font:700 clamp(14px,3.1cqw,22px)/1.2 var(--body);padding:.52em .85em;white-space:nowrap;z-index:6;
+  color:#ffe4ac;background:#190e09f0;box-shadow:0 2px 19px 1px #120500}
+#app[data-practice=watch] #btn-barrier {color:#9fe8ff;border-color:#769eb6}
+#app[data-practice] #stage {border-color:#91bdce}
+@media(max-width:780px) {
+ .echo-layout {grid-template-columns:1.33fr 1fr}
+ #rehearsal #echo-copy,#echo-summary {font-size:14px}
+ #echo-summary small,#rehearsal #echo-state {font-size:13px}
+ .echo-choices button,.echo-skip button {font-size:14px}
+}
+@media(max-width:630px) and (min-height:450px),(max-width:500px) {
+ #rehearsal {width:min(440px,95vw);max-height:96dvh}
+ .echo-layout {display:block}
+ #echo-floor {max-width:min(48dvh,100%);margin:auto}
+ #rehearsal h2 {margin-bottom:12px}
+ #rehearsal #echo-copy {margin-top:8px}
+ #rehearsal #echo-branch {font-size:15px;margin:12px auto 3px;min-height:41px}
+ #echo-summary>div {padding:4px 0}
+ #rehearsal #echo-state {margin-top:4px}
+ #echo-close {width:31px;height:31px;top:9px;right:8px}
+}
+@media(max-height:480px) and (min-width:501px) {
+ #rehearsal {--pad:12px;width:min(810px,98vw);max-height:97dvh}
+ #echo-floor {width:min(100%,max(230px,calc((97dvh - 190px)*1.5)));margin:auto}
+ .echo-layout {grid-template-columns:1.1fr 1fr;gap:16px}
+ #rehearsal h2 {font-size:20px;margin:2px 0 8px}
+ #rehearsal #echo-copy {font-size:14px;margin-top:4px}
+ #echo-mark {font-size:14px;margin-top:5px}
+ #rehearsal #echo-branch {margin:10px auto 2px;min-height:36px;padding:6px}
+ #echo-summary>div {padding:1px 0}
+ #rehearsal #echo-state,.echo-choices {margin-top:2px}
+ .echo-skip button,.echo-choices button {min-height:26px;font-size:13px;padding:4px 1px}
+}
+/* Retain both entry points above the fold in a short landscape view. */
+@media(max-height:380px) and (min-width:501px),(max-height:673px) and (max-width:500px) {
+ #rehearsal {--pad:12px;max-height:97dvh}
+ #rehearsal #echo-kicker {font-size:11px;letter-spacing:.085em;line-height:1.2}
+ #rehearsal h2 {font-size:18px;margin:3px 0 9px}
+ #echo-summary>div {font-size:14px;padding:3px 0;gap:1px 5px}
+ #echo-summary small {font-size:13px}
+ #rehearsal #echo-copy {margin-top:5px;line-height:1.24}
+ #echo-mark {margin-top:6px;font-size:14px}
+ #rehearsal #echo-state {margin-top:0;font-size:12px}
+ #echo-strip {height:27px}
+ .echo-skip button,.echo-choices button {padding:3px 1px;min-height:27px}
+ .echo-choices {margin-top:3px}
+}
+@media(max-height:380px) and (min-width:501px) {
+ #echo-floor {max-width:65dvh}
+ #rehearsal #echo-copy {font-size:13px}
+}
+@media(max-height:673px) and (max-width:500px) {
+ #echo-floor {max-width:min(39dvh,100%)}
+ #rehearsal #echo-branch {min-height:36px;margin-top:9px;padding:6px 2px;font-size:14px}
+}

@@ -27,7 +27,7 @@
   const dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
   const utility = [0.36, 0.32, 0.22, 0.1];
   const prior = [0.45, 0.2, 0.2, 0.15];
-  const read = Models.raid && Nets.routed(Models.raid);
+  const read = Nets.routed(Models.raid);
   const recognize = Nets.routed(Models.habit);
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -215,7 +215,6 @@
         plan,
         orders.find((o) => o.form === settings.order),
       );
-    if (!read) return plan;
     const trials = orders.map((r) => Raid.propose(s, plan, r));
     const matrix = assess(trials.map((variant) => Raid.features(s, variant)));
     const result = compare(matrix, mix, !!s.diff.vengeance, plan.site.night);

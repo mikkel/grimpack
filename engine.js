@@ -100,9 +100,11 @@
     const omen = id => s.omen.id === id;
     s.omen = s.road?.current.omen || omenFor(1);
     s.forecast = March.score(saved ? { ...s, lights:s.road.arrival } : s, saved ? s.road.current.site.night : 1);
+    // The first site exists before the hunters. Once they have ordered
+    // the files, commit that exact forecast to both the map and the battle.
+    if (s.road) s.road.current.forecast = s.forecast;
     if (saved) {
       s.knell.charge = saved.charge;
-      s.road.current.forecast = s.forecast;
       s.history = saved.history;
       if (s.phase === "road") Road.dawn(s,rules);
     }
@@ -124,7 +126,7 @@
       physics=Physics.create(s);
       Road.unpack(s,prev,towerError,physics);
       reconnect();
-      s.forecast=March.score(s,s.wave+1);
+      s.forecast=s.road.current.forecast;
       say(map.name+" · "+s.omen.desc);
       sound("place");
       return true;
@@ -254,7 +256,7 @@
     let release = [], cursor, emberTime, flameTime, nightStats, nextId = saved?.nextId || 0;
     const checkpointAtDawn = history => Road.Ledger.save(s,draws,nextId,history);
     function schedule() {
-      s.forecast=March.score(s,s.wave);
+      if (!s.road) s.forecast=March.score(s,s.wave);
       release=s.forecast.tickets;
       cursor=0; s.unspawned=release.length;
       for (const b of map.barriers) b.fresh=false;

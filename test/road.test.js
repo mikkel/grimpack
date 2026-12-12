@@ -79,7 +79,7 @@ function play(s, pilot) {
 }
 
 test("the served ParticleGAN blocks agree with independent trainer probes and hashes", () => {
-  for (const k of ["masonry", "stride", "opportunity", "director", "pursuit", "pitch", "cord", "habit"])
+  for (const k of ["masonry", "stride", "opportunity", "director", "pursuit", "pitch", "cord", "habit", "raid"])
     assert.ok(models[k], k);
   assert.deepEqual(Object.keys(models), Object.keys(reports));
   for (const [key, m] of Object.entries(models)) {
@@ -747,4 +747,45 @@ test("the conductor shares one reading across frames and leaves the battle untou
   scan(other);
   assert.equal(calls, 5);
   assert.equal(scan({ phase: "dying" }).pressure, 0);
+});
+
+test("the live thief evaluates all sixteen replies and locks its order before the draft", () => {
+  const S = require("../road/stratagem.js");
+  const s = game(92, { difficulty: "torment" });
+  const announced = s.road.current.forecast;
+  assert.equal(s.forecast, announced);
+  assert.deepEqual(s.forecast, March.score(s, 1));
+  const pilot = Player.create("reader");
+  pilot.build(s);
+  assert.equal(s.forecast, announced);
+  play(s, pilot);
+  assert.equal(s.phase, "road");
+  const snap = s.checkpoint();
+  const mix = S.habits(s);
+  for (const [i, o] of s.road.offers.entries()) {
+    const source = Chapter.choices(s, Pilgrimage.options(s)[i], {}, o.proposal)[0];
+    const f = o.strategy;
+    assert.deepEqual(f.orders, Raid.options(s, source));
+    assert.deepEqual(f.mix, mix);
+    const x = f.orders.map((r) => Raid.features(s, Raid.propose(s, source, r)));
+    const matrix = S.assess(x);
+    assert.deepEqual(matrix, f.matrix);
+    assert.equal(matrix.length, 4);
+    for (const row of matrix) {
+      assert.equal(row.length, 4);
+      assert(row.every((v) => v >= 0 && v <= 1));
+    }
+    assert.equal(S.compare(matrix, mix, true, 2).pick, f.pick);
+    assert.equal(S.compare(matrix, S.prior, true, 2).pick, f.neutral);
+    assert.deepEqual(o.raid, f.orders[f.pick]);
+    assert.deepEqual(o.early.raid, o.raid);
+    assert.equal(o.forecast.watch.edge, o.raid.i);
+    assert.equal(o.forecast.watch.id, o.raid.j);
+  }
+  assert.equal(s.checkpoint(), snap);
+  const selected = s.road.offers[0].early;
+  const expected = JSON.stringify(Raid.events(selected));
+  assert(s.travel(selected.site.id, true));
+  pilot.build(s);
+  assert.equal(JSON.stringify(Raid.events(s.road.current)), expected);
 });

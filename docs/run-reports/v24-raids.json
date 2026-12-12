@@ -1,0 +1,863 @@
+{
+  "experiment": "84ba026b07d9b4c56bb66b470b9ab3206c24cee4",
+  "firstSeed": 713968,
+  "lastSeed": 714063,
+  "seeds": 96,
+  "sha256": "938477d135708d1a50ecdc397e61d08611f93041e4f7d5a72c48dfad11a08f3b",
+  "model": "1a6611f72acf31c98995e3defcde7aba531d2143ca3cc3b671e1dc104fde5691",
+  "objective": [
+    0.36,
+    0.32,
+    0.22,
+    0.1
+  ],
+  "prior": [
+    0.45,
+    0.2,
+    0.2,
+    0.15
+  ],
+  "styles": [
+    "adapt",
+    "stay",
+    "crowd",
+    "flame"
+  ],
+  "boards": 639,
+  "matches": 10224,
+  "attack": {
+    "blind": 0.26388,
+    "base": 0.2757,
+    "played": 0.30362,
+    "estimated": 0.3101,
+    "oracle": 0.36395,
+    "safest": 0.1862,
+    "answered": 0.2259,
+    "harm": 0.25314,
+    "harmBase": 0.23434,
+    "stolen": 0.15556,
+    "stolenBase": 0.12089,
+    "fallen": 0.01463,
+    "fallenBase": 0.01103
+  },
+  "forms": {
+    "Diversion": 254,
+    "Escort": 136,
+    "Pincer": 140,
+    "Decoy": 109
+  },
+  "byDefense": {
+    "adapt": {
+      "base": 0.24456,
+      "selected": 0.26311,
+      "steal": 0.09077,
+      "favorable": 0.3302,
+      "solo": 0.23474,
+      "guess": 0,
+      "strongHabit": 0.00152
+    },
+    "crowd": {
+      "base": 0.37308,
+      "selected": 0.41661,
+      "steal": 0.34116,
+      "favorable": 0.09546,
+      "solo": 0.06103,
+      "guess": 0,
+      "strongHabit": 0.00441
+    },
+    "flame": {
+      "base": 0.20917,
+      "selected": 0.2259,
+      "steal": 0.04069,
+      "favorable": 0.53208,
+      "solo": 0.46635,
+      "guess": 1,
+      "strongHabit": 0.00071
+    },
+    "stay": {
+      "base": 0.29827,
+      "selected": 0.34005,
+      "steal": 0.20188,
+      "favorable": 0.18466,
+      "solo": 0.12676,
+      "guess": 0,
+      "strongHabit": 0.01658
+    }
+  },
+  "limits": {
+    "open": 0.24043,
+    "mixed": 0.25872,
+    "fixed": 0.27501,
+    "duality": 0.03458,
+    "bracket": 0.0003,
+    "uniformFixed": 0.1943,
+    "uniformResponse": 0.16748,
+    "gain": 0.02682
+  },
+  "swungByPlacement": 248,
+  "savePossible": 622,
+  "savedAndAliveVaried": 253,
+  "theftVariedAmongSurvivors": 244,
+  "reversedTheft": 85,
+  "reversedPressure": 486,
+  "changedByHabit": 225,
+  "bootstrap95": {
+    "offerMinusOriginal": [
+      0.01909,
+      0.03705
+    ],
+    "theftMinusOriginal": [
+      0.01936,
+      0.05024
+    ],
+    "predictedReplyMinusPrior": [
+      -0.08945,
+      -0.06553
+    ],
+    "changedTheft": [
+      0.32855,
+      0.44828
+    ],
+    "changeAmongSurvivors": [
+      0.32344,
+      0.44182
+    ],
+    "reversals": [
+      0.71207,
+      0.80534
+    ],
+    "answerGain": [
+      0.02388,
+      0.02993
+    ],
+    "strongHabitGain": [
+      0.00242,
+      0.00926
+    ]
+  },
+  "replicates": 2000,
+  "difficulty": {
+    "torment": {
+      "boards": 471,
+      "matches": 7536,
+      "attack": {
+        "blind": 0.32654,
+        "base": 0.34054,
+        "played": 0.37554,
+        "estimated": 0.38387,
+        "oracle": 0.44859,
+        "safest": 0.22944,
+        "answered": 0.27725,
+        "harm": 0.33593,
+        "harmBase": 0.31013,
+        "stolen": 0.21104,
+        "stolenBase": 0.16401,
+        "fallen": 0.01985,
+        "fallenBase": 0.01497
+      },
+      "forms": {
+        "Diversion": 194,
+        "Escort": 94,
+        "Pincer": 101,
+        "Decoy": 82
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.30109,
+          "selected": 0.32481,
+          "steal": 0.12314,
+          "favorable": 0.32059,
+          "solo": 0.23567,
+          "guess": 0,
+          "strongHabit": 0.00193
+        },
+        "crowd": {
+          "base": 0.46239,
+          "selected": 0.5175,
+          "steal": 0.46285,
+          "favorable": 0.08493,
+          "solo": 0.05945,
+          "guess": 0,
+          "strongHabit": 0.00423
+        },
+        "flame": {
+          "base": 0.25658,
+          "selected": 0.27725,
+          "steal": 0.0552,
+          "favorable": 0.56051,
+          "solo": 0.49469,
+          "guess": 1,
+          "strongHabit": 0.00054
+        },
+        "stay": {
+          "base": 0.37043,
+          "selected": 0.42144,
+          "steal": 0.27389,
+          "favorable": 0.16348,
+          "solo": 0.11253,
+          "guess": 0,
+          "strongHabit": 0.01934
+        }
+      },
+      "limits": {
+        "open": 0.29536,
+        "mixed": 0.31802,
+        "fixed": 0.33833,
+        "duality": 0.04297,
+        "bracket": 0.00037,
+        "uniformFixed": 0.23978,
+        "uniformResponse": 0.20677,
+        "gain": 0.033
+      },
+      "swungByPlacement": 248,
+      "savePossible": 454,
+      "savedAndAliveVaried": 253,
+      "theftVariedAmongSurvivors": 244,
+      "reversedTheft": 85,
+      "reversedPressure": 414,
+      "changedByHabit": 163
+    },
+    "vigil": {
+      "boards": 168,
+      "matches": 2688,
+      "attack": {
+        "blind": 0.08821,
+        "base": 0.0939,
+        "played": 0.10198,
+        "estimated": 0.10331,
+        "oracle": 0.12666,
+        "safest": 0.06497,
+        "answered": 0.08194,
+        "harm": 0.02102,
+        "harmBase": 0.02186,
+        "stolen": 0,
+        "stolenBase": 0,
+        "fallen": 0,
+        "fallenBase": 0
+      },
+      "forms": {
+        "Diversion": 60,
+        "Escort": 42,
+        "Pincer": 39,
+        "Decoy": 27
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.08608,
+          "selected": 0.09015,
+          "steal": 0,
+          "favorable": 0.35714,
+          "solo": 0.23214,
+          "guess": 0,
+          "strongHabit": 0.00035
+        },
+        "crowd": {
+          "base": 0.12269,
+          "selected": 0.13375,
+          "steal": 0,
+          "favorable": 0.125,
+          "solo": 0.06548,
+          "guess": 0,
+          "strongHabit": 0.00491
+        },
+        "flame": {
+          "base": 0.07625,
+          "selected": 0.08194,
+          "steal": 0,
+          "favorable": 0.45238,
+          "solo": 0.3869,
+          "guess": 1,
+          "strongHabit": 0.00121
+        },
+        "stay": {
+          "base": 0.09594,
+          "selected": 0.11186,
+          "steal": 0,
+          "favorable": 0.24405,
+          "solo": 0.16667,
+          "guess": 0,
+          "strongHabit": 0.00883
+        }
+      },
+      "limits": {
+        "open": 0.08644,
+        "mixed": 0.09245,
+        "fixed": 0.09748,
+        "duality": 0.01103,
+        "bracket": 0.00009,
+        "uniformFixed": 0.06681,
+        "uniformResponse": 0.05732,
+        "gain": 0.0095
+      },
+      "swungByPlacement": 0,
+      "savePossible": 168,
+      "savedAndAliveVaried": 0,
+      "theftVariedAmongSurvivors": 0,
+      "reversedTheft": 0,
+      "reversedPressure": 72,
+      "changedByHabit": 62
+    }
+  },
+  "byNight": {
+    "2": {
+      "boards": 96,
+      "matches": 1536,
+      "attack": {
+        "blind": 0.15973,
+        "base": 0.15835,
+        "played": 0.1989,
+        "estimated": 0.16824,
+        "oracle": 0.23896,
+        "safest": 0.12483,
+        "answered": 0.14057,
+        "harm": 0.0677,
+        "harmBase": 0.0543,
+        "stolen": 0.07917,
+        "stolenBase": 0.03646,
+        "fallen": 0,
+        "fallenBase": 0
+      },
+      "forms": {
+        "Diversion": 26,
+        "Escort": 35,
+        "Pincer": 14,
+        "Decoy": 21
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.14598,
+          "selected": 0.17968,
+          "steal": 0.05208,
+          "favorable": 0.375,
+          "solo": 0.07292,
+          "guess": 0,
+          "strongHabit": 0.00438
+        },
+        "crowd": {
+          "base": 0.20863,
+          "selected": 0.26239,
+          "steal": 0.17708,
+          "favorable": 0.23958,
+          "solo": 0.125,
+          "guess": 0,
+          "strongHabit": 0.00081
+        },
+        "flame": {
+          "base": 0.12098,
+          "selected": 0.14057,
+          "steal": 0.01042,
+          "favorable": 0.67708,
+          "solo": 0.40625,
+          "guess": 1,
+          "strongHabit": 0.00239
+        },
+        "stay": {
+          "base": 0.16393,
+          "selected": 0.22243,
+          "steal": 0.09375,
+          "favorable": 0.20833,
+          "solo": 0.0625,
+          "guess": 0,
+          "strongHabit": 0.00854
+        }
+      },
+      "limits": {
+        "open": 0.15796,
+        "mixed": 0.16636,
+        "fixed": 0.17442,
+        "duality": 0.01647,
+        "bracket": 0.00015,
+        "uniformFixed": 0.11918,
+        "uniformResponse": 0.10708,
+        "gain": 0.0121
+      },
+      "swungByPlacement": 21,
+      "savePossible": 96,
+      "savedAndAliveVaried": 21,
+      "theftVariedAmongSurvivors": 21,
+      "reversedTheft": 4,
+      "reversedPressure": 54,
+      "changedByHabit": 25
+    },
+    "3": {
+      "boards": 96,
+      "matches": 1536,
+      "attack": {
+        "blind": 0.19611,
+        "base": 0.2115,
+        "played": 0.23335,
+        "estimated": 0.23371,
+        "oracle": 0.28088,
+        "safest": 0.13558,
+        "answered": 0.16127,
+        "harm": 0.13487,
+        "harmBase": 0.11356,
+        "stolen": 0.08177,
+        "stolenBase": 0.05833,
+        "fallen": 0,
+        "fallenBase": 0
+      },
+      "forms": {
+        "Diversion": 41,
+        "Escort": 16,
+        "Pincer": 20,
+        "Decoy": 19
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.17886,
+          "selected": 0.19587,
+          "steal": 0.03125,
+          "favorable": 0.38542,
+          "solo": 0.22917,
+          "guess": 0,
+          "strongHabit": 0.00002
+        },
+        "crowd": {
+          "base": 0.30311,
+          "selected": 0.3433,
+          "steal": 0.22917,
+          "favorable": 0.09375,
+          "solo": 0.03125,
+          "guess": 0,
+          "strongHabit": -0.00594
+        },
+        "flame": {
+          "base": 0.15462,
+          "selected": 0.16127,
+          "steal": 0.02083,
+          "favorable": 0.55208,
+          "solo": 0.45833,
+          "guess": 1,
+          "strongHabit": 0.00429
+        },
+        "stay": {
+          "base": 0.23597,
+          "selected": 0.26179,
+          "steal": 0.09375,
+          "favorable": 0.17708,
+          "solo": 0.10417,
+          "guess": 0,
+          "strongHabit": 0.01099
+        }
+      },
+      "limits": {
+        "open": 0.18249,
+        "mixed": 0.1955,
+        "fixed": 0.20479,
+        "duality": 0.02231,
+        "bracket": 0.00018,
+        "uniformFixed": 0.14164,
+        "uniformResponse": 0.12465,
+        "gain": 0.01698
+      },
+      "swungByPlacement": 25,
+      "savePossible": 95,
+      "savedAndAliveVaried": 25,
+      "theftVariedAmongSurvivors": 25,
+      "reversedTheft": 6,
+      "reversedPressure": 65,
+      "changedByHabit": 31
+    },
+    "4": {
+      "boards": 96,
+      "matches": 1536,
+      "attack": {
+        "blind": 0.22382,
+        "base": 0.23602,
+        "played": 0.26665,
+        "estimated": 0.26496,
+        "oracle": 0.31125,
+        "safest": 0.16079,
+        "answered": 0.18802,
+        "harm": 0.18576,
+        "harmBase": 0.15836,
+        "stolen": 0.0974,
+        "stolenBase": 0.06823,
+        "fallen": 0.0125,
+        "fallenBase": 0.00573
+      },
+      "forms": {
+        "Diversion": 45,
+        "Escort": 23,
+        "Pincer": 16,
+        "Decoy": 12
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.20279,
+          "selected": 0.23169,
+          "steal": 0.04167,
+          "favorable": 0.28125,
+          "solo": 0.17708,
+          "guess": 0,
+          "strongHabit": 0.00392
+        },
+        "crowd": {
+          "base": 0.33209,
+          "selected": 0.3735,
+          "steal": 0.25,
+          "favorable": 0.11458,
+          "solo": 0.07292,
+          "guess": 0,
+          "strongHabit": 0.00387
+        },
+        "flame": {
+          "base": 0.18072,
+          "selected": 0.18802,
+          "steal": 0.01042,
+          "favorable": 0.5625,
+          "solo": 0.5,
+          "guess": 1,
+          "strongHabit": -0.01063
+        },
+        "stay": {
+          "base": 0.25619,
+          "selected": 0.29743,
+          "steal": 0.13542,
+          "favorable": 0.19792,
+          "solo": 0.10417,
+          "guess": 0,
+          "strongHabit": 0.01797
+        }
+      },
+      "limits": {
+        "open": 0.20985,
+        "mixed": 0.22574,
+        "fixed": 0.24069,
+        "duality": 0.03085,
+        "bracket": 0.00027,
+        "uniformFixed": 0.171,
+        "uniformResponse": 0.14913,
+        "gain": 0.02188
+      },
+      "swungByPlacement": 31,
+      "savePossible": 96,
+      "savedAndAliveVaried": 33,
+      "theftVariedAmongSurvivors": 31,
+      "reversedTheft": 8,
+      "reversedPressure": 75,
+      "changedByHabit": 41
+    },
+    "6": {
+      "boards": 92,
+      "matches": 1472,
+      "attack": {
+        "blind": 0.25916,
+        "base": 0.26488,
+        "played": 0.28202,
+        "estimated": 0.30424,
+        "oracle": 0.35221,
+        "safest": 0.17241,
+        "answered": 0.2122,
+        "harm": 0.25911,
+        "harmBase": 0.24715,
+        "stolen": 0.0875,
+        "stolenBase": 0.07554,
+        "fallen": 0.00217,
+        "fallenBase": 0.00435
+      },
+      "forms": {
+        "Diversion": 28,
+        "Escort": 18,
+        "Pincer": 32,
+        "Decoy": 14
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.23452,
+          "selected": 0.22711,
+          "steal": 0.01087,
+          "favorable": 0.29348,
+          "solo": 0.27174,
+          "guess": 0,
+          "strongHabit": -0.0011
+        },
+        "crowd": {
+          "base": 0.35794,
+          "selected": 0.41138,
+          "steal": 0.27174,
+          "favorable": 0.04348,
+          "solo": 0.03261,
+          "guess": 0,
+          "strongHabit": 0.01292
+        },
+        "flame": {
+          "base": 0.20076,
+          "selected": 0.2122,
+          "steal": 0,
+          "favorable": 0.51087,
+          "solo": 0.5,
+          "guess": 1,
+          "strongHabit": 0.00623
+        },
+        "stay": {
+          "base": 0.2882,
+          "selected": 0.32859,
+          "steal": 0.1413,
+          "favorable": 0.18478,
+          "solo": 0.16304,
+          "guess": 0,
+          "strongHabit": 0.02173
+        }
+      },
+      "limits": {
+        "open": 0.21569,
+        "mixed": 0.23782,
+        "fixed": 0.2553,
+        "duality": 0.0396,
+        "bracket": 0.0003,
+        "uniformFixed": 0.18942,
+        "uniformResponse": 0.16076,
+        "gain": 0.02865
+      },
+      "swungByPlacement": 33,
+      "savePossible": 92,
+      "savedAndAliveVaried": 34,
+      "theftVariedAmongSurvivors": 33,
+      "reversedTheft": 7,
+      "reversedPressure": 76,
+      "changedByHabit": 40
+    },
+    "7": {
+      "boards": 91,
+      "matches": 1456,
+      "attack": {
+        "blind": 0.32915,
+        "base": 0.35389,
+        "played": 0.39669,
+        "estimated": 0.41444,
+        "oracle": 0.45379,
+        "safest": 0.22597,
+        "answered": 0.26868,
+        "harm": 0.37504,
+        "harmBase": 0.36843,
+        "stolen": 0.26868,
+        "stolenBase": 0.18297,
+        "fallen": 0.02198,
+        "fallenBase": 0.01264
+      },
+      "forms": {
+        "Diversion": 49,
+        "Escort": 13,
+        "Pincer": 20,
+        "Decoy": 9
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.31886,
+          "selected": 0.36015,
+          "steal": 0.1978,
+          "favorable": 0.24176,
+          "solo": 0.20879,
+          "guess": 0,
+          "strongHabit": 0.00707
+        },
+        "crowd": {
+          "base": 0.50641,
+          "selected": 0.55313,
+          "steal": 0.56044,
+          "favorable": 0.04396,
+          "solo": 0.04396,
+          "guess": 0,
+          "strongHabit": 0.01021
+        },
+        "flame": {
+          "base": 0.24451,
+          "selected": 0.26868,
+          "steal": 0.05495,
+          "favorable": 0.54945,
+          "solo": 0.54945,
+          "guess": 1,
+          "strongHabit": 0.00772
+        },
+        "stay": {
+          "base": 0.36224,
+          "selected": 0.41846,
+          "steal": 0.2967,
+          "favorable": 0.1978,
+          "solo": 0.16484,
+          "guess": 0,
+          "strongHabit": 0.01097
+        }
+      },
+      "limits": {
+        "open": 0.28998,
+        "mixed": 0.31597,
+        "fixed": 0.34198,
+        "duality": 0.052,
+        "bracket": 0.00045,
+        "uniformFixed": 0.23477,
+        "uniformResponse": 0.19785,
+        "gain": 0.03691
+      },
+      "swungByPlacement": 53,
+      "savePossible": 86,
+      "savedAndAliveVaried": 51,
+      "theftVariedAmongSurvivors": 51,
+      "reversedTheft": 18,
+      "reversedPressure": 75,
+      "changedByHabit": 23
+    },
+    "8": {
+      "boards": 87,
+      "matches": 1392,
+      "attack": {
+        "blind": 0.29607,
+        "base": 0.31965,
+        "played": 0.3465,
+        "estimated": 0.3693,
+        "oracle": 0.40591,
+        "safest": 0.22091,
+        "answered": 0.28106,
+        "harm": 0.33912,
+        "harmBase": 0.33029,
+        "stolen": 0.20747,
+        "stolenBase": 0.15287,
+        "fallen": 0.04598,
+        "fallenBase": 0.03333
+      },
+      "forms": {
+        "Diversion": 40,
+        "Escort": 17,
+        "Pincer": 15,
+        "Decoy": 15
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.28203,
+          "selected": 0.29939,
+          "steal": 0.12644,
+          "favorable": 0.33333,
+          "solo": 0.32184,
+          "guess": 0,
+          "strongHabit": 0.0003
+        },
+        "crowd": {
+          "base": 0.41718,
+          "selected": 0.43832,
+          "steal": 0.36782,
+          "favorable": 0.04598,
+          "solo": 0.04598,
+          "guess": 0,
+          "strongHabit": 0.01039
+        },
+        "flame": {
+          "base": 0.2478,
+          "selected": 0.28106,
+          "steal": 0.06897,
+          "favorable": 0.44828,
+          "solo": 0.44828,
+          "guess": 1,
+          "strongHabit": -0.0002
+        },
+        "stay": {
+          "base": 0.36065,
+          "selected": 0.40977,
+          "steal": 0.33333,
+          "favorable": 0.18391,
+          "solo": 0.17241,
+          "guess": 0,
+          "strongHabit": 0.01118
+        }
+      },
+      "limits": {
+        "open": 0.27392,
+        "mixed": 0.29268,
+        "fixed": 0.30764,
+        "duality": 0.03371,
+        "bracket": 0.00033,
+        "uniformFixed": 0.22103,
+        "uniformResponse": 0.18886,
+        "gain": 0.03218
+      },
+      "swungByPlacement": 37,
+      "savePossible": 83,
+      "savedAndAliveVaried": 41,
+      "theftVariedAmongSurvivors": 36,
+      "reversedTheft": 15,
+      "reversedPressure": 73,
+      "changedByHabit": 27
+    },
+    "9": {
+      "boards": 81,
+      "matches": 1296,
+      "attack": {
+        "blind": 0.41255,
+        "base": 0.41514,
+        "played": 0.4287,
+        "estimated": 0.44816,
+        "oracle": 0.54037,
+        "safest": 0.28275,
+        "answered": 0.35674,
+        "harm": 0.45685,
+        "harmBase": 0.4127,
+        "stolen": 0.29691,
+        "stolenBase": 0.30494,
+        "fallen": 0.02407,
+        "fallenBase": 0.02531
+      },
+      "forms": {
+        "Diversion": 25,
+        "Escort": 14,
+        "Pincer": 23,
+        "Decoy": 19
+      },
+      "byDefense": {
+        "adapt": {
+          "base": 0.37647,
+          "selected": 0.37183,
+          "steal": 0.19753,
+          "favorable": 0.40741,
+          "solo": 0.39506,
+          "guess": 0,
+          "strongHabit": -0.0049
+        },
+        "crowd": {
+          "base": 0.51955,
+          "selected": 0.56659,
+          "steal": 0.58025,
+          "favorable": 0.07407,
+          "solo": 0.07407,
+          "guess": 0,
+          "strongHabit": -0.00102
+        },
+        "flame": {
+          "base": 0.34043,
+          "selected": 0.35674,
+          "steal": 0.1358,
+          "favorable": 0.39506,
+          "solo": 0.39506,
+          "guess": 1,
+          "strongHabit": -0.00522
+        },
+        "stay": {
+          "base": 0.45374,
+          "selected": 0.47272,
+          "steal": 0.35802,
+          "favorable": 0.1358,
+          "solo": 0.12346,
+          "guess": 0,
+          "strongHabit": 0.03732
+        }
+      },
+      "limits": {
+        "open": 0.37957,
+        "mixed": 0.40511,
+        "fixed": 0.43021,
+        "duality": 0.05064,
+        "bracket": 0.00041,
+        "uniformFixed": 0.30474,
+        "uniformResponse": 0.26212,
+        "gain": 0.04262
+      },
+      "swungByPlacement": 48,
+      "savePossible": 74,
+      "savedAndAliveVaried": 48,
+      "theftVariedAmongSurvivors": 47,
+      "reversedTheft": 27,
+      "reversedPressure": 68,
+      "changedByHabit": 38
+    }
+  }
+}

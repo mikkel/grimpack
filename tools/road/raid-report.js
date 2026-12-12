@@ -61,6 +61,8 @@ function solve(cells, hard, night, forms, mix = Strategy.prior) {
   const stolen = matrix((o) => o.y[1]);
   const fallen = matrix((o) => o.fell);
   const choice = Strategy.compare(projected, mix, hard, night).pick;
+  const saves = cells[choice].map((o) => +(!o.fell && !o.y[1]));
+  const alive = cells[choice].filter((o) => !o.fell).map((o) => o.y[1]);
   const guess = argmin(projected[choice]),
     ideal = argmin(actual[choice]);
   const base = dot(actual[0], mix);
@@ -95,7 +97,9 @@ function solve(cells, hard, night, forms, mix = Strategy.prior) {
     fallen: dot(fallen[choice], mix),
     fallenBase: dot(fallen[0], mix),
     success: stolen[choice][guess],
-    canSave: min(stolen[choice]) === 0,
+    canSave: max(saves) === 1,
+    cleanSwing: max(saves) !== min(saves),
+    livingSwing: alive.length > 1 && min(alive) !== max(alive),
     mixedTheft: max(stolen[choice]) !== min(stolen[choice]),
     flip: reversal(stolen, 1),
     theoretical: information(actual),
@@ -187,6 +191,8 @@ function summary(rows) {
     ),
     swungByPlacement: total(rows, (x) => x.mixedTheft),
     savePossible: total(rows, (x) => x.canSave),
+    savedAndAliveVaried: total(rows, (x) => x.cleanSwing),
+    theftVariedAmongSurvivors: total(rows, (x) => x.livingSwing),
     reversedTheft: total(rows, (x) => x.flip),
     reversedPressure: total(rows, (x) => x.theoretical.trade),
     changedByHabit: total(rows, (x) => x.change),
@@ -219,6 +225,7 @@ function report(work, model, start, count) {
       theftMinusOriginal: (x) => x.stolen - x.stolenBase,
       predictedReplyMinusPrior: (x) => x.answered - x.played,
       changedTheft: (x) => x.mixedTheft,
+      changeAmongSurvivors: (x) => x.livingSwing,
       reversals: (x) => x.theoretical.trade,
       answerGain: (x) => x.theoretical.gain,
       strongHabitGain: (x) => average(x.columns.map((column) => column.strongHabit)),

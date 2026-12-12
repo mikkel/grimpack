@@ -66,6 +66,16 @@ test("a post hoc response is kept separate from one the model could actually cho
   const data = solve(cells, true, 8, [0, 3, 2, 1]);
   assert.equal(data.flip, true);
   assert.equal(data.canSave, true);
+  assert.equal(data.livingSwing, true);
+  assert.equal(
+    solve(
+      cells.map((row) => row.map((o) => ({ ...o, fell: 1 - o.y[1] }))),
+      true,
+      8,
+      [0, 3, 2, 1],
+    ).canSave,
+    false,
+  );
   close(data.safest, 0);
   close(data.answered, 0.32);
   assert.ok(data.played >= data.safest && data.played <= data.oracle);

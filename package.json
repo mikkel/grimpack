@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:road": "node tools/check-road.js",
+    "test:inference": "node tools/check-inference.js",
     "test:echo": "node tools/check-echo.js",
     "test:witness": "node tools/check-witness.js",
     "balance:road": "node tools/road/study.js",

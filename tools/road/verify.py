@@ -99,18 +99,31 @@ def replay(item):
     return stats
 
 
-def verify(path=None):
+def verify(path=None, captured=None):
     torch.manual_seed(0)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     home = Path(particlegan.__file__).resolve().parent
-    logs = json.loads(subprocess.check_output(["node", str(Path(__file__).with_name("observations.js"))]))
-    report = {"runs": logs["runs"], "torch": str(torch.__version__),
+    script = Path(__file__)
+    logs = json.loads(captured.read_bytes() if captured else
+                      subprocess.check_output(["node", str(script.with_name("observations.js"))]))
+    manifest = json.loads((script.parents[2]/"docs/run-reports/v24-models.json").read_bytes())
+    if set(logs["data"]) != set(manifest):
+        raise ValueError("Incomplete model set")
+    report = {"runs": logs["runs"], "runtime": logs["runtime"], "torch": str(torch.__version__),
               "particleGAN": getattr(particlegan, "__version__", None),
               "upstream": {key: hashlib.sha256((home/key).read_bytes()).hexdigest()
                            for key in ("policy.py", "routing.py", "particle_prior.py")},
               "models": {}}
+    if "site" in logs:
+        report["site"] = logs["site"]
     for name, info in logs["data"].items():
+        data = json.dumps(info["model"], separators=(",",":"), allow_nan=False)
+        expected = manifest[name]
+        if not (hashlib.sha256(data.encode()).hexdigest() == info["digest"] == expected["sha256"]
+                and info["batch"] == expected["batch"] and info["steps"] == expected["steps"]):
+            raise ValueError("Model differs from release: "+name)
+        assert len(info["observations"]) == len(info["inputs"]) == min(96, info["calls"]) > 0
         stats = replay(info)
         print(name, stats["calls"], stats["samples"], stats["output"]["max"], flush=True)
         report["models"][name] = stats
@@ -119,7 +132,58 @@ def verify(path=None):
     return report
 
 
+def compare_clients(paths):
+    """Run one release across browser engines and a reference Node trace.
+
+    Counters include repeated evaluations on alternative actions. Compare
+    samples only after matching the exact sequence of nights and call counts.
+    """
+    sources = [json.loads(p.read_bytes()) for p in paths]
+    reference = sources[0]
+    report = {"runs": reference["runs"], "clients": []}
+    assert reference["runtime"].startswith("node ")
+    for path, source in zip(paths, sources):
+        result = verify(captured=path)
+        assert len(source["runs"]) == len(reference["runs"])
+        for run, expected in zip(source["runs"], reference["runs"]):
+            for k in ("seed","diff","profile","route","nights","trace"):
+                if run[k] != expected[k]:
+                    raise ValueError(f"{path.name} mismatch in {k} on {run['seed']}")
+        client = {"runtime": source["runtime"], "site": source.get("site"),
+                  "compared": 0, "maxOutputError": 0., "maxRoutingError": 0.,
+                  "maxCodeError": 0., "maxDifferenceFromNode": 0.}
+        for key, values in result["models"].items():
+            item, ref = source["data"][key], reference["data"][key]
+            if values["calls"] != ref["calls"]:
+                raise ValueError(f"Diverging {key} call count in {path.name}")
+            np.testing.assert_allclose(item["inputs"], ref["inputs"], atol=1e-5, rtol=0)
+            client["compared"] += values["samples"]
+            for attr, field in (("maxOutputError","output"),("maxRoutingError","routing"),("maxCodeError","code")):
+                if field in values:
+                    client[attr] = max(client[attr],values[field]["max"])
+                    actual = np.array([o[field] for o in item["observations"]])
+                    baseline = np.array([o[field] for o in ref["observations"]])
+                    np.testing.assert_allclose(actual, baseline, atol=1e-5, rtol=0)
+                    client["maxDifferenceFromNode"] = max(client["maxDifferenceFromNode"],
+                                                           float(np.max(np.abs(actual-baseline))))
+        report["clients"].append(client)
+        if source is reference:
+            report["models"] = result["models"]
+            for k in ("torch","particleGAN","upstream"):
+                report[k] = result[k]
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path)
-    verify(parser.parse_args().out)
+    parser.add_argument("--capture", type=Path, help="BROWSER_CAPTURE from tools/check-inference.js")
+    parser.add_argument("--clients", nargs="+", type=Path,
+                        help="Node capture followed by browser captures of the same release")
+    args = parser.parse_args()
+    if args.clients:
+        if not args.out or args.capture or len(args.clients)<2:
+            parser.error("--clients expects a reference, browser captures and --out")
+        args.out.write_text(json.dumps(compare_clients(args.clients),indent=2,allow_nan=False)+"\n")
+    else:
+        verify(args.out, args.capture)

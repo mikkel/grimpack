@@ -2,9 +2,9 @@
    No clock, DOM, save files or audio devices are read here. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = build(require("./balance.js"), require("./cards.js"), require("./cathedral.js"), require("./physics.js"), require("./ritual.js"), require("./procession.js"), require("./hunt.js"));
-  } else root.GrimEngine = build(root.GRIM, root.GrimCards, root.Cathedral, root.GrimPhysics, root.GrimRitual, root.Procession, root.GrimHunt);
-})(globalThis, function (G, Cards, Floor, Physics, Ritual, March, Hunt) {
+    module.exports = build(require("./balance.js"), require("./cards.js"), require("./cathedral.js"), require("./physics.js"), require("./ritual.js"), require("./procession.js"), require("./hunt.js"),require("./road/campaign.js"));
+  } else root.GrimEngine = build(root.GRIM, root.GrimCards, root.Cathedral, root.GrimPhysics, root.GrimRitual, root.Procession, root.GrimHunt, root.RoadCampaign);
+})(globalThis, function (G, Cards, Floor, Physics, Ritual, March, Hunt, Road) {
   "use strict";
   const { WORLD, TERRAIN, PACK, CARD, ENEMIES, COLS, ROWS, TILE, BEAT } = G;
   const { dt, HZ } = Physics, TAU = Math.PI * 2;
@@ -14,11 +14,12 @@
   const choose = (list, rand) => list[Math.floor(rand() * list.length)];
   const radius = n => Math.max(74, WORLD.circle.r - n * WORLD.wane);
 
-  function create({ seed = 1, difficulty = "vigil", horde = "hunt", monsterWeights, prediction = true, emit = null } = {}) {
+  function create({ seed = 1, difficulty = "vigil", horde = "hunt", monsterWeights, prediction = true, emit = null, campaign = false, rules = {} } = {}) {
     // Independent streams keep encounters and draft choices reproducible
     // even when frame rate, sound, a detour or an extra pack differ.
     seed = seed >>> 0;
-    const map = Floor.create(G.rng(seed)), draftRand = G.rng(seed ^ 0xb00c);
+    let map = campaign ? null : Floor.create(G.rng(seed));
+    const draftRand = G.rng(seed ^ 0xb00c);
     let random, combat, spec;
     const p = { ...G.PLAYER_BASE, x: 480, y: 382, vx: 0, vy: 0, steerX: 0, steerY: 0, kx: 0, ky: 0,
       fireCd: 0, hitCount: 0, walkPh: 0, invuln: 0, dashCd: 0, dashT: 0, dashId: 0,
@@ -38,8 +39,12 @@
     if (!Object.hasOwn(G.DIFFS, difficulty)) throw new Error("Unknown difficulty " + difficulty);
     if (horde !== "hunt" && horde !== "classic") throw new Error("Unknown horde " + horde);
     s.horde = horde;
-    const hunt = s.hunt = horde === "hunt" ? Hunt.create(map, difficulty, monsterWeights, prediction) : null;
-    const physics = Physics.create(s);
+    const company = campaign ? Road.start(s,rules) : null;
+    map = s.map;
+    const hunters = () => horde === "hunt" ?
+      Hunt.create(map, difficulty, monsterWeights, prediction, company && Road.eye(s,rules)) : null;
+    let hunt = s.hunt = hunters();
+    let physics = Physics.create(s);
     const say = (msg, cls) => { if (emit) emit("log", { msg, cls }); };
     const banner = msg => { if (emit) emit("banner", msg); };
     const sound = key => { if (emit) emit("sound", key); };
@@ -64,11 +69,29 @@
       return choose(choices, G.rng(seed ^ (night * 0x51f9)));
     }
     const omen = id => s.omen.id === id;
-    s.omen = omenFor(1);
+    s.omen = s.road?.current.omen || omenFor(1);
     s.forecast = March.score(s,1);
     const reconnect = () => { s.wires = March.links(map,s.towers); };
 
     // Dawn ---------------------------------------------------------------
+    function travel(id,ringEarly=false) {
+      if (!s.road) return false;
+      const prev=Road.travel(s,id,ringEarly);
+      if (!prev) return false;
+      map=s.map;
+      if (hunt) {
+        const memory=hunt.memory;
+        hunt=s.hunt=hunters();
+        Object.assign(hunt.memory,memory);
+      }
+      physics=Physics.create(s);
+      Road.unpack(s,prev,towerError,physics);
+      reconnect();
+      s.forecast=March.score(s,s.wave+1);
+      say(map.name+" · "+s.omen.desc);
+      sound("place");
+      return true;
+    }
     function openPack() {
       if (s.phase !== "build" || s.choices.length) return false;
       if (s.freePacks) s.freePacks--;
@@ -131,7 +154,7 @@
       if (map.entrance(x,y)) return "Keep the gate clear.";
       if (s.towers.some(o => o !== t && Math.hypot(o.x - x, o.y - y) < 54)) return "Too close to another tower.";
       if (Math.hypot(p.x - x, p.y - y) < 38) return "Leave space for the knight.";
-      if (WORLD.braziers.some(b => Math.hypot(b.x - x, b.y - y) < 42)) return "Keep the brazier clear.";
+      if (map.fires.some(b => Math.hypot(b.x - x, b.y - y) < 42)) return "Keep the brazier clear.";
       return "";
     }
     function place(t, x, y) {
@@ -166,7 +189,7 @@
       if (map.perch(tip.x,tip.y)) return "Reserve the perch for a tower.";
       if (Floor.overlaps(p.x, p.y, p.r, c, r)) return "The knight stands here.";
       if (s.towers.some(t => Floor.overlaps(t.x, t.y, 20, c, r))) return "A tower stands here.";
-      if (WORLD.braziers.some(b => Floor.overlaps(b.x, b.y, 33, c, r))) return "Keep the brazier clear.";
+      if (map.fires.some(b => Floor.overlaps(b.x, b.y, 33, c, r))) return "Keep the brazier clear.";
       if (s.enemies.some(e => !e.dead && Floor.overlaps(e.x, e.y, e.r, c, r)) ||
           s.pending.some(e => Floor.overlaps(e.x, e.y, 20, c, r))) return "The dead are here.";
       return "";
@@ -219,6 +242,10 @@
       p.vx = p.vy = 0; p.firedAt = -100;
       for (const t of s.towers) t.cd = 0;
       nightStats = { wave: s.wave, hits: 0, hpLost: 0, startAsh: s.ashes, kills: 0, flame: false, perfect: false };
+      if (company) {
+        nightStats.site=map.site.id;
+        nightStats.volley=s.volley=company.begin();
+      }
       if (hunt) {
         hunt.begin(s.wave);
         nightStats.hunt = hunt.counts;
@@ -243,7 +270,7 @@
       if (s.wave===5 && !s.diff.vengeance && s.lights.includes(false)) {
         const i=s.lights.indexOf(false);
         s.lights[i]=true; nightStats.relit=true;
-        cue("relight",WORLD.braziers[i]);
+        cue("relight",map.fires[i]);
       }
       Object.assign(nightStats, { sec: s.waveTime, perfect, heal, swept, earned: s.ashes - nightStats.startAsh });
       s.result = nightStats; s.stats.nights.push(nightStats);
@@ -261,10 +288,14 @@
       p.dashT = p.dashCd = p.invuln = p.shieldCd = 0;
       s.reward = null; s.deepen = 0;
       if (s.wave === 10) return finish(true);
-      s.phase = "build"; s.freePacks++; s.omen = omenFor(s.wave + 1);
-      s.freeBarriers=Math.max(1,s.freeBarriers);
-      s.forecast=March.score(s,s.wave+1);
-      rewards();
+      s.freePacks++;
+      if (s.road) Road.dawn(s,rules);
+      else {
+        s.phase = "build"; s.omen = omenFor(s.wave + 1);
+        s.freeBarriers=Math.max(1,s.freeBarriers);
+        s.forecast=March.score(s,s.wave+1);
+        rewards();
+      }
       say("Night " + s.wave + " cleared. " + swept + " loose ash recovered." + (perfect ? " Flawless · +5 ash." : ""));
     }
 
@@ -311,6 +342,15 @@
       }
       const delay = (arrive - s.tick) / HZ;
       s.pending.push({ x, y, type: plan.type, edge:plan.from || plan.ring ? null : edge, ring: !!plan.ring, elite: !!plan.elite, boss, arrive, delay, t: delay });
+      if (plan.company) {
+        s.pending.at(-1).company=plan.company;
+        if (plan.leader) {
+          const file=s.road.current.band.find(b=>b.id===plan.company);
+          const words=file.home+"  ·  "+file.count+(spec.boss?" elite ":" ")+file.name.toLowerCase();
+          say(words);
+          if (spec.boss || plan.company===s.road.current.called?.id) banner(words);
+        }
+      }
       if (boss || plan.leader) cue(boss ? "procession" : "gate", { x, y }, { type: plan.type, delay, ring: plan.ring });
     }
     function spawn(gate) {
@@ -330,6 +370,7 @@
         tollCd: 3.25, summonCd: 6.5, castCd: 1.6, atkPop: 0, animT: random() * TAU, wob: random() * TAU,
         stuckT: 0, stuckX: x, stuckY: y, flash: 0, twitchT: random() * 2, twitchFx: 0, hiddenNow: false,
       };
+      if (gate.company) e.company=gate.company;
       if (type==="thief") {
         s.thief=e;
         e.armor=s.forecast.watch.armored;
@@ -365,7 +406,7 @@
       if (s.waveTime >= flameTime) {
         flameTime = Infinity;
         // A real choice. Nearby braziers stay safe, the distant one calls.
-        const ordered = WORLD.braziers.filter((b,i)=>s.lights[i]).sort((a, b) => dist(b, p) - dist(a, p));
+        const ordered = map.fires.filter((b,i)=>s.lights[i]).sort((a, b) => dist(b, p) - dist(a, p));
         const brazier = s.forecast.watch || choose(ordered.slice(0, 3), random);
         s.beacon = { ...brazier, t: WORLD.beaconSeconds, path: [{ x: p.x, y: p.y }, ...map.route(p, brazier)] };
         cue("beacon", s.beacon);
@@ -403,7 +444,7 @@
       const depth = Math.floor(s.waveTime / WORLD.deepenEvery);
       if (depth > s.deepen) {
         s.deepen = depth; s.rimPulse = 0.7; s.radius = radius(depth);
-        cue("wane", WORLD.circle, { depth });
+        cue("wane", map.circle, { depth });
         say("The circle wanes. The dead quicken.");
       }
       s.rimPulse = Math.max(0, s.rimPulse - dt);
@@ -612,7 +653,11 @@
       }
       p.walkPh += dt * (2 + Math.hypot(p.vx, p.vy) / 22);
     }
-    function target(from, range, kind, high = false) {
+    function target(from, range, kind, high = false, live) {
+      if (company && live) {
+        const selected=company.select(from,range,kind,live);
+        if(selected!==undefined)return selected;
+      }
       let best = null, score = Infinity;
       for (const e of s.enemies) {
         if (e.dead || e.hiddenNow) continue;
@@ -634,6 +679,10 @@
       // Lead moving targets, but never send the shot into a pillar to do so.
       const lead = Math.min(0.32, flight) * 0.72;
       let x = e.x + e.vx * lead, y = e.y + e.vy * lead;
+      if (company) {
+        const point=company.intercept(from,e,type,stats,flight);
+        if (point) { x=point.x; y=point.y; }
+      }
       if (!stats.high && map.blocked(from.x, from.y, x, y)) { x = e.x; y = e.y; }
       const angle = Math.atan2(y - from.y, x - from.x) + spread;
       const kind = { spire: "spike", pyre: "ember", frost: "frost", gallows: "spike", knight: "bolt", return: "return" }[type];
@@ -642,13 +691,14 @@
         target: e, kind, type, stats, pierce: stats.pierce || 0, hits: new Set(),
         end: { x, y }, flight: Math.hypot(x - from.x, y - from.y) / speed, age: 0,
       });
+      if (company) company.launch(s.bolts.at(-1),spread);
       return angle;
     }
     function fire() {
       const ks = Cards.knightLive(s);
       p.fireCd -= dt;
       if (p.fireCd <= 0) {
-        const e = target(p, 680);
+        const e = target(p, 680, "knight", false, { boltSpeed:675,dmg:ks.dmg });
         if (e) {
           p.fireCd = 1 / ks.rate + Math.max(-dt, p.fireCd);
           p.fireAngle = shoot(p, e, "knight", { dmg: ks.dmg, boltSpeed: 675, pierce: p.pierce });
@@ -672,6 +722,7 @@
           const near = s.enemies.filter(e => !e.dead && dist(t, e) <= st.range);
           const deflect = st.trait && s.ebolts.some(b => dist(t, b) <= st.range);
           if (!near.length && !deflect) continue;
+          if (!deflect && company?.wait(t,near,st)) continue;
           if (deflect) {
             s.ebolts = s.ebolts.filter(b => {
               if (dist(t, b) > st.range) return true;
@@ -683,7 +734,7 @@
           }
           t.tollAnim = 1; cue("tower", t, { type: t.type, level: t.level }); ring(t, st.range, "#b6b9fd");
         } else {
-          const e = target(t, st.range, t.type, st.high);
+          const e = target(t, st.range, t.type, st.high,st);
           if (!e) continue;
           t.faceA = shoot(t, e, t.type, st);
           cue("tower", t, { type: t.type, angle: t.faceA, level: t.level });
@@ -711,11 +762,13 @@
     }
     function impact(b, e) {
       const { type, stats } = b;
+      if (e && company) company.hit(b);
       if (type === "pyre") {
         burst(b, "#ff9a3c", 8); ring(b, stats.blast, "#ff9a3c");
         cue("pyre", b, { r: stats.blast });
         s.zones.push({ x: b.x, y: b.y, r: stats.blast, dps: stats.burnDps, ttl: stats.burnSecs, slow: stats.trait });
         for (const o of s.enemies) if (!o.dead && dist(o, b) < stats.blast + o.r) {
+          if (company) company.hit(b);
           hurt(o, stats.dmg, CARD.pyre.name, { silent: true, vector: { dx: o.x - b.x, dy: o.y - b.y } });
         }
         return;
@@ -748,6 +801,7 @@
     }
     function projectiles() {
       for (const b of s.bolts) {
+        if (company) company.steer(b);
         const homing = b.type === "gallows" || b.type === "return";
         if (homing && !b.target.dead) {
           const a = Math.atan2(b.target.y - b.y, b.target.x - b.x);
@@ -901,6 +955,7 @@
       return d < 220 && d > 54;
     }
     function afflict(e) {
+      if (map.field?.kind==="mire" && e.type!=="wraith" && e.type!=="thief" && map.field.contains(e)) slow(e,.38,.15,false);
       e.slowT = Math.max(0, e.slowT - dt);
       if (!e.slowT) e.slowF = 0;
       e.chillT -= dt; e.markT -= dt; e.shockCd -= dt;
@@ -908,7 +963,7 @@
         ignite(e, z.dps, 0.35, CARD.pyre.name);
         if (z.slow) slow(e, 0.25, 0.12);
       }
-      for (let i=0;i<WORLD.braziers.length;i++) if (s.lights[i] && dist(e,WORLD.braziers[i]) < WORLD.brazierR) {
+      for (let i=0;i<map.fires.length;i++) if (s.lights[i] && dist(e,map.fires[i]) < WORLD.brazierR) {
         ignite(e, WORLD.brazierDps * (s.reward === "braziers" ? 2 : 1), 0.5, "Braziers"); break;
       }
       if (e.burnT > 0) {
@@ -982,7 +1037,7 @@
       const sight = ghost || !map.blocked(e.x, e.y, p.x, p.y, true);
       if (ghost && d > 148) angle += e.flank * 0.58 * Math.min(1, (d - 148) / 180);
       else {
-        if (e.route && (((d<205 || hunt?.peel(e,d)) && sight) || e.centerLane || dist(e,WORLD.circle)<158)) e.route=null;
+        if (e.route && (((d<205 || hunt?.peel(e,d)) && sight) || e.centerLane || dist(e,map.circle)<158)) e.route=null;
         if (e.route) {
           while (e.way<e.route.length && dist(e,e.route[e.way])<24) e.way++;
           if (e.way===e.route.length) e.route=null;
@@ -1184,6 +1239,7 @@
       tripwires(); fire(); projectiles();
       if (s.phase !== "wave") return;
       hazards();
+      if (company && s.phase === "wave") Road.trap(s,{hurt,takeHit,cue,burst,ring});
       for (const e of s.enemies) {
         if (s.phase !== "wave") break;
         if (!e.dead) advanceEnemy(e);
@@ -1199,7 +1255,7 @@
       if (!s.unspawned && !s.pending.length && !s.enemies.length) dawn();
     }
     const skipDeath = () => { if (s.phase === "dying" && s.dying.t >= 1.5) finish(false); };
-    return Object.assign(s, { openPack, takeCard, takeReward, towerError, place, upgrade,
+    return Object.assign(s, { openPack, takeCard, takeReward, travel, towerError, place, upgrade,
       barrierError, raise, reclaim, begin, step, skipDeath });
   }
   return { create, HZ, dt };

@@ -30,10 +30,11 @@
       random = G.rng(s.seed ^ (night * 0x295b));
     // Rotate the main entrance between nights. The same plan survives
     // shopping, a change of omen, a retry or an arbitrary frame rate.
-    const first = (Math.floor(G.rng(s.seed ^ 0x4c25)() * 4) + [0, 1, 2, 3, 0, 2, 1, 3, 0, 2][night - 1]) % 4;
-    const turn = random() < 0.5 ? -1 : 1;
+    const march = s.road?.current?.assault;
+    const first = march?.first ?? (Math.floor(G.rng(s.seed ^ 0x4c25)() * 4) + [0, 1, 2, 3, 0, 2, 1, 3, 0, 2][night - 1]) % 4;
+    const turn = march?.turn ?? (random() < 0.5 ? -1 : 1);
     const tickets = [];
-    for (const [sec, door, rank] of spec.ranks) {
+    for (const [sec, door, rank, company] of march?.ranks || spec.ranks) {
       const ring = door === 4,
         edge = (first + turn * door + 4) % 4;
       for (let i = 0; i < rank.length; i++) {
@@ -50,12 +51,17 @@
           file: i % 2,
           row: Math.floor(i / 2),
           elite: false,
+          ...(company ? {company} : {}),
         });
       }
     }
     const count =
-      (spec.eliteCount + (s.diff.vengeance ? Math.ceil(night / 3) : 0)) * (s.omen.id === "thinveil" ? 2 : 1);
-    for (const ticket of G.shuffle(tickets, random).slice(0, count)) ticket.elite = true;
+      (spec.eliteCount + (s.diff.vengeance ? Math.ceil(night / 3) : 0) + (march?.elites || 0)) * (s.omen.id === "thinveil" ? 2 : 1);
+    // A file fought on its own road is always mortal. Ringing early
+    // adds that file without reshuffling any of the original ranks.
+    const ranks = march ? tickets.filter(t => !t.company) : tickets;
+    for (const ticket of G.shuffle(ranks, random).slice(0, count)) ticket.elite = true;
+    if (spec.boss && march) for (const t of tickets) if (t.company) t.elite = true;
     // Pick who leads each file before anyone sees the gate forecast.
     // The doors, arrival slots, elite identities and warnings stay fixed.
     if (s.hunt) s.hunt.ranks(tickets, night);
@@ -69,7 +75,7 @@
       // responding towers matter. Never threaten a fire that's gone out.
       const candidates = [];
       for (const [i, gate] of s.map.gates.entries()) {
-        for (const [j, fire] of G.WORLD.braziers.entries()) {
+        for (const [j, fire] of (s.map.fires || G.WORLD.braziers).entries()) {
           if (!s.lights[j]) continue;
           const d = dist(gate, fire);
           if (d < 138 || d > 470) continue;
@@ -77,10 +83,10 @@
           candidates.push({ i, j, score });
         }
       }
-      const { i, j } = candidates.sort((a, b) => b.score - a.score)[0];
+      const { i, j } = march?.thief || candidates.sort((a, b) => b.score - a.score)[0];
       const arrive = spec.thief.entry * 2 * BEAT;
       const door = s.map.gates[i],
-        fire = G.WORLD.braziers[j];
+        fire = (s.map.fires || G.WORLD.braziers)[j];
       watch = {
         ...fire,
         id: j,
@@ -185,6 +191,7 @@
   function survey(s, site, live) {
     const sees = (pt) => covers(s.map, site, live, pt.x, pt.y);
     if (site.type === "font") return { haste: s.towers.filter((t) => t.type !== "font" && sees(t)).length };
+    const center=s.map.circle || G.WORLD.circle;
     const paths = s.map.approaches(),
       lanes = [];
     function length(path, outer) {
@@ -197,14 +204,14 @@
         for (let j = 0; j < n; j++) {
           const f = (j + 0.5) / n,
             pt = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
-          if ((!outer || dist(pt, G.WORLD.circle) >= G.WORLD.circle.r) && sees(pt)) covered += d / n;
+          if ((!outer || dist(pt, center) >= center.r) && sees(pt)) covered += d / n;
         }
       }
       return covered;
     }
     for (const g of s.forecast.busy) {
       const ground = g.total - (g.types.thief || 0) - (g.types.wraith || 0);
-      const path = ground ? paths[g.side] : g.types.wraith ? [g, G.WORLD.circle] : null;
+      const path = ground ? paths[g.side] : g.types.wraith ? [g, center] : null;
       if (path && length(path, true) >= TILE) lanes.push(g);
     }
     const fire = s.forecast.watch;

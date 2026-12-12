@@ -9,7 +9,10 @@
   const number = v => +v.toFixed(2);
   const cap = (v, limit) => Math.min(limit, number(v));
   const item = (s, id) => s.towers.find(t => t.type === id) || s.hand.find(t => t.type === id);
-  const inside = (s, p) => Math.hypot(p.x - WORLD.circle.x, p.y - WORLD.circle.y) < s.radius;
+  const inside = (s, p) => {
+    const c = s.map?.circle || WORLD.circle;
+    return Math.hypot(p.x - c.x, p.y - c.y) < s.radius;
+  };
 
   function towerStats(t) {
     const base = TOWERS[t.type], tier = RARITIES[t.rarityIdx].mult;
@@ -32,7 +35,10 @@
     const boost = blessed ? (s.reward === "blood" && t.type !== "font" ? WORLD.blood : WORLD.consecration) : 1;
     stats.high = high(s,t);
     if (stats.high) stats.range *= G.TERRAIN.perchRange;
-    if (t.type === "font") { stats.heal *= boost; return stats; }
+    const echo=s.map?.field?.kind==="echo" && s.map.field.contains(t);
+    if (echo) stats.echo=true;
+    if (t.type === "font") { stats.heal *= boost * (echo ? 1.25 : 1); return stats; }
+    if (echo) stats.rate *= 1.25;
     const font = s.towers.find(f => f.type === "font" && Math.hypot(t.x - f.x, t.y - f.y) <= reach(s,f));
     if (font) stats.rate *= 1 + towerStats(font).haste;
     if (t.type === "bell" && s.active.has("resonance")) stats.rate *= 1.30;
@@ -207,12 +213,17 @@
     // The opening pack offers three ways to fight. Every later pack
     // includes a weapon or damage tower, with no duplicate names.
     const pool = CARDS.filter(c => eligible(s, c.id));
+    const promise = s.road?.draft;
+    if (promise) s.road.draft=null;
+    const giftAt=promise==="weapon" ? 0 : 1;
     const pulls = [];
     for (let i = 0; i < count; i++) {
       const remaining = pool.filter(c => !pulls.some(p => p.id === c.id));
       if (!remaining.length) break;
       let candidates = remaining.filter(c => {
         if (first) return c.kind === "tower" && c.id !== "font";
+        if (promise && i === giftAt) return c.kind===promise;
+        if (promise && i === 0) return c.kind==="weapon";
         if (i === 0) return c.kind === "weapon" || (c.kind === "tower" && c.id !== "font");
         if (i === 1) return c.kind !== CARD[pulls[0].id].kind;
         return true;
@@ -225,6 +236,7 @@
       const options = candidates.filter(c => c.kind === kind);
       const card = options[Math.floor(rand() * options.length)];
       let ri = first ? 0 : rarity(rand, luck);
+      if (promise && i === giftAt) ri=Math.max(1,ri);
       if (s.dryPacks >= 2 && i === 0) ri = Math.max(2, ri);
       pulls.push({ id: card.id, rarityIdx: Math.min(4, ri + Number(foil)), foil });
     }

@@ -73,7 +73,7 @@
     return Object.fromEntries(names.map((k, i) => [k, (1 + weights[i]) * 0.5]));
   }
 
-  function create(map, difficulty, weights, prediction = true) {
+  function create(map, difficulty, weights, prediction = true, roadEye = null) {
     const w = parameters(weights);
     const hard = difficulty === "torment",
       interval = Vision.interval;
@@ -299,6 +299,10 @@
         reset();
         return;
       }
+      if (roadEye && prediction) {
+        sample.base = predict(sample.features);
+        sample.road = roadEye.sample(sample, sample.base);
+      }
       // Take a snapshot of visible projectiles. Never retain the target
       // of a shot or a reference to an object that can move after sampling.
       sample.shots = [];
@@ -327,7 +331,7 @@
       if (queue.length <= (hard ? 1 : 2)) return;
       const old = (track = queue.shift());
       if (prediction) {
-        old.path = predict(old.features);
+        old.path = roadEye ? roadEye.forecast(old.road, old.base) : predict(old.features);
         tactics.forecast = { x: old.x + old.path[2], y: old.y + old.path[3], at: old.tick };
         counts.forecasts++;
       }

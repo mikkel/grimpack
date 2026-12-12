@@ -146,6 +146,7 @@
   // Beyond the choke the player might kite in any of eight directions.
   // A wraith can take a shortcut and a breach has no door.
   function pressure(s, w, options = {}) {
+    const center = s.map.circle || WORLD.circle;
     const pts = [];
     for (const g of s.forecast.busy) {
       const path = s.map.approaches()[g.side],
@@ -166,8 +167,8 @@
     }
     for (const a of directions)
       pts.push({
-        x: 480 + a.x * 91,
-        y: 320 + a.y * 91,
+        x: center.x + a.x * 91,
+        y: center.y + a.y * 91,
         k: ((s.forecast.breaches + s.forecast.busy.length * 4) * (1 + 0.75 * w.crossing)) / 8,
       });
     const fire = s.forecast.watch;
@@ -181,9 +182,12 @@
   }
   const lineOfFire = (map, t, stats, o) => M.covers(map, t, stats, o.x, o.y);
   function chooseSite(s, t, w, layout, points) {
+    const center = s.map.circle || WORLD.circle;
     if (layout === "core") {
       if (t.body) return t;
-      return core.find((o) => !s.towerError(t, o.x, o.y)) || tiles.find((o) => !s.towerError(t, o.x, o.y));
+      const sites = center === WORLD.circle ? core :
+        tiles.filter((a) => gap(a, center) < center.r).sort((a,b)=>gap(a, center)-gap(b,center));
+      return sites.find((o) => !s.towerError(t, o.x, o.y)) || tiles.find((o) => !s.towerError(t, o.x, o.y));
     }
     const others = s.towers.filter((o) => o !== t);
     const observed = others.map((o) => ({ o, live: C.towerLive(s, o) }));
@@ -225,6 +229,7 @@
   // A barrier that looks good before the line diverts can be worthless
   // after it does. Re-plan approaches for the best few candidate chains.
   function chooseWall(s, plan = {}) {
+    const center = s.map.circle || WORLD.circle;
     const watch = !plan.ignoreFire && s.forecast.watch;
     const secure = watch && !s.wires.some((l) => l.wall.hp >= 30 && M.intercept(l, watch));
     function value(line, paths) {
@@ -430,6 +435,7 @@
     return target && { x: target.x, y: target.y };
   }
   function steer(s, w, options) {
+    const center = s.map.circle || WORLD.circle;
     if (options.motion) return Basic.steer(s, options.motion, options.ignoreFire);
     const p = s.player,
       scene = sight(s),
@@ -453,8 +459,8 @@
     const target = options.auto ? null : aim(s, w, defend);
     const period = slow ? 0.28 : 0.2;
     const guide = {
-      x: 480 + Math.cos(s.waveTime * 1.39) * (78 + 38 * w.orbit),
-      y: 320 + Math.sin(s.waveTime * 1.39) * (77 + 38 * w.orbit),
+      x: center.x + Math.cos(s.waveTime * 1.39) * (78 + 38 * w.orbit),
+      y: center.y + Math.sin(s.waveTime * 1.39) * (77 + 38 * w.orbit),
     };
     const ash = s.shards.filter((a) => !a.drawn && gap(a, p) < 213);
     const font = s.towers.find((a) => a.type === "font");

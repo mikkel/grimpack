@@ -13,9 +13,10 @@
   const inBounds = (c, r) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
   const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-  function connected(grid) {
-    const seen = new Uint8Array(COLS * ROWS), queue = [[12, 8]];
-    seen[index(12, 8)] = 1;
+  function connected(grid, circle = WORLD.circle) {
+    const cx=col(circle.x), cy=row(circle.y);
+    const seen = new Uint8Array(COLS * ROWS), queue = [[cx, cy]];
+    seen[index(cx, cy)] = 1;
     for (let i = 0; i < queue.length; i++) {
       const [c, r] = queue[i];
       for (const [dc, dr] of dirs) {
@@ -134,8 +135,9 @@
     const dy = y - clamp(y, r * TILE, (r + 1) * TILE);
     return dx * dx + dy * dy < radius * radius;
   }
-  function create(rand) {
-    const { arch, name, grid, seats, gates } = generate(rand);
+  function create(rand, plan) {
+    const { arch, name, grid, seats, gates } = plan || generate(rand);
+    const circle=plan?.circle || WORLD.circle, fires=plan?.fires || WORLD.braziers;
     const barriers = [], blocks = new Map();
     let version = 0, routes;
     const perch = (x,y,reach=G.TERRAIN.perchRadius) => seats.find(o => Math.hypot(o.x-x,o.y-y) <= reach);
@@ -159,7 +161,7 @@
       else grid[b.r][b.c] = ".";
     }
     function fog(x, y) {
-      return tile(col(x), row(y)) === "f" && !WORLD.braziers.some(b => Math.hypot(x - b.x, y - b.y) < WORLD.brazierR);
+      return tile(col(x), row(y)) === "f" && !fires.some(b => Math.hypot(x - b.x, y - b.y) < WORLD.brazierR);
     }
     // Grid traversal, including the end tile. Shots can pass above rubble
     // and barricades. Bodies have to walk around them or break through.
@@ -261,7 +263,8 @@
       const next = new Int16Array(COLS * ROWS).fill(-1);
       const obstacle = (c, r) => extra && c===extra.c && r===extra.r ? extra : block(c,r);
       const center = i => ({ x:(i%COLS+.5)*TILE, y:(Math.floor(i/COLS)+.5)*TILE });
-      const queue = [index(11,7),index(12,7),index(11,8),index(12,8)];
+      const cx=col(circle.x), cy=row(circle.y);
+      const queue = [index(cx-1,cy-1),index(cx,cy-1),index(cx-1,cy),index(cx,cy)];
       for (const i of queue) cost[i]=0;
       for (let n=0;n<queue.length;n++) {
         const i=queue[n], c=i%COLS, r=Math.floor(i/COLS), b=obstacle(c,r);
@@ -284,7 +287,7 @@
           if(b) point.block=b;
           points.push(point);
         }
-        points.push({x:WORLD.circle.x,y:WORLD.circle.y});
+        points.push({x:circle.x,y:circle.y});
         return points;
       });
       if (!extra) routes=lanes;
@@ -326,7 +329,7 @@
       const c = j % COLS, r = Math.floor(j / COLS);
       return { x: c * TILE + 20, y: r * TILE + 20, obstacle: block(c, r) };
     }
-    return { arch, name, grid, seats, gates, perch, entrance, approaches, get version() { return version; },
+    return { arch, name, grid, seats, gates, circle, fires, perch, entrance, approaches, get version() { return version; },
       tile, barriers, blocks, block, addBarrier, removeBlock, solid, fog, blocked, exposed, open, route, updateFlow, waypoint };
   }
   return { names: plans.map(plan=>plan.name), col, row, index, overlaps, connected, create };

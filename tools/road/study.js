@@ -1,0 +1,319 @@
+/* Complete campaigns through legal player input on the real engine.
+   A worker writes a result only when the knight actually wins or falls.
+   Input policy names are never visible to the game. */
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const { parseArgs } = require("node:util");
+const { Worker, parentPort, isMainThread } = require("node:worker_threads");
+const G = require("../../balance.js");
+const Engine = require("../../engine.js");
+const Player = require("./player.js");
+const Vision = require("../../tracking.js");
+const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const sum = (obj) => Object.values(obj).reduce((v, x) => v + x, 0);
+function save(work, name, seed, rows, inputs, outputs, extra = 0) {
+  const shape = new Uint32Array([inputs, outputs, outputs + extra]);
+  if (!rows.length || rows.length % (inputs + outputs + extra) || !rows.every(Number.isFinite))
+    throw Error("Invalid " + name + " samples at " + seed);
+  fs.writeFileSync(
+    path.join(work, name + "-" + seed + ".f32"),
+    Buffer.concat([Buffer.from(shape.buffer), Buffer.from(new Float32Array(rows).buffer)]),
+  );
+}
+function observer() {
+  const waiting = [],
+    rows = [];
+  let width;
+  function sight(tick, x, y, input, base) {
+    waiting.push({ tick, x, y, input, base, labels: [] });
+    width = input.length;
+  }
+  function label(s) {
+    if (!s.tick) waiting.length = 0;
+    for (const o of waiting) {
+      const age = s.tick - o.tick,
+        idx = Vision.horizons.indexOf(age / Vision.interval);
+      if (idx < 0) continue;
+      const scale = Vision.scales[idx];
+      o.labels.push(
+        (s.player.x - o.x - o.base[2 * idx]) / scale,
+        (s.player.y - o.y - o.base[2 * idx + 1]) / scale,
+      );
+    }
+    while (waiting.length && s.tick - waiting[0].tick >= Vision.interval * Vision.horizons.at(-1)) {
+      const o = waiting.shift();
+      rows.push(...o.input, ...o.labels, ...o.base.map((v, i) => v / Vision.scales[i >> 1]));
+    }
+  }
+  return { sight, label, finish: (work, seed) => save(work, "pursuit", seed, rows, width, 6, 6) };
+}
+function play(
+  {
+    seed,
+    diff = "torment",
+    id = "road",
+    profile = "adept",
+    route = "read",
+    rules = {},
+    config = {},
+    horde = "hunt",
+    work = null,
+    observe = false,
+    record = false,
+    trace = false,
+  },
+  watch,
+) {
+  const control = Player.create(profile, route, config);
+  const sensor = observe ? observer() : null;
+  const s = Engine.create({
+    seed,
+    difficulty: diff,
+    horde,
+    campaign: true,
+    rules: { ...rules, sight: sensor?.sight },
+  });
+  const p = s.player,
+    nights = [],
+    rows = [];
+  let width;
+  for (let i = 0; i < 10; i++) {
+    if (s.phase === "road") {
+      const choice = control.choose(s);
+      if (!s.travel(choice.site.id, !!choice.called)) throw Error("Bad fork " + seed);
+    }
+    const plan = s.road.current;
+    if (watch) watch(s, "entry");
+    control.build(s);
+    if (s.phase !== "wave" || s.wave !== i + 1) throw Error("Preparation failed at " + seed + " " + i);
+    const stats = { ...s.stats },
+      income = sum(s.stats.received),
+      damage = sum(s.stats.damage),
+      pre = { ...s.stats.damage };
+    const result = {
+      night: i + 1,
+      id: plan.site.id,
+      region: plan.site.region,
+      pattern: plan.assault.pattern,
+      first: plan.assault.first,
+      branch: plan.gift,
+      called: plan.called?.code,
+      skipped: plan.passed?.code,
+      debt: plan.band.map((b) => b.code).join(""),
+      forecast: plan.prediction?.map((x) => +x.toFixed(3)),
+      count: s.unspawned,
+      hp: Math.ceil(p.hp),
+      fires: s.lights.filter(Boolean).length,
+      towers: s.towers.length,
+      perches: s.towers.filter((t) => s.map.perch(t.x, t.y)).length,
+      wires: s.wires.length,
+    };
+    if (trace) {
+      result.sites = s.towers.map((t) => [t.type, t.level, t.x, t.y]);
+      result.debts = s.road.shadows.map((x) => x.id);
+      result.ground = plan.proposal;
+      result.coverage = +plan.survey.gain.toFixed(3);
+    }
+    let cmd = {},
+      min = p.hp,
+      boss = 0,
+      peak = 0,
+      last = 0,
+      seconds = 0,
+      near = 0,
+      hot = 0,
+      urgent = 0,
+      idle = 0,
+      quiet = 0,
+      crowd = 0,
+      moving = 0;
+    while (s.phase === "wave" && s.tick < 60 * 150) {
+      if (sensor && s.tick % Vision.interval === 0) sensor.label(s);
+      if (watch) watch(s, "step");
+      if (s.tick % control.interval === 0) cmd = control.steer(s);
+      s.step(cmd);
+      cmd.knell = cmd.dash = false;
+      if (!Number.isFinite(p.x + p.y + p.hp)) throw Error("Numeric failure at " + seed);
+      min = Math.min(min, p.hp);
+      if (s.boss) boss++;
+      peak = Math.max(peak, s.enemies.length);
+      if (s.enemies.length > 4 || s.pending.length || s.unspawned || s.boss) last = s.tick;
+      if (s.tick % 6 || s.tick < 60) continue;
+      seconds++;
+      if (Math.hypot(p.vx, p.vy) > 60) moving++;
+      let enemies = 0,
+        spell = false;
+      for (const e of s.enemies) {
+        if (e.hiddenNow) continue;
+        if (gap(e, p) < e.r + 124) enemies++;
+        if (e.chargeT > 0 || e.windT > 0 || e.volley || e.aimAngle != null) spell = true;
+      }
+      const active =
+        enemies || s.ebolts.some((b) => gap(b, p) < 132) || s.blasts.some((b) => gap(b, p) < b.r + 94);
+      if (active) near++;
+      if (enemies > 2) crowd++;
+      if (s.thief || s.hands.length || (s.peal && !s.peal.passed)) urgent++;
+      if (active || spell || s.hands.length || (s.peal && !s.peal.passed)) {
+        hot++;
+        quiet = 0;
+      } else idle = Math.max(idle, ++quiet);
+    }
+    if (s.phase === "wave") throw Error("Timeout " + [seed, i, s.enemies.map((e) => e.type)].join(" "));
+    const hit = sum(s.stats.received) - income;
+    const amount = (k) => s.stats[k] - stats[k];
+    const volley = s.volley;
+    const ratio = (k) => +(k / Math.max(1, seconds)).toFixed(4);
+    Object.assign(result, {
+      sec: +s.waveTime.toFixed(1),
+      boss: +(boss / 60).toFixed(2),
+      tail: +((s.tick - last) / 60).toFixed(2),
+      hpOut: Math.ceil(p.hp),
+      min: Math.ceil(min),
+      loss: Math.round(hit),
+      hits: amount("hits"),
+      blocks: amount("blocks"),
+      stolen: amount("stolen"),
+      protected: amount("saves"),
+      dashes: amount("dashes"),
+      trips: amount("snares"),
+      shots: volley.launches,
+      landed: volley.landed,
+      hitsByBolts: volley.hits,
+      turned: volley.turns,
+      reassigned: volley.swaps,
+      read: volley.assessments,
+      delayed: volley.bells,
+      peak,
+      quiet: idle / 10,
+      hot: ratio(hot),
+      near: ratio(near),
+      crowd: ratio(crowd),
+      urgent: ratio(urgent),
+      moving: ratio(moving),
+      ash: s.ashes,
+      dmg: Math.round(sum(s.stats.damage) - damage),
+      done: s.phase === "road" || s.phase === "win",
+    });
+    if (trace) {
+      result.by = volley.by;
+      result.hunt = s.hunt?.counts;
+      result.damage = Object.fromEntries(
+        Object.keys(s.stats.damage).map((k) => [k, Math.round(s.stats.damage[k] - (pre[k] || 0))]),
+      );
+      result.features = plan.features;
+    }
+    if (record) {
+      rows.push(...plan.features, result.near, Math.min(1, hit / 45), result.stolen);
+      width = plan.features.length;
+    }
+    nights.push(result);
+    if (watch) watch(s, "exit");
+    if (s.phase !== "road") break;
+  }
+  if (record) save(work, "director", seed, rows, width, 3);
+  if (sensor) sensor.finish(work, seed);
+  return {
+    id,
+    seed,
+    diff,
+    profile,
+    route,
+    horde,
+    won: s.phase === "win",
+    done: s.stats.nights.length,
+    night: s.wave,
+    lights: s.lights.filter(Boolean).length,
+    lost: s.stats.stolen,
+    hits: s.stats.hits,
+    hurt: Math.round(sum(s.stats.received)),
+    cause: s.stats.cause,
+    kills: s.kills,
+    time: Math.round(s.time),
+    cards: s.collection.map((c) => c.id),
+    nights,
+  };
+}
+async function pool(jobs, parallel, onResult) {
+  if (!jobs.length || !Number.isInteger(parallel) || parallel < 1) throw Error("Invalid batch");
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(parallel, jobs.length) }, () => new Worker(__filename));
+  try {
+    await Promise.all(
+      workers.map(
+        (worker) =>
+          new Promise((resolve, reject) => {
+            const next = () => (cursor < jobs.length ? worker.postMessage(jobs[cursor++]) : resolve());
+            worker.once("error", reject);
+            worker.on("message", (row) => {
+              try {
+                onResult(row);
+                next();
+              } catch (e) {
+                reject(e);
+              }
+            });
+            next();
+          }),
+      ),
+    );
+  } finally {
+    await Promise.all(workers.map((w) => w.terminate()));
+  }
+}
+async function main() {
+  const { values: v } = parseArgs({
+    options: {
+      start: { type: "string", default: "782400" },
+      count: { type: "string", default: "8" },
+      jobs: { type: "string", default: "4" },
+      diff: { type: "string", default: "vigil,torment" },
+      profiles: { type: "string", default: "adept,walker" },
+      matrix: { type: "string" },
+      trace: { type: "boolean" },
+      collect: { type: "string" },
+      output: { type: "string" },
+    },
+  });
+  const batch = [];
+  for (let i = 0; i < +v.count; i++) {
+    const seed = +v.start + i;
+    if (v.collect) {
+      const profile = ["adept", "step", "veteran", "adept", "auto", "walker", "adept", "guard"][i % 8];
+      const target = {
+        id: "data",
+        seed,
+        profile,
+        route: ["random", "read", "greed", "early", "careful", "read", "random"][i % 7],
+        diff: Math.floor(i / 8) % 2 ? "vigil" : "torment",
+        rules: { director: false, samples: 3, density: i % 5 === 1 ? 2 : i % 5 === 3 ? 0 : undefined },
+        work: v.collect,
+        record: true,
+        observe: profile === "adept",
+      };
+      batch.push(target);
+    } else {
+      const profiles = v.matrix
+        ? JSON.parse(fs.readFileSync(v.matrix, "utf8"))
+        : v.profiles.split(",").map((profile) => ({ profile, id: profile }));
+      for (const diff of v.diff.split(","))
+        for (const policy of profiles) batch.push({ seed, diff, trace: v.trace, ...policy });
+    }
+  }
+  let done = 0;
+  const started = Date.now();
+  const out = v.output ? fs.createWriteStream(v.output) : process.stdout;
+  await pool(batch, +v.jobs, (row) => {
+    out.write(JSON.stringify(row) + "\n");
+    if (++done % 16 === 0 || done === batch.length)
+      console.error(done + "/" + batch.length, Math.round((Date.now() - started) / 1000) + "s");
+  });
+  if (v.output) out.end();
+}
+if (!isMainThread) parentPort.on("message", (job) => parentPort.postMessage(play(job)));
+else if (require.main === module)
+  main().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  });
+module.exports = { play, pool };

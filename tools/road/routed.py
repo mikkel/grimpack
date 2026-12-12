@@ -1,0 +1,301 @@
+"""Small conditional ParticleGANs trained on game observations.
+
+ParticleGAN E22 uses the same forward for its row proposals, training and
+serving. Models bind the public RoutedRows interface. The game ships the
+served encoder, query, particle table, log masses and decoder only.
+"""
+import argparse
+import copy
+import hashlib
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+from particlegan import E22Policy, RoutedBatch, RoutedRows, get_recipe, init
+
+ROOT = Path(__file__).resolve().parents[2]
+FACTOR = 4096
+BANK, LATENT = 12, 6
+
+
+class Context(nn.Module):
+    def __init__(self, size):
+        super().__init__()
+        self.layers = nn.Sequential(nn.Linear(size, 32), nn.LeakyReLU(.2),
+                                    nn.Linear(32, 16), nn.LeakyReLU(.2))
+
+    def forward(self, x):
+        return self.layers(x)
+
+
+class Router(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.query = nn.Linear(16, LATENT)
+        self.register_buffer("log_mass", torch.zeros(BANK))
+
+
+class Decode(nn.Module):
+    def __init__(self, outputs):
+        super().__init__()
+        self.layers = nn.Sequential(nn.Linear(16 + LATENT, 20), nn.LeakyReLU(.2),
+                                    nn.Linear(20, outputs))
+
+    def forward(self, encoded, latent):
+        return self.layers(torch.cat((encoded, latent), 1))
+
+
+class Critic(nn.Module):
+    def __init__(self, size):
+        super().__init__()
+        self.view = nn.Sequential(nn.Linear(size, 20), nn.Tanh(), nn.Linear(20, 12), nn.Tanh())
+        self.score = nn.Linear(12, 1)
+
+    def forward(self, error):
+        return self.score(self.view(error))
+
+
+def route(modules, context, candidate):
+    q = modules["router"].query(modules["encoder"](context))
+    logits = q @ candidate.table.T / math.sqrt(LATENT) + candidate.log_mass
+    return logits.softmax(-1)
+
+
+def generate(modules, context, candidate, weights):
+    return modules["generator"](modules["encoder"](context), candidate.codes)
+
+
+def features(modules, context, samples, targets):
+    return modules["critic"].view(samples - targets)
+
+
+def bind(size, outputs, batch):
+    recipe = get_recipe("e22_routed", num_particles=BANK, z_dim=LATENT,
+                        batch_size=batch, output_noise_std=.125)
+    g, e, r, d = Decode(outputs), Context(size), Router(), Critic(outputs)
+    for model in (g, e, r.query, d):
+        init.deterministic_orthogonal_(model, seed=0)
+    particle = nn.Parameter(torch.empty(BANK, LATENT))
+    with torch.no_grad():
+        nn.init.orthogonal_(particle, gain=math.sqrt(BANK))
+    optim = recipe.make_generator_optimizer([
+        {"params": list(module.parameters())} for module in (g, e, r)
+    ] + [{"params": [particle], "lr": recipe.lr * recipe.prior_lr_mult}],
+        latent_table=particle, foreach=False)
+    opponent = recipe.make_critic_optimizer(d, ema_critic=copy.deepcopy(d), foreach=False)
+    interface = RoutedRows(route=route, generate=generate, features=features,
+                           probe_budget=4, reservoir_size=64, min_observations=8,
+                           min_effect=1e-7, improvement_margin=1e-8, max_context_harm=1e-4,
+                           persistence_threshold=.75, split_scale=.1)
+    return E22Policy(recipe, g, d, table=particle, encoder=e, router=r, generator_optimizer=optim,
+                     critic_optimizer=opponent, roles=[["generator", "encoder", "router", "table"],
+                                                       ["critic"]], routed_rows=interface, seed=0)
+
+
+def step(p, batch, guard, robust):
+    x, y = batch
+    scale = p.begin_step(y, routed=RoutedBatch(x, y, *guard))
+    objective = p.recipe.make_loss()
+    # The critic sees the error against a recorded future, paired with a
+    # zero-error reference under the same noise. Separate draws per player.
+    def perturb():
+        return torch.randn(y.shape, generator=p.noise_generator) * scale.output_sigma
+
+    p.D.train()
+    for part in (p.G, p.router, p.encoder):
+        part.eval()
+    with torch.no_grad():
+        reference = perturb()
+        err = p.routed_generate(x, sigma=0, perturb=True) - y
+        observed = reference + err
+    p.observe_critic_pair(reference, observed)
+    contrast = objective.d_loss(p.D(reference), p.D(observed))
+    critic = contrast + p.penalty(p.D, reference, observed)
+    p.opt_d.zero_grad()
+    p.before_critic_backward()
+    critic.backward()
+    p.opt_d.step()
+    p.after_critic_step()
+
+    p.D.eval()
+    for part in (p.G, p.router, p.encoder):
+        part.train()
+    p.D.requires_grad_(False)
+    try:
+        err = p.routed_generate(x, sigma=0, perturb=True) - y
+        reference = perturb()
+        logits = p.D(reference.detach())
+        adversarial = objective.g_loss(p.D(reference + err), logits)
+        # Future motion is noisy. Anchor the game to a calibrated point
+        # forecast. Use a bounded slope for exceptional dashes and slams.
+        anchor = ((.14 + err.square()).sqrt() if robust else err.square()).mean()
+        loss = adversarial + 1.5 * anchor
+        p.opt_g.zero_grad()
+        p.before_generator_backward()
+        loss.backward()
+        p.after_generator_backward(loss_gan=adversarial.detach(), loss_critic=contrast.detach())
+        p.opt_g.step()
+        p.after_generator_step()
+    finally:
+        p.D.requires_grad_(True)
+    p.finish_step()
+
+
+def read(folder, name, seeds, digest):
+    rows = []
+    for seed in seeds:
+        data = (folder / f"{name}-{seed}.f32").read_bytes()
+        digest.update(data)
+        n, m, tail = (int(k) for k in np.frombuffer(data, np.uint32, 3))
+        rows.append(np.frombuffer(data, np.float32, offset=12).reshape(-1, n + tail))
+    a = torch.from_numpy(np.vstack(rows))
+    if not torch.isfinite(a).all():
+        raise ValueError("Non-finite observations")
+    return a[:, :n], a[:, n:n+m], a[:, n+m:]
+
+
+def integers(values):
+    v = (values * FACTOR).round().to(torch.int64)
+    if (v.abs() > 32767).any():
+        raise ValueError("Outside fixed point range")
+    return v.flatten().tolist()
+
+
+def linear(m):
+    matrix = torch.cat((m.weight, m.bias[:, None]), dim=1)
+    return [m.in_features, m.out_features, integers(matrix)]
+
+
+@torch.no_grad()
+def snapshot(served, mean, std):
+    candidate = served.routing.candidate_for(served.models, served.table, averaged=served.source == "averaged")
+    params = [*served.generator.parameters(), *served.encoder.parameters(), *served.router.parameters(),
+              candidate.table, candidate.log_mass]
+    for a in params:
+        a.copy_((a * FACTOR).round() / FACTOR)
+    artifact = {
+        "scale": FACTOR,
+        "mean": integers(mean),
+        "std": integers(std),
+        "encode": [linear(m) for m in served.encoder.layers if isinstance(m, nn.Linear)],
+        "query": linear(served.router.query),
+        "particles": integers(candidate.table),
+        "mass": integers(candidate.log_mass),
+        "decode": [linear(m) for m in served.generator.layers if isinstance(m, nn.Linear)]
+    }
+    return artifact
+
+
+def evaluate(name, data, prediction):
+    x, y, other = data
+    error = (prediction - y)
+    score = {"rows": len(y), "rmse": error.square().mean(0).sqrt().tolist()}
+    if name == "stride":
+        radius = x[:, 0] * .72 * 150
+        def stats(v):
+            d = v.norm(dim=1) * radius
+            return {"mae": d.mean().item(), "p90": d.quantile(.90).item(),
+                    "within20": (d < 20).float().mean().item()}
+        score["model"] = stats(error)
+        score["release"] = stats(other - y)
+        score["noLead"] = stats(y)
+    elif name == "opportunity":
+        baseline = torch.stack((torch.ones_like(x[:, 0]), 1 - x[:, 6],
+                                x[:, 2] * 5/3, x[:, 4] * 5/2), 1)
+        score["release"] = (baseline - y).square().mean(0).sqrt().tolist()
+    elif name == "pursuit":
+        scale = torch.tensor([96.,144.,180.])
+        def misses(v):
+            distance = v.reshape(-1, 3, 2).norm(dim=2) * scale
+            return {"mean": distance.mean(0).tolist(), "median": distance.median(0).values.tolist(),
+                    "p90": distance.quantile(.9, dim=0).tolist()}
+        score["model"] = misses(prediction.clamp(-1,1) - y)
+        score["release"] = misses(y)
+        score["stand"] = misses(y + other)
+    elif name == "director":
+        score["flat"] = y.std(dim=0,unbiased=False).tolist()
+        score["mean"] = y.mean(0).tolist()
+        score["prediction"] = prediction.mean(0).tolist()
+        score["mae"] = error.abs().mean(0).tolist()
+    return score
+
+
+def train(name, samples, folder, steps=2400, batch=256, digest=None):
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
+    torch.manual_seed(0)
+    x, y, _ = samples["train"]
+    mean = (y.mean(0) * FACTOR).round() / FACTOR
+    std = (y.std(0).clamp_min(.12) * FACTOR).round() / FACTOR
+    p = bind(x.shape[1], y.shape[1], batch)
+    inputs = {}
+    for split in ("train", "guard"):
+        a, b, _ = samples[split]
+        inputs[split] = a, (b - mean) / std
+    rng = torch.Generator().manual_seed(1)
+    def draw(split, count):
+        a, b = inputs[split]
+        idx = torch.randint(len(a), (count,), generator=rng)
+        return a[idx], b[idx]
+
+    best = float("inf")
+    chosen = None
+    t = time.time()
+    trace = []
+    for i in range(1, steps + 1):
+        step(p, draw("train", batch), draw("guard", 48), name in ("stride","pursuit"))
+        if i % 100 and i != 1 and i != steps:
+            continue
+        v, target, _ = samples["validation"]
+        served = p.served_model()
+        model = snapshot(served, mean, std)
+        pred = served.routed_forward(v) * std + mean
+        err = pred - target
+        if name == "stride":
+            value = (err.norm(dim=1) * v[:, 0]).mean().item()
+        elif name == "pursuit":
+            value = (pred.clamp(-1,1)-target).reshape(-1,3,2).norm(dim=2).mean().item()
+        else:
+            value = (err/std).square().mean().item()
+        if not math.isfinite(value):
+            raise ValueError("Non-finite validation loss")
+        if value < best:
+            best = value
+            chosen = (i, model, served)
+        trace.append([i, round(value, 7)])
+        print(name, i, round(value, 6), "best", chosen[0], "time", round(time.time() - t, 1), flush=True)
+    i, model, served = chosen
+    v, target, _ = samples["test"]
+    pred = served.routed_forward(v) * std + mean
+    results = evaluate(name, samples["test"], pred)
+    # Export a parity probe from validation, separate from final evaluation.
+    val = samples["validation"][0][:16]
+    probe = {"x": val.tolist(), "y": (served.routed_forward(val) * std + mean).tolist()}
+    data = json.dumps(model, separators=(",", ":"), allow_nan=False)
+    report = {"name": name, "trainer": "ParticleGAN e22_routed", "steps": steps,
+              "batch": batch, "selected": i, "source": served.source,
+              "rows": {k: len(v[0]) for k, v in samples.items()}, "validation": trace,
+              "data": digest, "sha256": hashlib.sha256(data.encode()).hexdigest(),
+              "test": results, "rowUpdates": p.birth_death.diagnostics()["counters"]}
+    (folder / f"{name}.json").write_text(data)
+    for suffix, obj in (("probe", probe), ("report", report)):
+        (folder / f"{name}-{suffix}.json").write_text(json.dumps(obj, indent=2, allow_nan=False)+"\n")
+    print(name, results, flush=True)
+    return model, report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("work", type=Path)
+    parser.add_argument("name", choices=("stride", "opportunity"))
+    parser.add_argument("--steps", type=int, default=2400)
+    args = parser.parse_args()
+    intervals = {"train": (65600, 65680), "guard": (65680, 65688),
+                 "validation": (65688, 65704), "test": (65704, 65728)}
+    digest = hashlib.sha256()
+    samples = {k: read(args.work, args.name, range(*v), digest) for k, v in intervals.items()}
+    train(args.name, samples, args.work, steps=args.steps, digest=digest.hexdigest())

@@ -51,7 +51,8 @@
     }
     if (s.hand.length) {
       const t = s.hand[0];
-      const point = spots.find(([x,y]) => !s.towerError(t, x, y));
+      const options = s.road ? spots.map(([x,y]) => [x+s.map.circle.x-480, y+s.map.circle.y-320]) : spots;
+      const point = options.find(([x,y]) => !s.towerError(t, x, y));
       if (!point) throw new Error("No legal spot in seed " + s.seed);
       return ["place", t, ...point];
     }
@@ -85,18 +86,19 @@
     if (profile === "beadle") return { knell: s.enemies.length >= 3 && s.knell.charge === G.KNELL.cost };
     const p = s.player, t = s.waveTime;
     const simple = profile === "orbit" || profile === "casual";
-    let mx = 480 + Math.cos(t * 1.26) * 98 - p.x, my = 312 + Math.sin(t * 1.26) * 98 - p.y;
+    const center = s.map?.circle || G.WORLD.circle;
+    let mx = center.x + Math.cos(t * 1.26) * 98 - p.x, my = center.y - 8 + Math.sin(t * 1.26) * 98 - p.y;
     let gap = Infinity, danger = false;
     if (!simple) {
       const watch=!ignoreFire && s.forecast?.watch;
       const defend=watch && (s.thief || s.pending.some(a=>a.type==="thief"));
-      if (defend || (profile === "roam" && s.beacon) || Math.hypot(p.x - 480, p.y - 320) > 229) {
-        const dest = defend ? watch : profile === "roam" && s.beacon || G.WORLD.circle;
+      if (defend || (profile === "roam" && s.beacon) || Math.hypot(p.x - center.x, p.y - center.y) > 229) {
+        const dest = defend ? watch : profile === "roam" && s.beacon || center;
         const point = s.map.route(p, dest)[0] || dest;
         mx = point.x - p.x; my = point.y - p.y;
         const scale = Math.min(6,240 / (Math.hypot(mx, my) || 1));
         mx *= scale; my *= scale;
-        if (s.beacon && Math.hypot(p.x - dest.x, p.y - dest.y) < 160 && dest!==G.WORLD.circle) danger = true;
+        if (s.beacon && Math.hypot(p.x - dest.x, p.y - dest.y) < 160 && dest!==center) danger = true;
       }
       for (const e of s.enemies) {
         if (e.hiddenNow) continue;

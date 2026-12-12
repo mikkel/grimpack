@@ -1,0 +1,62 @@
+/* The pack carries its old hunting instincts up the road. A second
+   prediction corrects them for a displaced crossing, warded lanes and
+   dangerous ground. Only visible, sampled information travels in time. */
+(function (root, build) {
+  if (typeof module !== "undefined" && module.exports)
+    module.exports = build(require("./nets.js"), require("./trained.js"), require("../tracking.js"));
+  else root.RoadStalker = build(root.RoadNets, root.RoadModels, root.GrimTracking);
+})(globalThis, function (Nets, models, Vision) {
+  "use strict";
+  const network = models.pursuit && Nets.routed(models.pursuit);
+  const clip = (x) => Math.max(-1, Math.min(1, x));
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  function create(s, rules) {
+    if (rules.pursuit === false || (!network && !rules.sight)) return null;
+    const map = s.map;
+    function measure(sample, base) {
+      const terrain = map.field;
+      const features = sample.features.slice();
+      for (let i = 0; i < 6; i++) features.push(base[i] / Vision.scales[i >> 1]);
+      const point = (o, r) =>
+        features.push(o ? clip((o.x - sample.x) / r) : 0, o ? clip((o.y - sample.y) / r) : 0, +!!o);
+      point(map.circle, 300);
+      let best = null;
+      for (const t of s.towers) {
+        if (gap(t, sample) > 300 || map.blocked(t.x, t.y, sample.x, sample.y)) continue;
+        if (!best || gap(t, sample) < gap(best, sample)) best = t;
+      }
+      point(best, 225);
+      point(
+        s.towers.find(
+          (t) => t.type === "font" && gap(t, sample) < 300 && !map.blocked(t.x, t.y, sample.x, sample.y),
+        ),
+        225,
+      );
+      for (let i = 0; i < 2; i++) {
+        const mark = terrain.marks[i];
+        point(mark, 280);
+        features.push(mark && terrain.kind === "vent" ? clip(1 - terrain.remaining(sample.tick, i) / 120) : 0);
+      }
+      features.push(+(terrain.kind === "vent"), +(terrain.kind === "mire"));
+      for (let j = 0; j < 3; j++) {
+        const x = sample.x + base[2 * j],
+          y = sample.y + base[2 * j + 1];
+        features.push(+map.open(x, y, 16, true), +map.blocked(sample.x, sample.y, x, y, true));
+      }
+      return features;
+    }
+    return {
+      sample(o, base) {
+        const input = measure(o, base);
+        if (rules.sight) rules.sight(o.tick, o.x, o.y, input, base);
+        return input;
+      },
+      forecast(input, base) {
+        if (!network || rules.sight) return base;
+        const correction = network(input);
+        return base.map((v, i) => v + clip(correction[i]) * Vision.scales[i >> 1]);
+      },
+    };
+  }
+  return { create };
+});

@@ -23,6 +23,7 @@
   };
   const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* private browsing */ } };
   const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false,
+    subdued: matchMedia("(prefers-reduced-motion: reduce)").matches,
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
   const settings = read("grimpack-settings", defaults);
   for (const [k, v] of Object.entries(defaults)) {
@@ -51,45 +52,9 @@
   document.addEventListener("error", retryArt, true);
   const arena = GrimArena(cv, settings, retryArt);
 
-  // Use a small, reusable set of voices. Several dozen simultaneous media
-  // elements used to compete with input and physics on late nights.
-  function trackFor(src) {
-    const a = new Audio();
-    a.preload = "none"; a.src = src;
-    return a;
-  }
-  const voices = {}, tracks = { calm: trackFor("assets/music-calm.mp3"), battle: $("dirge"), boss: trackFor("assets/music-boss.mp3") };
-  for (const track of Object.values(tracks)) { track.loop = true; track.volume = 0; }
-  const volume = { shoot: 0.28, hit: 0.25, die: 0.42, hurt: 0.7, toll: 0.66, bell: 0.24, rip: 0.4, tear: 0.87, flip: 0.64,
-    ash: 0.26, place: 0.58, dash: 0.6, boom: 0.52, shock: 0.54, crinkle: 0.26, win: 0.75, lose: 0.78 };
-  function sound(key) {
-    if (settings.muted || !settings.effects || document.hidden) return;
-    const now = performance.now(), v = voices[key] ||= { last: -Infinity, pool: [] };
-    if (now - v.last < (key === "ash" ? 180 : key === "bell" ? 530 : 76)) return;
-    v.last = now;
-    let a = v.pool.find(audio => audio.paused);
-    if (!a && v.pool.length < 2) {
-      a = new Audio("assets/sfx/" + (key === "bell" ? "toll" : key) + ".mp3");
-      v.pool.push(a);
-    }
-    if (!a) { a = v.pool.shift(); v.pool.push(a); }
-    a.volume = volume[key] * settings.effects;
-    a.playbackRate = key === "bell" ? 1.28 : 0.94 + Math.random() * 0.12;
-    a.currentTime = 0;
-    a.play().catch(() => {});
-  }
-  let playing = null;
-  function music() {
-    const night = run?.phase === "wave";
-    const target = !run || settings.muted || !settings.music || document.hidden ||
-      ["over", "win", "dying"].includes(run.phase) ? null : night ? (G.waveSpec(run.wave).boss ? tracks.boss : tracks.battle) : tracks.calm;
-    if (playing && playing !== target) playing.pause();
-    if (target) {
-      target.volume = settings.music * (menu.open ? 0.18 : night ? 0.68 : 0.5);
-      if (target.paused) target.play().catch(() => {});
-    }
-    playing = target;
-  }
+  const soundtrack = GrimAudio(settings);
+  const sound = name => soundtrack.cue({ name });
+  const music = () => soundtrack.sync(run, menu.open);
   function saveSettings() {
     document.body.classList.toggle("reduced", settings.reduced);
     for (const b of document.querySelectorAll(".sound-toggle")) {
@@ -97,11 +62,11 @@
       b.title = settings.muted ? "Unmute (M)" : "Mute (M)";
       b.setAttribute("aria-label", settings.muted ? "Unmute" : "Mute");
     }
-    if (settings.muted || !settings.effects) for (const v of Object.values(voices)) for (const a of v.pool) a.pause();
     write("grimpack-settings", settings); music();
   }
   function mute() {
     settings.muted = !settings.muted;
+    if (!settings.muted) soundtrack.open();
     saveSettings();
     if ($("setting-mute")) $("setting-mute").checked = settings.muted;
     if (!settings.muted) sound("place");
@@ -111,7 +76,8 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
   }
   function emit(type, data) {
-    if (type === "sound") sound(data);
+    if (type === "cue") { soundtrack.cue(data); arena.event(type, data); }
+    else if (type === "sound") sound(data);
     else if (type === "log") {
       journal.unshift(data); if (journal.length > 48) journal.pop();
     } else if (type === "banner") {
@@ -201,7 +167,8 @@
       ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
         '" type="range" min="0" max="1" step="0.05" value="' + Number(settings[k]) + '"></label>').join("") +
       '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
-      '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label></div>' +
+      '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
+      '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
       (run ? '<div class="menu-links"><button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button><button class="text-btn" data-page="leave">Abandon run</button></div>' :
         '<p class="muted">A game by Mikkel Garcia. Art and sound made with Nanoodle and NanoGPT.</p>');
   }
@@ -258,11 +225,11 @@
       (parent ? "Back to " + parent : page === "leave" ? "Keep playing" : run ? "Resume" : "Back") + '</button>';
     $("resume").onclick = () => menu.close();
     if (page === "settings") {
-      for (const k of ["mute","music","effects","fast","reduced"]) {
+      for (const k of ["mute","music","effects","fast","reduced","subdued"]) {
         const input = $("setting-" + k);
         input.oninput = () => {
           settings[k === "mute" ? "muted" : k] = input.type === "checkbox" ? input.checked : Number(input.value);
-          saveSettings();
+          soundtrack.open(); saveSettings();
         };
       }
       for (const btn of body.querySelectorAll("button[data-page]")) btn.onclick = () => showMenu(btn.dataset.page);
@@ -717,7 +684,7 @@
   let frames = 0, fpsAt = 0;
   function frame(ts) {
     requestAnimationFrame(frame);
-    if (!inGame()) { last = 0; return; }
+    if (!inGame()) { last = 0; soundtrack.tick(run); return; }
     const delta = last ? Math.max(0, Math.min(0.15, (ts - last) / 1000)) : 0;
     last = ts;
     if (run.phase !== "build") {
@@ -729,6 +696,7 @@
         if (before !== run.phase) { transition(); accumulator = 0; break; }
       }
     }
+    soundtrack.tick(run, accumulator);
     if (ts >= nextHUD) { updateHUD(); nextHUD = ts + 80; }
     arena.tick(delta); arena.render(run, ui);
     frames++;

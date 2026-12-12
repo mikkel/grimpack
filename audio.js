@@ -1,0 +1,463 @@
+/* Sample player, conductor and sound design. There is one audio clock.
+   Combat never reads it. See docs/SOUND.md for the score and mix. */
+window.GrimAudio = function (settings) {
+  "use strict";
+  const { STEP, rest, night } = GrimScore;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  const clip = new Map(), active = new Set(), recent = new Map();
+  const ratio = pitch => 2 ** (pitch / 12);
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const between = (lo, hi) => lo + (hi - lo) * Math.random();
+  const banks = window.GrimSounds ||= [];
+  let ctx, master, score, detail, hook, off = true, loading = false, unavailable = !Audio;
+  let mode = "", origin = 0, cursor = 0, ashStep = 0, killStep = 0, bowStep = 0;
+  let lastTime = -1, threat = 0, crowd = 0;
+  const muted = () => settings.muted || document.hidden || !(settings.music || settings.effects);
+
+  // Script tags work in a copy opened from disk as well as on Pages.
+  // Keep the title and controls interactive while the instruments arrive.
+  function load() {
+    if (loading || muted() || unavailable) return;
+    loading = true;
+    for (const id of ["foley", "orchestra"]) {
+      const add = retry => {
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.fetchPriority = id === "foley" ? "auto" : "low";
+        tag.src = "assets/choir/" + id + ".js?v=1" + (retry ? "&retry=1" : "");
+        tag.onload = decode;
+        if (!retry) tag.onerror = () => {
+          if (navigator.onLine === false) window.addEventListener("online", () => add(true), { once: true });
+          else setTimeout(() => add(true), 1600);
+        };
+        document.head.appendChild(tag);
+      };
+      add(false);
+    }
+  }
+
+  function decode() {
+    if (!ctx) return;
+    while (banks.length) {
+      const [, table, data] = banks.shift();
+      const bytes = Uint8Array.from(atob(data), ch => ch.charCodeAt(0));
+      ctx.decodeAudioData(bytes.buffer).then(buffer => {
+        const pcm = buffer.getChannelData(0), hz = buffer.sampleRate;
+        let peak = 0;
+        for (let i = 1; i < hz * .16; i++) if (Math.abs(pcm[i]) > Math.abs(pcm[peak])) peak = i;
+        const trim = peak / hz - .06;
+        for (const [key, [start, length]] of Object.entries(table)) {
+          clip.set(key, { buffer, start: start + trim, length });
+        }
+      }).catch(() => {}); // The synthesized pulse and visual tells still work.
+    }
+  }
+
+  function bus(to, gain = 1) {
+    const g = ctx.createGain();
+    g.gain.value = gain; g.connect(to);
+    return g;
+  }
+  function room() {
+    // A short cathedral response with scattered early reflections. Share
+    // one convolver across all instruments. It also softens stolen tails.
+    if (!ctx.createConvolver) return;
+    const verb = ctx.createConvolver(), hz = ctx.sampleRate;
+    const impulse = ctx.createBuffer(2, Math.floor(hz * 1.8), hz);
+    for (let j = 0; j < 2; j++) {
+      const a = impulse.getChannelData(j);
+      let x = 0;
+      for (let i = Math.round(.032 * hz); i < a.length; i++) {
+        x = x * .54 + between(-1, 1) * .46;
+        a[i] = x * Math.exp(-i / (hz * .34));
+      }
+      for (const offset of [.023, .049, .071, .107]) a[Math.round((offset + .008 * j) * hz)] = 3.1;
+    }
+    const dark = ctx.createBiquadFilter();
+    dark.type = "lowpass"; dark.frequency.value = 4800;
+    score.connect(bus(dark, .33));
+    detail.connect(bus(dark, .22));
+    dark.connect(verb); verb.buffer = impulse; verb.connect(master);
+  }
+
+  function open() {
+    if (unavailable || muted()) return;
+    load();
+    if (!ctx) {
+      try {
+        ctx = new Audio({ latencyHint: "interactive" });
+        const limit = ctx.createDynamicsCompressor();
+        limit.threshold.value = -9; limit.ratio.value = 9; limit.knee.value = 6;
+        limit.attack.value = .002; limit.release.value = .17;
+        limit.connect(ctx.destination);
+        master = bus(limit, .9);
+        score = bus(master, 0); detail = bus(master, 0); hook = bus(score);
+        room();
+        fallback();
+        decode();
+        volume();
+      } catch {
+        unavailable = true;
+        return;
+      }
+    }
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+  }
+  for (const event of ["pointerdown", "keydown", "touchend", "click"]) {
+    document.addEventListener(event, open, { capture: true, passive: true });
+  }
+
+  // These short, quiet stand-ins keep essential feedback immediate even
+  // when the first pack is opened on a slow connection.
+  function fallback() {
+    for (const [key, f, secs, noise] of [
+      ["drum", 62, .55, .2], ["low", 73.42, .52, .11], ["harp", 293.66, 1.3, .025],
+      ["bell", 293.66, 1.4, .02], ["bolt", 157, .14, .77], ["dash", 91, .28, .96],
+      ["punch", 53, .3, .6], ["flip", 220, .09, .78], ["set", 126, .19, .13],
+    ]) {
+      const buffer = ctx.createBuffer(1, Math.round(secs * ctx.sampleRate), ctx.sampleRate);
+      const a = buffer.getChannelData(0);
+      for (let i = 0; i < a.length; i++) {
+        const t = i / ctx.sampleRate, b = 2 * Math.PI * t * f;
+        const tone = Math.sin(b) + .35 * Math.sin(2.002 * b) + .17 * Math.sin(4.06 * b);
+        a[i] = (.29 * tone * (1 - noise) + noise * between(-.49, .49)) *
+          Math.min(1, 200 * t) * Math.exp(-t * 6.5 / secs);
+      }
+      clip.set(key, { buffer, start: 0, length: secs });
+    }
+  }
+  function fade(param, to, length) {
+    const t = ctx.currentTime;
+    param.cancelScheduledValues(t);
+    param.setTargetAtTime(to, t, length);
+  }
+  function volume() {
+    if (!ctx || unavailable) return;
+    fade(master.gain, muted() ? 0 : .9, .009);
+    fade(score.gain, settings.music * 1.19, .02);
+    fade(detail.gain, settings.effects * .84, .012);
+  }
+  function stop(v, seconds) {
+    const t = ctx.currentTime;
+    v.level.gain.cancelScheduledValues(t);
+    v.level.gain.setTargetAtTime(0, t, seconds / 4);
+    v.source.stop(t + seconds);
+    active.delete(v);
+  }
+  function release(all) {
+    for (const v of active) if (all || !v.priority) stop(v, all ? .025 : .17);
+  }
+  function duck(depth, duration) {
+    const param = hook.gain, t = ctx.currentTime;
+    param.cancelScheduledValues(t);
+    param.setTargetAtTime(depth, t, .012);
+    param.setTargetAtTime(1, t + .058, duration / 3);
+  }
+
+  // Priority 0 is score, 1 is ambient action, 2 is player feedback, 3 is
+  // a vital warning or turning point. Never queue up dropped impacts.
+  function play(key, at, pitch, amp, pan, length, priority) {
+    const sample = clip.get(key);
+    if (!sample || amp <= 0 || (priority ? !settings.effects : !settings.music)) return;
+    const limit = priority === 1 ? 32 : priority === 0 ? 39 : 46;
+    if (active.size >= limit) {
+      const victim = Array.from(active).find(v => v.priority === 1 || v.end < at + .056 ||
+        (priority > 1 && v.priority < priority));
+      if (victim) stop(victim, .022);
+      else return;
+    }
+    const source = ctx.createBufferSource(), speed = ratio(pitch);
+    const dur = Math.min(sample.length / speed, length || 10);
+    at = Math.max(ctx.currentTime, at);
+    const end = at + dur;
+    const out = priority ? detail : hook;
+    const panner = pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (panner) { panner.pan.value = clamp(pan, -1, 1); panner.connect(out); }
+    const level = bus(panner || out, priority === 1 ? amp * (1 - .43 * crowd) : amp);
+    amp = level.gain.value;
+    const fadeTime = Math.min(priority ? .09 : .19, dur * .31);
+    level.gain.setValueAtTime(amp, end - fadeTime);
+    level.gain.linearRampToValueAtTime(0, end);
+    source.buffer = sample.buffer; source.playbackRate.value = speed;
+    source.connect(level);
+    const v = { source, level, priority, end };
+    source.onended = () => {
+      active.delete(v);
+      source.disconnect(); level.disconnect();
+      if (panner) panner.disconnect();
+    };
+    active.add(v);
+    source.start(at, sample.start);
+    source.stop(end);
+  }
+
+  function sync(run, paused) {
+    load();
+    const next = !run ? "" : run.phase === "wave" ? "wave" :
+      run.phase === "pack" || run.phase === "build" ? "altar" : "end";
+    const quiet = paused || muted() || !run;
+    if (!ctx || unavailable) return;
+    volume();
+    if (mode === next && quiet === off) return;
+    release(quiet || (mode === "end" && next !== "end"));
+    recent.clear();
+    fade(hook.gain, 1, .035);
+    mode = next; off = quiet; lastTime = -1;
+    origin = ctx.currentTime - (mode === "wave" ? run.waveTime : 0);
+    cursor = mode === "wave" ? Math.ceil(run.tick / (GRIM.BEAT / 2)) : 0;
+    if (mode === "wave" && !run.tick) {
+      threat = crowd = 0; killStep = ashStep = bowStep = 0;
+    }
+  }
+  // Schedule ahead on the audio thread. Occasional frame drops do not
+  // double a beat. If the game actually slowed, move the next unplayed
+  // eighth to the simulation's clock. Never repay missed music as a burst.
+  function tick(run, fraction = 0) {
+    if (off || !ctx || !run || unavailable || mode === "end" || ctx.state !== "running") return;
+    const now = ctx.currentTime;
+    const fighting = mode === "wave";
+    const elapsed = fighting ? run.waveTime + fraction : now - origin;
+    if (fighting) {
+      const drift = now - elapsed - origin;
+      if (lastTime < 0 || Math.abs(drift) > .068) origin += drift;
+      else if (Math.abs(drift) > .013) origin += drift * .08;
+      const pressure = GrimRitual.pressure(run);
+      crowd = clamp((run.enemies.length + run.towers.length + run.bolts.length * .63 - 5) / 17);
+      threat += (pressure - threat) * (lastTime < 0 ? 1 : 1 - Math.exp(-Math.max(0, now - lastTime) * 5));
+    }
+    lastTime = now;
+    cursor = Math.max(cursor, Math.ceil((elapsed - .085) / STEP));
+    while (origin + cursor * STEP <= now + .134) {
+      const i = cursor++, time = Math.max(now, origin + i * STEP);
+      const note = (key, pitch, amp, len, pan = 0, offset = 0) => play(key, time + offset, pitch, amp, pan, len, 0);
+      if (!fighting) { if (settings.music) rest(i, note); continue; }
+      const bells = run.boss?.volley || run.blasts.some(b => b.kind === "chorus");
+      if (settings.music) night(i, {
+        wave: run.wave, pressure: threat, boss: run.boss?.type, enraged: run.boss?.enraged,
+        grasp: run.hands.length, bells: bells || run.knell.left,
+      }, note);
+      if (settings.effects && !(i % 2)) {
+        const life = run.player.hp / run.player.maxHp;
+        if (life < .38 && (life < .21 || !(i % 4))) {
+          play("beat", time, life < .21 ? 1 : -2, .31 + (.38 - life) * 1.1, 0, .46, 2);
+        }
+        for (const hand of run.hands) {
+          const remain = hand.tick - i * GRIM.BEAT / 2;
+          if (remain > 0 && remain <= GRIM.BEAT * 3) {
+            const pan = (hand.x / GRIM.WORLD.w - .5) * 1.44;
+            play("steel", time, remain <= GRIM.BEAT ? 1 : -5, .29, pan, .41, 2);
+          }
+        }
+      }
+    }
+  }
+
+  function cue(data) {
+    if (!ctx || unavailable || settings.muted || !settings.effects || document.hidden) return;
+    const { name, type } = data, now = ctx.currentTime;
+    const pan = clamp(((data.x ?? 480) - 480) * .00137, -.72, .72);
+    // Mark a groove with the tails of actions. Never postpone the action
+    // itself. The cue and the sound of its impact are always immediate.
+    const response = clamp(origin + (Math.ceil((now - origin + .045) / STEP)) * STEP - now, .04, STEP + .046);
+    const subtle = settings.subdued ? .34 : 1;
+    function hit(key, gain, pitch = 0, length, at = 0, pos = pan, rank = 2) {
+      play(key, now + at, pitch, gain, pos, length, rank);
+    }
+    function once(seconds, group = name) {
+      if (now < (recent.get(group) || 0)) return false;
+      recent.set(group, now + seconds); return true;
+    }
+    function distant(key, gain, pitch, length, at = 0) { hit(key, gain, pitch, length, at, pan, 1); }
+    function voice(key, gain, pitch = 0, at = 0) { hit(key, gain * subtle, pitch, 3.2, at, pan, 2); }
+    function answer(key, gain, pitch = 0, delay = 0) { hit(key, gain, pitch, 1.76, response + delay, -pan * .65); }
+
+    switch (name) {
+      // Between fights
+      case "crinkle": case "flip": case "tear": case "rip":
+        if (once(.079)) hit(name, name === "tear" ? .39 : .3, between(-1, .5));
+        break;
+      case "boom": hit("drum", .47, -1); hit("gong", .1, 0); break;
+      case "toll": hit("bell", .35, -5); hit("spark", .17, 0); break;
+      case "take":
+        hit("set", .39); hit("harp", .44, [0, 3, 7, 8, 12][data.rarity] || 0);
+        if (data.rarity >= 2) hit("chime", .205, -5, 1.3, .12);
+        break;
+      case "place": case "upgrade":
+        hit("set", .47); hit("frame", .27, -5);
+        if (name === "upgrade") { hit("steel", .23, 2); hit("harp", .36, 7, 1.4, .11); }
+        break;
+      case "break": if (once(.15)) distant("break", .31, -4); break;
+
+      // The knight. Slightly alternate the dry attack, with space for the
+      // much deeper sound of the hit which lands a few frames later.
+      case "shoot":
+        if (!once(.069)) break;
+        hit("bolt", (data.count > 1 ? .244 : .218) * (1 - .27 * crowd),
+          [0, -1.4, .45, -.6][bowStep++ % 4], .239);
+        break;
+      case "impact":
+        if (data.crit && once(.398, "critical")) {
+          hit("weight", .379, between(-1.5, 1.1), .54);
+          if (once(.86, "accent")) answer("iron", .162, -5);
+        } else if (once(.097)) {
+          distant("strike", type === "knight" ? .29 : .18, between(-3, 1.8), .265);
+          if (type === "frost") distant("spark", .12, 3, .27);
+          if (type === "return") hit("steel", .29, 2);
+        }
+        break;
+      case "kill": {
+        if (data.boss) {
+          duck(.33, .74); hit("thunder", .74, -3, 2.6, 0, 0, 3);
+          voice("choirfall", .48, type === "vesper" ? 1 : -4);
+          answer("peal", .42, 0); break;
+        }
+        if (!once(data.elite ? .064 : .167)) break;
+        const pitch = [-1, 3, -4, 1, -3][killStep++ % 5];
+        const big = data.elite || type === "brute" || data.crit;
+        distant("break", big ? .33 : .227, pitch, .55);
+        if (once(big ? .39 : .81, "lastBreath")) {
+          const key = type === "wraith" ? "gasp" : (killStep % 2 ? "dispatch" : "choke");
+          voice(key, big ? .255 : .184, pitch - (type === "brute" ? 4 : 1));
+        }
+        if (big && once(.25, "accent")) answer("low", .275, data.elite ? -5 : 0);
+        break;
+      }
+      case "dash":
+        hit("dash", .507, between(-2.7, .36), .53, 0, pan + data.dx * .2);
+        hit("drum", .31, 2, .62); break;
+      case "cut":
+        if (once(.108)) { hit("rake", .328, data.winter ? 2 : -5); hit("strike", .26, -4); }
+        break;
+      case "counter":
+        duck(.63, .22);
+        hit("steel", .48, -1); hit("drum", .54, 0);
+        answer("chime", .244, -5); answer("spark", .15, 0, STEP); break;
+      case "ash":
+        if (once(.112)) {
+          const note = [0, 7, 8, 7, 3, 0, -5, 0][ashStep++ % 8];
+          distant("ash", .134, note, .355);
+        }
+        break;
+      case "ready":
+        hit("bell", .245, 0, 1.4); answer("chime", .212, -5); break;
+      case "knell":
+        duck(.39, .39);
+        hit("peal", .64, 0, 2.9, 0, 0, 3); hit("drum", .69, 0);
+        hit("choir", .208, 0, 2.12, 0, -.32); break;
+      case "answer": {
+        const pitch = [0, 7, 8, 0][data.n];
+        hit("bell", data.empty ? .164 : .345, pitch, 1.3);
+        if (!data.empty) {
+          hit("frame", .44, -2); hit("low", .35, pitch > 4 ? pitch - 12 : 0, .55);
+          if (data.n === 3) hit("thunder", .357, 1);
+        }
+        break;
+      }
+
+      // Warning sounds. A sharp intake ends at the attack. The Grasp has
+      // its own countdown on the left or right, scored in tick() above.
+      case "reach":
+        if (once(.11)) {
+          duck(.59, .4); voice("whisper", .275, 1);
+          const secs = data.ticks / 60;
+          hit("inhale", .3, 12 * Math.log2(1.5 / secs), secs, 0, pan, 3);
+        }
+        break;
+      case "claw":
+        hit("thunder", .505, -3); hit("break", .34, -3); voice("roar", .285, -3);
+        break;
+      case "sever":
+        hit("rake", .42, .82); hit("frame", .34, -4);
+        voice("choirfall", .232, -3); answer("harp", .38, 7); break;
+      case "warn":
+        if (once(.185)) hit(data.kind === "plague" ? "gasp" : "side", .22, -4, .48);
+        break;
+      case "blast": case "pyre": case "slam":
+        if (once(name === "pyre" ? .21 : .112, "boom")) {
+          const large = data.kind === "slam" || name === "slam";
+          distant("thunder", large ? .429 : name === "pyre" ? .23 : .302, large ? -3 : 2, .96);
+        }
+        break;
+      case "gate":
+        if (once(1.86)) voice(data.ring ? "whisper" : "gasp", data.ring ? .17 : .116, -2.4);
+        break;
+      case "rise":
+        if (data.boss) {
+          duck(.61, .31); hit("peal", .44, -3); hit("thunder", .46, -1);
+          voice(type === "abbot" ? "roar" : "shriek", .33, type === "abbot" ? -2 : -3);
+        } else if ((type === "brute" || data.elite) && once(1.69)) {
+          voice(type === "brute" ? "roar" : "snarl", .163, -4.5); distant("mute", .21, -3);
+        }
+        break;
+      case "wind":
+        if (once(.22)) {
+          if (type === "brute") voice("snarl", .25, -2);
+          else hit("gasp", .204, 3, data.delay);
+        }
+        break;
+      case "rush":
+        if (once(.142)) distant(type === "brute" ? "break" : "dash", .23, -4, .54);
+        break;
+      case "chant": if (once(.32)) distant("glass", .076, 1, data.delay); break;
+      case "hex": if (once(.144)) distant("hex", .174, -5, .4); break;
+      case "procession":
+        duck(.56, .8); hit("rise", .294, 4.8, 1.5); voice("whisper", .22, 1); break;
+      case "inhale":
+        hit("inhale", .275, 12 * Math.log2(1.5 / data.delay), data.delay, 0, pan, 3);
+        hit("glass", .111, 1, data.delay);
+        break;
+      case "enrage":
+        duck(.45, .53); voice(type === "vesper" ? "shriek" : "roar", .36, -4);
+        hit("gong", .48, -1); break;
+      case "volley":
+        hit("peal", .431, 1, 2.4); hit("hex", .34, -3); break;
+      case "answeringBell":
+        if (once(data.echo ? .165 : .078)) {
+          const pitch = data.echo ? 1 : data.y < 100 ? 0 : data.x > 850 ? 1 : data.y > 540 ? -2 : -5;
+          hit("bell", data.echo ? .21 : .39, pitch, 1.9, 0, pan, 3);
+        }
+        break;
+      case "tower":
+        if (type === "bell" && once(.49, "grave")) distant("bell", .165, -5, 1.23);
+        else if (type !== "bell" && once(.21)) distant(type === "pyre" ? "mute" : "side", .162, type === "gallows" ? -7 : 1, .19);
+        break;
+      case "shock": case "chain":
+        if (once(.213, "bolt")) { distant("arc", .293, between(-2, 1), .275); distant("steel", .105, 4, .18); }
+        break;
+      case "streak": case "beacon": hit("harp", .381, 0); answer("harp", .322, 7); break;
+      case "flame": hit("thunder", .47, .5); hit("wash", .19, 0); break;
+      case "wane": voice("whisper", .22, -3.5); hit("drum", .43, -1); break;
+
+      // Silence under the most important impacts is part of the score.
+      case "hurt":
+        duck(.32, .325);
+        hit("punch", .687, between(-1.3, .81), .91, 0, Math.cos(data.angle) * .21, 3);
+        hit("steel", .224, -9, .45);
+        if (data.life <= .35 && once(1.65, "weak")) voice("whisper", .24, -3, .157);
+        break;
+      case "ward": hit("steel", .349, 3); hit("spark", .213, 0); break;
+      case "revive": hit("peal", .442, 0); hit("soprano", .225, 7); break;
+      case "death":
+        hit("thunder", .368, -5, 2, 0, 0, 3);
+        voice("choirfall", .287, -5); hit("beat", .57, -3, .8, .474);
+        hit("beat", .38, -6, .84, 1.26); break;
+      case "fall": hit("steel", .311, -9); hit("frame", .488, -6); voice("gasp", .21, -5); break;
+      case "snatch": voice("roar", .344, -3); hit("break", .42, -4); break;
+      case "lose": hit("peal", .346, -5); hit("organ", .173, -5, 3.96); break;
+      case "dawn":
+        if (!data.final) {
+          hit("bell", .34, 0, 2.76, 0, -.18);
+          hit("harp", .3, 7, 2.17, .295, .3);
+          if (data.perfect) hit("chime", .204, 0, 1.73, .54);
+        }
+        break;
+      case "win":
+        hit("peal", .455, 0); hit("brass", .304, 0, 3.07);
+        hit("choir", .295, 0, 4.11, .17, -.34);
+        hit("soprano", .255, 7, 3.1, .454, .37);
+        [0, 3, 7, 12].forEach((n, i) => hit("harp", .34, n, 2.8, .58 + i * .29));
+        break;
+    }
+  }
+  return { sync, tick, cue, open };
+};

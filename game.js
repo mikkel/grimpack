@@ -435,8 +435,9 @@
     if (run.boss) {
       text("boss-name", G.ENEMIES[run.boss.type].name);
       $("boss-fill").style.width = pct(run.boss.hp / run.boss.maxHp);
-      // Keep the north aisle visible for the knight and the answering bell.
-      $("boss-bar").classList.toggle("slim", p.y < 132 ||
+      // Announce the boss once. Keep the north aisle clear for dodges
+      // and the answering bell during the second chorus.
+      $("boss-bar").classList.toggle("slim", $("wave-banner").classList.contains("show") || p.y < 132 ||
         (run.boss.type === "vesper" && run.boss.enraged) || run.boss.y < 95);
     }
     const dashText = p.dashCd > 0 ? (Math.ceil(p.dashCd * 10) / 10).toFixed(1) + "s" : "Dash";

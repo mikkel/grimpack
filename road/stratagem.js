@@ -149,5 +149,5 @@
     best.strategy = { ...result, mix, matrix, orders };
     return best;
   }
-  return { formation, habits, compare, choose };
+  return { formation, habits, compare, choose, prior: prior.slice(), utility: utility.slice() };
 });

@@ -6,21 +6,7 @@ const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 const { parseArgs } = require("node:util");
-const { rng } = require("../../balance.js");
-const total = (a, f = (x) => x) => a.reduce((v, item) => v + Number(f(item)), 0);
-const round = (n) => +n.toFixed(5);
-const mean = (a, f) => (a.length ? round(total(a, f) / a.length) : null);
-function by(items, select, calc) {
-  const grouped = new Map();
-  for (const row of items) {
-    const key = select(row);
-    if (!grouped.has(key)) grouped.set(key, []);
-    grouped.get(key).push(row);
-  }
-  return Object.fromEntries(
-    [...grouped].sort(([a], [b]) => String(a).localeCompare(String(b), "en")).map(([k, rows]) => [k, calc(rows)]),
-  );
-}
+const { total, mean, by, bootstrap } = require("./statistics.js");
 function decision(row) {
   const { night, chosen, cases, menu } = row;
   assert.equal(menu.length, 4);
@@ -99,7 +85,6 @@ function bell(siblings) {
   };
 }
 function resample(campaigns, n = 2000) {
-  const dice = rng(0xefc1ad04);
   const counter = campaigns.map((c) => {
     const rows = c.forks,
       siblings = rows.flatMap((r) => r.paths);
@@ -111,24 +96,7 @@ function resample(campaigns, n = 2000) {
       total(siblings, (x) => Number(x.ring.cleared) - Number(x.save.cleared)) / 2,
     ];
   });
-  if (!counter.length || !counter.some((k) => k[0])) return null;
-  const names = ["pivotal", "chosenMinusUniform", "bestMinusChosen", "ringMinusGift"];
-  const samples = names.map(() => []);
-  for (let b = 0; b < n; b++) {
-    const sums = [0, 0, 0, 0, 0];
-    for (let i = 0; i < counter.length; i++) {
-      const a = counter[Math.floor(dice() * counter.length)];
-      for (let j = 0; j < a.length; j++) sums[j] += a[j];
-    }
-    if (!sums[0]) continue;
-    for (const [j, list] of samples.entries()) list.push(sums[j + 1] / sums[0]);
-  }
-  return Object.fromEntries(
-    samples.map((a, i) => {
-      a.sort((x, y) => x - y);
-      return [names[i], [0.025, 0.975].map((p) => round(a[Math.floor(a.length * p)]))];
-    }),
-  );
+  return bootstrap(counter, ["pivotal", "chosenMinusUniform", "bestMinusChosen", "ringMinusGift"], n);
 }
 function report(data, source) {
   const ordered = data.slice().sort((a, b) => a.seed - b.seed);

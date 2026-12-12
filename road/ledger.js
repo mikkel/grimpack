@@ -67,6 +67,7 @@
         .filter((b) => b.kind === "rubble")
         .map((b) => [b.c, b.r, b.hp]),
       track: s.road.track,
+      mark: s.road.mark,
       draft: s.road.draft,
       arrival: s.road.arrival,
       current: take(here, ["proposal", "features", "score", "prediction", "council", "raid", "strategy"]),
@@ -170,6 +171,7 @@
     if (d.track.at(-1).called) here = Chapter.ringNow(state, here);
     Object.assign(here, take(d.current, ["features", "prediction", "score", "council", "strategy"]));
     road.current = here;
+    if (d.mark != null && Journey.trail(road, d.mark)) road.mark = d.mark;
     s.map = here.map;
     for (const rock of [...s.map.blocks.values()]) {
       const saved = d.rubble.find(([c, r]) => rock.c === c && rock.r === r);

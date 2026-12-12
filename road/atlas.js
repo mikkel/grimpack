@@ -19,6 +19,8 @@ window.BellAtlas = function (controls) {
     G = GRIM,
     J = BellRoad;
   const corners = ["NW", "NE", "SW", "SE"];
+  const flag =
+    '<svg aria-hidden="true" viewBox="0 0 20 22"><path d="M4 21V3M4 1L3 3H5Z"/><path d="M4 4Q7 2 11 4T19 4L13 9L18 14Q16 15 11 13T4 13Z"/><path d="M8 6L9 8L11 9L9 10L8 12L7 10L5 9L7 8Z"/></svg>';
   const giftIcons = {
     rampart: "tower",
     relic: "moon",
@@ -107,6 +109,12 @@ window.BellAtlas = function (controls) {
     const track = s.road.track.find((p) => p.id === site.id);
     const sent = s.road.track.find((p) => p.passed === site.id);
     const called = s.road.track.find((p) => p.called === site.id);
+    const route = J.trail(s.road, site.id);
+    const pinned = $("pin-road"),
+      marked = s.road.mark === site.id;
+    pinned.hidden = !route || (!marked && !site.gift);
+    pinned.innerHTML = flag + (marked ? "Remove mark" : "Mark this place");
+    pinned.setAttribute("aria-pressed", String(marked));
     let context = "";
     if (track) {
       const n = s.stats.nights[site.night - 1];
@@ -117,22 +125,76 @@ window.BellAtlas = function (controls) {
       else if (track.gift) context += " · " + J.gifts[track.gift].name;
     } else if (sent) context = company([site.company]) + " joined " + J.bossName(site.night) + ".";
     else if (called) context = "Called to battle early. None reached the bell.";
-    else if (site.night <= available().site.night) context = "This road is closed to you.";
-    else if (site.company) context = "Ahead · " + company([site.company]) + " · " + J.gifts[site.gift].short;
-    else context = G.waveSpec(site.night).tip;
+    else if (!route) context = "This road is closed to you.";
+    else if (site.company) {
+      const branches = plans.filter((p) => route.path.has(p.site));
+      const nearby = plans.find((o) => o.site === site);
+      const approach = nearby
+        ? "At this fork"
+        : plans.length < 2
+          ? "Ahead"
+          : branches.length === 2
+            ? "Either road"
+            : "Only via " + branches[0].site.name;
+      const gift = J.gifts[nearby?.gift || site.gift];
+      context = approach + " · " + company([site.company]) + "<br>" + gift.desc.replace("tonight", "at this stop");
+    } else context = G.waveSpec(site.night).tip;
     if (RoadBook.held.has(site.id)) context += "<br><i>" + RoadBook.fragment(site.id) + "</i>";
     $("landmark").innerHTML =
       '<span class="eyebrow">Night ' + site.night + "</span><b>" + site.name + "</b><p>" + context + "</p>";
     for (const pin of stones.children) pin.classList.toggle("examined", pin.dataset.point === site.id);
     panel.hidden = false;
+    panel.scrollTop = 0;
     panel.classList.toggle(
       "at-top",
       (coord(site).y / J.extent) * land.offsetHeight - hills.scrollTop > hills.clientHeight * 0.5,
     );
   }
   close.onclick = () => markScout(null);
+  $("pin-road").onclick = () => {
+    if (!scout || closing || !J.trail(s.road, scout.id)) return;
+    if (s.road.mark === scout.id) delete s.road.mark;
+    else s.road.mark = scout.id;
+    cue({ name: "scout", x: scout.x });
+    controls.remember();
+    markScout(null);
+    markers();
+    center();
+    go.focus({ preventScroll: true });
+  };
+  $("show-mark").onclick = () => {
+    const target = J.trail(s.road)?.goal;
+    if (!target) return;
+    markScout(target);
+    if (scout) center(target);
+  };
   function markers() {
     const ink = available().site;
+    const route = J.trail(s.road);
+    const notice = $("show-mark");
+    notice.hidden = !route;
+    if (route) {
+      const leaves = !route.path.has(ink);
+      notice.innerHTML =
+        flag +
+        (leaves
+          ? "Leaves " + route.goal.name + " behind"
+          : route.goal === ink
+            ? route.goal.name + " · Marked"
+            : "To " + route.goal.name);
+      notice.classList.toggle("lost", leaves);
+      notice.setAttribute(
+        "aria-label",
+        "Show mark at " + route.goal.name + (leaves ? ". This choice leaves it behind." : ""),
+      );
+    }
+    for (const [i, el] of [...fork.children].entries()) {
+      const leads = !!route && route.path.has(plans[i].site);
+      el.classList.toggle("leads", leads);
+      el.querySelector(".direction").innerHTML = leads ? flag : "";
+      if (leads) el.setAttribute("aria-description", "Leads to " + route.goal.name);
+      else el.removeAttribute("aria-description");
+    }
     const covered = s.road.track;
     const reached = new Set(covered.map((o) => o.id));
     const seen = new Set(covered.map((o) => o.passed).filter(Boolean));
@@ -156,6 +218,7 @@ window.BellAtlas = function (controls) {
         const firstChoice = plans.length === 2;
         const skipped = firstChoice && label && !hot;
         const watch = site.gift && J.gifts[site.gift].short;
+        const tomorrow = watch && future.has(id) && night === ink.night + 1 && !first;
         let appearance = "ashen",
           glyph = "◆";
         if (hot) appearance = "chosen";
@@ -187,6 +250,7 @@ window.BellAtlas = function (controls) {
         pin.style.left = pt.x / 10.24 + "%";
         pin.style.top = (100 * pt.y) / J.extent + "%";
         pin.dataset.point = id;
+        if (route?.goal === site) pin.classList.add("goal");
         if (RoadBook.held.has(id) && !past) pin.classList.add("familiar");
         if (pt.x < 190) pin.classList.add("near-west");
         if (pt.x > 834) pin.classList.add("near-east");
@@ -197,7 +261,8 @@ window.BellAtlas = function (controls) {
             site.name +
             " · Night " +
             night +
-            (label && plans[pos].gift ? " · " + J.gifts[plans[pos].gift].short : ""),
+            (label && plans[pos].gift ? " · " + J.gifts[plans[pos].gift].short : tomorrow ? " · " + watch : "") +
+            (route?.goal === site ? " · Marked" : ""),
         );
         pin.title = site.name + (site.gift && night > ink.night ? " · " + watch : "");
         const fire = (hot && early && firstChoice) || (skipped && early);
@@ -217,7 +282,9 @@ window.BellAtlas = function (controls) {
           (fire ? icon("bell") : glyph) +
           "</span>" +
           (presence ? '<span aria-hidden="true" class="wayfarer ' + presence + direction + '"></span>' : "") +
-          (tag ? '<span class="site-label">' + tag + "</span>" : "");
+          (tag ? '<span class="site-label">' + tag + "</span>" : "") +
+          (tomorrow ? '<span class="signpost">' + watch + "</span>" : "") +
+          (route?.goal === site ? '<span class="pennant">' + flag + "</span>" : "");
         if (label) pin.querySelector(".glyph").dataset.number = pos + 1;
         pin.onclick = () => (label ? choose(pos) : markScout(site));
         pins.push(pin);
@@ -233,11 +300,13 @@ window.BellAtlas = function (controls) {
           if (reached.has(id) && reached.has(dest)) kind = "passed";
           if (current && labels.has(dest)) kind = dest === ink.id ? "toward" : "fork";
           const d = line(site, target);
+          const marked = route?.path.has(site) && route.path.has(target);
           roads.push({
             kind,
             svg:
               '<g class="road-path ' +
               kind +
+              (marked ? " tracked" : "") +
               '"><path d="' +
               d +
               '"/><path d="' +
@@ -401,11 +470,14 @@ window.BellAtlas = function (controls) {
           : early
             ? "Call both here"
             : "Take this road";
+    const ahead = site.exits.map((j) => s.road.sites[site.night][j]);
     $("carry").textContent = review
       ? "Move towers for free before the fight."
       : first
         ? "Carry at least one fire through ten nights."
-        : (s.towers.length ? "Towers travel with you. " : "") + "A free pack awaits.";
+        : pair && ahead.length > 1
+          ? "Next · " + ahead.map((o) => o.name).join(" or ")
+          : (s.towers.length ? "Towers travel with you. " : "") + "A free pack awaits.";
     $("floor-preview").title = "Inspect " + site.name;
     $("inspection").textContent = site.name;
     $("road-recon").innerHTML =
@@ -549,9 +621,15 @@ window.BellAtlas = function (controls) {
                 : "") +
           "</span>"
         : "<b>Four fires. Ten nights.</b><span>Defeat the Abbot, then Vesper.</span>";
-    if (!review && s.phase === "road" && s.road.discovery) {
+    if (!review && s.phase === "road" && RoadBook.held.has(here.id)) {
       const b = $("road-last").querySelector("b");
-      b.textContent += " · " + RoadBook.held.size + "/21 found";
+      const leaf = document.createElement("button");
+      leaf.id = "read-stone";
+      leaf.setAttribute("aria-label", "Read the inscription at " + here.name);
+      leaf.className = s.road.discovery ? "new" : "";
+      leaf.innerHTML = icon("book") + RoadBook.held.size + "/21";
+      leaf.onclick = () => markScout(here);
+      b.append(leaf);
     }
     fork.hidden = plans.length === 1;
     fork.replaceChildren();
@@ -561,7 +639,7 @@ window.BellAtlas = function (controls) {
       el.innerHTML =
         "<kbd>" +
         (i + 1) +
-        "</kbd><span><b>" +
+        "</kbd><span><b><i class='direction'></i>" +
         plan.site.name +
         "</b><small>" +
         (J.gifts[plan.gift]?.short || "") +

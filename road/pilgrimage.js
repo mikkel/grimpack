@@ -170,6 +170,26 @@
   function create(seed) {
     return { sites: graph(seed), current: null, track: [], shadows: [], offers: [] };
   }
+  // Intersect forward reachability with the routes back from a chosen
+  // landmark. The mark belongs to the player and has no effect on plans.
+  function trail(road, id = road.mark) {
+    if (!id || !road.current) return;
+    const { sites, current } = road;
+    const goal = sites.flat().find((p) => p.id === id);
+    if (!goal || goal.night <= current.site.night) return;
+    const open = new Set([current.site]);
+    for (const site of open) {
+      if (site.night === goal.night) break;
+      for (const j of site.exits) open.add(sites[site.night][j]);
+    }
+    if (!open.has(goal)) return;
+    const path = new Set([goal]);
+    for (let k = goal.night - 2; k >= current.site.night - 1; k--) {
+      for (const site of sites[k])
+        if (open.has(site) && site.exits.some((j) => path.has(sites[k + 1][j]))) path.add(site);
+    }
+    return { goal, path };
+  }
   function options(s) {
     const road = s.road,
       step = s.wave;
@@ -201,6 +221,7 @@
     });
     road.offers = [];
     road.current = offer;
+    if (road.mark && !trail(road)) delete road.mark;
   }
   function collect(s, offer) {
     const { gift } = offer;
@@ -231,6 +252,7 @@
   return {
     graph,
     create,
+    trail,
     options,
     enter,
     collect,

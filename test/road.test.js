@@ -553,3 +553,45 @@ test("Torment's heat ramp is public, bounded and independent of the player's cho
   }
   assert.equal(JSON.stringify(G.DIFFS), old);
 });
+
+test("marking a future blessing traces every route to it, persists and cannot change the encounter", () => {
+  const s = game(100),
+    road = s.road;
+  const sites = road.sites;
+  // Brute force all 128 routes independently. Each prefix has the
+  // same remaining roads when based at the same landmark.
+  function paths(site) {
+    if (!site.exits.length) return [[site]];
+    return site.exits.flatMap((j) => paths(sites[site.night][j]).map((list) => [site, ...list]));
+  }
+  for (const start of sites.flat()) {
+    const ways = paths(start);
+    for (const target of sites.flat()) {
+      const byHand = new Set();
+      for (const path of ways) {
+        const end = path.indexOf(target);
+        if (end > 0) for (const stop of path.slice(0, end + 1)) byHand.add(stop.id);
+      }
+      const actual = Pilgrimage.trail({ sites, current: { site: start } }, target.id);
+      if (byHand.size) {
+        assert.equal(actual.goal, target);
+        assert.deepEqual(new Set([...actual.path].map((x) => x.id)), byHand);
+      } else assert.equal(actual, undefined);
+    }
+  }
+  assert.equal(Pilgrimage.trail(road, "36.9"), undefined);
+  road.mark = "3.0";
+  const later = resume(s);
+  assert.equal(later.road.mark, "3.0");
+  const left = sites[1][0],
+    right = sites[1][1];
+  assert.equal(Pilgrimage.trail(road).path.has(left), true);
+  assert.equal(Pilgrimage.trail(road).path.has(right), false);
+  const visit = (r, site) => Pilgrimage.enter(r, { site, band: [site.company], gift: site.gift });
+  visit(road, left);
+  assert.equal(road.mark, "3.0");
+  visit(road, sites[2][0]);
+  assert.equal(road.mark, undefined);
+  visit(later.road, later.road.sites[1][1]);
+  assert.equal(later.road.mark, undefined);
+});

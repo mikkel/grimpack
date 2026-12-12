@@ -193,10 +193,18 @@ async function drive(p, n) {
 async function mobile(b) {
   const p = await page(b, true);
   await p.tap("#btn-start");
+  await p.tap('#stones [data-point="3.0"]');
+  await p.tap("#pin-road");
+  assert.equal(await p.evaluate(() => live.road.mark), "3.0");
   await p.tap("#road-travel");
   await p.waitForSelector(".gcard:enabled");
   const before = await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx]));
   await resume(p);
+  await p.waitForSelector("#stones .goal");
+  assert.equal(await p.evaluate(() => live.road.mark), "3.0");
+  await p.tap("#show-mark");
+  await p.tap("#pin-road");
+  assert.equal(await p.evaluate(() => live.road.mark), undefined);
   await p.tap("#road-travel");
   await p.waitForSelector(".gcard:enabled");
   assert.deepEqual(await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx])), before);
@@ -260,6 +268,17 @@ async function climb(b) {
       await p.click("#find-me");
     }
     if (n === 2 || n === 8) {
+      if (n === 2) {
+        await p.click("#read-stone");
+        assert.match(await p.innerText("#landmark"), /handprints/);
+        await p.click("#close-scout");
+        await p.click('#stones [data-point="3.0"]');
+        assert.match(await p.innerText("#landmark"), /Only via Drowned Parish/);
+        await p.click("#pin-road");
+        assert.equal(await p.locator(".road-path.tracked").count(), 2);
+        assert.equal(await p.locator("#fork button.leads").count(), 1);
+        await shot(p, "marked");
+      }
       await resume(p);
       await p.waitForSelector("#pilgrimage[open]");
       await p.keyboard.press("g");
@@ -268,6 +287,7 @@ async function climb(b) {
       await p.click("#resume");
       await p.keyboard.press("2");
       await p.waitForSelector('#fork button:nth-child(2)[aria-pressed="true"]');
+      if (n === 2) assert.match(await p.innerText("#show-mark"), /Leaves The Bone Quay behind/);
       await p.keyboard.press("1");
       await p.waitForSelector('#fork button:first-child[aria-pressed="true"]');
       await p.click("#floor-preview");
@@ -285,6 +305,12 @@ async function climb(b) {
       await p.click("#finish-inspect");
       if (n === 8) await p.click("#summon");
     } else if (n > 1) {
+      if (n === 3) {
+        assert.equal(await p.evaluate(() => live.road.mark), "3.0");
+        await p.click("#show-mark");
+        await p.click("#pin-road");
+        assert.equal(await p.locator("#stones .goal").count(), 0);
+      }
       await p.evaluate(() => {
         if (live.road.offers.length < 2) return;
         const order = pilot.choose(live);

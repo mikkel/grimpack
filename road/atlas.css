@@ -449,3 +449,58 @@ body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:b
  #road-recon .gates{border:none;border-top:1px solid #ce9d6544;padding:12px 0 0;margin-top:4px}
  #finish-inspect{clear:both;display:block;margin:auto}
 }
+
+/* A pin is a note to the player. The gold path still shows their
+   current choice. Blue silk covers all roads left to the mark. */
+#pilgrimage{--mark:#abeaff}
+.signpost{position:absolute;white-space:nowrap;top:calc(50% + var(--size)*.59);color:#ffdb95;
+ text-shadow:0 1px 3px #050303,0 0 5px #050303;background:linear-gradient(90deg,transparent,#100906ce 13%,#100906db 86%,transparent);
+ font:600 clamp(12px,1vw,17px)/1.24 var(--body);padding:3px 9px;pointer-events:none;}
+.road-path.tracked:not(.toward){opacity:1}
+.road-path.tracked:not(.toward) path:nth-child(2){stroke:#75d7ff;stroke-width:4;stroke-dasharray:none}
+.road-path.tracked:not(.toward) path:last-child{stroke:#fff5cd;stroke-width:2;stroke-dasharray:4 10}
+#show-mark,#pin-road,#read-stone{display:inline-flex;align-items:center;gap:5px;background:none;border:0;
+ color:var(--mark);text-align:left;pointer-events:all;text-shadow:inherit;cursor:pointer;font:650 1em/1.25 var(--body);}
+#show-mark{display:flex;padding:5px 0;font-size:clamp(14px,1.15vw,19px)}
+#show-mark.lost{color:#ffad87}
+#pin-road{padding:8px 3px 1px 0;margin-top:5px;}
+#pin-road[hidden],#show-mark[hidden]{display:none}
+#show-mark svg,#pin-road svg,.pennant svg,.direction svg{
+  width:1.15em;height:1.3em;stroke:currentColor;fill:currentColor;stroke-width:1.55;stroke-linejoin:round;flex-shrink:0}
+#show-mark:is(:hover,:focus-visible),#pin-road:is(:hover,:focus-visible),#read-stone:is(:hover,:focus-visible){color:#fff;text-decoration:underline}
+.direction,.pennant{position:absolute;line-height:0;pointer-events:none;color:var(--mark);
+ filter:drop-shadow(0 0 2px #100405) drop-shadow(0 0 4px #030a0c)}
+.direction{right:-4px;top:-6px;}
+.pennant{bottom:74%;left:67%;font-size:clamp(17px,2vw,35px)}
+#pilgrimage :is(.direction,.pennant,#show-mark,#pin-road) path:nth-child(2){fill:#244758;stroke-width:1.3}
+#pilgrimage :is(.direction,.pennant,#show-mark,#pin-road) path:last-child{stroke-width:.3}
+#show-mark.lost path:nth-child(2){fill:#582118}
+#stones .goal.distant{opacity:1}
+#stones .goal .glyph:before{border-color:var(--mark);box-shadow:0 0 20px #56b5f6,inset 0 0 0 2px #16191d}
+#fork button.leads{box-shadow:inset 0 -2px #86d2ea99}
+#read-stone{padding:4px;margin:-4px 0 0 7px;vertical-align:middle;color:#d8b28c;font-size:.89em}
+#read-stone svg{width:1.12em;height:1.12em;stroke:currentColor;stroke-width:1.6;fill:none}
+#read-stone.new{color:#ffe597;filter:drop-shadow(0 0 4px #ff672146)}
+#scouting{max-height:78%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#scouting #landmark i{display:block}
+@media(max-width:990px) and (min-aspect-ratio:4/5),(max-width:525px) {
+ .signpost{white-space:normal;font-size:11px;min-width:63px;max-width:70px;padding:2px 4px;line-height:1.04;}
+ .pennant{font-size:15px}
+ #read-stone{font-size:12px;margin-left:3px}
+ #show-mark{font-size:13px;padding:3px 0}
+}
+@media(max-width:540px),(max-height:620px) {
+ #pilgrimage[data-night="2"] .signpost{bottom:calc(50% + var(--size)*.6);top:auto}
+ #scouting{padding:10px 40px 12px 14px;max-height:92%}
+ #scouting :is(p,#landmark i,#pin-road){font-size:13px;line-height:1.2}
+ #scouting .eyebrow{font-size:10px}
+ #scouting #landmark b{font-size:16px;margin:0 0 4px}
+ #show-mark:not([hidden])+#road-last span{display:none}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #road-last span{display:none}
+ #find-me svg{display:none}
+ .signpost{font-size:10px;min-width:51px}
+ #show-mark:not([hidden])+#road-last{display:none}
+}
+@media(max-width:640px) and (orientation:landscape){.signpost{display:none}}

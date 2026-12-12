@@ -128,6 +128,7 @@
 
   const atlas = BellAtlas({
     settings, icon, book: () => showMenu("book"), options: () => showMenu(),
+    remember: () => saveRoad(),
     cue: data => soundtrack.cue(data),
     travel(plan,review) {
       if (!run?.road) return;

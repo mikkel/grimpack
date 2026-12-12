@@ -306,7 +306,7 @@
   function guide() {
     return '<h2>Field guide</h2><p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>' +
       '<div class="tips">' + (onRoad?RoadBook.guide():"") +
-      '<h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night, or spend ash to overcharge it. Each tower gains a new ability at level 4.</p>' +
+      '<h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night. Spend ash for a level or save up for a pack. At level 4 each tower gains a new ability.' + (onRoad ? ' When you can afford a level, choose Upgrades to compare your towers. Select a tower first to upgrade it directly.' : '') + '</p>' +
       '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Wraiths fly over stone.</p>' +
       (horde === "hunt" ? '<h3>Break the hunt</h3><p>A pair of copper fangs marks a flanker. A second hunter may hold back until you dash. Switch sides after a dodge, break sight behind stone or vanish into fog. Once a warning appears, the attack direction is fixed.</p>' : '') +
       '<h3>Keep a fire lit</h3><p>The gold path leads to a brazier. Kill the flame thief before it drains the fire. If all four go dark, the run ends. On Vigil, defeating the Abbot relights one. Win without ever losing a fire to earn an Unbroken victory.</p>' +
@@ -323,7 +323,7 @@
       '<h3>Chase the flame</h3><p>Touch the golden brazier to stun and damage the horde, clear enemy shots, refresh your dash and gain ' + G.WORLD.beaconAsh + ' ash. Gather loose ash for packs, upgrades and barricades. At dawn you keep half of what remains on the floor.</p>' +
       '<h3>Torment</h3><p>Fallen elites leave a pink star. After a second it fires along the six marked paths. Shots fly faster. Dash closer to reflect them. From Night 3, cultists split their shots and thieves carry armor. Until they start to drain the fire, they take half damage from everything except braziers and the golden flame. Dash through a thief or catch it on a chain to break the armor. Thieves drain faster and the Abbot leaves lost fires cold. Dawn heals less and packs have better odds.</p>' +
       '<h3>At dawn</h3><p>'+(onRoad?'Your next free pack travels with you. ':'Pick one blessing. ')+'Open three packs in one dawn and the third and later packs are foil, with higher rarities. Two packs without a Rare guarantee a Rare or better in the next one. Every 25 kills without getting hurt earns 4 ash. Finish without a hit or a stolen flame for 5 more.</p></div>' +
-      '<p class="muted">'+(onRoad?'R reviews the road while building · ':'')+'F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
+      '<p class="muted">'+(onRoad?'R reviews the road · U compares upgrades or buys a level for the selected tower · ':'')+'F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
   }
   function settingsContent() {
     return '<h2>' + (run ? 'Paused' : 'Settings') + '</h2><div class="setting-list">' +
@@ -482,11 +482,22 @@
     clearInput(); menuPage = page; menu.dataset.page = page;
     const body = $("menu-content");
     const contents = { guide, settings: settingsContent, book: grimoire, records: recordContent,
+      forge: () => RoadForge.show(run,settings.hints),
       replace: () => '<h2>Take a new road?</h2><p>This will replace your saved ' + G.DIFFS[difficulty].name + ' journey on this device.</p><button id="start-over" class="text-btn">Start a new journey</button>',
       leave: () => '<h2>Abandon the vigil?</h2><p>This run will end. The seed is ' + run.seed + '.</p><button id="abandon" class="text-btn">End run and return to the menu</button>' };
     body.innerHTML = contents[page]() + '<button class="primary" id="resume">' +
       (parent ? "Back to " + parent : page === "leave" ? "Keep playing" : run ? "Resume" : "Back") + '</button>';
     $("resume").onclick = () => menu.close();
+    if (page === "forge") {
+      text("resume","Back to building");
+      RoadForge.bind(body,run,t => {
+        if (!menu.open || run.phase!=="build") return;
+        menu.close(); boost(t);
+        cv.focus({ preventScroll:true });
+      },t => {
+        menu.close(); ui.selected = null; select(t);
+      });
+    }
     if (page === "book" && formations.length) {
       const choose = $("report-night");
       choose.onchange = () => { $("report-detail").innerHTML = defenseReport(Number(choose.value)); };
@@ -656,7 +667,7 @@
       if (t.body && cost) {
         const b = document.createElement("button");
         b.className = "action upgrade";
-        b.innerHTML = 'Overcharge ' + icon("flame") + cost + '<kbd>U</kbd>';
+        b.innerHTML = run.road ? 'Upgrade · '+cost+' ash <kbd>U</kbd>' : 'Overcharge ' + icon("flame") + cost + '<kbd>U</kbd>';
         b.disabled = run.ashes < cost;
         b.onclick = () => boost(t);
         const next = Cards.towerLive(run, { ...t, level: t.level + 1 });
@@ -669,8 +680,13 @@
     } else {
       const costs = run.towers.map(t => G.PACK.upgradeCosts[t.level - 1]).filter(Boolean);
       const min = Math.min(...costs);
+      if (run.road && !run.hand.length && run.ashes >= min) {
+        box.innerHTML = '<button class="action" id="forge-open">Upgrades from ' + min + ' ash <kbd>U</kbd></button>';
+        $("forge-open").onclick = () => showMenu("forge");
+        return;
+      }
       box.innerHTML = '<p>' + (run.freeBarriers && !run.wave ? 'Set a free barricade. Stretch its chain from your tower across a route.' : run.ashes >= min ? 'Select a lit tower to overcharge it from ' + min + ' ash. Moving it is free.' :
-        'Select any tower to move it for free.' + (costs.length ? ' Overcharge from ' + min + ' ash.' : ' All towers at maximum level.')) + '</p>';
+        'Select any tower to move it for free.' + (costs.length ? (run.road ? ' Upgrade from ' : ' Overcharge from ') + min + ' ash.' : ' All towers at maximum level.')) + '</p>';
     }
   }
   function buildPanel() {
@@ -715,7 +731,7 @@
         fresh ? "Tap a new wall to reclaim it" :
         run.towers.length && run.forecast.watch ? "Move a tower to reach the thief" : "Cross a route with the chain";
     }
-    else if (ui.selected) ui.buildNote=ui.selected.body ? (ui.selected.level >= G.PACK.towerLevelCap ? "Maximum level · Select new ground" : "Select new ground or overcharge") : "Ring +" + pct((run.reward === "blood" && ui.selected.type!=="font" ? G.WORLD.blood : G.WORLD.consecration)-1) + " power  ·  Perch +30% reach";
+    else if (ui.selected) ui.buildNote=ui.selected.body ? (ui.selected.level >= G.PACK.towerLevelCap ? "Maximum level · Select new ground" : run.road ? "Select new ground or upgrade" : "Select new ground or overcharge") : "Ring +" + pct((run.reward === "blood" && ui.selected.type!=="font" ? G.WORLD.blood : G.WORLD.consecration)-1) + " power  ·  Perch +30% reach";
     else if (run.hand.length) ui.buildNote="Select your unplaced tower";
     else if (free) ui.buildNote=run.wave ? "Choose a card before night " + (run.wave + 1) : "Choose your first tower";
     else if (run.freeBarriers && run.map.barriers.length<G.TERRAIN.barrierMax) ui.buildNote="Free chain  ·  Cross a lane";
@@ -1133,7 +1149,7 @@
       return;
     }
     if (menu.open) {
-      if ((k === "p" || (k === "g" && menuPage === "book")) && !ev.repeat) menu.close();
+      if ((k === "p" || (k === "g" && menuPage === "book") || (k === "u" && menuPage === "forge")) && !ev.repeat) menu.close();
       return;
     }
     if (atlas.key(ev)) return;
@@ -1170,7 +1186,10 @@
     else if (k === "b") toggleBarrier();
     else if (k === "r" && run.road && run.phase==="build") showRoad(true);
     else if (k === "f") openPack();
-    else if (k === "u" && run.phase === "build") boost(ui.selected);
+    else if (k === "u" && run.phase === "build") {
+      if (ui.selected) boost(ui.selected);
+      else if ($("forge-open")) showMenu("forge");
+    }
     else if (/^[1-6]$/.test(k) && run.phase === "build") {
       const t = [...run.towers, ...run.hand][Number(k) - 1]; if (t) select(t);
     }

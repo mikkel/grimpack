@@ -671,3 +671,38 @@ test("previewing both sites never opens a pack and only the chosen layout travel
   assert.equal(s.road.layouts[id], undefined);
   assert.ok(s.road.layouts[s.road.offers[1].site.id]);
 });
+
+test("upgrade comparisons use live stats, respect hidden advice and spend nothing", () => {
+  const Forge = require("../road/forge.js");
+  const s = game();
+  Player.create("reader").build(s, (cmd, ...args) => {
+    if (cmd !== "begin") assert(s[cmd](...args));
+  });
+  assert.equal(s.phase, "build");
+  const t = s.towers[0];
+  assert.equal(s.towers.length, 1);
+  s.ashes = 46;
+  for (const type of Object.keys(G.TOWERS)) {
+    t.type = type;
+    for (let level = 1; level <= G.PACK.towerLevelCap; level++) {
+      t.level = level;
+      const before = s.checkpoint();
+      const o = Forge.compare(s, t);
+      const expected = Cards.towerLive(s, { ...t, level: o.to });
+      assert.equal(o.from, level);
+      assert.equal(o.to, Math.min(5, level + 1));
+      assert.equal(o.price, G.PACK.upgradeCosts[level - 1]);
+      assert.equal(o.after, level === 5 ? null : s.ashes - o.price);
+      assert.equal(o.unlocks, level === 3);
+      assert.equal(o.active, level >= 4);
+      assert.equal(o.potential, type === "font" ? +expected.heal.toFixed(2) : Math.round(expected.dmg));
+      assert.equal(o.production == null, type === "font");
+      assert.equal(Forge.compare(s, t, false).production, null);
+      assert.doesNotMatch(Forge.show(s, false), /undefined|NaN|estimated|damage\/s/i);
+      const html = Forge.show(s, true);
+      if (level === 4) assert.match(html, /disabled/);
+      if (level === 5) assert.doesNotMatch(html, /data-improve/);
+      assert.equal(s.checkpoint(), before);
+    }
+  }
+});

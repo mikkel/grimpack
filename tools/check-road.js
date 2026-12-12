@@ -164,6 +164,49 @@ async function card(p) {
   await p.locator(".gcard").nth(at).click();
   await p.waitForFunction(() => live.phase === "build");
 }
+async function upgrades(p) {
+  // Early ringing on the second night gives a single draft. Place a new
+  // tower first if the pilot chose one, just as a human must before moving.
+  while (await p.evaluate(() => live.hand.length)) {
+    const tip = await p.evaluate(() => RoadCouncil.advise(live, live.hand[0])[0]);
+    assert(tip);
+    await point(p, tip);
+    await p.waitForFunction(() => !live.hand.length);
+  }
+  const before = await p.evaluate(() => live.checkpoint(live.history));
+  await p.waitForSelector("#forge-open");
+  await p.keyboard.press("u");
+  await p.waitForSelector("#menu[open] .forge-list");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [1380, 900],
+  ]) {
+    await p.setViewportSize({ width, height });
+    const overflow = await p.evaluate(() => {
+      const box = document.getElementById("menu");
+      return Math.max(box.scrollWidth - box.clientWidth, document.documentElement.scrollWidth - innerWidth);
+    });
+    assert.ok(overflow <= 1, "Tower upgrades exceed the screen at " + width);
+    await shot(p, "upgrades-" + width);
+  }
+  await p.click("[data-move='0']");
+  await p.waitForSelector(".slot.selected");
+  await p.keyboard.press("Escape");
+  assert.equal(await p.evaluate(() => live.checkpoint(live.history)), before);
+  await p.click("#forge-open");
+  const buy = p.locator("#menu[open] [data-improve]:enabled").first();
+  const i = Number(await buy.getAttribute("data-improve"));
+  const [ash, level, cost] = await p.evaluate(
+    (i) => [live.ashes, live.towers[i].level, GRIM.PACK.upgradeCosts[live.towers[i].level - 1]],
+    i,
+  );
+  await buy.click();
+  await p.waitForSelector("#menu[open]", { state: "detached" });
+  await resume(p);
+  assert.deepEqual(await p.evaluate((i) => [live.ashes, live.towers[i].level], i), [ash - cost, level + 1]);
+}
 async function drive(p, n) {
   await p.evaluate(() => {
     // Stop before begin so that the UI captures and saves the actual build.
@@ -361,6 +404,7 @@ async function climb(b) {
         [null, 0, 2],
       );
     }
+    if (n === 2) await upgrades(p);
     if (n === 5 || n === 10) await resume(p);
     await shot(p, "build-" + n);
     await drive(p, n);

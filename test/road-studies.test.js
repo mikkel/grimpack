@@ -131,3 +131,35 @@ test("identical first-night build rules share belief and no reply is excluded", 
   assert.deepEqual(S.habits({ stats: { nights: [] } }), S.prior);
   assert.deepEqual(S.habits({ stats: { nights: [{ formation: { footprint: x } }] } }, { habits: false }), S.prior);
 });
+
+test("a resumed matrix keeps matched seeds and checks changed policies", () => {
+  const { signature, remaining } = require("../tools/road/study.js");
+  const a = { seed: 81, diff: "vigil", profile: "reader", id: "original" };
+  const b = { ...a, id: "steady", route: "careful" };
+  const result = JSON.stringify({ ...a, configHash: signature(a) }) + "\n";
+  assert.deepEqual(remaining([a, b], result + '{"seed":'), { jobs: [b], clean: result });
+  assert.throws(() => remaining([a, { ...a, route: "read" }]));
+  assert.throws(() => remaining([{ ...a, route: "read" }, b], result));
+  assert.throws(() => remaining([a, b], result + result));
+});
+test("paired comparisons include fallen campaigns and keep their deaths in the denominator", () => {
+  const { paired } = require("../tools/road/report.js");
+  const campaign = (seed, won) => ({
+    seed,
+    won,
+    diff: "torment",
+    lost: 0,
+    done: won ? 10 : 2,
+    hurt: 90,
+    nights: Array.from({ length: won ? 10 : 3 }, () => ({ hot: 0.7, quiet: 3, cuts: 0, shots: 4, landed: 2 })),
+  });
+  const a = [campaign(7, true), campaign(8, true)];
+  const b = [campaign(7, false), campaign(8, true)];
+  const v = paired(a, b);
+  assert.equal(v.onlyBaseline, 1);
+  assert.equal(v.change.wins, -0.5);
+  assert.equal(v.change.done, -4);
+  assert.equal(v.change.loss, 10.5);
+  assert.deepEqual(v.bootstrap95.wins, [-1, 0]);
+  assert.throws(() => paired(a, b.reverse()));
+});

@@ -4,6 +4,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const { createHash } = require("node:crypto");
 const { parseArgs } = require("node:util");
 const { Worker, parentPort, isMainThread } = require("node:worker_threads");
 const G = require("../../balance.js");
@@ -139,7 +140,14 @@ function play(
       result.sites = s.towers.map((t) => [t.type, t.level, t.x, t.y]);
       result.debts = s.road.shadows.map((x) => x.id);
       result.ground = plan.proposal;
+      result.land = plan.map.field.kind;
+      result.arch = plan.site.form;
+      result.sign = plan.site.name;
+      result.journey = plan.outlook;
       result.coverage = +plan.survey.gain.toFixed(3);
+      result.gates = plan.survey.choices;
+      result.versus = plan.survey.value;
+      result.thief = plan.forecast.watch?.id;
     }
     let cmd = {},
       min = p.hp,
@@ -209,6 +217,8 @@ function play(
       landed: volley.landed,
       hitsByBolts: volley.hits,
       turned: volley.turns,
+      leads: volley.leads,
+      savedShot: volley.saved,
       reassigned: volley.swaps,
       read: volley.assessments,
       delayed: volley.bells,
@@ -300,6 +310,31 @@ async function pool(jobs, parallel, onResult, script = __filename) {
     await Promise.all(workers.map((w) => w.terminate()));
   }
 }
+function identity(job) {
+  return JSON.stringify([job.seed, job.diff, job.id]);
+}
+function signature(job) {
+  const { work, ...policy } = job;
+  return createHash("sha256").update(JSON.stringify(policy)).digest("hex");
+}
+// The seed is crossed with each mode and policy. Refuse to silently
+// combine arms, or repeat a finished run after an interrupted append.
+function remaining(batch, existing = "") {
+  const all = new Map();
+  for (const job of batch) {
+    const id = identity(job);
+    if (!job.id || all.has(id)) throw Error("Missing or duplicate campaign id " + id);
+    all.set(id, job);
+  }
+  const clean = existing.slice(0, existing.lastIndexOf("\n") + 1);
+  for (const line of clean.split("\n").filter(Boolean)) {
+    const row = JSON.parse(line);
+    const id = identity(row);
+    if (!all.has(id) || row.configHash !== signature(all.get(id))) throw Error("Campaign mismatch " + id);
+    all.delete(id);
+  }
+  return { jobs: [...all.values()], clean };
+}
 async function main() {
   const { values: v } = parseArgs({
     options: {
@@ -313,8 +348,13 @@ async function main() {
       collect: { type: "string" },
       learn: { type: "string" },
       output: { type: "string" },
+      resume: { type: "boolean" },
     },
   });
+  if (v.resume && !v.output) throw Error("Resume needs a file");
+  const policies = v.matrix
+    ? JSON.parse(fs.readFileSync(v.matrix, "utf8"))
+    : v.profiles.split(",").map((profile) => ({ profile, id: profile }));
   const batch = [];
   for (let i = 0; i < +v.count; i++) {
     const seed = +v.start + i;
@@ -346,17 +386,21 @@ async function main() {
       };
       batch.push(target);
     } else {
-      const profiles = v.matrix
-        ? JSON.parse(fs.readFileSync(v.matrix, "utf8"))
-        : v.profiles.split(",").map((profile) => ({ profile, id: profile }));
       for (const diff of v.diff.split(","))
-        for (const policy of profiles) batch.push({ seed, diff, trace: v.trace, ...policy });
+        for (const policy of policies) batch.push({ seed, diff, trace: v.trace, ...policy });
     }
   }
-  let done = 0;
+  if (!batch.length) throw Error("No campaigns");
+  const existing = v.resume && fs.existsSync(v.output) ? fs.readFileSync(v.output, "utf8") : "";
+  const { jobs, clean } = remaining(batch, existing);
+  if (clean !== existing) fs.truncateSync(v.output, Buffer.byteLength(clean));
+  if (!jobs.length) return;
+  const checks = new Map(jobs.map((job) => [identity(job), signature(job)]));
+  let done = batch.length - jobs.length;
   const started = Date.now();
-  const out = v.output ? fs.createWriteStream(v.output) : process.stdout;
-  await pool(batch, +v.jobs, (row) => {
+  const out = v.output ? fs.createWriteStream(v.output, { flags: v.resume ? "a" : "w" }) : process.stdout;
+  await pool(jobs, +v.jobs, (row) => {
+    row.configHash = checks.get(identity(row));
     out.write(JSON.stringify(row) + "\n");
     if (++done % 16 === 0 || done === batch.length)
       console.error(done + "/" + batch.length, Math.round((Date.now() - started) / 1000) + "s");
@@ -369,4 +413,4 @@ else if (require.main === module)
     console.error(err);
     process.exitCode = 1;
   });
-module.exports = { play, pool, save, amplify };
+module.exports = { play, pool, save, amplify, remaining, signature };

@@ -370,6 +370,14 @@
             : "Defeat the boss and every last guard to see dawn."),
         chief,
       ];
+    const order = s.hunt?.call;
+    if (order) {
+      const intent = ["The pack spreads to close the exits.", "The pack breaks ranks and charges.",
+        "The hunters hold back to draw a dodge."][order.row];
+      const answer = ["The knight holds course.", "The knight looks for a gap through the pack.",
+        "The knight tries to draw them wide."][order.reply];
+      return [order.name, intent + " " + answer];
+    }
     const trace = s.hunt?.trace;
     if (trace && s.tick - trace.tick < 120 && stories[trace.key]) return stories[trace.key];
     if (s.tick < 196) {

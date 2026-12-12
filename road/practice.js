@@ -208,7 +208,7 @@ window.RoadPractice = function (options) {
     function advance() {
       if (token !== busy || !modal.open) return;
       try {
-        if (!attempt) attempt = memory.tryAgain(knight ? RoadPlayer.create("reader") : null, emit, from);
+        if (!attempt) attempt = memory.tryAgain(knight ? RoadPlayer.create("double") : null, emit, from);
         const start = performance.now();
         while (!attempt.ready && performance.now() - start < 12) attempt.seek(16);
         if (!attempt.ready) {

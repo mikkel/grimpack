@@ -46,6 +46,7 @@ test("A call reads the delayed sighting, commits for a fixed period and ends on 
   s.enemies = [];
   const order = dir.signal(210, a);
   assert.equal(order.card.name, "Feint");
+  assert.equal(order.card.hint, Calls.advice(2, order.card.reply));
   assert.equal(order.card.until, 210 + Calls.length);
   assert.equal(dir.signal(219, sample()), order);
   dir.hide();
@@ -83,6 +84,8 @@ test("The formation ignores private controls and respects Vigil's extra sighting
       if (j < wait) assert.equal(h.call, null);
     }
     assert.equal(h.call.name, "Rush");
+    assert.equal(h.counts.rushes, 1);
+    assert.match(h.call.hint, /wide/);
     assert.equal(h.call.at, wait * Vision.interval);
     h.observe((wait + 1) * Vision.interval, 411, 303, [], null, false);
     assert.equal(h.call, null);

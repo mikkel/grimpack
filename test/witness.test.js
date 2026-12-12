@@ -51,7 +51,7 @@ test("a spectator replay matches the study and can retake the same dawn", () => 
   assert.ok(w.ended());
   assert.equal(w.game.phase, "win");
   const observed = w.game;
-  const a = play({ seed: 100, profile: "reader", route: "careful", diff: "vigil" });
+  const a = play({ seed: 100, profile: "double", route: "careful", diff: "vigil" });
   assert.deepEqual(
     [a.kills, a.lost, a.hits, a.cards],
     [observed.kills, observed.stats.stolen, observed.stats.hits, observed.collection.map((c) => c.id)],

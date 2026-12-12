@@ -351,6 +351,8 @@
         const order = calls.signal(tick,old);
         if (order) {
           tactics.call = order.card;
+          const key = ["flanks", "rushes", "feints"][order.card.row];
+          counts[key] = (counts[key] || 0) + 1;
           w = { ...defaults, ...order.weights };
         }
       }

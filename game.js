@@ -402,6 +402,8 @@
         (h.seals ? count(h.seals, 'attempt') + ' to close an exit · ' : '') +
         count(h.screens,'attempted interception') + ' · ' + count(h.cuts,'attack') + ' aimed ahead · ' +
         count(h.ambushes,'ambush site') + ' chosen' +
+        (h.flanks || h.rushes || h.feints ? '<br>Orders · Flank ×' + (h.flanks||0) +
+          ' · Rush ×' + (h.rushes||0) + ' · Feint ×' + (h.feints||0) : '') +
         (h.reads ? '<br>The pack adjusted ' + count(h.reads,'attack') + ' to your recent sidesteps.' : '') +
         '</div>';
     }
@@ -431,6 +433,11 @@
       const h = run.hunt.counts;
       html += '<h3>The hunt</h3>' +
         '<p>The pack trained against the ParticleGAN knight. Copper fangs mark flankers. Gold fangs mark hunters guarding a thief. Fog or stone breaks their view.</p>';
+      if (run.road && (run.wave >= 2 || run.road.current?.site.night >= 2)) {
+        html += '<p>Their eyes catch the same light when they hear an order. Amber means they spread out, red means they rush you, and ice blue means a feint. The words below the field suggest a way out.</p>';
+        const call = run.hunt.call;
+        if (call) html += '<p><strong>' + call.name + '</strong> · ' + call.hint + '.</p>';
+      }
       if (h) {
         const m = run.hunt.memory;
         if (m.samples >= 2 && Math.abs(m.side) > .27 && h.reads)
@@ -949,6 +956,8 @@
       }
       if (!run.beacon && run.tick - lastRead < 98)
         prompt = "They read your dodge · Switch sides";
+      const call = run.hunt?.call;
+      if (call && !run.beacon && !k.left) prompt = call.name + "  ·  " + call.hint;
       if (run.road && run.map.fog(p.x,p.y)) prompt = "Grave fog  ·  They lost your trail";
       if (k.left && !run.aim) prompt = touch.matches ? "Steer with the stick · Touch a target" : "Hold left click to aim the echoes";
       if (threat) {

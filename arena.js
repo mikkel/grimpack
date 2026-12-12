@@ -163,8 +163,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     abbot:   ["#ff9137", .516, .244, .019, 0],
     vesper:  ["#ff401e", .503, .219, .018, 0],
   };
-  function eyes(type, size, bright, twitch) {
-    const [ink,u,v,sep,slant] = faces[type];
+  function eyes(type, size, bright, twitch, signal) {
+    const [base,u,v,sep,slant] = faces[type];
+    const ink = signal || base;
     const r = (size > 100 ? 1.76 : sep ? 1.03 : 1.56) * (bright ? 1.37 : 1);
     const x = (u - .5) * size, y = (v - .5) * size;
     glow(x, y, bright || twitch ? 15 : 7, ink + (bright ? "a1" : "61"));
@@ -259,7 +260,16 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
       if (e.stealAt) glow(0, 0, 22 + k * 9, "#ffed6393");
     }
-    if (!phase && sprite.width) eyes(e.type, size, striking || e.enraged, twitch);
+    if (!phase && sprite.width) {
+      // A common glint betrays a new order. Restrict it to hunters in
+      // plain sight. Never recolor a wind-up, stagger, boss or thief.
+      const call = s.hunt?.call;
+      const sign = call && s.tick - call.at < 42 && !settings.subdued &&
+        !e.boss && e !== s.thief && !e.staggerT && !striking && !wind && e.aimAngle == null &&
+        Math.hypot(e.x-hero.x,e.y-hero.y) < 330 && !s.map.blocked(e.x,e.y,hero.x,hero.y)
+        ? ["#ffa451","#ff421e","#ade6f1"][call.row] : null;
+      eyes(e.type, size, striking || e.enraged || !!sign, twitch, sign);
+    }
     ctx.restore();
     if (e.staggerT > .14) {
       diamond(x - 7, y - size * .42, 2.4, "#b0f5ff"); diamond(x, y - size * .45, 3.4, "#fff8c7");

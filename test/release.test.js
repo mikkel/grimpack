@@ -147,7 +147,11 @@ test("the viewer loads the same versioned renderer and game as the main page", (
   assert.equal(scripts[0].endsWith(".css") ? scripts[1] : scripts[0], "hunt/math.js");
   assert.ok(!game.includes("hunt/math.js"));
   assert.ok(game.includes("hunt/index.html" + tag));
-  assert.doesNotMatch(game, /tools\/(?:bot|tactician)\.js/);
+  // Only the optional Ashen Double and the separate spectator are
+  // allowed to drive the knight. Normal play uses player commands.
+  assert.ok(game.includes("road/practice.js" + tag));
+  assert.doesNotMatch(read("game.js"), /\b(?:Tactician|TestPlayer|RoadPlayer|RoadWitness)\b/);
+  assert.match(read("road/practice.js"), /RoadPlayer\.create\("double"\)/);
   for (const route of ["index.html", "strategy/index.html", "hunt/index.html"]) {
     const body = read(route);
     assert.ok(body.indexOf("hunt-tracker.js") >= 0 && body.indexOf("hunt-tracker.js") < body.indexOf("hunt.js"));
@@ -522,7 +526,14 @@ test("the Bell Road viewer and background comparisons run the same campaign as t
   const engine=main.slice(0,main.indexOf("engine.js")+1);
   const visible=main.slice(0,main.indexOf("arena.js")+1);
   assert.deepEqual(view.slice(1,visible.length+1),visible);
-  for(const file of ["road/witness.js","road/watch.js","tools/road/player.js","hunt/knight.js","tools/tactician.js"]){
+  const knight=["tools/bot.js","tools/tactician.js","hunt/knight.js","tools/road/player.js"];
+  for(const list of [main,view])
+    assert.deepEqual(list.filter(file=>knight.includes(file)),knight);
+  for(const file of ["road/practice.js","road/echo.js"]){
+    assert.ok(main.includes(file));
+    assert.ok(!view.includes(file));
+  }
+  for(const file of ["road/witness.js","road/watch.js"]){
     assert.ok(view.includes(file));
     assert.ok(!main.includes(file));
   }
@@ -530,7 +541,7 @@ test("the Bell Road viewer and background comparisons run the same campaign as t
     if(!file.startsWith("assets/"))assert.equal(version,tag,file);
     return file;
   });
-  assert.deepEqual(loaded,["hunt/math.js",...engine,"tools/bot.js","tools/tactician.js","hunt/knight.js","tools/road/player.js","road/witness.js"]);
+  assert.deepEqual(loaded,["hunt/math.js",...engine,...knight,"road/witness.js"]);
   assert.ok(read("road/watch.js").includes("road/run-trials.js"+tag));
   assert.ok(game.includes("road/index.html"+tag));
 });

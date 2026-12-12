@@ -70,6 +70,13 @@
       },
     },
   ];
+  // The signs are public. The Double sees the same read as a human.
+  // Its response is a preference among legal moves, never a free dodge.
+  function advice(row, reply) {
+    if (reply === 1) return "Break through the pack";
+    if (reply === 2) return "Draw them wide";
+    return orders[row].hint;
+  }
   const clamp = (x) => Math.min(1, Math.max(-1, x));
   const hypot = (x, y) => Math.sqrt(x * x + y * y);
 
@@ -227,7 +234,7 @@
           row,
           reply: choice.column,
           name: info.name,
-          hint: info.hint,
+          hint: advice(row, choice.column),
           at: tick,
           until: tick + length,
         };
@@ -241,5 +248,5 @@
       },
     };
   }
-  return { create, orders, reply, read, vector, length, rest, choose };
+  return { create, orders, reply, read, vector, length, rest, choose, advice };
 });

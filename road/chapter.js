@@ -337,7 +337,7 @@
     return Raid.propose(s, plan, order);
   }
   function build(s, settings = {}) {
-    const mix = Strategy.habits(s);
+    const mix = Strategy.habits(s, settings);
     return Journey.options(s).map((offer) => {
       // First discard weak layouts on static grounds. Let the thief
       // compare three close contenders with the same player history.

@@ -28,6 +28,7 @@
   const utility = [0.36, 0.32, 0.22, 0.1];
   const prior = [0.45, 0.2, 0.2, 0.15];
   const read = Models.raid && Nets.routed(Models.raid);
+  const recognize = Models.habit && Nets.routed(Models.habit);
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   // Describe the formation on the night it actually fought. Keep distances
@@ -35,7 +36,7 @@
   function footprint(s, posts, view) {
     const { watch, busy } = s.forecast;
     const arms = s.towers.filter((t) => t.type !== "font");
-    if (!watch || !arms.length) return;
+    if (!watch || !arms.length) return null;
     const last = s.stats.nights.at(-1)?.formation;
     const pairs = posts.flatMap((t) => {
       const prev = last?.posts.find((o) => o.type === t.type);
@@ -114,35 +115,27 @@
     };
   }
 
-  function habits(s) {
-    let mix = prior.slice(),
-      last;
-    for (const night of s.stats.nights) {
-      const row = night.formation;
-      if (!row) continue;
-      let moved = 0,
-        still = 0;
-      for (const t of row.posts) {
-        const old = last?.posts.find((o) => o.type === t.type);
-        if (!old) continue;
-        if ((t.seat >= 0 && t.seat === old.seat) || Math.hypot(t.x - old.x, t.y - old.y) < 35) still++;
-        else moved++;
-      }
-      last = row;
-      if (!row.watch) continue;
-      const stay = (still + 0.4) / (still + moved + 1),
-        guard = row.guard,
-        wall = +row.chain;
-      const beliefs = [
-        0.28 + 0.34 * (1 - stay) + 0.23 * wall,
-        0.12 + 0.9 * stay,
-        0.1 + 0.6 * (1 - guard) * (1 - 0.5 * wall),
-        0.1 + 0.78 * guard,
-      ];
-      const mass = beliefs.reduce((x, y) => x + y);
-      mix = mix.map((k, i) => 0.55 * k + (0.45 * beliefs[i]) / mass);
+  function evidence(input, predict = recognize) {
+    const y = Array.from(predict(input), (v) => clip(v));
+    // Holding and moving differ only when a tower returned.
+    if (input[1] === 0) y[0] = y[1] = (y[0] + y[1]) / 2;
+    const mass = y.reduce((a, b) => a + b);
+    return y.map((v) => (v + 0.01) / (mass + 0.04));
+  }
+
+  // These are likelihoods of *past* play under four equally common
+  // training policies. Allow a change of mind every night. Never carry
+  // knowledge of a player across runs, or read an unplayed formation.
+  function habits(s, settings = {}) {
+    if (settings.habits === false || !recognize) return prior.slice();
+    let mix = prior;
+    for (const { formation } of s.stats.nights) {
+      const sample = formation?.footprint;
+      if (!sample) continue;
+      const p = evidence(sample);
+      mix = mix.map((v, i) => 0.38 * v + 0.62 * p[i]);
     }
-    return mix;
+    return mix.map((v, i) => 0.75 * v + 0.25 * prior[i]);
   }
 
   // Rows belong to the thief, columns to the defender. Measure both the
@@ -217,5 +210,5 @@
     best.strategy = { ...result, mix, matrix, orders };
     return best;
   }
-  return { formation, habits, compare, choose, prior: prior.slice(), utility: utility.slice() };
+  return { formation, habits, evidence, compare, choose, prior: prior.slice(), utility: utility.slice() };
 });

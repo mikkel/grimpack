@@ -17,6 +17,9 @@ function result(c, night, stop) {
     cleared: last.night === stop && last.done,
     passed: nights.filter((n) => n.done).length,
     first: first.done,
+    stolen: first.stolen,
+    firstMin: first.min,
+    firstOut: first.hpOut,
     entry: first.hp,
     blows: first.loss,
     fires: sum(nights, "stolen"),
@@ -31,12 +34,13 @@ function result(c, night, stop) {
     seconds: +sum(nights, "sec").toFixed(1),
   };
 }
-function trials(job) {
+function trials(job, observe) {
   const starts = [];
   const original = play(job, (s, phase) => {
     if (phase !== "fork" || s.road.offers.length !== 2) return;
     const night = s.wave + 1;
     const order = Player.choose(s, job.route);
+    if (observe) observe(s, order);
     const menu = s.road.offers.flatMap((o, i) =>
       [o, o.early].map((m) => ({
         site: { id: m.site.id },

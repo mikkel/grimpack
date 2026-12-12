@@ -83,3 +83,55 @@ test("a spectator replay matches the study and can retake the same dawn", () => 
   assert.ok(w.next());
   assert.deepEqual(summary(end(w)), states[9]);
 });
+
+test("travellers see equipment, companies and the map, never the cards they might draw", () => {
+  const Fates = require("../road/fates.js");
+  const w = W.create({ seed: 100, mode: "torment" });
+  const s = end(w);
+  const menu = s.road.offers.flatMap((o) => [o, o.early]);
+  assert.equal(menu.length, 4);
+  const values = menu.map((o) => Fates.features(s, o));
+  assert.equal(new Set(values.map((r) => r.join(","))).size, 4);
+  const fog = { ...s, seed: 293, hunt: null, step: null, pack: [{ id: "seal" }], input: { x: 3 }, enemies: [] };
+  for (const [i, o] of menu.entries()) {
+    assert.ok(values[i].every(Number.isFinite));
+    const board = { ...o, score: 15, proposal: 3, strategy: {}, features: null, prediction: null };
+    assert.deepEqual(values[i], Fates.features(fog, board));
+  }
+});
+test("paired analysis attributes either kind of choice and preserves ties", () => {
+  const { report } = require("../tools/road/fork-report.js");
+  const make = (seed, win) => ({
+    seed,
+    diff: "vigil",
+    route: "careful",
+    profile: "reader",
+    won: win[0],
+    forks: [
+      {
+        night: 2,
+        chosen: 0,
+        menu: [0, 1, 2, 3].map((j) => ({
+          site: { id: "2." + (j >> 1) },
+          index: j >> 1,
+          tile: j >> 1,
+          gift: j % 2 ? null : "coin",
+          called: !!(j % 2),
+        })),
+        cases: win.map((cleared, i) => ({ cleared, first: true, boss: 10 - i, fires: +!cleared, blows: i * 10 })),
+      },
+    ],
+  });
+  const result = report([make(1, [false, true, true, false]), make(2, [true, true, true, true])]);
+  assert.equal(result.site.forks, 2);
+  assert.equal(result.site.mix, 1);
+  assert.equal(result.site.bellChanges, 1);
+  assert.equal(result.site.siteChanges, 1);
+  assert.equal(result.site.chosen, 1);
+  assert.equal(result.site.uniform, 1.5);
+  assert.equal(result.bell.pairs, 4);
+  assert.equal(result.bell.onlyRing, 1);
+  assert.equal(result.bell.onlyGift, 1);
+  assert.equal(result.bell.ringMinusGiftBlows, 10);
+  assert.equal(result.bell.ringMinusGiftBossDamage, -1);
+});

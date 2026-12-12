@@ -9,8 +9,11 @@ window.GrimArena = function (cv, settings) {
   const dSmooth = v => { v = dClamp01(v); return v * v * (3 - 2 * v); };
   // Downsample the large cutouts once. A warm rim separates the player
   // from the ranks of dark armor without having to light up the floor.
-  function image(id, file) {
+  function image(id, file = "assets/spr/spr-" + id + ".webp") {
+    if (IMG[id]) return;
     const i = new Image(); IMG[id] = i;
+    i.alt = id;
+    if (id === "arena" || id === "hero") i.fetchPriority = "high";
     if (id !== "arena") i.onload = () => {
       const sprite = document.createElement("canvas");
       const size = G.ENEMIES[id]?.r > 24 ? 320 : 176;
@@ -27,8 +30,14 @@ window.GrimArena = function (cv, settings) {
     i.src = file;
   }
   image("arena", "assets/arena-v19.jpg");
-  for (const id of ["hero", "wall", "rubble", "barricade", ...Object.keys(G.ENEMIES), ...Object.keys(G.TOWERS)]) {
-    image(id, "assets/spr/spr-" + id + ".webp");
+  for (const id of ["hero", "wall", "rubble", "husk", "cultist"]) image(id);
+  function prepare(night) {
+    const spec = G.waveSpec(night);
+    if (!spec) return;
+    for (const [id, count] of Object.entries(spec.mix)) if (count) image(id);
+    if (spec.boss) image(spec.boss);
+    for (const id of Object.keys(G.TOWERS)) image(id);
+    image("barricade");
   }
   let parts, texts, rings, trails, embers, deathEyes, hitFlash, shake, clock;
   function settle() {
@@ -83,7 +92,23 @@ window.GrimArena = function (cv, settings) {
   function drawSprite(img, x, y, s, alpha) { drawSpr(img, x, y, s, { alpha }); }
   function drawSpr(img, x, y, s, o) {
     o = o || {};
-    if (!img?.width) return;
+    if (!img) return;
+    if (!img.width) {
+      // Keep obstructions and threats legible on a slow or interrupted
+      // connection. The full cutout takes over as soon as it decodes.
+      const id = img.alt;
+      ctx.save();
+      if (o.alpha != null) ctx.globalAlpha *= dClamp01(o.alpha);
+      if (G.ENEMIES[id]) circle(x, y, s * 0.27, "#ff9a84", 2, "#530f1b");
+      else if (id === "hero") diamond(x, y, 14, "#b58851", "#ffe5aa");
+      else if (G.TOWERS[id]) diamond(x, y, 15, "#26364f", "#bcd5e4");
+      else {
+        ctx.fillStyle = id === "barricade" ? "#85613a" : "#51453b";
+        ctx.fillRect(x - 17, y - 17, 34, 34);
+      }
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.globalAlpha = o.alpha == null ? 1 : dClamp01(o.alpha);
     ctx.translate(x, y);
@@ -246,19 +271,18 @@ window.GrimArena = function (cv, settings) {
       const g = ground.getContext("2d");
       g.fillStyle = "#08080a"; g.fillRect(0, 0, W, H);
       if (IMG.arena.naturalWidth) g.drawImage(IMG.arena, 0, 0, W, H);
-      if (IMG.arena.naturalWidth && IMG.wall.width) {
-        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-          if (map.tile(c, r) !== "#") continue;
-          const x = c * TILE, y = r * TILE;
-          g.fillStyle = "#0b0909e0";
-          g.fillRect(x + 1, y + 2, TILE - 2, TILE + 4);
-          g.drawImage(IMG.wall, x - 6, y - 8, TILE + 12, TILE + 12);
-          if (map.tile(c, r - 1) !== "#") {
-            g.fillStyle = "#f8cf824a"; g.fillRect(x + 2, y + 2, TILE - 4, 1.5);
-          }
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (map.tile(c, r) !== "#") continue;
+        const x = c * TILE, y = r * TILE;
+        g.fillStyle = "#0b0909e0";
+        g.fillRect(x + 1, y + 2, TILE - 2, TILE + 4);
+        if (IMG.wall.width) g.drawImage(IMG.wall, x - 6, y - 8, TILE + 12, TILE + 12);
+        else { g.fillStyle = "#393638"; g.fillRect(x + 1, y + 1, TILE - 2, TILE - 2); }
+        if (map.tile(c, r - 1) !== "#") {
+          g.fillStyle = "#f8cf824a"; g.fillRect(x + 2, y + 2, TILE - 4, 1.5);
         }
-        groundMap = map;
       }
+      if (IMG.arena.complete && IMG.wall.width) groundMap = map;
     }
     ctx.drawImage(ground, 0, 0);
   }
@@ -641,5 +665,5 @@ window.GrimArena = function (cv, settings) {
     }
   }
   reset();
-  return { reset, settle, event, tick, render };
+  return { reset, settle, event, prepare, tick, render };
 };

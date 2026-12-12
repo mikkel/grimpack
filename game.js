@@ -37,7 +37,12 @@
 
   // Use a small, reusable set of voices. Several dozen simultaneous media
   // elements used to compete with input and physics on late nights.
-  const voices = {}, tracks = { calm: new Audio("assets/music-calm.mp3"), battle: $("dirge"), boss: new Audio("assets/music-boss.mp3") };
+  function trackFor(src) {
+    const a = new Audio();
+    a.preload = "none"; a.src = src;
+    return a;
+  }
+  const voices = {}, tracks = { calm: trackFor("assets/music-calm.mp3"), battle: $("dirge"), boss: trackFor("assets/music-boss.mp3") };
   for (const track of Object.values(tracks)) { track.loop = true; track.volume = 0; }
   const volume = { shoot: 0.28, hit: 0.25, die: 0.42, hurt: 0.7, toll: 0.66, bell: 0.24, rip: 0.4, tear: 0.87, flip: 0.64,
     ash: 0.26, place: 0.58, dash: 0.6, boom: 0.52, shock: 0.54, crinkle: 0.26, win: 0.75, lose: 0.78 };
@@ -335,6 +340,7 @@
     }
   }
   function buildPanel() {
+    arena.prepare(run.wave + 1);
     $("app").dataset.phase = "build";
     $("build-panel").hidden = false; $("fight-panel").hidden = true; $("touch-controls").hidden = true;
     forecast();
@@ -726,5 +732,6 @@
     e.style.animationDelay = -Math.random() * 4 + "s"; $("begin-wrap").appendChild(e);
   }
   selectDiff(difficulty); saveSettings();
+  $("title-screen").removeAttribute("inert");
   requestAnimationFrame(frame);
 })();

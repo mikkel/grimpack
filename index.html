@@ -11,6 +11,15 @@
 <meta property="og:image" content="https://mikkel.github.io/grimpack/assets/title-art.jpg">
 <link rel="stylesheet" href="style.css?v=80">
 <link rel="icon" href="assets/pack.jpg">
+<script defer src="balance.js?v=80"></script>
+<script defer src="cards.js?v=80"></script>
+<script defer src="assets/matter.min.js?v=1"></script>
+<script defer src="cathedral.js?v=80"></script>
+<script defer src="physics.js?v=80"></script>
+<script defer src="engine.js?v=80"></script>
+<script defer src="arena.js?v=81"></script>
+<script defer src="pack.js?v=81"></script>
+<script defer src="game.js?v=81"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -32,7 +41,8 @@
   <symbol id="i-tower" viewBox="0 0 24 24"><path d="M3 21h18M6 21l2-12-3-2V3h3v2h3V3h2v2h3V3h3v4l-3 2 2 12M8 9h8M12 13v3"/></symbol>
 </svg>
 
-<section id="title-screen" aria-label="Main menu">
+<noscript>Grimpack needs JavaScript to run.</noscript>
+<section id="title-screen" aria-label="Main menu" inert>
   <img class="title-art" src="assets/title-art.jpg" alt="" fetchpriority="high">
   <div class="title-shade"></div>
   <div id="sparks" aria-hidden="true"></div>
@@ -62,7 +72,7 @@
         <button id="diff-torment" class="mode" aria-pressed="false"><svg><use href="#i-skull"/></svg><span>Torment<small>Hard</small></span></button>
       </div>
       <p id="diff-detail">Ten nights. Two bosses. One grave-knight.</p>
-      <button id="btn-start" class="primary"><span>Begin the Vigil</span><svg><use href="#i-arrow"/></svg></button>
+      <button id="btn-start" class="primary"><span>Loading…</span><svg><use href="#i-arrow"/></svg></button>
       <div class="title-links">
         <button id="btn-guide" class="text-btn"><svg><use href="#i-book"/></svg>How to play</button>
         <b aria-hidden="true">◆</b>
@@ -116,8 +126,8 @@
       </div>
       <div id="build-panel">
         <div id="pack-wrap">
-          <button id="btn-pack"><img src="assets/spr/spr-pack.webp" alt=""><span><strong id="pack-btn-label"></strong><small id="pack-info"></small></span><kbd>F</kbd></button>
-          <img id="pack-hand" src="assets/spr/spr-packhand.webp" alt="">
+          <button id="btn-pack"><img src="assets/spr/spr-pack.webp?v=2" alt=""><span><strong id="pack-btn-label"></strong><small id="pack-info"></small></span><kbd>F</kbd></button>
+          <img id="pack-hand" src="assets/spr/spr-packhand.webp" alt="" loading="lazy">
         </div>
         <div id="defenses">
           <div class="eyebrow"><span>Towers</span><span id="tower-count"></span></div>
@@ -171,7 +181,7 @@
     <h2 id="pack-heading">Break the seal</h2>
     <div id="pack-closed">
       <div id="pack-vid-wrap" class="hidden">
-        <video id="pack-vid" src="assets/pack-tear.mp4" muted playsinline preload="auto" poster="assets/pack.jpg"></video>
+        <video id="pack-vid" src="assets/pack-tear.mp4" muted playsinline preload="none"></video>
         <div id="vid-hint"><span class="vring"></span><span class="vdot"></span></div>
       </div>
       <svg id="pack-svg" viewBox="0 0 443 598" role="img" aria-label="Sealed grimpack - drag the torn corner to rip it open">
@@ -221,14 +231,5 @@
   </div>
 </dialog>
 <audio id="dirge" src="assets/dirge2.mp3" loop preload="none"></audio>
-<script src="balance.js?v=80"></script>
-<script src="cards.js?v=80"></script>
-<script src="assets/matter.min.js?v=1"></script>
-<script src="cathedral.js?v=80"></script>
-<script src="physics.js?v=80"></script>
-<script src="engine.js?v=80"></script>
-<script src="arena.js?v=80"></script>
-<script src="pack.js?v=80"></script>
-<script src="game.js?v=80"></script>
 </body>
 </html>

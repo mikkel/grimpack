@@ -162,12 +162,16 @@ window.GrimPack = function (settings, sound, onTake) {
   // The SVG rig is the fallback; the film is the real material. Same
   // resistance model: stalls hold the frame while the wrapper strains,
   // pops lurch it forward.
-  let ripMode = "svg", ripVidLive = false, vidOK = false, vidErr = false;
+  let ripMode = "svg", ripVidLive = false;
   const packVid = $("pack-vid"), vidWrap = $("pack-vid-wrap");
-  packVid.addEventListener("loadedmetadata", () => { vidOK = true; });
-  packVid.addEventListener("error", () => { vidErr = true; }, true);
+  // Reserve the cold load for the playable floor. The SVG tear can
+  // open the first pack immediately even if the film is still arriving.
+  window.addEventListener("load", () => {
+    if (settings.fast || settings.reduced || navigator.connection?.saveData || !packVid.canPlayType("video/mp4")) return;
+    packVid.preload = "auto";
+  }, { once: true });
   function resetRipAny() {
-    ripMode = ((vidOK || packVid.readyState >= 1) && !vidErr && !packVid.error) ? "vid" : "svg";
+    ripMode = (packVid.readyState >= 3 && !packVid.error) ? "vid" : "svg";
     if (ripMode === "vid") resetRipVid();
     else { vidWrap.classList.add("hidden"); $("pack-svg").style.display = ""; resetRip(); }
   }

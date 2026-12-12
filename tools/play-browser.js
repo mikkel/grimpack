@@ -19,6 +19,8 @@ async function screen(p, name) {
 async function page(browser, width, height, hasTouch = false, query = "seed=100") {
   const p = await browser.newPage({ viewport: { width, height }, hasTouch });
   p.setDefaultTimeout(12000);
+  // A fresh remote context also fetches fonts, music and artwork.
+  p.setDefaultNavigationTimeout(45000);
   p.on("pageerror", e => { errors.push(e.stack); console.error(e); });
   p.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
   p.on("response", r => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });

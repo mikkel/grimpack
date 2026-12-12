@@ -1,9 +1,10 @@
 /* The same company, three possible battlefields. Measure a map before
    entering it. Nothing here uses a future tower, draft or player input. */
 (function (root, build) {
-  if (typeof module !== "undefined" && module.exports) module.exports = build(require("../cards.js"));
-  else root.RoadGrounds = build(root.GrimCards);
-})(globalThis, function (Cards) {
+  if (typeof module !== "undefined" && module.exports)
+    module.exports = build(require("../cards.js"), require("./nets.js"), require("./trained.js"));
+  else root.RoadGrounds = build(root.GrimCards, root.RoadNets, root.RoadModels);
+})(globalThis, function (Cards, Nets, Models) {
   "use strict";
   const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
   const clip = (v) => Math.min(1, Math.max(0, v));
@@ -94,5 +95,107 @@
       r?.change || 0,
     ];
   }
-  return { features, goals };
+  // Respond to this fork. A different site has a different night, draft
+  // or company, so no data from its other shortlist enters this model.
+  const forecast = Models.grounds && Nets.routed(Models.grounds);
+  const contrast = Array.from({ length: 109 }, (_, i) => i).filter(
+    (i) => (i >= 11 && i < 29) || (i >= 56 && i < 62) || i >= 73,
+  );
+  const relative = [0, 4, 7, 8, 9, 10, 11];
+  function comparison(list, infer = forecast) {
+    if (!infer || list.length !== 3) return;
+    const common = contrast.map((i) => mean(list, (q) => q.x[i]));
+    // The network gives the absolute outcomes and seven estimates of
+    // changes around the mean of these three plans. Average the two.
+    const y = list.map(({ x }) => Array.from(infer(x.concat(contrast.map((j, k) => 2 * (x[j] - common[k]))))));
+    const offsets = relative.map((j, k) => mean(y, (row) => row[17 + k] - row[j]));
+    return y.map((row) => {
+      const v = row.slice(0, 13);
+      relative.forEach((j, k) => {
+        v[j] += 0.5 * (row[17 + k] - v[j] - offsets[k]);
+      });
+      return v;
+    });
+  }
+
+  // A contest pays when bringing the right answer makes a difference.
+  // Hurt that the best of four legal defenses still takes is a cost.
+  // In particular do not reward a map where all four lose a light.
+  function utility(v, night, hard) {
+    const [harm, , , , , , , safest, spread, regret, stationary, contest, doomed] = v;
+    const lesson = night === 1;
+    const contestWeight = lesson ? 0.03 : hard ? 0.14 : 0.1;
+    const stake =
+      0.28 * clip(spread) +
+      0.32 * clip(regret) +
+      0.07 * Math.min(0.22, Math.max(-0.22, stationary)) +
+      contestWeight * clip(contest);
+    const safety =
+      (lesson ? 0.8 : hard ? 0.18 : 0.35) * clip(safest) + (lesson ? 0.56 : hard ? 0.18 : 0.31) * clip(doomed);
+    const target = (hard ? 0.09 : 0.03) + (hard ? 0.022 : 0.01) * night;
+    return (lesson ? 0.5 : 1) * stake - safety - 0.12 * Math.abs(clip(harm) - target);
+  }
+  function choose(menu, infer = forecast) {
+    const y = comparison(menu, infer);
+    if (!y) return { index: 0 };
+    const first = menu[0].x,
+      night = Math.round(first[0] * 10);
+    const scores = y.map((v, j) => {
+      const cost = menu[0].score - menu[j].score;
+      const fit = utility(v, night, !!first[2]);
+      // Only trade a small structural advantage for a better battle.
+      return cost > 0.48 ? -Infinity : fit - cost * 0.085;
+    });
+    let index = 0;
+    scores.forEach((q, i) => {
+      if (q > scores[index]) index = i;
+    });
+    return { index, scores, estimates: y };
+  }
+  // A well-placed tower should not answer both invitations. The
+  // thief's fire and the leading gate are visible on the route sheet.
+  // Prefer different approaches within a nearly equivalent shortlist.
+  function arc(left, right) {
+    const a = left.forecast,
+      b = right.forecast;
+    if (!a.watch || !b.watch) return 0;
+    return (
+      0.0025 * +(a.first !== b.first) +
+      0.0025 * +(a.watch.edge !== b.watch.edge) +
+      0.004 * +(a.watch.id !== b.watch.id) +
+      0.001 * +(left.raid?.form !== right.raid?.form)
+    );
+  }
+
+  // Reward a reason to choose either road. With an early bell each
+  // includes two actions. Compare the best each can do for each goal.
+  // An uncertain margin should never cost a substantially better map.
+  function tension(rows) {
+    const advantage = (a, b, scale) => Math.tanh((b - a) / scale);
+    function gap(key, scale) {
+      return advantage(Math.min(rows[0][key], rows[1][key]), Math.min(rows[2][key], rows[3][key]), scale);
+    }
+    const tonight = gap("tonight", 0.055),
+      fire = gap("theft", 0.07),
+      fate = gap("cost", 0.04);
+    return 0.009 * Math.max(0, -fate * tonight, -fate * fire) + 0.005 * Math.max(0, -tonight * fire);
+  }
+  function comparePairs(left, right, compare) {
+    let best = -Infinity;
+    let win;
+    for (const a of left)
+      for (const b of right) {
+        let value = a.score + b.score + arc(a.plan, b.plan);
+        // Even the largest possible nudge could not change this pair.
+        if (value + 0.014 <= best) continue;
+        const forecast = compare?.([a.plan, b.plan]);
+        if (forecast) value += tension(forecast.rows);
+        if (value > best) {
+          win = [a.plan, b.plan];
+          best = value;
+        }
+      }
+    return win;
+  }
+  return { features, goals, choose, utility, comparison, tension, comparePairs, ready: !!forecast };
 });

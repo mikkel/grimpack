@@ -15,6 +15,8 @@
       require("./council.js"),
       require("./raid.js"),
       require("./stratagem.js"),
+      require("./grounds.js"),
+      require("./fates.js"),
     );
   else
     root.RoadChapter = build(
@@ -29,8 +31,10 @@
       root.RoadCouncil,
       root.RoadRaid,
       root.RoadStratagem,
+      root.RoadGrounds,
+      root.RoadFates,
     );
-})(globalThis, function (G, Cards, March, Journey, Nets, Models, Ground, Survey, Council, Raid, Strategy) {
+})(globalThis, function (G, Cards, March, Journey, Nets, Models, Ground, Survey, Council, Raid, Strategy, Grounds, Fates) {
   "use strict";
   const draw = Nets.draw(Models.masonry);
   const read = Nets.routed(Models.director);
@@ -279,7 +283,9 @@
     for (let i = 0; i < count; i++) {
       const seed = (site.seed ^ Math.imul(i + 7, 0x61e42391)) >>> 0;
       const style = site.night === 1 ? 0 : (i + (seed >>> 24)) % 4;
-      const z = settings.uniform ? Array.from({ length: Ground.size }, () => terrain() * 2 - 1) : Ground.controls(draw(terrain));
+      const z = settings.uniform
+        ? Array.from({ length: Ground.size }, () => terrain() * 2 - 1)
+        : Ground.controls(draw(terrain));
       if (only != null && i !== only) continue;
       const map = Ground.create(site, z, seed);
       const survey = Survey.read(map);
@@ -338,28 +344,45 @@
   }
   function build(s, settings = {}) {
     const mix = Strategy.habits(s, settings);
-    return Journey.options(s).map((offer) => {
-      // First discard weak layouts on static grounds. Let the thief
-      // compare three close contenders with the same player history.
+    const sites = Journey.options(s);
+    const anticipate = !settings.landscape && settings.grounds !== false && Grounds.ready;
+    const together = sites.length === 2 && anticipate && settings.pairs !== false;
+    function lock(plan) {
+      if (plan.passed && !plan.early) {
+        plan.early = ringNow(s, plan);
+        plan.early.score = level(s, plan.early, settings);
+      }
+      return plan;
+    }
+    const lists = sites.map((offer) => {
+      // Exclude weak static layouts first, before the thief responds.
       const list = choices(s, offer, settings).sort((a, b) => b.score - a.score);
-      const top =
-        settings.landscape || (offer.site.company && settings.raids !== false) ? Math.min(3, list.length) : 1;
-      const candidates = list.slice(0, top).map((o) => {
+      const three = anticipate || settings.landscape || (offer.site.company && settings.raids !== false);
+      const candidates = list.slice(0, three ? 3 : 1).map((o) => {
         const reply = Strategy.choose(s, o, mix, settings);
         if (reply === o) return o;
         reply.features = features(s, reply);
         reply.score = level(s, reply, settings) + (reply.strategy?.quality || 0);
         return reply;
       });
-      // The offline experiment can select a different member of this exact shortlist.
       candidates.sort((a, b) => b.score - a.score);
-      const chosen = settings.landscape?.(s, candidates) ?? candidates[0];
-      if (chosen.passed) {
-        chosen.early = ringNow(s, chosen);
-        chosen.early.score = level(s, chosen.early, settings);
+      if (!anticipate || candidates.length !== 3) {
+        const plan = settings.landscape?.(s, candidates) ?? candidates[0];
+        return [{ plan: lock(plan), score: 0 }];
       }
-      return chosen;
+      const menu = candidates.map((plan) => ({ x: Grounds.features(s, plan), score: plan.score }));
+      const { index, scores } = Grounds.choose(menu);
+      if (!together) return [{ plan: lock(candidates[index]), score: scores[index] }];
+      // Retain just the maps that can win a comparison across the fork.
+      return candidates
+        .map((plan, i) => ({ plan, score: scores[i] }))
+        .filter((o) => o.score >= scores[index] - 0.024)
+        .sort((a, b) => b.score - a.score)
+        .map((o) => ({ ...o, plan: lock(o.plan) }));
     });
+    if (!together) return lists.map((row) => row[0].plan);
+    const compare = settings.fates !== false && Fates.ready ? (pair) => Fates.compare(s, pair) : null;
+    return Grounds.comparePairs(lists[0], lists[1], compare);
   }
   return { build, choices, field, features, trap, ranks, ringNow, restoreOrder, formation: Strategy.formation };
 });

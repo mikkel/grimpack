@@ -630,6 +630,8 @@
         }
       }
     }
+    if (!note && m.inside && !barrier && run.road && run.map.fog(m.x,m.y))
+      note="Grave fog  ·  Lose the hunt. Foes can hide here too.";
     $("context").classList.toggle("covering",!!note);
     $("context").classList.toggle("lure",lure);
     setContext(note || ui.buildNote);
@@ -917,6 +919,7 @@
       }
       if (!run.beacon && run.tick - lastRead < 98)
         prompt = "They read your dodge · Switch sides";
+      if (run.road && run.map.fog(p.x,p.y)) prompt = "Grave fog  ·  They lost your trail";
       if (k.left && !run.aim) prompt = touch.matches ? "Steer with the stick · Touch a target" : "Hold left click to aim the echoes";
       if (threat) {
         const side=corners[run.forecast.watch.id];
@@ -928,8 +931,10 @@
         prompt = "Fire saved  ·  " + fires + " still lit";
       }
       if (!threat && run.cords?.length) {
-        const tower = run.cords[0].tower;
-        prompt = tower.bound ? "Cross the red cord to free " + G.CARD[tower.type].name : "Cross the red cord before it silences a tower";
+        const {tower,home,elder} = run.cords[0];
+        const company = elder && run.road.current.band.find(o=>o.id===home);
+        prompt = company ? company.home + "  ·  Cross to cut the cord" :
+          tower.bound ? "Cross the red cord to free " + G.CARD[tower.type].name : "Cross the red cord before it silences a tower";
       }
       if (alarm) prompt = alarm[1];
       setContext(ui.barrier ? (touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel") : prompt);

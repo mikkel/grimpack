@@ -326,12 +326,17 @@
       ];
     if (cord) {
       const t = cord.tower,
-        bound = t.bound;
+        bound = t.bound,
+        returning = cord.elder && s.road.current.band.find((o) => o.id === cord.home);
       return [
         G.CARD[t.type].name + (bound ? " falls silent" : " is marked"),
-        bound
-          ? "Crossing the red cord frees the tower before the spell ends."
-          : "The company has chosen a tower. Its aim is fixed. The knight can still cut the cord.",
+        returning
+          ? "The company from " +
+            returning.home +
+            " has returned. Its cord can silence the tower for eleven seconds."
+          : bound
+            ? "Crossing the red cord frees the tower before the spell ends."
+            : "The company has chosen a tower. Its aim is fixed. The knight can still cut the cord.",
         chief || "thief",
       ];
     }

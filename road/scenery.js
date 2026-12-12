@@ -1,6 +1,5 @@
-/* Artwork for the journey. One atlas of wall crowns and one floor per
-   district, loaded as the road becomes visible. The same geometry drives
-   the preview, the actor layer and the builder. This file runs no AI. */
+/* Artwork for the journey, loaded as the road becomes visible. The same
+   geometry drives the preview, the actor layer and the builder. */
 window.RoadScenery = function (settings, retry, invalidate) {
   "use strict";
   const W = 960,
@@ -9,6 +8,14 @@ window.RoadScenery = function (settings, retry, invalidate) {
   const photos = new Map(),
     crowns = [];
   const regions = ["gate", "fen", "kiln", "tomb", "wood", "abbey", "ice", "rust", "spire"];
+  const district = (id) => (id === "heart" ? 9 : regions.indexOf(id));
+  function sculpture(id) {
+    request(district(id) < 5 ? "frieze-a" : "frieze-b");
+    request("frieze-v");
+    request("frieze-u");
+    request("frieze-s");
+    request("reliquaries");
+  }
   // Hand measured source rectangles in the transparent 1254px sheet.
   const pieces = [
     [43, 6, 339, 397],
@@ -49,14 +56,14 @@ window.RoadScenery = function (settings, retry, invalidate) {
   }
   function prepare(plan, priority) {
     request(plan.site.region, priority);
-    request("reliquaries");
+    sculpture(plan.site.region);
     request("sigils");
     request("rubble");
   }
   function plate(g, map) {
     if (!map.site) return false;
     const image = request(map.site.region, "high");
-    request("reliquaries");
+    sculpture(map.site.region);
     request("sigils");
     if (!image.complete || !image.naturalWidth) return false;
     g.drawImage(image, 0, 0, W, H);
@@ -109,6 +116,166 @@ window.RoadScenery = function (settings, retry, invalidate) {
     g.drawImage(crowns[n], -w / 2, -h, w, h + 1);
     g.restore();
     return true;
+  }
+
+  // Group adjacent solid cells into sculptural units. Long walls get
+  // first pick at a corner. A foothold, patch of mist or breakable stone
+  // can never wind up inside a statue. No gameplay randomness is spent.
+  const carvings = new WeakMap();
+  function carve(map) {
+    if (carvings.has(map)) return carvings.get(map);
+    const used = new Set(),
+      pieces = [];
+    const next = [map.site.seed & 1, (map.site.seed >> 3) & 1];
+    const verticalFirst = map.site.seed % 3 === 0;
+    for (const n of [4, 3, 2]) {
+      for (const vertical of [verticalFirst, !verticalFirst]) {
+        const dx = vertical ? 0 : 1,
+          dy = vertical ? 1 : 0;
+        for (let r = 0; r + (n - 1) * dy < 16; r++)
+          for (let c = 0; c + (n - 1) * dx < 24; c++) {
+            const free = (i) => {
+              const x = c + i * dx,
+                y = r + i * dy;
+              return x < 24 && y < 16 && map.tile(x, y) === "#" && !used.has(x + 24 * y);
+            };
+            let k = 0;
+            while (k < n && free(k)) k++;
+            if (k !== n) continue;
+            // Avoid one-tile remnants in a straight run of five.
+            if (n === 4 && free(4) && !free(5)) continue;
+            const seed = (map.site.seed + 31 * c + 71 * r + 187 * n) % 997;
+            if (n === 2 && (vertical || seed % 5 === 0)) continue;
+            for (let i = 0; i < n; i++) used.add(c + i * dx + 24 * (r + i * dy));
+            pieces.push({ x: c * 40, y: r * 40, vertical, n, seed });
+          }
+      }
+    }
+    pieces.sort((a, b) => a.y - b.y);
+    let small = 0;
+    for (const p of pieces) p.variant = p.n === 2 ? small++ % 3 : next[+p.vertical]++ % 2;
+    const layout = { pieces, used };
+    carvings.set(map, layout);
+    return layout;
+  }
+  // Crop the transparent gutters, then pin the foot of the stone to
+  // its collision edge. The last sheet is 1024 wide, the rest 1254.
+  const horizontal = [
+    [16, 236],
+    [248, 480],
+    [493, 725],
+    [741, 978],
+    [997, 1226],
+    [0, 241],
+    [249, 480],
+    [497, 725],
+    [738, 981],
+    [991, 1234],
+  ];
+  const vertical = [
+    [62, 244],
+    [295, 483],
+    [533, 724],
+    [774, 964],
+    [1010, 1196],
+    [58, 244],
+    [288, 490],
+    [522, 730],
+    [771, 964],
+    [1008, 1197],
+  ];
+  const ruins = [
+    [49, 247],
+    [284, 494],
+    [531, 724],
+    [766, 967],
+    [991, 1213],
+    [50, 247],
+    [280, 485],
+    [522, 731],
+    [766, 970],
+    [1001, 1204],
+  ];
+  const short = [
+    [14, 295],
+    [321, 584],
+    [611, 873],
+    [899, 1161],
+    [1189, 1472],
+  ];
+  function frieze(g, map) {
+    if (!map.site) return;
+    const d = district(map.site.region);
+    const lintel = request(d < 5 ? "frieze-a" : "frieze-b"),
+      plinth = request("frieze-v"),
+      second = request("frieze-u"),
+      relief = request("frieze-s");
+    if (!lintel.naturalWidth || !lintel.complete || !plinth.naturalWidth || !plinth.complete) return;
+    const layout = carve(map);
+    const covered = new Set(layout.used);
+    g.save();
+    g.imageSmoothingQuality = "high";
+    const usable = (img) => img.complete && img.naturalWidth;
+    for (const { x, y, vertical: long, n, seed, variant } of layout.pieces) {
+      let img, l, r, top, base;
+      if (long) {
+        const alt = variant && usable(second);
+        img = alt ? second : plinth;
+        [l, r] = alt ? ruins[d] : vertical[d];
+        [top, base] = alt ? (d < 5 ? [0, 595] : [614, 1242]) : d < 5 ? [6, 610] : [627, 1242];
+      } else if (n === 2 && variant === 0) {
+        if (!usable(relief)) {
+          covered.delete(x / 40 + (24 * y) / 40);
+          covered.delete(x / 40 + (24 * y) / 40 + 1);
+          continue;
+        }
+        img = relief;
+        [l, r] = d % 2 ? [521, 1014] : [10, 501];
+        [top, base] = short[d >> 1];
+      } else if (n === 2) {
+        // Tight views of architectural details. Keep whole figures.
+        img = lintel;
+        [top, base] = horizontal[d];
+        const panel = d === 5;
+        l = (panel ? 630 : 4) + (variant === 1 ? 0 : 215);
+        r = l + 403;
+      } else {
+        img = lintel;
+        [l, r] = variant ? [630, 1249] : [4, 621];
+        [top, base] = horizontal[d];
+      }
+      const scale = img.naturalWidth / (img === relief ? 1024 : 1254);
+      const w = long ? 40 : 40 * n,
+        h = long ? 40 * n : 40;
+      g.save();
+      g.translate(x + w / 2, y + h);
+      if (seed % 2) g.scale(-1, 1);
+      const high = long ? h + 5 : 51 + (n - 2) * 5 + (seed % 5);
+      g.shadowColor = "#050208";
+      g.shadowBlur = 6;
+      g.shadowOffsetY = 4;
+      g.drawImage(
+        img,
+        l * scale,
+        top * scale,
+        (r - l) * scale,
+        (base - top) * scale,
+        -w / 2 - 1.5,
+        1 - high,
+        w + 3,
+        high,
+      );
+      g.shadowColor = "transparent";
+      const shade = g.createLinearGradient(0, -24, 0, 2);
+      shade.addColorStop(0, "#0c091500");
+      shade.addColorStop(0.65, "#100d1628");
+      shade.addColorStop(1, "#0804088a");
+      g.fillStyle = shade;
+      g.fillRect(-w / 2, -24, w, 26);
+      g.restore();
+    }
+    g.restore();
+    return covered;
   }
 
   // Each circle was painted on alpha, including the figure below the ice.
@@ -284,6 +451,76 @@ window.RoadScenery = function (settings, retry, invalidate) {
       if (field.kind === "vent") vent(g, p, field, i, tick, prep, t);
       if (field.kind === "mire") mire(g, p, field.radius, t, map.site.region === "ice");
     }
+  }
+  // Wind the thin filaments of the grave fog around a denser core.
+  // Bake density once. Drifting the two layers costs two draws per
+  // tile, and the center stays over the real break in line of sight.
+  const drifts = [];
+  function vapour(i) {
+    if (drifts[i]) return drifts[i];
+    const tile = document.createElement("canvas");
+    tile.width = 144;
+    tile.height = 104;
+    const g = tile.getContext("2d");
+    const mist = g.createImageData(144, 104);
+    const random = GRIM.rng(1151 + i * 731);
+    const values = Float32Array.from({ length: 4096 }, () => random() - 0.5);
+    const at = (x, y) => values[(x & 63) + ((y & 63) << 6)];
+    const smooth = (f) => f * f * (3 - 2 * f);
+    function noise(x, y) {
+      const a = Math.floor(x),
+        b = Math.floor(y);
+      const u = smooth(x - a),
+        v = smooth(y - b);
+      return (
+        ((1 - u) * at(a, b) + u * at(a + 1, b)) * (1 - v) + ((1 - u) * at(a, b + 1) + u * at(a + 1, b + 1)) * v
+      );
+    }
+    function eddy(x, y) {
+      return noise(x, y) + 0.52 * noise(-1.82 * y + 0.9 * x, 1.82 * x + 0.9 * y) + 0.24 * noise(x * 4.1, y * 4.1);
+    }
+    for (let y = 0; y < 104; y++)
+      for (let x = 0; x < 144; x++) {
+        const u = (x - 71.5) / 72,
+          v = (y - 51.5) / 52;
+        const r = u * u + v * v;
+        if (r >= 1) continue;
+        const a = u * 2.35,
+          b = v * 3.1;
+        const h = eddy(a, b),
+          k = eddy(a + 0.4, b + 16);
+        const z = eddy(a + h, b + k);
+        const w = eddy(a + 3.4 * z, b + 0.8 * h + 1.7 * z);
+        const curl = (1 - Math.min(1, Math.abs(w) * 1.55)) ** 4;
+        const crest = 0.4 + 0.48 * h + 0.26 * k + 0.52 * z + 0.34 * curl;
+        const j = (y * 144 + x) * 4;
+        mist.data[j] = 159 + 57 * crest;
+        mist.data[j + 1] = 183 + 45 * crest;
+        mist.data[j + 2] = 197 + 45 * crest;
+        mist.data[j + 3] = Math.max(0, (0.24 + crest) * (1 - r) ** 2 * 218);
+      }
+    g.putImageData(mist, 0, 0);
+    drifts[i] = tile;
+    return tile;
+  }
+  function mist(g, x, y, t, inside = false) {
+    const k = (x + y * 3) / 40;
+    const drift = settings.reduced ? 0 : t * 0.61;
+    const lift = Math.sin(k * 0.94 + drift);
+    const wind = Math.cos(k * 3.12 + drift);
+    const layer = Math.abs((x * 3 + y * 11) / 40) % 3;
+    g.save();
+    g.translate(x, y);
+    if (k % 2) g.scale(-1, 1);
+    g.rotate(0.23 * lift);
+    g.globalAlpha = inside ? 0.44 : 0.73;
+    g.drawImage(vapour(layer), -51, -39, 102, 78);
+    g.globalAlpha = inside ? 0.62 : 0.39;
+    g.translate(13 * wind, -7 * lift);
+    g.rotate(-0.4 * lift);
+    g.scale(-1, 1);
+    g.drawImage(vapour((layer + 1) % 3), -69, -38, 138, 76);
+    g.restore();
   }
   const sigil = new Map();
   function advice(g, tips, mouse, compact, clock) {
@@ -478,13 +715,14 @@ window.RoadScenery = function (settings, retry, invalidate) {
     plate(g, map);
     g.fillStyle = "#03060a33";
     g.fillRect(0, 0, W, H);
+    const covered = frieze(g, map);
     for (let r = 0; r < 16; r++)
       for (let c = 0; c < 24; c++) {
         const tile = map.tile(c, r),
           x = c * 40,
           y = r * 40;
         if (tile === "f" || tile === "r") {
-          if (tile === "f") color(g, x + 20, y + 20, 45, "#9fb8c082", "#74899000");
+          if (tile === "f") mist(g, x + 20, y + 20, 0);
           else {
             const rubble = request("rubble");
             if (rubble.naturalWidth) {
@@ -498,7 +736,7 @@ window.RoadScenery = function (settings, retry, invalidate) {
           }
           continue;
         }
-        if (tile !== "#") continue;
+        if (tile !== "#" || covered?.has(c + 24 * r)) continue;
         g.fillStyle = "#080610";
         g.fillRect(x - 3, y + 4, 46, 42);
         g.fillStyle = "#544b46";
@@ -576,6 +814,8 @@ window.RoadScenery = function (settings, retry, invalidate) {
   return {
     prepare,
     plate,
+    frieze,
+    mist,
     crown,
     animation,
     binding,

@@ -204,7 +204,7 @@ window.RoadBook = (() => {
       "<p>Scroll or tap the region name to scout the climb. Look ahead for a blessing your build needs. A dashed red thread shows who will march to the boss. A solid thread means they’re on their way. Tap the battlefield to see who arrives, where and when.</p>" +
       "<h3>Break the red cord</h3><p>Each company tries to silence one tower. Walk across the red cord, or touch the tower, to cut it and ready another shot. You can do this before the bell closes. The spell from a returning company lasts longer.</p>" +
       "<h3>Read the signs</h3><p>Select a tower. A skull suggests a position for the crowd. A flame suggests a different position to catch the thief. A heart marks a healing spot. These are estimates. Inspect the lanes, then place the tower wherever you want. Turn suggestions off in Settings.</p>" +
-      "<p>Drag the dead through blue pools to slow them. Leave a red grate before the rim fills. Its fire burns both sides. A white seal speeds up a tower by 25% or increases a Font’s healing.</p>" +
+      "<p>Drag the dead through blue pools to slow them. Leave a red grate before the rim fills. Its fire burns both sides. A white seal speeds up a tower by 25% or increases a Font’s healing. The pack loses your trail in grave fog. Watch for ambushes as you leave.</p>" +
       "<p>Your towers travel with you. Move them for free before each night. Surviving barricades return as free stakes. A saved road resumes at the fork or before battle. Abandoning the run erases that save.</p>"
     );
   }

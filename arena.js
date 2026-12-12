@@ -795,7 +795,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         g.fillStyle = shade; g.fillRect(x - 28, y - 30, 96, 96);
         walls.push([x, y]);
       }
+      const covered = scenery?.frieze(g, map);
       for (const [x, y] of walls) {
+        if (covered?.has(x / TILE + COLS * y / TILE)) continue;
         masonry(g, x, y);
         if (!scenery?.crown(g, map, x, y)) crossing.stone(g, map, x, y);
       }
@@ -998,6 +1000,11 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (grid[r][c] !== "f") continue;
       const x = c * TILE + 20, y = r * TILE + 20;
+      if (s.road && scenery) {
+        const inside = Math.abs(player.x-x)<20 && Math.abs(player.y-y)<20 && inFogAt(player.x,player.y);
+        scenery.mist(ctx,x,y,clock,inside);
+        continue;
+      }
       const t = settings.reduced ? 0 : clock * .54;
       ctx.globalAlpha = .58;
       ctx.drawImage(mist, x - 51, y - 40, 102, 80);

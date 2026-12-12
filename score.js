@@ -134,6 +134,12 @@
       if (state.region === "spire" && i === 5) call("soprano", melody, .141, 2.41, .49);
       if (state.region === "tomb" && i === 3) call("scrape", -3, .106, 1.1, -.44);
     }
+    // An answering bow, a semitone above the bass, can slip in before
+    // the impact. Leave the Knell, the Grasp and Vesper’s warnings clear.
+    if (i === 3 && !crowd && !rising && state.swell > .12) {
+      call("shiver", root + 1, .075 + .16 * state.swell, 1.43, pans[bar % 8]);
+      if (state.swell > .62 && !boss) call("choir", root - 7, .128, 1.8, -.39, .046);
+    }
     // Change the phrasing under attack. A half-empty bar makes the next
     // downbeat heavier. The extra sixteenths only enter under pressure.
     const bow = cycle(ostinato, bar + wave - 1 + cycleNo)[i];

@@ -79,11 +79,12 @@ function play(s, pilot) {
 }
 
 test("the served ParticleGAN blocks agree with independent trainer probes and hashes", () => {
-  for (const k of ["masonry", "stride", "opportunity", "director", "pursuit", "pitch", "cord", "habit", "raid"])
+  for (const k of ["masonry", "stride", "opportunity", "director", "pursuit", "pitch", "cord", "habit", "raid", "pulse"])
     assert.ok(models[k], k);
   assert.deepEqual(Object.keys(models), Object.keys(reports));
   for (const [key, m] of Object.entries(models)) {
     const r = reports[key];
+    assert.equal(m.format,"f32le");
     assert.equal(sha(m), r.sha256);
     const f = m.encode ? Nets.routed(m) : Nets.generator(m);
     const { input, output, maxError } = r.probe;
@@ -94,6 +95,34 @@ test("the served ParticleGAN blocks agree with independent trainer probes and ha
     f(input.map(() => 0));
     assert.deepEqual(Array.from(f(input)), a);
     assert.throws(() => f([]));
+    if(m.encode){
+      const read=f.inspect(input);
+      close(read.routing.reduce((a,b)=>a+b,0),1,1e-12);
+      assert.equal(read.routing.length,r.routing.particles);
+      assert.ok(read.routing.every(q=>q>=0));
+      assert.ok(r.routing.meanRouteChange>0);
+      assert.ok(r.routing.maxOutputChangeInStd>0);
+      assert.ok(r.probe.maxRouteError<1e-5);
+      r.probe.routing.forEach((v,i)=>close(read.routing[i],v,1e-5));
+      assert.equal(read.code.length,r.routing.width);
+      const words=Buffer.from(m.particles,"base64");
+      read.code.forEach((v,i)=>{
+        const trueMix=read.routing.reduce((u,p,j)=>u+p*words.readFloatLE((j*read.code.length+i)*4),0);
+        close(v,trueMix,1e-12);
+      });
+    }else{
+      assert.equal(m.rows,r.probe.count);
+      const draw=Nets.draw(m);
+      const width=m.layers[0][0];
+      const bank=Buffer.from(m.prior,"base64");
+      const unique=new Set();
+      for(let i=0;i<m.rows;i++){
+        const z=Array.from({length:width},(_,j)=>bank.readFloatLE((i*width+j)*4));
+        unique.add(z.join(","));
+        assert.deepEqual(Array.from(draw(()=>(i+.5)/m.rows)),Array.from(f(z)));
+      }
+      assert.equal(unique.size,m.rows);
+    }
   }
 });
 
@@ -133,7 +162,7 @@ test("seeded floor controls leave a route to every fire, gate and usable perch",
   const hashes = new Set();
   for (let k = 0; k < 8; k++)
     for (const site of Pilgrimage.graph(8200 + k).flat()) {
-      const z = draw(rand);
+      const z = Masonry.controls(draw(rand));
       const m = Masonry.create(site, z, site.seed);
       assert.ok(Floor.connected(m.grid, m.circle));
       assert.equal(m.seats.length, 4);

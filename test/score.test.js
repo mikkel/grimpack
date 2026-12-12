@@ -51,3 +51,17 @@ test("every sound referenced by an action is packed, with a silent guard between
     }
   }
 });
+
+test("An approaching hit can enter the score without covering a Knell or the Grasp", () => {
+  const voice = (index,extra) => {
+    const sounds = [];
+    Score.night(index,{wave:2,pressure:.38,...extra},(k,p,g,len)=>sounds.push([k,p,g,len]));
+    return sounds;
+  };
+  const warned=voice(3,{swell:.94}),quiet=voice(3,{});
+  assert.ok(warned.find(v=>v[0]==="shiver"&&v[3]===1.43));
+  assert.ok(warned.find(v=>v[0]==="choir"&&v[3]===1.8));
+  assert.equal(warned.length,quiet.length+2);
+  for(const state of [{bells:1},{grasp:1}])assert.deepEqual(voice(3,state),voice(3,{...state,swell:.94}));
+  for(const i of [0,1,2,4,5,6,7])assert.deepEqual(voice(i,{}),voice(i,{swell:.94}));
+});

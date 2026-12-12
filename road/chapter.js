@@ -279,7 +279,7 @@
     for (let i = 0; i < count; i++) {
       const seed = (site.seed ^ Math.imul(i + 7, 0x61e42391)) >>> 0;
       const style = site.night === 1 ? 0 : (i + (seed >>> 24)) % 4;
-      const z = settings.uniform ? Array.from({ length: Ground.size }, () => terrain() * 2 - 1) : draw(terrain);
+      const z = settings.uniform ? Array.from({ length: Ground.size }, () => terrain() * 2 - 1) : Ground.controls(draw(terrain));
       if (only != null && i !== only) continue;
       const map = Ground.create(site, z, seed);
       const survey = Survey.read(map);

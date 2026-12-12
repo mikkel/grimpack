@@ -286,11 +286,12 @@ window.GrimAudio = function (settings, options) {
     const now = ctx.currentTime;
     const fighting = mode === "wave";
     const elapsed = fighting ? run.waveTime + fraction : now - origin;
+    const omen = fighting && run.road && run.phase === "wave" ? RoadPremonition.listen(run) : null;
     if (fighting) {
       const drift = now - elapsed - origin;
       if (lastTime < 0 || Math.abs(drift) > .068) origin += drift;
       else if (Math.abs(drift) > .013) origin += drift * .08;
-      const pressure = GrimRitual.pressure(run);
+      const pressure = omen ? omen.pressure : GrimRitual.pressure(run);
       crowd = clamp((run.enemies.length + run.towers.length + run.bolts.length * .63 - 5) / 17);
       threat += (pressure - threat) * (lastTime < 0 ? 1 : 1 - Math.exp(-Math.max(0, now - lastTime) * 5));
       if (settings.effects) scheduleBells(run);
@@ -310,6 +311,7 @@ window.GrimAudio = function (settings, options) {
       const bells = run.boss?.volley || run.blasts.some(b => b.kind === "chorus");
       if (settings.music) night(i, {
         wave: run.wave, region: run.map?.site?.region, pressure: threat, boss: run.boss?.type, enraged: run.boss?.enraged,
+        swell: !settings.subdued && omen ? omen.swell : 0,
         grasp: run.hands.length, bells: bells || run.knell.left,
       }, note);
       if (settings.effects && !(i % 2)) {

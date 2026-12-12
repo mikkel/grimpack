@@ -73,7 +73,7 @@ function collect(start, count) {
       const r = G.rng(seed ^ 0x31e16734);
       const group = [];
       for (let i = 0; i < 8; i++) {
-        const params = learned ? draw(r) : Array.from({ length: Ground.size }, () => r() * 2 - 1);
+        const params = learned ? Ground.controls(draw(r)) : Array.from({ length: Ground.size }, () => r() * 2 - 1);
         const layout = (seed ^ Math.imul(i + 7, 0x61e42391)) >>> 0;
         group.push(inspect(Ground.create(site, params, layout)));
       }

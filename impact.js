@@ -216,7 +216,7 @@ window.GrimImpact = function (ctx, settings, tools) {
   function camera(s, dt) {
     const motion = !settings.reduced;
     const live = s.phase === "wave", p = s.player;
-    const stress = live ? GrimRitual.pressure(s) : 0;
+    const stress = live ? (s.road ? RoadPremonition.listen(s).pressure : GrimRitual.pressure(s)) : 0;
     danger += (stress - danger) * (1 - Math.exp(-dt * 6));
     if (live) {
       const r = p.hp / p.maxHp;

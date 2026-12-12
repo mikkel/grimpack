@@ -14,13 +14,15 @@ PARTS = {"train": (0,704), "guard": (704,768), "validation": (768,896), "test": 
 
 
 def fit(folder, name):
+    if name == "pursuit":
+        from fit_pursuit import fit as pursuit
+        return pursuit(folder)
     h = hashlib.sha256()
     samples = {}
     for part, (start,end) in PARTS.items():
-        keys = [START+i for i in range(start,end) if name == "director" or i%8 in (0,3,6)]
+        keys = [START+i for i in range(start,end)]
         samples[part] = read(folder,name,keys,h)
-    return train(name,samples,folder,steps=3400 if name=="pursuit" else 1400,
-                 batch=256 if name=="pursuit" else 128,digest=h.hexdigest())
+    return train(name,samples,folder,steps=1400, batch=128,digest=h.hexdigest())
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser()

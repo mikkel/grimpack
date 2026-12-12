@@ -8,7 +8,10 @@
   else root.GrimHunt = build(root.HuntWeights, root.GrimTracking, root.HuntTracker);
 })(globalThis, function (selected, Vision, model) {
   "use strict";
-  const predict = Vision.predictor(model);
+  // Only the standalone cathedral, its old replays and data collection
+  // use the original tracker. A road reads displacement directly.
+  let baseline;
+  const predict = x => (baseline ||= Vision.predictor(model))(x);
   const names = [
     "lead",
     "flank",
@@ -311,7 +314,7 @@
         return;
       }
       if (roadEye && prediction) {
-        sample.base = predict(sample.features);
+        if (!roadEye.direct) sample.base = predict(sample.features);
         sample.road = roadEye.sample(sample, sample.base);
       }
       // Take a snapshot of visible projectiles. Never retain the target

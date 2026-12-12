@@ -380,5 +380,8 @@
     Object.assign(map, { site, climate, cuts });
     return map;
   }
-  return { size, forms, climates, create };
+  // The generator emits forty tanh controls. Stretch the middle of
+  // each axis when these continuous values are divided into tile bins.
+  const controls = values => Array.from(values, x => Math.tanh(x * 2.25));
+  return { size, forms, climates, create, controls };
 });

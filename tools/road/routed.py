@@ -5,6 +5,7 @@ serving. Models bind the public RoutedRows interface. The game ships the
 served encoder, query, particle table, log masses and decoder only.
 """
 import argparse
+import base64
 import copy
 import hashlib
 import json
@@ -18,32 +19,34 @@ from torch import nn
 from particlegan import E22Policy, RoutedBatch, RoutedRows, get_recipe, init
 
 ROOT = Path(__file__).resolve().parents[2]
-FACTOR = 4096
+# Training target normalization, frozen across the experiments. No
+# parameter rounding or surrogate fitting in the serving path.
+TARGET_GRID = 4096
 BANK, LATENT = 12, 6
 
 
 class Context(nn.Module):
-    def __init__(self, size):
+    def __init__(self, size, hidden, width):
         super().__init__()
-        self.layers = nn.Sequential(nn.Linear(size, 32), nn.LeakyReLU(.2),
-                                    nn.Linear(32, 16), nn.LeakyReLU(.2))
+        self.layers = nn.Sequential(nn.Linear(size, hidden), nn.LeakyReLU(.2),
+                                    nn.Linear(hidden, width), nn.LeakyReLU(.2))
 
     def forward(self, x):
         return self.layers(x)
 
 
 class Router(nn.Module):
-    def __init__(self):
+    def __init__(self, width):
         super().__init__()
-        self.query = nn.Linear(16, LATENT)
+        self.query = nn.Linear(width, LATENT)
         self.register_buffer("log_mass", torch.zeros(BANK))
 
 
 class Decode(nn.Module):
-    def __init__(self, outputs):
+    def __init__(self, outputs, width, hidden):
         super().__init__()
-        self.layers = nn.Sequential(nn.Linear(16 + LATENT, 20), nn.LeakyReLU(.2),
-                                    nn.Linear(20, outputs))
+        self.layers = nn.Sequential(nn.Linear(width + LATENT, hidden), nn.LeakyReLU(.2),
+                                    nn.Linear(hidden, outputs))
 
     def forward(self, encoded, latent):
         return self.layers(torch.cat((encoded, latent), 1))
@@ -73,10 +76,14 @@ def features(modules, context, samples, targets):
     return modules["critic"].view(samples - targets)
 
 
-def bind(size, outputs, batch):
+DEFAULT = (32, 16, 20)
+
+
+def bind(size, outputs, batch, dims=DEFAULT):
+    hidden, width, decode = dims
     recipe = get_recipe("e22_routed", num_particles=BANK, z_dim=LATENT,
                         batch_size=batch, output_noise_std=.125)
-    g, e, r, d = Decode(outputs), Context(size), Router(), Critic(outputs)
+    g, e, r, d = Decode(outputs, width, decode), Context(size, hidden, width), Router(width), Critic(outputs)
     for model in (g, e, r.query, d):
         init.deterministic_orthogonal_(model, seed=0)
     particle = nn.Parameter(torch.empty(BANK, LATENT))
@@ -158,36 +165,53 @@ def read(folder, name, seeds, digest):
     return a[:, :n], a[:, n:n+m], a[:, n+m:]
 
 
-def integers(values):
-    v = (values * FACTOR).round().to(torch.int64)
-    if (v.abs() > 32767).any():
-        raise ValueError("Outside fixed point range")
-    return v.flatten().tolist()
+def floats(values):
+    """Pack the same IEEE-754 words used in the PyTorch forward pass."""
+    v = values.detach().contiguous().cpu()
+    if v.dtype != torch.float32 or not torch.isfinite(v).all():
+        raise ValueError("Expected finite float32 parameters")
+    return base64.b64encode(v.numpy().astype("<f4", copy=False).tobytes()).decode("ascii")
 
 
 def linear(m):
     matrix = torch.cat((m.weight, m.bias[:, None]), dim=1)
-    return [m.in_features, m.out_features, integers(matrix)]
+    return [m.in_features, m.out_features, floats(matrix)]
+
+
+def bank(served):
+    return served.routing.candidate_for(served.models, served.table, averaged=served.source == "averaged")
 
 
 @torch.no_grad()
 def snapshot(served, mean, std):
-    candidate = served.routing.candidate_for(served.models, served.table, averaged=served.source == "averaged")
-    params = [*served.generator.parameters(), *served.encoder.parameters(), *served.router.parameters(),
-              candidate.table, candidate.log_mass]
-    for a in params:
-        a.copy_((a * FACTOR).round() / FACTOR)
-    artifact = {
-        "scale": FACTOR,
-        "mean": integers(mean),
-        "std": integers(std),
+    candidate = bank(served)
+    return {
+        "format": "f32le",
+        "mean": floats(mean),
+        "std": floats(std),
         "encode": [linear(m) for m in served.encoder.layers if isinstance(m, nn.Linear)],
         "query": linear(served.router.query),
-        "particles": integers(candidate.table),
-        "mass": integers(candidate.log_mass),
-        "decode": [linear(m) for m in served.generator.layers if isinstance(m, nn.Linear)]
+        "particles": floats(candidate.table),
+        "mass": floats(candidate.log_mass),
+        "decode": [linear(m) for m in served.generator.layers if isinstance(m, nn.Linear)],
     }
-    return artifact
+
+
+@torch.no_grad()
+def usage(served, x, prediction, mean, std):
+    # Audit how much the routes actually change. Never replace the bank
+    # with the ablated version for serving. These are diagnostics only.
+    candidate = bank(served)
+    weights = route(served.models, x, candidate)
+    typical = weights.mean(0)
+    constant = typical @ candidate.table
+    ablated = served.generator(served.encoder(x), constant.expand(len(x), -1)) * std + mean
+    diffusion = ((weights - typical).abs().sum(1) / 2).mean()
+    response = (prediction - ablated).abs() / std
+    return {"particles": len(candidate.table), "width": candidate.table.shape[1],
+            "averageWeights": typical.tolist(), "meanRouteChange": diffusion.item(),
+            "fixedMixMeanOutputChangeInStd": response.mean(0).tolist(),
+            "maxOutputChangeInStd": response.max().item()}
 
 
 def evaluate(name, data, prediction):
@@ -245,14 +269,14 @@ def evaluate(name, data, prediction):
     return score
 
 
-def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=evaluate):
+def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=evaluate, dims=DEFAULT):
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(0)
     x, y, _ = samples["train"]
-    mean = (y.mean(0) * FACTOR).round() / FACTOR
-    std = (y.std(0).clamp_min(.12) * FACTOR).round() / FACTOR
-    p = bind(x.shape[1], y.shape[1], batch)
+    mean = (y.mean(0) * TARGET_GRID).round() / TARGET_GRID
+    std = (y.std(0).clamp_min(.12) * TARGET_GRID).round() / TARGET_GRID
+    p = bind(x.shape[1], y.shape[1], batch, dims)
     inputs = {}
     for split in ("train", "guard"):
         a, b, _ = samples[split]
@@ -310,13 +334,15 @@ def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=eva
     results = metrics(name, samples["test"], pred)
     # Export a parity probe from validation, separate from final evaluation.
     val = samples["validation"][0][:16]
-    probe = {"x": val.tolist(), "y": (served.routed_forward(val) * std + mean).tolist()}
+    probe = {"x": val.tolist(), "y": (served.routed_forward(val) * std + mean).tolist(),
+             "routing": route(served.models, val, bank(served)).tolist()}
     data = json.dumps(model, separators=(",", ":"), allow_nan=False)
     report = {"name": name, "trainer": "ParticleGAN e22_routed", "steps": steps,
               "batch": batch, "selected": i, "source": served.source,
               "rows": {k: len(v[0]) for k, v in samples.items()}, "validation": trace,
               "data": digest, "sha256": hashlib.sha256(data.encode()).hexdigest(),
-              "test": results, "rowUpdates": p.birth_death.diagnostics()["counters"]}
+              "routing": usage(served, v, pred, mean, std),
+              "format": "f32le", "test": results, "rowUpdates": p.birth_death.diagnostics()["counters"]}
     if removed:
         report["excludedGuardRows"] = removed
     (folder / f"{name}.json").write_text(data)

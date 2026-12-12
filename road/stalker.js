@@ -1,6 +1,6 @@
-/* The pack carries its old hunting instincts up the road. A second
-   prediction corrects them for a displaced crossing, warded lanes and
-   dangerous ground. Only visible, sampled information travels in time. */
+/* Predict displacement from a sighting, the crossing, nearby towers
+   and dangerous ground. No velocity or other private player state.
+   Only the sampled information travels across the reaction delay. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports)
     module.exports = build(
@@ -22,7 +22,10 @@
     function measure(sample, base) {
       const terrain = map.field;
       const features = sample.features.slice();
-      for (let i = 0; i < 6; i++) features.push(base[i] / Vision.scales[i >> 1]);
+      // Preserve the paired measurements in the offline collection
+      // tools. Neither these six values nor their line tests are at play.
+      if (rules.sight)
+        for (let i = 0; i < 6; i++) features.push(base[i] / Vision.scales[i >> 1]);
       const point = (o, r) =>
         features.push(o ? clip((o.x - sample.x) / r) : 0, o ? clip((o.y - sample.y) / r) : 0, +!!o);
       point(map.circle, 300);
@@ -44,7 +47,7 @@
         features.push(mark && terrain.kind === "vent" ? clip(1 - terrain.remaining(sample.tick, i) / 120) : 0);
       }
       features.push(+(terrain.kind === "vent"), +(terrain.kind === "mire"));
-      for (let j = 0; j < 3; j++) {
+      if (rules.sight) for (let j = 0; j < 3; j++) {
         const x = sample.x + base[2 * j],
           y = sample.y + base[2 * j + 1];
         features.push(+map.open(x, y, 16, true), +map.blocked(sample.x, sample.y, x, y, true));
@@ -53,6 +56,7 @@
     }
     return {
       calls,
+      direct: !rules.sight,
       sample(o, base) {
         calls?.sample(o);
         const input = measure(o, base);
@@ -61,8 +65,7 @@
       },
       forecast(input, base) {
         if (rules.sight) return base;
-        const correction = network(input);
-        return base.map((v, i) => v + clip(correction[i]) * Vision.scales[i >> 1]);
+        return Array.from(network(input), (v, i) => clip(v) * 2 * Vision.scales[i >> 1]);
       },
     };
   }

@@ -10,6 +10,7 @@
       require("../../hunt/knight.js"),
       require("../../road/cords.js"),
       require("../../road/council.js"),
+      require("../../road/calls.js"),
     );
   else
     root.RoadPlayer = build(
@@ -19,8 +20,9 @@
       root.ParticleKnight,
       root.RoadCords,
       root.RoadCouncil,
+      root.RoadCalls,
     );
-})(globalThis, function (G, T, B, weights, Cords, Council) {
+})(globalThis, function (G, T, B, weights, Cords, Council, Calls) {
   "use strict";
   // Extend the frozen knight only on the new terrain. Never inspect a
   // target before a rope is drawn, nor a hazard before its warning.
@@ -52,6 +54,14 @@
       return v;
     };
   }
+  function respond(s, defending, period) {
+    const ground = readGround(s, defending, period),
+      call = s.hunt?.call;
+    const reply = call?.reply ? Calls.reply(s, call.reply) : null;
+    if (!reply) return ground;
+    if (!ground) return reply;
+    return (q, jump) => ground(q, jump) + reply(q, jump);
+  }
   // Take only the suggestions a human receives on selecting a tower.
   // When there is no second mark, all three policies follow the skull.
   function suggest(kind) {
@@ -70,6 +80,7 @@
     flame: { terrain: readGround, suggest: suggest("guard") },
     mixed: { terrain: readGround, suggest: suggest("mixed") },
     reader: { terrain: readGround },
+    double: { terrain: respond },
     patient: { terrain: readGround, every: 18 },
     touch: { terrain: readGround, every: 18, auto: true },
     adept: {},
@@ -164,5 +175,5 @@
     }
     return { ...control, choose: (s) => choose(s, route) };
   }
-  return { profiles, create, choose, cost };
+  return { profiles, create, choose, cost, respond };
 });

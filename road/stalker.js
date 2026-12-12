@@ -3,9 +3,14 @@
    dangerous ground. Only visible, sampled information travels in time. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports)
-    module.exports = build(require("./nets.js"), require("./trained.js"), require("../tracking.js"));
-  else root.RoadStalker = build(root.RoadNets, root.RoadModels, root.GrimTracking);
-})(globalThis, function (Nets, models, Vision) {
+    module.exports = build(
+      require("./nets.js"),
+      require("./trained.js"),
+      require("../tracking.js"),
+      require("./calls.js"),
+    );
+  else root.RoadStalker = build(root.RoadNets, root.RoadModels, root.GrimTracking, root.RoadCalls);
+})(globalThis, function (Nets, models, Vision, Calls) {
   "use strict";
   const network = Nets.routed(models.pursuit);
   const clip = (x) => Math.max(-1, Math.min(1, x));
@@ -13,6 +18,7 @@
   function create(s, rules) {
     if (rules.pursuit === false) return null;
     const map = s.map;
+    const calls = Calls.create(s, rules);
     function measure(sample, base) {
       const terrain = map.field;
       const features = sample.features.slice();
@@ -46,7 +52,9 @@
       return features;
     }
     return {
+      calls,
       sample(o, base) {
+        calls?.sample(o);
         const input = measure(o, base);
         if (rules.sight) rules.sight(o.tick, o.x, o.y, input, base);
         return input;

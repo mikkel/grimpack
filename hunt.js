@@ -74,7 +74,9 @@
   }
 
   function create(map, difficulty, weights, prediction = true, roadEye = null) {
-    const w = parameters(weights);
+    const defaults = parameters(weights);
+    let w = defaults;
+    const calls = roadEye?.calls;
     const hard = difficulty === "torment",
       interval = Vision.interval;
     const sensor = Vision.create(map),
@@ -232,6 +234,11 @@
       memory.side *= 0.85;
     }
     function reset() {
+      if (calls) {
+        calls.hide();
+        tactics.call = null;
+        w = defaults;
+      }
       sensor.reset();
       queue.length = 0;
       previous = track = probe = tactics.forecast = crossing = null;
@@ -291,6 +298,10 @@
         reset();
       }
       if (tick % interval !== 0) return;
+      if (tactics.call && tick >= tactics.call.until) {
+        tactics.call = null;
+        w = defaults;
+      }
       for (const e of foes) e.order = null;
       // Losing sight breaks prediction. Nobody can watch through fog or
       // measure a dodge that concluded behind stone.
@@ -334,6 +345,14 @@
         old.path = roadEye ? roadEye.forecast(old.road, old.base) : predict(old.features);
         tactics.forecast = { x: old.x + old.path[2], y: old.y + old.path[3], at: old.tick };
         counts.forecasts++;
+      }
+      // Tactics are committed on the same delayed sighting as steering.
+      if (calls && !tail && !tactics.call) {
+        const order = calls.signal(tick,old);
+        if (order) {
+          tactics.call = order.card;
+          w = { ...defaults, ...order.weights };
+        }
       }
       if (old.dash) lastDash = old.tick;
       if (probe && old.tick >= probe.until) {

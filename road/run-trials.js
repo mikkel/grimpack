@@ -27,6 +27,7 @@ importScripts(
   "../road/raid.js?v=24.0.0",
   "../road/stratagem.js?v=24.0.0",
   "../road/chapter.js?v=24.0.0",
+  "../road/calls.js?v=24.0.0",
   "../road/stalker.js?v=24.0.0",
   "../road/ledger.js?v=24.0.0",
   "../road/cords.js?v=24.0.0",

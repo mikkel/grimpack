@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b090a">
+  <title>Grimpack — Choir of Teeth | Gameplay trailer</title>
+  <meta name="description" content="Watch 55 seconds of Grimpack. Face the Grasp, the Abbot and Vesper, Mother of Bells.">
+  <meta property="og:title" content="Grimpack — Choir of Teeth">
+  <meta property="og:description" content="Watch the 55-second gameplay trailer.">
+  <meta property="og:image" content="https://mikkel.github.io/grimpack/assets/choir/vigil.webp">
+  <meta property="og:type" content="video.other">
+  <meta property="og:video" content="https://mikkel.github.io/grimpack/trailer.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="960">
+  <meta property="og:video:height" content="720">
+  <link rel="icon" href="../assets/pack.jpg">
+  <style>
+    @font-face{font-family:Cinzel;src:url(../assets/fonts/cinzel-decorative-700.woff2);font-weight:700;font-display:swap}
+    @font-face{font-family:Source;src:url(../assets/fonts/source-sans-3-500.woff2);font-weight:500;font-display:swap}
+    *{box-sizing:border-box}
+    body{margin:0;color-scheme:dark;color:#faedda;background:#0b090a;font:500 17px/1.35 Source,system-ui,sans-serif}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;
+      background:linear-gradient(90deg,#0b090a 2%,#0b090ae0 41%,#0b090a30 87%),
+        linear-gradient(0deg,#0b090aca,transparent 38%),url(../assets/choir/vigil.webp) 72% 30%/cover}
+    main{width:min(960px,62vw,calc((100svh - 184px) * 4 / 3));min-height:100svh;margin-left:5vw;
+      padding:24px 0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    h1{margin:0;color:#ffe8be;font:700 clamp(26px,3.8vw,52px)/1.12 Cinzel,Georgia,serif;letter-spacing:-.04em;text-transform:uppercase}
+    h1 span{color:#ff843e}
+    p{margin:0;color:#efd3a9;text-align:right;font-size:15px}
+    p strong{display:block;letter-spacing:.16em;font-size:12px;text-transform:uppercase;color:#ffe5ba}
+    video{width:100%;height:auto;aspect-ratio:4/3;display:block;background:#080609;outline:1px solid #b78b56;box-shadow:0 12px 45px #000b}
+    a{color:#f0d5b0;text-underline-offset:4px;padding:10px 0}
+    a:focus-visible,video:focus-visible{outline:2px solid #ffd480;outline-offset:4px}
+    .play{padding:10px 20px;color:#fff1db;border:1px solid #cb8241;background:linear-gradient(110deg,#862407,#52130b);text-decoration:none}
+    .play:hover{border-color:#ffcb7f;background:#882608}
+    @media(max-width:850px),(max-aspect-ratio:1/1){
+      body::before{background:linear-gradient(0deg,#0b090a 23%,#0b090aab 51%,#0b090a23 95%),
+          url(../assets/choir/vigil.webp) 91% top/auto 80% no-repeat}
+      main{width:min(94vw,calc((100svh - 174px) * 4 / 3));padding:20px 0;gap:14px;margin:auto;justify-content:flex-end}
+      header,footer{padding:0 4px;text-shadow:0 1px 4px #000}
+      p{font-size:13px}p strong{letter-spacing:.08em;font-size:11px}
+      h1{font-size:clamp(23px,7.3vw,48px)}
+    }
+    @media(orientation:landscape) and (max-height:540px){
+      body::before{background:linear-gradient(0deg,#0b090ad6 0%,#0b090a88 60%,#0b090a45),
+        url(../assets/choir/vigil.webp) right top/cover}
+      main{display:grid;width:96vw;grid-template-columns:min(120svh,62vw) 1fr;align-content:center;margin:auto;gap:12px 4vw;padding:8px 0}
+      video{grid-area:1/1/3/2}
+      header,footer{flex-direction:column;justify-content:center}
+      header{align-self:end}footer{align-self:start}
+      h1{font-size:4vw}p{text-align:center}
+      a{font-size:14px}.play{padding:8px 12px}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Grim<span>pack</span></h1>
+      <p><strong>Choir of Teeth</strong>Gameplay trailer · 0:55</p>
+    </header>
+    <video controls playsinline preload="metadata" width="960" height="720"
+      aria-label="Grimpack gameplay on Torment, with a compact display and scripted play" src="../trailer.mp4">
+      <a href="../trailer.mp4">Watch the MP4</a>
+    </video>
+    <footer>
+      <a href="../trailer.mp4" download="Grimpack-Choir-of-Teeth.mp4">Download MP4</a>
+      <a class="play" href="../">Play Grimpack &nbsp;→</a>
+    </footer>
+  </main>
+</body>
+</html>

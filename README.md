@@ -1,6 +1,6 @@
 # GRIMPACK · Choir of Teeth
 
-**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Try seed 100](https://mikkel.github.io/grimpack/?seed=100&mode=vigil) · [Balance results](docs/BALANCE.md)
+**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Try seed 100](https://mikkel.github.io/grimpack/?seed=100&mode=vigil) · [Balance results](docs/BALANCE.md)
 
 ![A grave-knight faces Vesper and her six bells in the cathedral](assets/choir/vigil.webp)
 

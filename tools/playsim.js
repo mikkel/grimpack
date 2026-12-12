@@ -20,7 +20,7 @@ function run(seed, style = "kite", diff = "vigil", emit = null) {
       .filter(([k, v]) => v !== before[k]).map(([k, v]) => [k, Math.round(v - (before[k] || 0))]));
     while (s.phase === "wave" && s.waveTime < 160) {
       if (s.tick % interval(style) === 0) input = steer(s, style);
-      s.step(input); input.dash = false;
+      s.step(input); input.dash = input.knell = false;
       if (!Number.isFinite(s.player.hp + s.player.x + s.player.y)) throw new Error("Invalid knight at " + seed);
       min = Math.min(min, s.player.hp);
       peak = Math.max(peak, s.enemies.length);
@@ -35,7 +35,9 @@ function run(seed, style = "kite", diff = "vigil", emit = null) {
       cards: s.collection.map(c => c.id + c.rarityIdx) });
     if (s.phase !== "build") break;
   }
-  return { seed, style, diff, waves, seconds: Math.round(s.time), end: s.phase, damage: s.stats.damage, received: s.stats.received, cause: s.stats.cause };
+  const { knells, counters, severs, deflections, dashes, damage, received, cause } = s.stats;
+  return { seed, style, diff, waves, seconds: Math.round(s.time), end: s.phase, damage, received, cause,
+    knells, counters, severs, deflections, dashes };
 }
 function summary(rows) {
   const med = nums => {

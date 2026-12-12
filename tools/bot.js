@@ -5,7 +5,8 @@
   else root.TestPlayer = build(root.GRIM, root.GrimCards);
 })(globalThis, function (G, Cards) {
   "use strict";
-  const profiles = ["stand", "orbit", "kite", "packs", "roam", "knight", "ranger", "towers", "casual", "apprentice", "fortify"];
+  const profiles = ["stand", "orbit", "kite", "packs", "roam", "knight", "ranger", "towers", "casual", "apprentice", "fortify",
+    "pilgrim", "ringer", "sentinel", "counter"];
   const spots = [[480,260],[555,320],[405,320],[405,248],[555,248],[480,420],[405,388],[555,388]];
   const rank = { bell: 10, pyre: 9, spire: 8, gallows: 10, frost: 8, font: 7, hellfire: 8, twin: 8,
     cadence: 6, pierce: 5, axe: 5, chill: 4, storm: 5, boots: 4, chalice: 7, magnet: 4, ward: 7, thorns: 5,
@@ -16,7 +17,7 @@
   // command with a click, key or tap, then ask for the next decision.
   function decide(s, profile) {
     const p = s.player, ranger = profile === "ranger", focusKnight = profile === "knight" || ranger, focusTowers = profile === "towers";
-    const casual = profile === "casual" || profile === "apprentice";
+    const casual = profile === "casual" || profile === "apprentice" || profile === "pilgrim";
     if (s.choices.length) {
       const values = { crypts: 10, hoard: 8, stones: profile === "fortify" ? 9 : 2, blood: s.towers.length > 2 ? 7 : 4,
         doors: 5, braziers: 4, pray: p.hp < p.maxHp - 30 ? 12 : 0, bell: 6, silence: 1 };
@@ -105,10 +106,26 @@
         }
       }
     }
+    let knell = false;
+    if (["ringer","pilgrim","sentinel","counter"].includes(profile)) {
+      const ready = s.knell.charge === G.KNELL.cost && !s.knell.left;
+      const nearby = s.enemies.filter(e => Math.hypot(e.x - p.x, e.y - p.y) < 152).length;
+      const exposed = s.ebolts.some(b => Math.hypot(b.x - p.x, b.y - p.y) < 88);
+      const threatened = s.hands.some(h => {
+        const rx = p.x - h.x, ry = p.y - h.y;
+        const dist = Math.min(h.length, Math.max(0, rx * h.dx + ry * h.dy));
+        return h.tick - s.tick <= G.BEAT && Math.hypot(rx - dist * h.dx, ry - dist * h.dy) < h.width + 20;
+      });
+      if (profile === "counter") danger ||= threatened || exposed;
+      if (profile === "pilgrim") knell = ready && (s.enemies.length >= 4 || !!s.boss);
+      else if (profile === "ringer") knell = ready && !!s.enemies.length;
+      else knell = ready && (nearby >= 3 || ((exposed || threatened || gap < 65) && p.dashCd > 0.1)
+        || (s.boss && (nearby || s.boss.enraged)) || (s.tail && s.enemies.length > 1));
+    }
     const a = Math.round(Math.atan2(my, mx) / (Math.PI / 4)) * Math.PI / 4;
-    return { x: Math.round(Math.cos(a)), y: Math.round(Math.sin(a)), dash: gap < 38 || danger };
+    return { x: Math.round(Math.cos(a)), y: Math.round(Math.sin(a)), dash: !knell && (gap < 38 || danger), knell };
   }
 
-  const interval = style => style === "casual" || style === "apprentice" ? 17 : 10;
+  const interval = style => ["casual","apprentice","pilgrim"].includes(style) ? 17 : 10;
   return { build, decide, steer, interval, profiles };
 });

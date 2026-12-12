@@ -103,6 +103,19 @@
   const TERRAIN = { rubbleHp: 42, barrierCost: 10, barrierHp: 105, barrierMax: 6 };
   const TILE = 40, COLS = WORLD.w / TILE, ROWS = WORLD.h / TILE;
 
+  // Two beats per second. Attacks use the simulation's integer clock,
+  // even when the sound is muted or the audio device is asleep.
+  const BEAT = 30;
+  const KNELL = { cost: 24, first: 16, dawn: 8, dash: 2, counter: 4,
+    radius: 166, echoRadius: 64, echoes: 3, graceTicks: 8 };
+  // Impact times in seconds. The long first breath teaches the dodge.
+  // Leave the aisles to the bosses once they enter.
+  const REACH = [
+    [12], [8, 16], [8, 18], [8, 16, 24], [8],
+    [6, 14, 22, 28], [8, 16, 24, 30], [6, 14, 22, 30],
+    [6, 12, 20, 28, 36], [8, 16, 24],
+  ];
+
   const OMENS = [
     { id: "bloodmoon", name: "Blood Moon", desc: "Foes move 15% faster and drop 40% more ash." },
     { id: "silent", name: "Silent Night", desc: "Husks replace wraiths. Brutes gain 25% health." },
@@ -156,7 +169,7 @@
     return a;
   }
   const api = { RARITIES, KIND_WEIGHTS, CARDS, CARD, TOWERS, TRAITS, PLAYER_BASE, ENEMIES, NIGHTS, waveSpec,
-    PACK, WORLD, OMENS, DIFFS, SYNERGIES, REWARDS, TILE, COLS, ROWS, TERRAIN, rng, shuffle };
+    PACK, WORLD, BEAT, KNELL, REACH, OMENS, DIFFS, SYNERGIES, REWARDS, TILE, COLS, ROWS, TERRAIN, rng, shuffle };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GRIM = api;
 })(globalThis);

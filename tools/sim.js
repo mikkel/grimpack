@@ -28,6 +28,9 @@ function summarize(rows) {
   });
   return { style, diff, firstSeed: seed, count: rows.length, wins: winners.length, timeouts,
     winningSeconds: median(winners.map(r => r.seconds)),
+    actions: Object.fromEntries(["knells","counters","severs","deflections","dashes"].map(k => [k, median(rows.map(r => r[k]))])),
+    knellDamage: median(rows.map(r => Math.round(100 * (r.damage.Knell || 0) /
+      Math.max(1, Object.values(r.damage).reduce((a, b) => a + b, 0))))),
     longestCleanup: Math.max(...rows.map(r => Math.max(...r.waves.map(w => w.tail)))), nights };
 }
 

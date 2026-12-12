@@ -190,9 +190,13 @@ test("Vesper's second chorus rings in sequence and falls silent with her", () =>
   const chorus = () => s.blasts.filter(b => b.kind === "chorus");
   assert.equal(chorus().length,4);
   assert.ok(chorus().every((b,i,a) => b.volley.length === 5 && (!i || b.t > a[i-1].t)));
-  ticks(s,64);
+  const due = chorus().map(b => b.due);
+  assert.equal(due[0] % G.BEAT, 0);
+  assert.ok(due[0] - s.tick >= 63 && due[0] - s.tick < 63 + G.BEAT);
+  assert.deepEqual(due, [0,1,2,3].map(i=>due[0] + i * G.BEAT));
+  ticks(s,due[0] - s.tick - 1);
   assert.equal(chorus().length,4);
-  ticks(s,3);
+  ticks(s,1);
   assert.equal(chorus().length,3);
   assert.equal(s.ebolts.filter(b=>b.kind==="toll").length,5);
   const { x, y } = s.boss;

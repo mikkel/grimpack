@@ -166,6 +166,7 @@
     // each pack separately so a switch to Classic is easy to compare.
     const key = run.road ? "road" : run.horde === "classic" ? "classic" : "hunt";
     r.lastRoad=!!run.road;
+    r.lastWay=run.road ? BellRoad.trace(run.road) : "";
     const previous = r[key];
     const runs = Number.isSafeInteger(previous?.runs) ? previous.runs : 0;
     const wins = Number.isSafeInteger(previous?.wins) ? previous.wins : 0;
@@ -173,18 +174,22 @@
     write("grimpack-records", records);
   }
   const huntPage = $("btn-hunt").href;
-  function watchSeed(seed, night = 1, pack = horde) {
-    if (seed == null) return huntPage;
-    const url = new URL(huntPage);
-    url.searchParams.set("seed", seed);
+  const roadPage = new URL($("btn-hunt").dataset.road, document.baseURI).href;
+  function watchSeed(seed, night = 1, pack = horde, road = onRoad, way = "") {
+    if (seed == null && !road) return huntPage;
+    const url = new URL(road ? roadPage : huntPage);
+    if(seed != null) url.searchParams.set("seed", seed);
     url.searchParams.set("mode", difficulty);
-    if (pack === "classic") url.searchParams.set("horde", "classic");
+    if(road && BellRoad.pathCode(way)) url.searchParams.set("way", BellRoad.pathCode(way));
+    if (!road && pack === "classic") url.searchParams.set("horde", "classic");
     if (night > 1) url.searchParams.set("night", night);
     return url.href;
   }
   function selectDiff(mode) {
     difficulty = mode;
-    $("btn-hunt").href = watchSeed(startingSeed);
+    $("btn-hunt").href = watchSeed(startingSeed, onRoad && startingSeed == null ? 2 : 1);
+    $("btn-hunt").querySelector("span").lastChild.nodeValue = onRoad ? "knight" : "hunt";
+    $("btn-hunt").setAttribute("aria-label", onRoad ? "Watch the ParticleGAN knight take the Bell Road" : "Watch the hunt against the ParticleGAN knight");
     document.body.classList.toggle("travelling", onRoad);
     const art = onRoad ? "assets/road/cover.webp" : "assets/title-art.jpg";
     if (cover.getAttribute("src") !== art) cover.src = art;
@@ -290,7 +295,7 @@
     if (["hunt","classic"].includes(last?.lastHorde) && Number.isInteger(last.lastSeed) &&
         Number.isInteger(last.lastNight) && last.lastNight >= 1 && last.lastNight <= 10)
       content += '<p><a class="trials-link" id="last-duel" href="' +
-        watchSeed(last.lastSeed >>> 0, +last.lastNight, last.lastHorde) +
+        watchSeed(last.lastSeed >>> 0, +last.lastNight, last.lastHorde, last.lastRoad === true, last.lastWay) +
         '">Watch the knight on your last ' + G.DIFFS[difficulty].name + ' seed →</a></p>';
     if (+legacy.nights) content += '<p class="muted">Earlier version · reached Night ' + (+legacy.nights) + ' · ' + (+legacy.wins) + ' wins</p>';
     return content + '<form id="seed-form"><label for="seed">Replay a seed</label><div><input id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Seed number" value="' +
@@ -1014,7 +1019,7 @@
       $("end-stats").innerHTML += '<p class="inscription">'+note+'</p>';
     }
     text("btn-again", "New " + run.diff.name.toLowerCase() + " run");
-    $("end-watch").href = watchSeed(run.seed, run.wave);
+    $("end-watch").href = watchSeed(run.seed, run.wave, run.horde, !!run.road, run.road ? BellRoad.trace(run.road) : "");
     text("end-watch", "Watch the knight · Night " + run.wave);
     $("end-watch").setAttribute("aria-label", "Watch the ParticleGAN knight on this seed from Night " + run.wave);
     $("btn-share").hidden = location.protocol === "file:";

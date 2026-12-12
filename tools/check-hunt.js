@@ -196,7 +196,7 @@ async function check(b) {
       },
     });
   });
-  await p.goto(root.href);
+  await p.goto(new URL("?journey=0",root).href);
   await p.waitForSelector("#title-screen:not([inert]) #btn-hunt");
   await p.tap("#btn-hunt");
   await p.waitForSelector('#toggle[aria-label="Play"]');

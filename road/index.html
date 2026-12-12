@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c0c">
+<title>The Other Road · Grimpack</title>
+<meta name="description" content="Watch a ParticleGAN knight play Grimpack. Take another road, ring early or move the towers. Play the same dawn four ways and see who survives the next bell.">
+<meta property="og:image" content="https://mikkel.github.io/grimpack/assets/road/cover.webp">
+<link rel="icon" href="assets/pack.jpg">
+<link rel="stylesheet" href="road/watch.css?v=24.0.0">
+<link rel="stylesheet" href="road/timetable.css?v=24.0.0">
+<script defer src="hunt/math.js?v=24.0.0"></script>
+<script defer src="balance.js?v=24.0.0"></script>
+<script defer src="cards.js?v=24.0.0"></script>
+<script defer src="assets/matter.min.js?v=1"></script>
+<script defer src="cathedral.js?v=24.0.0"></script>
+<script defer src="physics.js?v=24.0.0"></script>
+<script defer src="ritual.js?v=24.0.0"></script>
+<script defer src="procession.js?v=24.0.0"></script>
+<script defer src="tracking.js?v=24.0.0"></script>
+<script defer src="hunt-tracker.js?v=24.0.0"></script>
+<script defer src="hunt-policy.js?v=24.0.0"></script>
+<script defer src="hunt.js?v=24.0.0"></script>
+<script defer src="road/nets.js?v=24.0.0"></script>
+<script defer src="road/trained.js?v=24.0.0"></script>
+<script defer src="road/sight.js?v=24.0.0"></script>
+<script defer src="road/volley.js?v=24.0.0"></script>
+<script defer src="road/pilgrimage.js?v=24.0.0"></script>
+<script defer src="road/masonry.js?v=24.0.0"></script>
+<script defer src="road/survey.js?v=24.0.0"></script>
+<script defer src="road/seer.js?v=24.0.0"></script>
+<script defer src="road/council.js?v=24.0.0"></script>
+<script defer src="road/raid.js?v=24.0.0"></script>
+<script defer src="road/stratagem.js?v=24.0.0"></script>
+<script defer src="road/chapter.js?v=24.0.0"></script>
+<script defer src="road/stalker.js?v=24.0.0"></script>
+<script defer src="road/ledger.js?v=24.0.0"></script>
+<script defer src="road/cords.js?v=24.0.0"></script>
+<script defer src="road/campaign.js?v=24.0.0"></script>
+<script defer src="engine.js?v=24.0.0"></script>
+<script defer src="score.js?v=24.0.0"></script>
+<script defer src="audio.js?v=24.0.0"></script>
+<script defer src="grasp.js?v=24.0.0"></script>
+<script defer src="impact.js?v=24.0.0"></script>
+<script defer src="paint.js?v=24.0.0"></script>
+<script defer src="crossing.js?v=24.0.0"></script>
+<script defer src="road/scenery.js?v=24.0.0"></script>
+<script defer src="arena.js?v=24.0.0"></script>
+<script defer src="tools/bot.js?v=24.0.0"></script>
+<script defer src="tools/tactician.js?v=24.0.0"></script>
+<script defer src="hunt/knight.js?v=24.0.0"></script>
+<script defer src="tools/road/player.js?v=24.0.0"></script>
+<script defer src="road/timetable.js?v=24.0.0"></script>
+<script defer src="road/witness.js?v=24.0.0"></script>
+<script defer src="road/watch.js?v=24.0.0"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true">
+  <symbol id="flame" viewBox="0 0 24 24"><path d="M8 21c-7-4-3-10 .7-14.5 0 3 2 4 2 4 1.8-2 2-5 1.5-9 6.4 5 10 16 3.8 19.5M10 22c-1.5-2.8 1-4.4 2.6-7.6 2.4 4 2.4 6.3 1.4 7.6z"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0v5l2 2H3l2-2zM10 21h4M11 4V2h2v2"/></symbol>
+</svg>
+<noscript>Grimpack needs JavaScript to play the campaign.</noscript>
+<div id="fatal" hidden role="alert">This run could not load. <a href="road/index.html">Start again</a></div>
+<header>
+  <a class="brand" href="index.html" aria-label="Grimpack home">Grim<span>pack</span></a>
+  <h1>The Other Road</h1>
+  <button id="settings" aria-label="Change seed or difficulty" aria-haspopup="dialog"><span>Vigil · 100</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button id="copy" aria-label="Copy a link to this moment" title="Copy a link to this moment"><svg viewBox="0 0 24 24"><path d="M7 13l-2 2a4.2 4.2 0 0 0 6 6l4-4a4.2 4.2 0 0 0 0-6M17 11l2-2a4.2 4.2 0 0 0-6-6L9 7a4.2 4.2 0 0 0 0 6m0 2 6-6"/></svg></button>
+  <a id="play" href="index.html">Play<span> this seed</span> <span aria-hidden="true">→</span></a>
+</header>
+<div id="notice" role="status" hidden></div>
+<main>
+  <article>
+    <div class="score">
+      <span id="health" aria-label="Health"><svg viewBox="0 0 24 24"><path d="M12 21 3.1 12A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.9 12Z"/></svg><b id="life"></b><progress id="meter" value="100" max="100" aria-label="Remaining health"></progress></span>
+      <div id="fires" role="img"></div>
+      <span id="kills"></span>
+      <span id="status">Loading</span>
+      <time id="clock">0:00</time>
+    </div>
+    <div id="theatre">
+      <canvas id="battle" width="960" height="640" aria-label="The knight protecting the four fires"></canvas>
+      <div id="curtain" hidden>
+        <span class="eyebrow" id="where"></span><strong id="ending"></strong><p id="why"></p>
+        <button id="continue" hidden></button>
+      </div>
+    </div>
+    <div class="controls" role="group" aria-label="Playback">
+      <button id="pause" aria-label="Pause" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="playing" d="M8 5v14m8-14v14"/><path id="paused" d="M6 4v16l14-8Z"/></svg></button>
+      <button id="back" title="Go back two seconds (←)" aria-label="Go back two seconds"><svg viewBox="0 0 24 24"><path d="M11 7 4 12l7 5Zm9 0-7 5 7 5Z"/></svg></button>
+      <button id="step" title="Advance one tick (.)" aria-label="Advance one tick"><svg viewBox="0 0 24 24"><path d="M5 5v14l10-7ZM19 5v14"/></svg></button>
+      <select id="speed" aria-label="Playback speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <input type="range" id="seek" min="0" max="1800" value="0" aria-label="Position this night">
+      <button id="eye" aria-pressed="true" title="Show the pack’s forecast" aria-label="Show the pack’s forecast"><svg viewBox="0 0 24 24"><path d="M1 12q11-16 22 0Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="audio" aria-pressed="false" title="Sound at normal speed (M)" aria-label="Sound at normal speed"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q5 4 0 8m3-11q7 7 0 14"/><path id="slash" d="M2 2 22 22"/></svg></button>
+    </div>
+    <div id="message">
+      <span aria-hidden="true" id="figure" class="effigy"></span>
+      <div><h2 id="heading"></h2><p id="context"></p></div>
+    </div>
+    <details id="readings">
+      <summary>Inside the hunt</summary>
+      <div class="numbers">
+        <span><b id="aim">—</b> Shots landed</span>
+        <span><b id="lead">—</b> Shots led</span>
+        <span><b id="curve">—</b> Corrections</span>
+        <span><b id="freed">—</b> Cords cut</span>
+      </div>
+      <div id="council"></div>
+      <div id="towers"></div>
+      <p>The amber eye marks the pack’s guess one second ahead. Pause to see the last orders some hunters followed. Bolts get at most five degrees of correction. These counts come from the fight on screen.</p>
+      <p id="scheme"></p>
+      <div id="matrix"></div>
+    </details>
+  </article>
+  <aside>
+    <section class="place">
+      <svg id="map" viewBox="0 0 600 205" aria-hidden="true"></svg>
+      <span class="eyebrow" id="night">The Bell Road</span>
+      <h2 id="site"></h2>
+    </section>
+    <div id="nights" role="group" aria-label="Replay any night"></div>
+    <div class="choices">
+      <div id="offered" role="group" aria-labelledby="fork-title">
+        <h3 id="fork-title">Choose a road</h3>
+        <div id="paths"><button id="left"></button><button id="right"></button></div>
+        <button id="ring" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bell"/></svg><b>Ring early</b><small>Give up the blessing</small></button>
+      </div>
+      <p id="debt"></p>
+      <div class="placement">
+        <label for="posts">Towers</label>
+        <select id="posts"></select>
+      </div>
+      <button id="compare" aria-haspopup="dialog">Play out the fork <span aria-hidden="true">↗</span></button>
+      <p id="what">A ParticleGAN knight chooses cards and fights. Change a choice to replay this night from dawn.</p>
+    </div>
+    <div id="timeline"></div>
+  </aside>
+</main>
+<footer>
+  <span>Grimpack · The Bell Road</span>
+  <a id="duel" href="hunt/index.html">Watch the original hunt</a>
+  <a href="trailer/index.html">Trailer</a>
+  <button id="help" aria-haspopup="dialog">How to watch</button>
+</footer>
+<dialog id="match" aria-labelledby="match-heading">
+  <button class="close" aria-label="Close">×</button>
+  <span class="eyebrow">The Bell Road</span>
+  <h2 id="match-heading">Another journey</h2>
+  <form id="new">
+    <label>Seed <input type="text" id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10"></label>
+    <label>Difficulty <select id="mode"><option value="vigil">Vigil</option><option value="torment">Torment</option></select></label>
+    <button type="button" id="random">Random seed</button>
+    <button type="submit">Watch from Night 1</button>
+  </form>
+  <p>The same seed gives both players the same valley. Your towers and the enemy’s response can change the battlefield.</p>
+</dialog>
+<dialog id="experiment" aria-labelledby="exp-heading">
+  <button class="close" aria-label="Close">×</button>
+  <span class="eyebrow" id="exp-kicker"></span>
+  <h2 id="exp-heading">Four ways through</h2>
+  <div id="trials" role="group" aria-label="What to compare">
+    <button id="roads">Roads and bells</button>
+    <button id="defenses">Tower positions</button>
+  </div>
+  <p id="explain"></p>
+  <div class="choice-row key"><span>Watch a choice</span><span>This night</span><span id="end-head">At the bell</span></div>
+  <div id="results"></div>
+  <p id="working" role="status"></p>
+  <div class="footnote">Each run uses the same dawn, pack stream and knight. Future choices follow this link where set. The knight makes the remaining decisions. Damage is counted before healing. These are simulated outcomes for this seed.</div>
+  <button id="return">Back to the fight</button>
+</dialog>
+<dialog id="guide" aria-labelledby="help-heading">
+  <button class="close" aria-label="Close">×</button>
+  <span class="eyebrow">How to watch</span>
+  <h2 id="help-heading">One dawn, many roads</h2>
+  <p>Watch ten nights of Grimpack. The knight drafts and fights on its own. The pack tries to cut off its escape. You can change the knight’s road and tower priorities before replaying any night.</p>
+  <p><b>At a fork</b> the chosen road grants a blessing. The other company joins the next boss as elites. Ring early to fight both now and give up the blessing. Open the comparison to play four choices through the next bell.</p>
+  <p><b>From a finished game</b> the knight follows the same turns you took. Its cards, defenses and enemy orders can differ. If it falls early, try a different turn.</p>
+  <p>Tap the fight or use Space to pause. The arrows jump two seconds. Press the period key to advance a tick. M turns on sound at normal speed. The link button copies this instant.</p>
+  <p>All fights run here in your browser. Watching never changes your saved journey.</p>
+</dialog>
+<dialog id="share" aria-labelledby="share-heading">
+  <button class="close" aria-label="Close">×</button>
+  <h2 id="share-heading">Link to this moment</h2>
+  <input id="address" aria-label="Share link" readonly>
+</dialog>
+</body>
+</html>

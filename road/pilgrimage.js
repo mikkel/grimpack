@@ -212,5 +212,36 @@
     if (gift === "guard") s.player.hp = Math.min(s.player.maxHp, s.player.hp + 32);
     if (boon.kind) s.road.draft = boon.kind;
   }
-  return { graph, create, options, enter, collect, fields, gifts, companies, coords, extent, bossName };
+  // Share decisions, never a save file. Each fork has four choices
+  // (left/right, with/without the bell). A dot leaves it to the knight.
+  const forks = [2, 3, 4, 6, 7, 8, 9];
+  const pathCode = (s) => (typeof s === "string" && /^[0-3.]{0,7}$/.test(s) ? s.replace(/\.+$/, "") : "");
+  function trace(road) {
+    const { track, sites } = road;
+    let way = "";
+    for (const n of forks) {
+      const step = track[n - 1];
+      if (!step) break;
+      const place = sites[n - 1].find((o) => o.id === step.id);
+      const from = sites[n - 2].find((o) => o.id === track[n - 2].id);
+      way += from.exits.indexOf(place.index) + (step.called ? 2 : 0);
+    }
+    return way;
+  }
+  return {
+    graph,
+    create,
+    options,
+    enter,
+    collect,
+    fields,
+    gifts,
+    companies,
+    coords,
+    extent,
+    bossName,
+    forks,
+    pathCode,
+    trace,
+  };
 });

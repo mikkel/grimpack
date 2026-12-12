@@ -146,7 +146,7 @@
     });
     const result = compare(matrix, mix, !!s.diff.vengeance, plan.site.night);
     const best = trials[result.pick];
-    best.strategy = { ...result, mix, matrix };
+    best.strategy = { ...result, mix, matrix, orders };
     return best;
   }
   return { formation, habits, compare, choose };

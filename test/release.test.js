@@ -506,3 +506,31 @@ test("One hex changes one aim decision while both packs and knights keep playing
   checkCaptions("hunt/hex.vtt", 18);
   if (process.env.VERIFY_RELEASE) assert.deepEqual(require("../tools/one-hex.js")().finish(), recorded);
 });
+
+test("the Bell Road viewer and background comparisons run the same campaign as the player",()=>{
+  const game=read("index.html");
+  const movie=read("road/index.html");
+  const trial=read("road/run-trials.js");
+  const linked=(html)=>[...html.matchAll(/(?:src|href)="([^"?]+\.(?:js|css))([^"]*)"/g)].map(([,file,version])=>{
+    if(!file.startsWith('assets/'))assert.equal(version,tag,file);
+    assert.ok(fs.existsSync(path.join(root,file)),file);
+    return file;
+  });
+  const main=linked(game).filter(x=>x.endsWith(".js"));
+  const view=linked(movie).filter(x=>x.endsWith(".js"));
+  assert.equal(view[0],"hunt/math.js");
+  const engine=main.slice(0,main.indexOf("engine.js")+1);
+  const visible=main.slice(0,main.indexOf("arena.js")+1);
+  assert.deepEqual(view.slice(1,visible.length+1),visible);
+  for(const file of ["road/witness.js","road/watch.js","tools/road/player.js","hunt/knight.js","tools/tactician.js"]){
+    assert.ok(view.includes(file));
+    assert.ok(!main.includes(file));
+  }
+  const loaded=[...trial.matchAll(/"\.\.\/([^"]+\.js)([^"]*)"/g)].map(([,file,version])=>{
+    if(!file.startsWith("assets/"))assert.equal(version,tag,file);
+    return file;
+  });
+  assert.deepEqual(loaded,["hunt/math.js",...engine,"tools/bot.js","tools/tactician.js","hunt/knight.js","tools/road/player.js","road/witness.js"]);
+  assert.ok(read("road/watch.js").includes("road/run-trials.js"+tag));
+  assert.ok(game.includes("road/index.html"+tag));
+});

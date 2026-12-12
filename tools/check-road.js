@@ -309,6 +309,13 @@ async function climb(b) {
   }
   if (!process.env.SMOKE) {
     assert.equal(await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil")), null);
+    const watch = new URL(await p.getAttribute("#end-watch", "href"));
+    assert.ok(watch.pathname.endsWith("/road/index.html"));
+    assert.equal(watch.searchParams.get("seed"), "100");
+    assert.equal(watch.searchParams.get("night"), "10");
+    const way = await p.evaluate(() => BellRoad.trace(live.road));
+    assert.match(way, /^[0-3]{7}$/);
+    assert.equal(watch.searchParams.get("way"), way);
     await p.click("#end-book");
     assert.equal(await p.locator(".leaf").count(), 10);
     await p.selectOption("#report-night", "0");
@@ -317,6 +324,7 @@ async function climb(b) {
     await p.click("#btn-title");
     await p.click("#btn-records");
     assert.match(await p.innerText("#menu-content"), /10 of 21 places/);
+    assert.equal(await p.getAttribute("#last-duel", "href"), watch.href);
   }
   await p.close();
 }

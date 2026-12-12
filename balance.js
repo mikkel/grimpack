@@ -1,164 +1,162 @@
-/* GRIMPACK balance data — shared by game.js (browser) and tools/sim.js (node).
-   All tuning numbers live here so the simulator and the game never drift. */
+/* Grimpack • combat and economy data, shared by the browser and Node. */
 (function (root) {
   "use strict";
 
+  // Rarity improves the same card. It never multiplies both damage and rate.
   const RARITIES = [
-    { name: "Common",    color: "#d8d2c4", weight: 52,  mult: 1.0 },
-    { name: "Magic",     color: "#5b8cff", weight: 30,  mult: 1.5 },
-    { name: "Rare",      color: "#ffd94a", weight: 12,  mult: 2.3 },
-    { name: "Epic",      color: "#b45cff", weight: 4.5, mult: 3.4 },
-    { name: "Legendary", color: "#ff7a26", weight: 1.5, mult: 5.0 },
+    { name: "Common", color: "#ded6c2", weight: 51, mult: 1 },
+    { name: "Magic", color: "#78aaff", weight: 29, mult: 1.20 },
+    { name: "Rare", color: "#ffcf52", weight: 14, mult: 1.45 },
+    { name: "Epic", color: "#ce90ff", weight: 4.5, mult: 1.75 },
+    { name: "Legendary", color: "#ff8739", weight: 1.5, mult: 2.1 },
   ];
-
-  /* kind weights when a card slot is rolled */
-  const KIND_WEIGHTS = { tower: 34, weapon: 30, relic: 22, consumable: 14 };
-
+  const KIND_WEIGHTS = { tower: 32, weapon: 30, relic: 24, consumable: 14 };
   const CARDS = [
-    // towers
-    { id: "spire",  kind: "tower", name: "Bone Spire",    art: "assets/tower-bone.jpg",  blurb: "Fast bolts from a tower of bones." },
-    { id: "bell",   kind: "tower", name: "Grave Bell",    art: "assets/tower-bell.jpg",  blurb: "Tolls: slows and chips everything near." },
-    { id: "pyre",   kind: "tower", name: "Soul Pyre",     art: "assets/tower-pyre.jpg",  blurb: "Lobs embers that leave burning ground." },
-    { id: "frost",  kind: "tower", name: "Frost Obelisk", art: "assets/tower-frost.jpg", blurb: "Heavy shots that chill the damned." },
-    { id: "gallows", kind: "tower", name: "Gallows Tree", art: "assets/tower-gallows.jpg", blurb: "Long-range executioner. Marks what it hits: marked foes take +15% from everything." },
-    { id: "font",   kind: "tower", name: "Blood Font",    art: "assets/tower-font.jpg",   blurb: "Heals you while you stand near it; anoints nearby towers (+20% fire rate)." },
-    // weapons
-    { id: "hellfire", kind: "weapon", name: "Hellfire Rounds",   art: "assets/icon-hellfire.jpg", blurb: "Bolts wreathed in hellfire." },
-    { id: "twin",     kind: "weapon", name: "Twin Seal",         art: "assets/icon-twin.jpg",     blurb: "One seal, two deaths. Each bolt a little weaker." },
-    { id: "cadence",  kind: "weapon", name: "Reaper's Cadence",  art: "assets/icon-cadence.jpg",  blurb: "The drum that sets the reaping tempo." },
-    { id: "pierce",   kind: "weapon", name: "Piercing Sigil",    art: "assets/icon-pierce.jpg",   blurb: "What it kills, it kills through." },
-    { id: "axe",      kind: "weapon", name: "Executioner's Mass",art: "assets/icon-axe.jpg",      blurb: "It falls heaviest on the finishing blow." },
-    { id: "chill",    kind: "weapon", name: "Gravechill Rounds", art: "assets/icon-chill.jpg",    blurb: "Your bolts chill what they touch." },
-    { id: "storm",    kind: "weapon", name: "Storm Sigil",       art: "assets/icon-storm.jpg",    blurb: "Every fifth bolt calls the lightning down: it chains." },
-    // relics
-    { id: "boots",   kind: "relic", name: "Gravewind Boots",  art: "assets/icon-boots.jpg",  blurb: "The gravewind carries you." },
-    { id: "chalice", kind: "relic", name: "Sanguine Chalice", art: "assets/icon-chalice.jpg",blurb: "Drink deep; the blood provides." },
-    { id: "magnet",  kind: "relic", name: "Ashen Lodestone",  art: "assets/icon-magnet.jpg", blurb: "Ash remembers its owner." },
-    { id: "ward",    kind: "relic", name: "Widow's Ward",     art: "assets/icon-ward.jpg",   blurb: "She watches still. The shield re-forms after each save." },
-    { id: "thorns",  kind: "relic", name: "Thornmail Mantle", art: "assets/icon-thorns.jpg", blurb: "What strikes you, bleeds." },
-    { id: "brand",   kind: "relic", name: "Martyr's Brand",   art: "assets/icon-brand.jpg",  blurb: "The nearer death, the harder you hit." },
-    // consumables
-    { id: "vial",    kind: "consumable", name: "Blood Vial",    art: "assets/icon-vial.jpg",    blurb: "Warm. Fresh. Yours, mostly." },
-    { id: "draught", kind: "consumable", name: "Wrath Draught", art: "assets/icon-draught.jpg", blurb: "Tastes of copper and fury." },
-    { id: "candle",  kind: "consumable", name: "Saint's Candle",art: "assets/icon-candle.jpg",  blurb: "A saint is listening." },
-    { id: "seal",    kind: "consumable", name: "Gilded Seal",   art: "assets/icon-seal.jpg",   blurb: "Your next pack holds +1 card, and fortune leans in." },
-  ];
+    ["spire", "tower", "Bone Spire", "Pierces ranks of lesser dead."],
+    ["bell", "tower", "Grave Bell", "Slows nearby foes with each toll."],
+    ["pyre", "tower", "Soul Pyre", "Bombards clusters and scorches the ground."],
+    ["frost", "tower", "Frost Obelisk", "Bursts into ice on impact."],
+    ["gallows", "tower", "Gallows Tree", "Marks the strongest foe. All attacks benefit."],
+    ["font", "tower", "Blood Font", "Shelter here to mend. Haste affects nearby towers."],
+    ["hellfire", "weapon", "Hellfire Rounds", "Adds damage to every bolt."],
+    ["twin", "weapon", "Twin Seal", "Side bolts split off from your main shot."],
+    ["cadence", "weapon", "Reaper’s Cadence", "Fire more volleys each second."],
+    ["pierce", "weapon", "Piercing Sigil", "Line up the dead for a single shot."],
+    ["axe", "weapon", "Executioner’s Mass", "Raises critical chance and impact."],
+    ["chill", "weapon", "Gravechill Rounds", "Your shots chill their victims."],
+    ["storm", "weapon", "Storm Sigil", "Each hit counts, even on a piercing bolt."],
+    ["boots", "relic", "Gravewind Boots", "Move faster. Dash more often."],
+    ["chalice", "relic", "Sanguine Chalice", "Mend slowly in combat."],
+    ["magnet", "relic", "Ashen Lodestone", "Draw in distant ashes as you fight."],
+    ["ward", "relic", "Widow’s Ward", "Blocks a hit, then recharges in combat."],
+    ["thorns", "relic", "Thornmail Mantle", "Strike nearby foes when hurt."],
+    ["brand", "relic", "Martyr’s Brand", "Your crossbow grows fiercer as health falls."],
+    ["vial", "consumable", "Blood Vial", "Drink it now. The dark can wait."],
+    ["draught", "consumable", "Wrath Draught", "Strengthens knight and towers for one night."],
+    ["candle", "consumable", "Saint’s Candle", "Survive a fatal hit once, even on a later night."],
+    ["seal", "consumable", "Gilded Seal", "Keep one card from a richer choice."],
+  ].map(([id, kind, name, blurb]) => ({
+    id, kind, name, blurb, art: "assets/" + (kind === "tower" ? "tower-" : "icon-") + (id === "spire" ? "bone" : id) + ".jpg",
+  }));
+  const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
   const TOWERS = {
-    spire: { dmg: 11, rate: 1.7, range: 195, boltSpeed: 560 },
-    bell:  { auraDps: 7, auraRange: 155, slow: 0.30, tollEvery: 3.0 },
-    pyre:  { dmg: 17, rate: 0.75, range: 215, burnDps: 9, burnSecs: 3.0, burnRadius: 46 },
-    frost: { dmg: 30, rate: 0.55, range: 235, chillSlow: 0.35, chillSecs: 1.6 },
-    gallows: { dmg: 58, rate: 0.5, range: 330, markSecs: 4, markAmp: 0.15 },
-    font:  { auraRange: 130, healPerSec: 1.3, anointRate: 1.20 },
+    spire:   { dmg: 12, rate: 1.85, range: 230, boltSpeed: 730, pierce: 1 },
+    bell:    { dmg: 19, rate: 0.60, range: 145, slow: 0.28, slowSecs: 1.05 },
+    pyre:    { dmg: 17, rate: 0.68, range: 245, boltSpeed: 470, burnDps: 11, burnSecs: 2.5, blast: 55 },
+    frost:   { dmg: 25, rate: 0.84, range: 235, boltSpeed: 610, slow: 0.38, slowSecs: 1.65, blast: 64 },
+    gallows: { dmg: 53, rate: 0.48, range: 350, boltSpeed: 800, markSecs: 3.6, markAmp: 0.15 },
+    font:    { range: 136, healPerSec: 0.62, haste: 0.18 },
   };
-
-  const PLAYER_BASE = { hp: 100, speed: 218, dmg: 13, rate: 2.0, proj: 1, pierce: 0, critC: 0.05, critM: 2.0, radius: 20, collectR: 52 };
-
+  // At level four an upgrade changes what the tower can do.
+  const TRAITS = {
+    spire: "Hits splash for 25% damage.",
+    bell: "Tolls erase nearby enemy shots.",
+    pyre: "Burning ground slows foes by 25%.",
+    frost: "Ice stuns ordinary foes briefly.",
+    gallows: "Marks amplify damage by 30%.",
+    font: "Take 20% less damage in range.",
+  };
+  const PLAYER_BASE = {
+    hp: 100, maxHp: 100, speed: 225, dmg: 13, rate: 2.15, proj: 1, pierce: 0, critC: 0.05, critM: 1.85,
+    r: 18, collectR: 66, dashDelay: 2.5, sidePower: 0, regen: 0, thorns: 0, brand: 0,
+    shieldMax: 0, shieldCd: 0, revive: 0, wrath: 0, chillSlow: 0, chillSecs: 0, stormEvery: 0, stormPower: 0,
+  };
   const ENEMIES = {
-    husk:    { hp: 22,  speed: 64,  dmg: 8,  r: 16, ash: 1, mass: 1.0 },
-    cultist: { hp: 16,  speed: 90,  dmg: 7,  r: 15, ash: 1, mass: 0.9 },
-    wraith:  { hp: 12,  speed: 140, dmg: 6,  r: 14, ash: 1, mass: 0.55 },
-    brute:   { hp: 100, speed: 35,  dmg: 16, r: 24, ash: 3, mass: 3.4 },
-    plague:  { hp: 30,  speed: 47,  dmg: 10, r: 18, ash: 2, explodeDmg: 26, explodeR: 66, mass: 1.15 },
-    abbot:   { hp: 2400, speed: 47, dmg: 18, r: 30, ash: 25, mass: 7 },
-    vesper:  { hp: 8500, speed: 40, dmg: 22, r: 38, ash: 100, mass: 9 },
+    husk:    { name: "Husk", hp: 24, speed: 77, dmg: 8, r: 16, ash: 1, mass: 1 },
+    cultist: { name: "Cultist", hp: 20, speed: 94, dmg: 8, r: 15, ash: 1, mass: 0.9 },
+    wraith:  { name: "Wraith", hp: 16, speed: 133, dmg: 7, r: 14, ash: 1, mass: 0.55 },
+    brute:   { name: "Brute", hp: 90, speed: 56, dmg: 15, r: 24, ash: 3, mass: 3.4 },
+    plague:  { name: "Plague bearer", hp: 36, speed: 67, dmg: 9, r: 18, ash: 2, mass: 1.15 },
+    abbot:   { name: "The Abbot", hp: 1830, speed: 61, dmg: 17, r: 31, ash: 16, mass: 7 },
+    vesper:  { name: "Vesper, Mother of Bells", hp: 7200, speed: 68, dmg: 22, r: 38, ash: 30, mass: 9 },
   };
 
-  function waveSpec(w) {
-    const count = Math.round(30 * Math.pow(1.27, w - 1));
-    const hpScale = Math.pow(1.24, w - 1) * (w <= 2 ? 1.08 : 1);
-    const bossScale = 1 + 0.10 * (w - 1); // bosses scale gently; they are a DPS check, not a sponge wall
-    const dmgScale = 1 + 0.045 * (w - 1);
-    const duration = Math.round((34 + 4 * w) * (w >= 7 ? 0.45 : w <= 3 ? 0.36 : 0.55)); // seconds over which the wave spawns — compressed: the horde arrives like weather, not a queue
-    let mix;
-    if (w === 1) mix = { husk: 0.8, cultist: 0.2 };
-    else if (w === 2) mix = { husk: 0.75, cultist: 0.25 };
-    else if (w === 3) mix = { husk: 0.55, cultist: 0.23, wraith: 0.14, plague: 0.08 };
-    else if (w < 7)  mix = { husk: 0.44, cultist: 0.20, wraith: 0.15, brute: 0.12, plague: 0.09 };
-    else mix = { husk: 0.38, cultist: 0.20, wraith: 0.17, brute: 0.15, plague: 0.10 };
-    return { count, hpScale, bossScale, dmgScale, duration, mix, boss: w === 10 ? "vesper" : (w === 5 ? "abbot" : null) };
-  }
+  // Explicit budgets prevent count × health × density from compounding.
+  // Each night has a different pressure pattern. Boss HP is independent.
+  const NIGHTS = [
+    // name, spawn seconds, health, damage, husks, cultists, wraiths, brutes, plague, boss, advice
+    ["The Wake",        16, 1.00, 1.00, 23,  7,  0,  0,  0, null,     "Sidestep violet shots. Dash through the dead to strike them."],
+    ["Hollow Choir",    19, 1.15, 1.02, 27, 12,  0,  0,  0, null,     "Break the choir’s sight behind stone, or close in while they chant."],
+    ["Pale Riders",     23, 1.29, 1.06, 24, 11, 15,  2,  0, null,     "Wraiths slip through walls. Step aside when their eyes flare."],
+    ["The Rot",         26, 1.55, 1.10, 26, 12, 11,  4,  8, null,     "Plague bearers explode. Lure them into a crowd and get clear."],
+    ["The Abbot",       27, 1.74, 1.12, 23, 10, 10,  3,  5, "abbot",  "Leave the marked ground. Dash across the Abbot’s volleys."],
+    ["Broken Doors",    30, 2.25, 1.17, 27, 16, 15, 13,  8, null,     "Bait charging brutes into stone. Their charge follows a straight line."],
+    ["The Procession",  32, 2.76, 1.20, 48, 18, 12,  8, 16, null,     "Break up the procession with fire, piercing bolts or plague blasts."],
+    ["Cold Vigil",      34, 3.30, 1.24, 35, 22, 32, 11, 10, null,     "Expect flanking wraiths. Save a dash for the second rank."],
+    ["Last Rites",      38, 3.95, 1.29, 44, 25, 22, 21, 14, null,     "The gates break together. Funnel the brutes past your towers."],
+    ["Mother of Bells", 42, 4.70, 1.35, 38, 22, 20, 16, 12, "vesper", "Vesper calls a second chorus at half health. Keep moving between tolls."],
+  ].map(([name, duration, hpScale, dmgScale, husk, cultist, wraith, brute, plague, boss, tip], i) => ({
+    name, duration, hpScale, dmgScale, mix: { husk, cultist, wraith, brute, plague }, boss, tip,
+    count: husk + cultist + wraith + brute + plague, eliteCount: Math.floor((i + 1) * 0.6),
+  }));
+  const waveSpec = w => NIGHTS[w - 1];
 
-  const PACK = { cardsPerPack: 3, baseCost: 40, costGrowth: 1.35, maxFieldTowers: 6, towerLevelCap: 5, towerLevelMult: 1.45 };
-
-  /* The arena art is gameplay: pillars block bolts, the ritual circle
-     consecrates, the corner braziers burn. Positions match assets/arena.jpg. */
+  const PACK = { cardsPerPack: 3, baseCost: 38, costStep: 16, maxFieldTowers: 6, upgradeCosts: [18, 30, 46, 66],
+    traitLevel: 4, towerLevelCap: 5 };
   const WORLD = {
-    circle: { x: 480, y: 312, r: 118 },
-    pillars: [
-      { x: 346, y: 48, r: 30 }, { x: 622, y: 48, r: 30 },
-      { x: 58, y: 232, r: 30 }, { x: 908, y: 238, r: 30 },
-      { x: 58, y: 405, r: 30 }, { x: 908, y: 410, r: 30 },
-      { x: 352, y: 596, r: 30 }, { x: 622, y: 592, r: 30 },
-    ],
-    braziers: [
-      { x: 140, y: 92 }, { x: 828, y: 86 }, { x: 136, y: 552 }, { x: 830, y: 556 },
-    ],
-    brazierR: 84, brazierDps: 16, consecration: 1.45,
+    w: 960, h: 640, circle: { x: 480, y: 320, r: 118 }, consecration: 1.30,
+    knightDamage: 1.15, knightRate: 1.10, deepenEvery: 12, wane: 14,
+    braziers: [{ x: 140, y: 92 }, { x: 828, y: 86 }, { x: 136, y: 552 }, { x: 830, y: 556 }],
+    brazierR: 76, brazierDps: 11, beaconSeconds: 13, beaconAsh: 12,
   };
+  const TERRAIN = { rubbleHp: 42, barrierCost: 10, barrierHp: 105, barrierMax: 6 };
+  const TILE = 40, COLS = WORLD.w / TILE, ROWS = WORLD.h / TILE;
 
   const OMENS = [
-    { id: "bloodmoon", name: "Blood Moon",    desc: "The dead run fast tonight (+20% speed). Ash falls thick (+50%).", enemySpeed: 1.2, ashMult: 1.5 },
-    { id: "silent",    name: "Silent Night",  desc: "No wraiths dare the dark. Brutes swell (+35% HP).", noWraith: true, bruteHp: 1.35 },
-    { id: "emberstorm",name: "Ember Storm",   desc: "The sky itself fights: embers strike the horde — and anything standing still.", emberStorm: true },
-    { id: "thinveil",  name: "The Thin Veil", desc: "Anointed elites walk among the dead (3× as many). They die rich.", eliteMult: 3 },
-    { id: "packrats",  name: "Pack Rats",     desc: "Something nested in the walls. Tomorrow's first pack holds +1 card.", packBonus: 1 },
-    { id: "stillair",  name: "Still Air",     desc: "Nothing stirs. A plain night, if any night here is plain.", plain: true },
+    { id: "bloodmoon", name: "Blood Moon", desc: "Foes move 15% faster and drop 40% more ash." },
+    { id: "silent", name: "Silent Night", desc: "Husks replace wraiths. Brutes gain 25% health." },
+    { id: "emberstorm", name: "Ember Storm", desc: "Embers strike marked ground. They burn everyone." },
+    { id: "thinveil", name: "The Thin Veil", desc: "Twice as many elites. Each drops triple ash." },
+    { id: "packrats", name: "Pack Rats", desc: "An extra choice in tomorrow’s first pack." },
+    { id: "stillair", name: "Still Air", desc: "No curse hangs over the cathedral." },
   ];
-
   const DIFFS = {
-    vigil:   { name: "Vigil",   hp: 1.0,  dmg: 1.0,  luck: 0 },
-    torment: { name: "Torment", hp: 1.35, dmg: 1.25, luck: 6 }, // luck: % shifted from Common to better tiers
+    vigil:   { name: "Vigil", hp: 1, dmg: 1, speed: 1, luck: 0, dawnHeal: 9 },
+    torment: { name: "Torment", hp: 1.25, dmg: 1.21, speed: 1.07, luck: 6, dawnHeal: 6, vengeance: true },
   };
-
   const SYNERGIES = [
-    { id: "thermal", name: "Thermal Shock", needs: ["pyre", "frost"], desc: "Burning a chilled foe (or chilling a burning one) shocks it for +60% damage." },
-    { id: "kindled", name: "Kindled Bolts", needs: ["hellfire", "pyre"], desc: "Your bolts ignite: hits leave a small burn." },
-    { id: "resonance", name: "Resonance", needs: ["bell", "cadence"], desc: "The Grave Bell tolls faster and its toll bursts for damage." },
-    { id: "stormtwin", name: "Storm Twins", needs: ["storm", "twin"], desc: "Chain lightning jumps +1 target per extra projectile you fire." },
-    { id: "thorns-ward", name: "The Widow's Thorns", needs: ["thorns", "ward"], desc: "When the Ward eats a hit, thorns burst outward." },
-    { id: "font-chalice", name: "Sanguine Font", needs: ["font", "chalice"], desc: "The Blood Font also drinks nearby ash shards and returns them as health." },
+    { id: "thermal", name: "Thermal Shock", needs: ["pyre", "frost"], desc: "Chilled foes in fire take an extra burst of damage." },
+    { id: "kindled", name: "Kindled Bolts", needs: ["hellfire", "pyre"], desc: "Crossbow hits set foes alight." },
+    { id: "resonance", name: "Resonance", needs: ["bell", "cadence"], desc: "Grave Bell tolls 30% faster." },
+    { id: "stormtwin", name: "Storm Twins", needs: ["storm", "twin"], desc: "Lightning jumps to one more foe per side bolt." },
+    { id: "thorns-ward", name: "Widow’s Thorns", needs: ["thorns", "ward"], desc: "Blocking a hit releases a double burst of thorns." },
+    { id: "font-chalice", name: "Sanguine Font", needs: ["font", "chalice"], desc: "The Font collects nearby ash and heals you with it." },
+    { id: "hunt", name: "The Hunt", needs: ["gallows", "axe"], desc: "Your bolts gain 30% critical chance against marked prey." },
+    { id: "splinter", name: "Splinter Volley", needs: ["spire", "pierce"], desc: "Bone Spire pierces two more enemies." },
+    { id: "winter", name: "Winter’s Bite", needs: ["chill", "boots"], desc: "Dash chills foes and deals double damage to chilled targets." },
   ];
+  const REWARDS = {
+    braziers: { name: "Stoke the Braziers", text: "Double brazier damage and the golden flame’s blast tonight." },
+    doors:    { name: "Bar the Doors", text: "The dead move 15% slower tonight." },
+    blood:    { name: "Blood the Circle", text: "Consecrated towers deal +60% instead of +30% tonight." },
+    crypts:   { name: "Open the Crypts", text: "Take an extra free pack." },
+    hoard:    { name: "Gather the Ash", text: "Gain 28 ash now." },
+    silence:  { name: "Refuse the Omen", text: "Banish tonight’s omen, including any benefits." },
+    bell:     { name: "Blessed Steel", text: "Deal 25% more crossbow and dash damage tonight." },
+    pray:     { name: "Pray at the Font", text: "Restore up to 36 health now." },
+    stones:   { name: "Raise the Ramparts", text: "Gain two free barricades for this run." },
+  };
+  for (const [id, r] of Object.entries(REWARDS)) r.id = id;
 
-  /* THE TITHE — every morning the cathedral demands a choice.
-     Every offering is a boon with a price. Refusing is also a choice. */
-  const REWARDS = [
-    { id: "braziers", name: "Stoke the Braziers", text: "The braziers burn double tonight." },
-    { id: "doors",    name: "Bar the Doors",      text: "The dead come 10% slower tonight." },
-    { id: "blood",    name: "Blood the Circle",   text: "Towers deal +15% tonight; consecration rises to +90%." },
-    { id: "crypts",   name: "Open the Crypts",    text: "A free pack, right now." },
-    { id: "hoard",    name: "Gather the Ash",     text: "Gain 60 ash now." },
-    { id: "silence",  name: "Refuse the Omen",    text: "Cast tonight's omen out — boon and curse alike. A plain night, chosen by you." },
-    { id: "bell",     name: "Cheap Bells",        text: "Packs cost 12 less today." },
-    { id: "pray",     name: "Pray at the Font",   text: "Heal 40 HP now." },
-  ];
-
-  /* THE CATHEDRAL FLOOR — 25x21 tiles of 36px. '#' wall (impassable, blocks
-     bolts and sight), 'r' rubble (impassable until smashed, low — bolts pass),
-     'f' grave-fog (passable; hides whatever stands in it from towers, bolts
-     and cultist eyes — unless a brazier's light burns it off). */
-  const TILE = 40, COLS = 24, ROWS = 16;
-  const MAP = [
-    "........................",
-    "........#......#........",
-    ".##ff..............ff##.",
-    ".#..ff............ff..#.",
-    "...ff.r..........r.ff...",
-    ".#....................#.",
-    "....##.f........f.##....",
-    "...r................r...",
-    "...r................r...",
-    "....##.f........f.##....",
-    ".#....................#.",
-    "...ff.r..........r.ff...",
-    ".#..ff............ff..#.",
-    ".##ff..............ff##.",
-    "........#......#........",
-    "........................",
-  ];
-  const TERRAIN = { rubbleHp: 45, barrierCost: 12, barrierHp: 130, barrierMax: 8 };
-  const api = { RARITIES, KIND_WEIGHTS, CARDS, TOWERS, PLAYER_BASE, ENEMIES, waveSpec, PACK, WORLD, OMENS, DIFFS, SYNERGIES, REWARDS, TILE, COLS, ROWS, MAP, TERRAIN };
+  function rng(seed) {
+    return function () {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = t + Math.imul(t ^ (t >>> 7), 61 | t) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(items, rand) {
+    const a = items.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  const api = { RARITIES, KIND_WEIGHTS, CARDS, CARD, TOWERS, TRAITS, PLAYER_BASE, ENEMIES, NIGHTS, waveSpec,
+    PACK, WORLD, OMENS, DIFFS, SYNERGIES, REWARDS, TILE, COLS, ROWS, TERRAIN, rng, shuffle };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  root.GRIM = api;
-})(typeof window !== "undefined" ? window : globalThis);
+  else root.GRIM = api;
+})(globalThis);

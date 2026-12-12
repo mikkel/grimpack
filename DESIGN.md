@@ -1,5 +1,9 @@
 # GRIMPACK — design doc
 
+> This is the original pitch and preserves the early rules. See the
+> [player guide](README.md) for the current game and the
+> [balance notes](docs/BALANCE.md) for v20 playtest results.
+
 **Name:** GRIMPACK
 **Tagline:** *Crack the seal. Raise your towers. Survive the night.*
 **Repo:** `mikkel/grimpack` (public)

@@ -1,93 +1,120 @@
 # GRIMPACK
 
-![GRIMPACK key art](assets/title-art.jpg)
+**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Try seed 100](https://mikkel.github.io/grimpack/?seed=100&mode=vigil) · [Balance results](docs/BALANCE.md)
 
-**Crack the seal. Raise your towers. Survive the night.**
+![Grimpack key art](assets/title-art.jpg)
 
-A dark-gothic arena survival game where your build doesn't come from a skill
-tree — it comes from **booster packs**. You are a lone grave-knight holding a
-ruined cathedral floor against ten escalating nights of the dead. Between
-waves you tear open wax-sealed packs and pull three cards: towers you place,
-weapons that change how your crossbow auto-fires, relics that bend the rules,
-and consumables that keep you alive. Bad pulls happen. The night does not care.
+*Crack the seal. Raise your towers. Survive the night.*
 
-▶ **Play it in the browser:** https://mikkel.github.io/grimpack/
-(or run it locally — see below)
+You are the last grave-knight in a ruined cathedral. Every dawn, tear open a
+pack and **keep one card**. Build a ring of towers, turn your crossbow into
+a storm of lightning, or go looking for the golden flame. The Abbot comes
+on Night 5. Vesper, Mother of Bells, comes on Night 10. Kill every last
+creature to see the sun rise.
 
-## How to play
+## Your first vigil
 
-- **Move:** WASD or arrow keys. Your crossbow **fires on its own** at the
-  nearest horror — your job is positioning, collecting ashes, and building.
-- **Clear a wave** → a fresh pack drops (free). Kills scatter **ashes**;
-  walk over them to collect, and spend them on extra packs (price creeps up).
-- **Packs** hold 3 cards in five rarities — Common, Magic, Rare, Epic,
-  Legendary — and rarity scales the card's numbers. Two dry packs in a row
-  and the third is guaranteed a Rare-or-better (pity rule; nobody quits over
-  dry packs).
-- **Towers** (Bone Spire, Grave Bell, Soul Pyre, Frost Obelisk) go to your
-  hand: click the chip, click the arena to place. Pull a duplicate of a tower
-  already standing and it **levels up** instead. Max six towers on the field.
-- **Weapons & relics** apply instantly and stack forever: more projectiles,
-  piercing bolts, crits, regen, a death-blocking ward…
-- **Consumables** fire the moment they're pulled: heal, a wrath draught for
-  the next wave, or a Saint's Candle that cheats death once.
-- **Night 5:** The Abbot tolls. **Night 10:** Vesper, Mother of Bells.
-  Clear the tenth night to win. **P** pauses, **M** mutes, **Esc** cancels
-  placement.
+1. **Take a tower.** The first pack always offers three different damage
+   towers. Place one on clear stone inside the small gold ring for 30% more
+   power. You can reposition towers for free between fights.
+2. **Stay mobile.** Your crossbow fires automatically. Dodge the violet lines
+   and step out of closing circles. Dash through enemies to hit them, evade
+   damage and swat shots out of the air. The ring strengthens your crossbow
+   but shrinks every 12 seconds.
+3. **Watch for gold.** Once a night a trail leads to a distant brazier.
+   Reach it in time to blast the horde, clear enemy shots, refresh your
+   dash and earn 12 ash. It's fine to skip it if the way back looks bad.
+4. **Spend your ash.** Gather drops before they fade. At dawn, half the ash
+   still on the floor is swept up for you. Spend it on another pack, a
+   tower upgrade or a barricade. You can hop over your own barricades and
+   fire across them.
+5. **Read tomorrow's omen.** Choose one dawn blessing, take your free pack
+   and build at your own pace. Duplicate towers gain a level and keep the
+   higher rarity. Each of the six towers gains a new ability at level 4.
+   The Grimoire shows your build, incoming damage and all nine synergies.
 
-## Run it locally
+Ten nights take roughly five to six minutes of fighting in the scripted
+playtests. Take as long as you like between them. **Torment** adds tougher
+foes and a parting volley from each fallen elite. The pink star shows the
+six paths the shots will follow.
 
-Zero build step, zero dependencies — it's three files and a folder of art:
+## Controls
 
-```bash
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Move | WASD or arrows | Stick or drag on the arena |
+| Focus fire | Hold the mouse over a foe | Touch a foe while using the stick |
+| Dash | Space or Shift | Dash button |
+| Open pack | F, then drag the corner, click or press Space | Tap the pack and tear or tap the seal |
+| Take a card or blessing | Number key or click | Tap a choice |
+| Select and place a tower | 1–6, then arrows and Enter, or click | Tap its slot, then the ground |
+| Overcharge a tower | Select it and press U, or double-click it | Select it and tap Overcharge |
+| Place a barricade | B, then click a tile | Tap Barricade and a tile |
+| Inspect your build | G | Book icon or Review build |
+| Pause or cancel placement | P to pause, Esc to cancel or pause | Pause or Cancel |
+| Mute | M | Speaker icon or settings |
+
+Turn on **Quick packs** to skip the opening animation. Settings also include
+reduced motion and separate music and effects levels. Leaving the tab pauses
+a fight. Settings and records stay in the browser. A reload ends an active run.
+
+Use **Records** to enter a seed, or **Copy seed link** after a run. The link
+sets the cathedral, mode and random streams. Movement and decisions still
+change what happens. Retry the seed to try a different build.
+
+## Local play and development
+
+Open `index.html` directly or serve this folder. No build step, account,
+CDN or package install is needed to play.
+
+```sh
 git clone https://github.com/mikkel/grimpack.git
 cd grimpack
-python3 -m http.server 8000   # then open http://localhost:8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-(Opening `index.html` straight from disk also works in most browsers.)
+Open [localhost](http://127.0.0.1:8000/). With Node.js 20 or newer, the
+following run without installing any packages.
 
-## What's inside
+```sh
+npm test
+node tools/playsim.js 4 vigil kite 100
+node tools/sim.js 4 100 --profiles=stand,apprentice,kite --jobs=2
+```
 
-| File | What it is |
-|---|---|
-| `index.html` / `style.css` | Page, HUD, pack-opening ceremony, card flips |
-| `game.js` | The game: waves, combat, towers, packs, WebAudio synth SFX |
-| `balance.js` | **All** tuning numbers — shared by the game and the simulator |
-| `tools/sim.js` | Monte-Carlo balance simulator (`node tools/sim.js`) |
-| `tools/build_graphs.py`, `tools/build_graph_c.py` | The Nanoodle graphs that generated the art |
-| `graphs/` | The actual `.noodle-graph.json` workflows |
-| `assets/` | Generated art + `ASSETS.md` manifest |
-| `DESIGN.md` / `DEVLOG.md` | Design doc and the iteration rounds |
+For the optional browser tests, install Playwright and its browser.
 
-## Made with Nanoodle
+```sh
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
 
-Every image in `assets/` — the knight, the horrors, the towers, the pack, the
-card icons, the arena, the key art — was generated through
-[Nanoodle](https://nanoodle.com) workflow graphs calling NanoGPT's
-`meta/muse-image/text-to-image`, for a **total of $0.286 of a $5 budget**
-(26 generations, all usable, no re-rolls). Full manifest with per-asset
-costs: [`assets/ASSETS.md`](assets/ASSETS.md). Sound is synthesized live
-with WebAudio — no audio files, no spend.
+The browser test opens the local file by default. Set `GAME_URL` to test
+an HTTP build, `SHOTS` to save screenshots and `BROWSER` to use an installed
+Playwright Firefox or WebKit. The browser test plays through both endings
+with accelerated combat and uses the ordinary controls for shopping and
+placement. The [balance notes](docs/BALANCE.md) describe the test players
+and how to reproduce the full comparison.
 
-## Balance
+| File | Responsibility |
+| --- | --- |
+| [balance.js](balance.js) | Night budgets, enemies, omens, economy, cards and synergies |
+| [cards.js](cards.js) | Drafting, eligibility, previews, stacking and effective stats |
+| [engine.js](engine.js) | The 60 Hz run shared by the browser and test players |
+| [cathedral.js](cathedral.js), [physics.js](physics.js) | Floor generation, visibility, routes and Matter.js bodies |
+| [arena.js](arena.js), [pack.js](pack.js) | Arena rendering, attack warnings, pack tearing and card flips |
+| [game.js](game.js), [index.html](index.html), [style.css](style.css) | Controls, sound, menus, HUD and local records |
+| [tools](tools), [test](test) | Test players, simulations, browser checks, regression tests and art tools |
+| [DESIGN.md](DESIGN.md), [DEVLOG.md](DEVLOG.md) | The original design and the history of the game |
 
-Tuned over several rounds against a Monte-Carlo simulator that plays the
-pack economy thousands of times (opening packs, applying cards, comparing
-expected DPS against each wave's HP budget). The design intent: early nights
-are a power fantasy, Night 5's Abbot is the first real check, and the final
-night is the tightest fight — winnable on median luck, losable on bad luck
-without the pity rule and the ash economy. Details in `DEVLOG.md`.
+## Credits and license
 
-## License
+A game by Mikkel Garcia. [MIT license](LICENSE). The art and audio were
+generated for Grimpack using [Nanoodle](https://nanoodle.com) and NanoGPT.
+See the [workflow graphs](graphs/), [asset manifest](assets/ASSETS.md) and
+[development log](DEVLOG.md) for the art, sound and animation work.
 
-MIT — see `LICENSE`. Art was AI-generated for this project; use it with the code.
-
-## v2 — the IMPACT pass
-The arena fights back: pillars block bolts, the ritual circle consecrates
-towers placed inside it, braziers burn, blood stays. Every night rolls an
-**Omen** you can plan around. Cards **synergize** (six hidden marriages of
-gear). Packs can be traded into, streak into FOIL packs, and towers
-overcharged. The dead scheme back: charging brutes, lunging wraiths,
-exploding plague bearers, encirclement spawns — and every 20 seconds,
-**the night deepens**. Two difficulties: Vigil and Torment.
+The game bundles [Matter.js](https://github.com/liabru/matter-js) under
+the [MIT license](assets/matter-LICENSE.txt). Cinzel, Cinzel Decorative and Source Sans 3 are served
+locally under the [SIL Open Font License](assets/fonts/).

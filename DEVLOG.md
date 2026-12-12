@@ -682,3 +682,30 @@ luminance 100 -> 44 vs floor p75 24. Old file kept as arena.jpg;
 the game loads arena-v19.jpg (cache-bust by name). The dead
 circle stays in the stone as a scar. The live one is small,
 etched, and earned.
+
+## v20 (2026-12-12) — The second chorus
+
+The most revealing playtest was the knight who stood still. With good
+shopping, that knight could win a third of the old test runs. The knight
+who dodged could spend two minutes on the last night alone.
+
+- Every night has its own composition and rhythm. Gates mark incoming
+  enemies, charges commit to their lanes and a brute that hits stone
+  stuns itself. The Abbot teaches you to read the floor. At half health
+  Vesper calls four bells that fire in sequence from the aisles.
+- A dash cuts through a crowd and clears hostile shots. Once per night
+  a golden brazier calls from the edge. Reach it for a blast, 12 ash
+  and another dash to get home. The circle brightens while you're
+  placing a tower and wanes every 12 seconds in combat.
+- The founding pack offers three different ways to fight. Take one.
+  Later drafts preview timing, range, upgrades and synergies. A fourth
+  level changes what a tower can do. Barricades catch hostile shots
+  and leave wreckage. Sealing an aisle gives the dead something to break.
+- No more healing by waiting at dawn. Pick a blessing with the next
+  omen in view, inspect the Grimoire mid-draft, and review a failed
+  build before retrying the same seed. Added quick packs, reduced
+  motion, touch steering and aiming, keyboard placement, separate
+  volume controls and automatic pause on focus loss.
+- The test players now use the same 60 Hz combat engine and Matter.js
+  bodies as the browser. The [balance notes](docs/BALANCE.md) cover
+  11 play styles across both modes, including the failed runs.

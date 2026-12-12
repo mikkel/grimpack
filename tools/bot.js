@@ -1,0 +1,114 @@
+// Test players only. Both the CLI and the browser smoke test use these
+// choices. The production page never loads this file.
+(function (root, build) {
+  if (typeof module !== "undefined" && module.exports) module.exports = build(require("../balance.js"), require("../cards.js"));
+  else root.TestPlayer = build(root.GRIM, root.GrimCards);
+})(globalThis, function (G, Cards) {
+  "use strict";
+  const profiles = ["stand", "orbit", "kite", "packs", "roam", "knight", "ranger", "towers", "casual", "apprentice", "fortify"];
+  const spots = [[480,260],[555,320],[405,320],[405,248],[555,248],[480,420],[405,388],[555,388]];
+  const rank = { bell: 10, pyre: 9, spire: 8, gallows: 10, frost: 8, font: 7, hellfire: 8, twin: 8,
+    cadence: 6, pierce: 5, axe: 5, chill: 4, storm: 5, boots: 4, chalice: 7, magnet: 4, ward: 7, thorns: 5,
+    brand: 4, vial: 2, draught: 4, candle: 6, seal: 4 };
+  const best = (list, score) => list.reduce((a, b) => score(a) >= score(b) ? a : b);
+
+  // Return one legal game command. A browser driver can perform the same
+  // command with a click, key or tap, then ask for the next decision.
+  function decide(s, profile) {
+    const p = s.player, ranger = profile === "ranger", focusKnight = profile === "knight" || ranger, focusTowers = profile === "towers";
+    const casual = profile === "casual" || profile === "apprentice";
+    if (s.choices.length) {
+      const values = { crypts: 10, hoard: 8, stones: profile === "fortify" ? 9 : 2, blood: s.towers.length > 2 ? 7 : 4,
+        doors: 5, braziers: 4, pray: p.hp < p.maxHp - 30 ? 12 : 0, bell: 6, silence: 1 };
+      return ["takeReward", casual ? s.choices[0] : best(s.choices, k => values[k])];
+    }
+    if (s.pack) {
+      const value = card => {
+        if (casual) return card.rarityIdx;
+        const id = card.id, kind = G.CARD[id].kind;
+        const mult = G.RARITIES[card.rarityIdx].mult;
+        let score = rank[id] * (1 + 0.62 * (mult - 1));
+        if (kind === "tower" && Cards.item(s, id)) score *= 0.55;
+        if (kind === "tower" && !Cards.item(s, id) && s.towers.length >= 4) score *= 0.73;
+        if (s.owned[id] && kind !== "weapon") score *= 0.78;
+        if (focusKnight && kind === "weapon") score *= ranger ? 1.5 : 2;
+        if (focusKnight && kind === "tower") score *= ranger ? 0.72 : 0.6;
+        if (ranger && ["ward","chalice","candle"].includes(id) && !s.owned[id]) score *= 1.7;
+        if (focusTowers && kind === "tower") score *= 1.8;
+        if (id === "vial" && p.hp < 38) score += 10;
+        if (id === "draught" && s.wave === 9) score += 6;
+        if (Cards.synergyHints(s, id).some(syn => syn.needs.every(n => n === id || s.owned[n]))) score += 2;
+        return score;
+      };
+      return ["takeCard", s.pack.indexOf(best(s.pack, value))];
+    }
+    if (s.hand.length) {
+      const t = s.hand[0];
+      const point = spots.find(([x,y]) => !s.towerError(t, x, y));
+      if (!point) throw new Error("No legal spot in seed " + s.seed);
+      return ["place", t, ...point];
+    }
+    if (profile === "fortify") {
+      for (const [c, r] of [[11, 4], [10, 11], [8, 8], [15, 7], [13, 11], [13, 4]]) {
+        if (!s.freeBarriers && s.ashes < 35) break;
+        if (!s.barrierError(c, r)) return ["raise", c, r];
+      }
+    }
+    if (s.freePacks) return ["openPack"];
+    const towers = s.towers.filter(t => t.level < G.PACK.towerLevelCap);
+    if (!casual && profile !== "packs" && !focusKnight && towers.length) {
+      const t = best(towers, t => rank[t.type] / G.PACK.upgradeCosts[t.level - 1]);
+      const price = G.PACK.upgradeCosts[t.level - 1];
+      if ((focusTowers || price <= s.packCost * 0.7) && s.ashes >= price) return ["upgrade", t];
+    }
+    return s.ashes >= s.packCost ? ["openPack"] : ["begin"];
+  }
+
+  function build(s, profile) {
+    for (let i = 0; i < 70; i++) {
+      const [command, ...args] = decide(s, profile);
+      if (!s[command](...args)) throw new Error("Illegal " + command + " in seed " + s.seed + " after night " + s.wave);
+      if (command === "begin") return;
+    }
+    throw new Error("Unbounded shopping loop in seed " + s.seed);
+  }
+
+  function steer(s, profile) {
+    if (profile === "stand") return {};
+    const p = s.player, t = s.waveTime;
+    const simple = profile === "orbit" || profile === "casual";
+    let mx = 480 + Math.cos(t * 1.26) * 98 - p.x, my = 312 + Math.sin(t * 1.26) * 98 - p.y;
+    let gap = Infinity, danger = false;
+    if (!simple) {
+      if (profile === "roam" && (s.beacon || Math.hypot(p.x - 480, p.y - 320) > 205)) {
+        const dest = s.beacon || G.WORLD.circle;
+        const point = s.map.route(p, dest)[0] || dest;
+        mx = point.x - p.x; my = point.y - p.y;
+        const scale = 240 / (Math.hypot(mx, my) || 1);
+        mx *= scale; my *= scale;
+        if (s.beacon && Math.hypot(p.x - dest.x, p.y - dest.y) < 160) danger = true;
+      }
+      for (const e of s.enemies) {
+        if (e.hiddenNow) continue;
+        const x = p.x - e.x, y = p.y - e.y, d = Math.max(1, Math.hypot(x, y)), edge = d - e.r;
+        gap = Math.min(gap, edge);
+        if (edge < 100) {
+          const scale = (100 - edge) * 1.25 / d;
+          mx += x * scale; my += y * scale;
+        }
+      }
+      for (const b of s.blasts) {
+        const x = p.x - b.x, y = p.y - b.y;
+        if (Math.hypot(x, y) < b.r + 28) {
+          mx += x * 3; my += y * 3;
+          if (b.t < 0.3) danger = true;
+        }
+      }
+    }
+    const a = Math.round(Math.atan2(my, mx) / (Math.PI / 4)) * Math.PI / 4;
+    return { x: Math.round(Math.cos(a)), y: Math.round(Math.sin(a)), dash: gap < 38 || danger };
+  }
+
+  const interval = style => style === "casual" || style === "apprentice" ? 17 : 10;
+  return { build, decide, steer, interval, profiles };
+});

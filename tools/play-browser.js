@@ -1,0 +1,292 @@
+/* Optional Playwright smoke test. Run with node tools/play-browser.js.
+   Uses a local file by default. Set GAME_URL to test a served build. */
+"use strict";
+const browsers = require("playwright");
+const browserName = process.env.BROWSER || "chromium";
+const { pathToFileURL } = require("node:url");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const { mkdir } = require("node:fs/promises");
+const url = process.env.GAME_URL || pathToFileURL(path.resolve(__dirname, "../index.html")).href;
+const out = process.env.SHOTS;
+const errors = [];
+
+async function screen(p, name) {
+  if (!out) return;
+  await mkdir(out, { recursive: true });
+  await p.screenshot({ path: path.join(out, name + ".png"), animations:"disabled" });
+}
+async function page(browser, width, height, hasTouch = false, query = "seed=100") {
+  const p = await browser.newPage({ viewport: { width, height }, hasTouch });
+  p.setDefaultTimeout(12000);
+  p.on("pageerror", e => { errors.push(e.stack); console.error(e); });
+  p.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+  p.on("response", r => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });
+  await p.goto(url + (url.includes("?") ? "&" : "?") + query);
+  await p.evaluate(() => document.fonts.ready);
+  // Attach only to the public factory in this isolated page. No test API,
+  // alternate balance constants or cheats are shipped to players.
+  await p.evaluate(() => {
+    const create = GrimEngine.create;
+    GrimEngine.create = opts => (window.runForTest = create(opts));
+  });
+  return p;
+}
+async function point(p, x, y) {
+  const r = await p.locator("#game").boundingBox();
+  return [r.x + x / 960 * r.width, r.y + y / 640 * r.height];
+}
+async function fits(p, selectors) {
+  const outside = await p.evaluate(selectors => {
+    const bad = [];
+    for (const selector of selectors) {
+      const el = document.querySelector(selector), r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.left < -1 || r.right > innerWidth+1 || r.top < -1 || r.bottom > innerHeight+1) {
+        bad.push([selector, r.x, r.y, r.width, r.height]);
+      }
+    }
+    return bad;
+  }, selectors);
+  assert.deepEqual(outside, [], "offscreen on " + JSON.stringify(p.viewportSize()) + " " + JSON.stringify(outside));
+}
+
+async function handsOn(browser, width, height, touch, tear) {
+  const p = await page(browser, width, height, touch, "seed=0&mode=torment");
+  const press = async selector => touch ? p.tap(selector) : p.click(selector);
+  const name = width + "x" + height;
+  await fits(p, ["#btn-start","#diff-vigil","#btn-guide","#title-settings"]);
+  await screen(p,"intro-" + name);
+  await press("#btn-records");
+  assert.equal(await p.inputValue("#seed"),"0");
+  await p.fill("#seed","4294967296");
+  await press("#seed-form button");
+  assert.ok(await p.locator("#menu").isVisible());
+  await p.fill("#seed","100"); await press("#seed-form button");
+  await press("#btn-start");
+  assert.deepEqual(await p.evaluate(() => [runForTest.seed,runForTest.difficulty]),[100,"torment"]);
+  await fits(p, ["#game","#btn-pack","#btn-begin","#btn-pause"]);
+  await screen(p,"build-" + name);
+  if (tear === "svg") await p.evaluate(() => Object.defineProperty(document.getElementById("pack-vid"), "error", { value: {code:4} }));
+  await press("#btn-pack");
+  const cover = p.locator("#pack-svg:visible,#pack-vid-wrap:visible").first();
+  const id = await cover.getAttribute("id");
+  if (tear === "svg") assert.equal(id, "pack-svg");
+  await screen(p,"wrapper-" + name);
+  if (tear === "drag" || tear === "svg") {
+    const r = await cover.boundingBox();
+    await p.mouse.move(r.x+r.width*0.73, r.y+r.height*0.18);
+    await p.mouse.down();
+    await p.mouse.move(r.x+r.width*0.15,r.y+r.height*0.58,{steps:10});
+    await p.mouse.up();
+  } else if (tear === "tap") {
+    // The animated SVG continually breathes. Tap the seal at its current
+    // coordinates rather than waiting for the outline to stop moving.
+    const r = await cover.boundingBox();
+    await p.touchscreen.tap(r.x + r.width/2, r.y + r.height/2);
+  } else await p.keyboard.press("Space");
+  await p.waitForSelector(".gcard:enabled");
+  await p.waitForTimeout(230);
+  await fits(p,[".gcard:first-child",".gcard:last-child"]);
+  await screen(p,"cards-" + name);
+  if (touch) await press(".gcard:nth-child(2)");
+  else await p.keyboard.press("2");
+  await p.waitForSelector("#pack-modal",{state:"hidden"});
+  assert.equal(await p.evaluate(()=>runForTest.collection.length),1);
+  assert.ok(await p.isDisabled("#btn-begin"));
+  if (touch) await p.touchscreen.tap(...await point(p,480,260));
+  else {
+    await p.keyboard.press("ArrowRight"); await p.keyboard.press("Enter");
+  }
+  assert.ok(await p.isEnabled("#btn-begin"));
+  await press("#btn-begin");
+  await p.waitForFunction(()=>runForTest.tick>2);
+  await fits(p,["#game","#btn-pause","#btn-barrier",...(touch ? ["#stick","#touch-dash"] : ["#btn-dash"])]);
+  if (touch && browserName === "chromium") {
+    // One thumb steers while the other dashes.
+    const cdp = await p.context().newCDPSession(p);
+    const stick = await p.locator("#stick").boundingBox(), dash = await p.locator("#touch-dash").boundingBox();
+    const a = {x:stick.x+stick.width*0.8, y:stick.y+stick.height/2,id:1};
+    const b = {x:dash.x+dash.width/2, y:dash.y+dash.height/2,id:2};
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[a]});
+    await p.waitForFunction(()=>runForTest.player.x>488);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[a,b]});
+    await p.waitForFunction(()=>runForTest.stats.dashes===1);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    const [x,y] = await point(p,320,220);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[a]});
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[a,{x,y,id:3}]});
+    await p.waitForFunction(()=>Math.abs(runForTest.aim?.x-320)<5 && Math.abs(runForTest.aim?.y-220)<5);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await p.waitForFunction(()=>runForTest.aim===null);
+    await cdp.detach();
+  } else if (touch) await press("#touch-dash");
+  else {
+    await p.keyboard.down("d"); await p.keyboard.press("Space"); await p.keyboard.up("d");
+  }
+  await p.waitForFunction(()=>runForTest.stats.dashes===1);
+  await p.waitForFunction(()=>runForTest.tick>60);
+  await screen(p,"battle-" + name);
+  await press("#btn-pause");
+  await p.waitForSelector("#menu[open]");
+  const tick = await p.evaluate(()=>runForTest.tick);
+  await p.waitForTimeout(110);
+  assert.equal(await p.evaluate(()=>runForTest.tick),tick);
+  await press("#resume");
+  await p.waitForFunction(before=>runForTest.tick>before,tick);
+  await p.evaluate(()=>window.dispatchEvent(new Event("blur")));
+  await p.waitForSelector("#menu[open]");
+  await press("[data-page=leave]");
+  await press("#abandon");
+  assert.ok(await p.isVisible("#title-screen"));
+  console.log(name, id, tear, "draft, placement, dash, pause and leave OK");
+  await p.close();
+}
+
+async function fullRun(browser, style, outcome) {
+  const p = await page(browser, 1280, 720);
+  await p.addScriptTag({ path: path.join(__dirname, "bot.js") });
+  await p.click("#title-settings");
+  await p.check("#setting-fast");
+  await p.check("#setting-mute");
+  await p.click("#resume");
+  await p.click("#btn-start");
+  await p.evaluate(({ style, shots }) => {
+    const s = runForTest, step = s.step;
+    // Accelerate by performing multiple real physics ticks per rendered
+    // frame. Stop exactly at transitions so the game opens its own dialogs.
+    let input = {};
+    window.advance = true;
+    s.step = () => {
+      if (!window.advance) return;
+      const phase = s.phase;
+      for (let i = 0; i < 90 && phase === s.phase; i++) {
+        if (s.tick % TestPlayer.interval(style) === 0) input = TestPlayer.steer(s, style);
+        step(input);
+        input.dash = false;
+        if (s.waveTime > 160) throw Error("stalled on Night " + s.wave);
+        if (shots && phase === "wave" && s.boss && s.boss.volley && window.captured !== s.wave) {
+          window.captured = s.wave; window.advance = false; break;
+        }
+        if (shots && phase === "dying" && s.dying?.t >= 2.5 && !window.fallen) {
+          window.fallen = true; window.advance = false; break;
+        }
+      }
+    };
+  }, { style, shots: !!out });
+  let checkedBook = false, checkedDawn = false;
+  for (let i = 0; i < 180; i++) {
+    const [action, arg, x, y] = await p.evaluate(style => {
+      const s = runForTest;
+      if (s.phase === "win" || s.phase === "over") return ["end", s.phase];
+      if (!window.advance) return ["capture", s.phase === "dying" ? "fall" : "boss-" + s.wave];
+      if (s.phase === "wave" || s.phase === "dying") return ["wait"];
+      const [cmd, arg, x, y] = TestPlayer.decide(s, style);
+      if (cmd === "takeReward") return [cmd, s.choices.indexOf(arg)];
+      if (cmd === "upgrade") return [cmd, s.towers.indexOf(arg)];
+      if (cmd === "place") return [cmd, null, x, y];
+      return [cmd, arg, x, y];
+    }, style);
+    switch (action) {
+      case "openPack":
+        await p.keyboard.press("f");
+        await p.waitForSelector(".gcard:enabled");
+        break;
+      case "takeReward":
+        await p.waitForSelector("#dawn[open]");
+        if (!checkedDawn) {
+          await screen(p, style + "-dawn");
+          const choices = await p.evaluate(() => runForTest.choices);
+          await p.click("#dawn-book");
+          await p.waitForSelector("#menu[data-page=book][open]");
+          await p.keyboard.press("Escape");
+          await p.waitForSelector("#menu", { state: "hidden" });
+          assert.deepEqual(await p.evaluate(() => runForTest.choices), choices);
+          assert.ok(await p.isVisible("#dawn"));
+          checkedDawn = true;
+        }
+        await p.keyboard.press(String(arg + 1));
+        await p.waitForSelector("#dawn", { state: "hidden" });
+        break;
+      case "takeCard":
+        if (!checkedBook && await p.isVisible("#pack-book")) {
+          await p.keyboard.press("g");
+          await p.waitForSelector("#menu[data-page=book][open]");
+          await p.keyboard.press("g");
+          await p.waitForSelector("#menu",{state:"hidden"});
+          assert.ok(await p.isVisible("#pack-modal"));
+          checkedBook = true;
+        }
+        await p.keyboard.press(String(arg + 1));
+        await p.waitForSelector("#pack-modal", { state: "hidden" });
+        break;
+      case "place": await p.mouse.click(...await point(p, x, y)); break;
+      case "upgrade":
+        if (!await p.locator("#hand .slot").nth(arg).evaluate(e => e.classList.contains("selected"))) {
+          await p.keyboard.press(String(arg + 1));
+        }
+        await fits(p, ["#game", "#btn-begin", ".upgrade"]);
+        await p.keyboard.press("u");
+        break;
+      case "begin":
+        await fits(p, ["#game", "#btn-begin", "#btn-pack"]);
+        if (await p.evaluate(() => runForTest.wave === 9)) await screen(p, style + "-late");
+        await p.click("#btn-begin");
+        break;
+      case "capture":
+        await screen(p, style + "-" + arg);
+        await p.evaluate(() => { window.advance = true; });
+        break;
+      case "wait":
+        await p.waitForFunction(() => !window.advance || !["wave", "dying"].includes(runForTest.phase));
+        break;
+      case "end": {
+        assert.equal(arg, outcome);
+        assert.ok(checkedBook);
+        await p.waitForSelector("#end-screen[open]");
+        await p.waitForFunction(() => document.querySelector("#end-art").naturalWidth > 0);
+        await screen(p, style + "-end");
+        await p.click("#end-book");
+        await p.waitForSelector("#menu[data-page=book][open]");
+        assert.ok(await p.locator("#menu .inventory img").count());
+        assert.doesNotMatch(await p.innerText("#menu"), /NaN|undefined/);
+        if (outcome === "over") assert.ok(await p.isVisible(".threats"));
+        await screen(p, style + "-book");
+        await p.click("#resume");
+        await p.waitForSelector("#menu", {state:"hidden"});
+        assert.ok(await p.isVisible("#end-screen"));
+        const record = await p.evaluate(() => JSON.parse(localStorage.getItem("grimpack-records")).vigil);
+        assert.equal(record.attempts, 1);
+        assert.equal(record.wins, Number(outcome === "win"));
+        assert.equal(record.lastSeed, 100);
+        const kills = await p.evaluate(() => runForTest.kills);
+        if (!url.startsWith("file:")) {
+          await p.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:{writeText:async link=>{ window.linkForTest = link; }}}));
+          await p.click("#btn-share");
+          const link = new URL(await p.evaluate(()=>window.linkForTest));
+          assert.equal(link.searchParams.get("seed"), "100");
+          assert.equal(link.searchParams.get("mode"), "vigil");
+        }
+        await p.click("#btn-same");
+        assert.deepEqual(await p.evaluate(() => [runForTest.seed, runForTest.phase, runForTest.kills, runForTest.wave]), [100, "build", 0, 0]);
+        console.log(style, arg, kills, "kills,", record.nights, "completed nights, retry OK");
+        await p.close();
+        return;
+      }
+      default: throw Error(action);
+    }
+  }
+  throw Error("Too many build actions");
+}
+async function main() {
+  const b = await browsers[browserName].launch({ executablePath: browserName === "chromium" ? process.env.CHROMIUM_PATH : undefined });
+  try {
+    await handsOn(b,1366,768,false,"drag");
+    await handsOn(b,390,844,true,"tap");
+    await handsOn(b,844,390,true,"svg");
+    await handsOn(b,320,568,true,"skip");
+    await fullRun(b, "kite", "win");
+    await fullRun(b, "stand", "over");
+    assert.deepEqual(errors, []);
+  } finally { await b.close(); }
+}
+main().catch(e => { console.error(e); process.exitCode = 1; });

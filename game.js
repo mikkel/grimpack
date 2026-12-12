@@ -14,9 +14,11 @@
   let difficulty = query.get("mode") === "torment" ? "torment" : "vigil";
   let run = null, startingSeed = initialSeed, journal = [], keys = new Set();
   const ui = { mouse: { x: 480, y: 240, inside: false }, selected: null, barrier: false, fps: 0 };
-  const controls = { x: 0, y: 0, aim: null, dash: false };
+  const controls = { x: 0, y: 0, aim: null, dash: false, knell: false };
+  // A press in the last eight frames of recovery gets the next dodge.
+  const dashBuffer = 8 / Engine.HZ;
   let stickId = null, aimId = null, finger = null;
-  let last = 0, accumulator = 0, nextHUD = 0, bannerTimer, toastTimer, menuPage;
+  let last = 0, accumulator = 0, nextHUD = 0, coda = 0, bannerTimer, toastTimer, menuPage;
   const read = (key, defaults) => {
     try { return { ...defaults, ...JSON.parse(localStorage.getItem(key) || "{}") }; }
     catch { return { ...defaults }; }
@@ -76,7 +78,10 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
   }
   function emit(type, data) {
-    if (type === "cue") { soundtrack.cue(data); arena.event(type, data); }
+    if (type === "cue") {
+      soundtrack.cue(data); arena.event(type, data, run);
+      if (["hurt","dash","knell","ready","reach","sever","claw","counter","flame","answer"].includes(data.name)) nextHUD = 0;
+    }
     else if (type === "sound") sound(data);
     else if (type === "log") {
       journal.unshift(data); if (journal.length > 48) journal.pop();
@@ -155,9 +160,12 @@
       '<div class="tips"><h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night, or spend ash to overcharge it. Each tower gains a new ability at level 4.</p>' +
       '<h3>Hold the circle</h3><p>Inside the ring, bolts hit 15% harder and fire 10% faster. Towers gain 30% damage or healing. Every ' + G.WORLD.deepenEvery + ' seconds the ring shrinks and the dead quicken.</p>' +
       '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. You fire at the nearest visible foe. To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
+      '<h3>Ring the Knell</h3><p>Start with one toll. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three strikes follow on the beat. Hold your aim to choose their prey. Each ash pickup charges the bell without spending your ash.</p>' +
+      '<h3>Turn the attack</h3><p>Dash through a shot to send it back, through a charging foe to interrupt, or across a blast as it hits. A counter recharges the bell and returns half a second of dash time.</p>' +
+      '<h3>Escape the Grasp</h3><p>Leave the long red lane. It hits the monsters too. When the rim turns turquoise, dash across it to sever the hand. A nearby Knell can cut it at any time.</p>' +
       '<h3>Read the floor</h3><p>Step out of warning circles and charge lanes. Walls stop shots. Fog hides you from cultists and conceals enemies. Barricades catch enemy shots and hurt attackers. You can vault them and shoot over them.</p>' +
       '<h3>Chase the flame</h3><p>Touch the golden brazier to stun and damage the horde, clear enemy shots, refresh your dash and gain ' + G.WORLD.beaconAsh + ' ash. Gather loose ash for packs, upgrades and barricades. At dawn you keep half of what remains on the floor.</p>' +
-      '<h3>Torment</h3><p>In the harder vigil, elites leave a pink star as they die. After one second it fires along the six marked paths. Find a gap or dash through. Enemies are stronger, dawn heals less and packs have better odds.</p>' +
+      '<h3>Torment</h3><p>Fallen elites leave a pink star. After a second it fires along the six marked paths. Shots fly faster. Dash closer to reflect them. Enemies are stronger, dawn heals less and packs have better odds.</p>' +
       '<h3>At dawn</h3><p>Pick one blessing. Open three packs in one dawn and the third and later packs are foil, with higher rarities. Two packs without a Rare guarantee a Rare or better in the next one. Every 25 kills without getting hurt earns 4 ash. A flawless night earns 5 more.</p></div>' +
       '<p class="muted">F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
   }
@@ -170,7 +178,13 @@
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
       (run ? '<div class="menu-links"><button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button><button class="text-btn" data-page="leave">Abandon run</button></div>' :
-        '<p class="muted">A game by Mikkel Garcia. Art and sound made with Nanoodle and NanoGPT.</p>');
+        '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
+  }
+  function battleStats() {
+    const r = run.stats;
+    return r.knells + ' Knell' + (r.knells === 1 ? '' : 's') + '  ·  ' +
+      r.counters + ' counter' + (r.counters === 1 ? '' : 's') + '  ·  ' +
+      r.deflections + ' reflected  ·  ' + r.severs + ' severed';
   }
   function grimoire() {
     let html = '<h2>Grimoire</h2><p>' + run.diff.name + ' · ' + run.map.name + ' · Seed ' + run.seed + '</p>';
@@ -189,7 +203,8 @@
     };
     html += '<div class="ledger">Bolt damage ' + Math.round(live.dmg) + '  ·  ' + live.rate.toFixed(2) + ' volleys/s  ·  ' + p.proj + ' bolt' + (p.proj > 1 ? 's' : '') + '  ·  ' + p.pierce + ' pierce<br>' +
       pct(p.critC) + ' crit  ·  ' + pct(p.critM) + ' crit damage  ·  ' + p.speed + ' speed  ·  ' + p.collectR + ' reach<br>' +
-      p.regen + ' HP/s  ·  ' + Math.round(live.dash) + ' dash damage  ·  ' + p.dashDelay + 's cooldown</div>';
+      p.regen + ' HP/s  ·  ' + Math.round(live.dash) + ' dash damage  ·  ' + p.dashDelay + 's cooldown<br>' +
+      battleStats() + '</div>';
     const threats = Object.entries(run.stats.received).sort((a,b) => b[1] - a[1]);
     if (threats.length) {
       html += '<div class="threats"><b>Most damage taken this run</b><br>' +
@@ -214,6 +229,7 @@
     return html;
   }
   function showMenu(page = "settings") {
+    if (coda) { endCoda(); return; }
     const parent = dawn.open ? "dawn" : end.open ? "results" : run?.phase === "pack" ? "the pack" : "";
     if (parent && page !== "book") return;
     if (run?.phase === "dying" || (run?.phase === "pack" && $("pack-book").hidden)) return;
@@ -405,7 +421,7 @@
     $("build-panel").hidden = true; $("fight-panel").hidden = false;
     $("touch-controls").hidden = false;
     forecast(); music(); updateHUD();
-    text("control-note", "WASD / Arrows to move  ·  Hold mouse to focus fire  ·  P to pause");
+    text("control-note", "WASD / Arrows to move  ·  Hold to aim  ·  E / Right click for Knell  ·  P to pause");
     cv.focus({ preventScroll: true }); window.scrollTo(0,0);
   }
   $("btn-pack").onclick = openPack;
@@ -416,6 +432,7 @@
   function updateHUD() {
     const p = run.player, fighting = run.phase === "wave", build = run.phase === "build" || run.phase === "pack";
     const night = Math.min(10, run.wave + Number(build));
+    $("app").classList.toggle("wounded", p.hp <= p.maxHp * .32);
     $("hp-fill").style.width = pct(p.hp / p.maxHp);
     text("hp-text", Math.ceil(p.hp) + " / " + p.maxHp);
     text("hud-wave", night); text("hud-kills", run.kills);
@@ -432,9 +449,22 @@
     const dashText = p.dashCd > 0 ? (Math.ceil(p.dashCd * 10) / 10).toFixed(1) + "s" : "Dash";
     for (const id of ["btn-dash","touch-dash"]) {
       const btn = $(id);
-      btn.disabled = !fighting || p.dashCd > 0;
+      btn.disabled = !fighting || p.dashCd > dashBuffer;
       btn.style.setProperty("--charge", pct(1 - p.dashCd / p.dashDelay));
       if (btn.querySelector("span").textContent !== dashText) btn.querySelector("span").textContent = dashText;
+    }
+    const k = run.knell, ready = GrimRitual.canToll(run);
+    $("btn-knell").hidden = !fighting;
+    for (const btn of [$("btn-knell"), $("touch-knell")]) {
+      btn.disabled = !ready;
+      btn.style.setProperty("--charge", pct(k.charge / G.KNELL.cost));
+      btn.classList.toggle("ready", ready);
+      const label = k.left ? "Echo ×" + k.left : k.charge === G.KNELL.cost ? "Knell" : pct(k.charge / G.KNELL.cost);
+      const span = btn.querySelector("span");
+      if (span.textContent !== label) {
+        span.textContent = label;
+        btn.setAttribute("aria-label", "Knell " + (label === "Knell" ? "charged" : label));
+      }
     }
     const cost = run.freeBarriers ? "Free ×" + run.freeBarriers : G.TERRAIN.barrierCost + " ash";
     text("barrier-label", ui.barrier ? "Cancel" : "Barricade · " + cost);
@@ -454,8 +484,27 @@
       $("progress").style.width = pct(1 - left / Math.max(1, total));
       const flame = run.beacon ? "Touch the golden flame · " + Math.ceil(run.beacon.t) + "s" :
         run.waveTime < G.waveSpec(night).duration * 0.34 ? "Watch for a golden brazier" : "Collect ash to strengthen your build";
-      setContext(ui.barrier ? (touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel") : flame);
-      $("context").classList.toggle("lit", !!run.beacon);
+      const windowOpen = run.hands.some(h => h.tick - run.tick <= G.BEAT);
+      const boss = run.boss || run.pending.find(g => g.boss);
+      const face = settings.subdued ? "knight" : boss?.type || (p.hp < .4 * p.maxHp || run.hands.length ? "choir" : "knight");
+      if ($("portrait").dataset.face !== face) $("portrait").dataset.face = face;
+      const beat = Math.floor(run.tick / G.BEAT) % 4;
+      for (let i = 0; i < 4; i++) $("beat").children[i].classList.toggle("on", i === beat);
+      const canCut = p.dashCd <= dashBuffer;
+      const signal = run.hands.length ? (windowOpen ? (canCut || ready ? "Sever now" : "Get clear") : "The Grasp") :
+        run.boss?.volley ? "Volley incoming" : k.left ? "Echoes · " + k.left :
+        ready ? "Knell ready" : "Knell · " + k.charge + " / " + G.KNELL.cost;
+      text("meter-text", signal);
+      $("meter").classList.toggle("urgent", !!run.hands.length || !!run.boss?.volley);
+      let prompt = flame;
+      if (run.wave === 1 && run.waveTime < 5) prompt = touch.matches ? "Drag to move · Dash through foes" : "WASD to move · Space to dash through foes";
+      else if (!run.beacon && ready && !run.stats.knells && run.wave <= 2) prompt = touch.matches ? "Tap Knell to repel the horde" : "Press E to repel the horde";
+      else if (!run.beacon && run.wave < 3) prompt = "Gather ash to recharge the Knell";
+      if (run.hands.length) prompt = windowOpen && canCut ? "Dash across the lane to sever" :
+        ready ? "Leave the red lane or ring the Knell" : "Move out of the red lane";
+      setContext(ui.barrier ? (touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel") : prompt);
+      $("context").classList.toggle("lit", !!run.beacon || ready);
+      $("context").classList.toggle("alarm", !!run.hands.length);
       text("flame-status", run.beacon ? "Golden flame · +" + G.WORLD.beaconAsh + " ash, a blast across the floor and a fresh dash" :
         "Circle · +" + pct(G.WORLD.knightDamage - 1) + " bolt damage, +" + pct(G.WORLD.knightRate - 1) + " fire rate and half knockback");
       $("flame-status").classList.toggle("lit", !!run.beacon);
@@ -468,7 +517,7 @@
       text("boon-items", boons.join("  ·  "));
       text("boon-pairs", combos.join("  ·  "));
       $("boons").hidden = !boons.length && !combos.length;
-    } else $("context").classList.remove("lit");
+    } else $("context").classList.remove("lit", "alarm");
   }
   const rewardIcon = { braziers: "flame", doors: "wall", blood: "tower", crypts: "cards", hoard: "flame",
     silence: "moon", bell: "dash", pray: "heart", stones: "wall" };
@@ -495,15 +544,17 @@
   }
   function showEnd() {
     const won = run.phase === "win";
-    recordRun();
     const top = Object.entries(run.stats.damage).sort((a,b) => b[1] - a[1]).slice(0, 3);
     const total = Object.values(run.stats.damage).reduce((a,b) => a+b, 0);
-    $("end-art").src = won ? "assets/dawn-art.jpg" : "assets/title-art.jpg";
+    const scene = won ? "won" : settings.subdued ? "quiet" : "lost";
+    $("ending").dataset.scene = scene;
+    $("end-art").src = "assets/choir/" + (scene === "quiet" ? "vigil" : "judgement") + ".webp";
     text("end-title", won ? "Dawn, of a sort" : "The night takes you");
     text("end-kicker", run.diff.name + "  ·  Night " + run.wave + "  ·  Seed " + run.seed);
     const tips = {
       "Cultist hex": "Move across the violet lines. A barricade can catch the shot.",
-      "Bell volley": "Dash across a volley to wipe away shots in your path.",
+      "Bell volley": "Dash into a volley to send its shots back at the boss.",
+      "The Grasp": "Step out of the red lane or dash across its turquoise edge.",
       "Elite’s echo": "Watch the pink star. Its six rays mark the last volley.",
       "Plague blast": "Lure the dead into green rings, then step clear.",
       "Ember storm": "Orange rings burn the dead too. Keep moving.",
@@ -511,11 +562,15 @@
       "Wraith": "Wraiths cross walls. Wait for the blue lane, then sidestep.",
       "Bell toll": "Leave the red circles before their inner rings close.",
     };
-    const hint = tips[run.stats.cause] || (run.stats.cause.endsWith("slam") ?
+    const cause = run.stats.cause;
+    const hint = tips[cause] || (cause.endsWith("slam") ?
       "Dash out of the boss’s ring as the hammer falls." : "A dash can cut a path out of a crowd.");
-    $("end-stats").innerHTML = '<p>' + (won ? "Vesper is silent. The cathedral is yours." : "Felled by " + run.stats.cause + ". " + hint) +
+    const killer = cause.endsWith("slam") ? (cause.startsWith("Vesper") ? "Vesper’s hammer" : "the Abbot’s hammer") :
+      cause === "The Grasp" ? "the Grasp" : cause === "Elite’s echo" ? "an elite’s echo" :
+      cause === "Ember storm" ? "an ember storm" : "a " + cause.toLowerCase();
+    $("end-stats").innerHTML = '<p>' + (won ? "Vesper is silent. The cathedral is yours." : "Felled by " + killer + ". " + hint) +
       '</p><p>' + fmt(run.time) + '  ·  ' + run.kills + ' slain  ·  ' + run.packsOpened + ' packs  ·  ' +
-      run.stats.flames + ' golden flames</p><div class="leaders"><small>Top damage sources</small>' +
+      run.stats.flames + ' golden flames<br>' + battleStats() + '</p><div class="leaders"><small>Top damage sources</small>' +
       top.map(([key, v]) => '<span>' + key + '<b>' + pct(v / total) + '</b></span>').join("") + '</div>';
     text("btn-again", "New " + run.diff.name.toLowerCase() + " run");
     $("btn-share").hidden = location.protocol === "file:";
@@ -523,26 +578,54 @@
     $("share-fallback").hidden = true;
     end.showModal();
   }
+  function endCoda() {
+    coda = 0;
+    arena.settle();
+    $("app").dataset.phase = run.phase;
+    $("touch-controls").hidden = true;
+    updateHUD();
+    if (run.phase === "build") { buildPanel(); showDawn(); }
+    else showEnd();
+  }
   function transition() {
     clearInput(); ui.selected = null; ui.barrier = false;
     clearTimeout(bannerTimer); $("wave-banner").classList.remove("show");
+    if (run.phase === "over" || run.phase === "win") recordRun();
+    music();
+    if (run.phase === "build" || run.phase === "win") {
+      if (settings.reduced) { endCoda(); return; }
+      // Preserve the viewport until the last blow has landed. No physics,
+      // cooldowns or rewards advance during this skippable ending.
+      coda = run.phase === "win" ? 1.45 : run.wave === 5 ? 1 : .62;
+      text("hud-kills", run.kills); text("hud-ashes", run.ashes);
+      text("pressure", "Night " + run.wave + " cleared");
+      text("meter-text", run.result.perfect ? "Flawless" : run.result.kills + " slain");
+      $("meter").classList.remove("urgent");
+      for (const id of ["btn-dash","touch-dash","btn-knell","touch-knell","btn-barrier"]) $(id).disabled = true;
+      $("progress").style.width = "100%"; $("boss-bar").hidden = true;
+      setContext(run.result.perfect ? "Flawless · +5 ash" : "Dawn breaks");
+      $("context").classList.remove("alarm");
+      return;
+    }
     $("app").dataset.phase = run.phase;
     $("touch-controls").hidden = true;
-    music(); updateHUD();
-    if (run.phase === "build") { arena.settle(); buildPanel(); showDawn(); }
+    updateHUD();
     if (run.phase === "dying") setContext("The night closes in…");
-    if (run.phase === "over" || run.phase === "win") showEnd();
+    if (run.phase === "over") showEnd();
   }
 
   // Input ---------------------------------------------------------------
   function clearInput() {
-    keys.clear(); controls.x = controls.y = 0; controls.dash = false;
+    keys.clear(); controls.x = controls.y = 0; controls.dash = controls.knell = false;
     controls.aim = finger = null; stickId = aimId = null;
     $("knob").style.transform = "";
   }
-  function inGame() { return run && !menu.open && !dawn.open && !end.open && !["pack", "win", "over"].includes(run.phase); }
+  function inGame() { return run && !coda && !menu.open && !dawn.open && !end.open && !["pack", "win", "over"].includes(run.phase); }
   function queueDash() {
-    if (inGame() && run.phase === "wave" && run.player.dashCd < 0.08) controls.dash = true;
+    if (inGame() && run.phase === "wave" && run.player.dashCd <= dashBuffer) controls.dash = true;
+  }
+  function queueKnell() {
+    if (inGame() && GrimRitual.canToll(run)) controls.knell = true;
   }
   function keyInput() {
     const down = (a, b) => Number(keys.has(a) || keys.has(b));
@@ -556,7 +639,9 @@
     }
     const dash = controls.dash && run.player.dashCd <= 0;
     if (dash) controls.dash = false;
-    return { x, y, aim: controls.aim, dash };
+    const knell = controls.knell;
+    controls.knell = false;
+    return { x, y, aim: controls.aim, dash, knell };
   }
   function cancelPlacement() {
     ui.barrier = false; ui.selected = null; ui.mouse.inside = false;
@@ -567,6 +652,10 @@
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.matches?.("input")) return;
     const k = ev.key.toLowerCase();
     if (k === "m" && !ev.repeat) { mute(); return; }
+    if (coda) {
+      if ([" ", "enter", "escape"].includes(k)) { ev.preventDefault(); if (!ev.repeat) endCoda(); }
+      return;
+    }
     if (menu.open) {
       if ((k === "p" || (k === "g" && menuPage === "book")) && !ev.repeat) menu.close();
       return;
@@ -589,6 +678,7 @@
       if (k === "enter" && ui.mouse.inside && ev.target === cv) { ev.preventDefault(); onFloor(ui.mouse); return; }
     }
     if (run.phase === "wave") {
+      if (k === "e") { ev.preventDefault(); if (!ev.repeat) queueKnell(); return; }
       if (["w","a","s","d","arrowup","arrowleft","arrowdown","arrowright"].includes(k)) {
         ev.preventDefault(); keys.add(k); return;
       }
@@ -627,6 +717,9 @@
       y: (ev.clientY - box.top) / box.height * G.WORLD.h, inside: true };
   }
   cv.addEventListener("pointerdown", ev => {
+    if (ev.button === 2 && run?.phase === "wave" && !ui.barrier) {
+      ev.preventDefault(); queueKnell(); return;
+    }
     if (!inGame() || ev.button !== 0) return;
     if (run.phase === "dying") { skipDeath(); return; }
     ui.mouse = pos(ev);
@@ -647,6 +740,7 @@
     aimId = controls.aim = finger = null;
   });
   cv.addEventListener("click", ev => {
+    if (coda) { endCoda(); return; }
     if (!inGame()) return;
     if (ev.detail === 2 && run.phase === "build") {
       const xy = pos(ev), t = run.towers.find(o => Math.hypot(o.x - xy.x, o.y - xy.y) < 31);
@@ -654,7 +748,7 @@
     }
     onFloor(pos(ev));
   });
-  cv.addEventListener("contextmenu", ev => { ev.preventDefault(); if (inGame()) cancelPlacement(); });
+  cv.addEventListener("contextmenu", ev => { ev.preventDefault(); if (inGame() && (ui.barrier || ui.selected)) cancelPlacement(); });
   const stick = $("stick");
   function steer(ev) {
     if (stickId !== ev.pointerId) return;
@@ -673,9 +767,10 @@
     if (e.pointerId !== stickId) return;
     stickId = null; controls.x = controls.y = 0; $("knob").style.transform = "";
   };
-  for (const b of [$("btn-dash"), $("touch-dash")]) {
-    b.onpointerdown = ev => { ev.preventDefault(); queueDash(); };
-    b.onclick = ev => { if (!ev.detail) queueDash(); };
+  for (const id of ["btn-dash","touch-dash","btn-knell","touch-knell"]) {
+    const b = $(id), press = id.endsWith("dash") ? queueDash : queueKnell;
+    b.onpointerdown = ev => { ev.preventDefault(); press(); };
+    b.onclick = ev => { if (!ev.detail) press(); };
   }
 
   // Only active combat advances the run. No catch-up storm after tabbing
@@ -684,21 +779,26 @@
   let frames = 0, fpsAt = 0;
   function frame(ts) {
     requestAnimationFrame(frame);
-    if (!inGame()) { last = 0; soundtrack.tick(run); return; }
+    if (!coda && !inGame()) { last = 0; soundtrack.tick(run); return; }
     const delta = last ? Math.max(0, Math.min(0.15, (ts - last) / 1000)) : 0;
     last = ts;
-    if (run.phase !== "build") {
+    arena.tick(delta);
+    if (coda) {
+      coda -= delta;
+      if (coda <= 0) endCoda();
+    } else if (run.phase !== "build") {
       accumulator += delta;
       while (accumulator >= Engine.dt) {
         accumulator -= Engine.dt;
         const before = run.phase;
         run.step(keyInput());
+        if (run.tick % G.BEAT === 0) nextHUD = 0;
         if (before !== run.phase) { transition(); accumulator = 0; break; }
       }
     }
     soundtrack.tick(run, accumulator);
-    if (ts >= nextHUD) { updateHUD(); nextHUD = ts + 80; }
-    arena.tick(delta); arena.render(run, ui);
+    if (!coda && ts >= nextHUD) { updateHUD(); nextHUD = ts + 80; }
+    arena.render(run, ui);
     frames++;
     if (ts - fpsAt >= 1000) { ui.fps = Math.round(frames * 1000 / (ts - fpsAt)); frames = 0; fpsAt = ts; }
   }

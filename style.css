@@ -46,12 +46,12 @@ kbd {font:700 11px/1 var(--body);border:1px solid #ffffff35;border-radius:3px;pa
 .eyebrow,.rule {font:700 12px/1.3 var(--body);text-transform:uppercase;letter-spacing:.15em;color:var(--gold)}
 .eyebrow {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .muted,small {color:var(--muted)}
-/* The menu lives in the shadows to the left of the original cover art. */
+/* The menu sits in the shadow of the nave. */
 #title-screen {isolation:isolate;position:relative;min-height:100dvh;overflow:hidden;background:#07080a;display:flex;align-items:center}
 .title-art,.title-shade,#sparks {position:absolute;pointer-events:none;z-index:-1}
-.title-art {mask-image:linear-gradient(90deg,transparent,#000 26%);height:100%;width:clamp(65vw,110vh,86vw);object-fit:cover;object-position:50% 44%;right:-5%;top:0;animation:swell 27s ease-in-out alternate infinite}
+.title-art {height:100%;width:min(100%,203dvh);mask-image:linear-gradient(90deg,transparent,#000 19%);object-fit:cover;object-position:76% 21%;right:0;top:0;animation:swell 27s ease-in-out alternate infinite}
 .title-shade {inset:0;background:
-  linear-gradient(90deg,#08090b 0%,#08090bfa 18%,#08090be8 28%,#08090bc7 36%,#08090b45 51%,transparent 68%),
+  linear-gradient(90deg,#07060786 3%,#09070996 27%,#0a060a64 38%,transparent 63%),
   linear-gradient(0deg,#020203e0,transparent 18%,transparent 84%,#04060972),radial-gradient(ellipse at 66% 42%,transparent 34%,#0405089c 88%)}
 #sparks {inset:0;overflow:hidden}
 #sparks i {position:absolute;bottom:-10px;width:var(--size);height:calc(1.5 * var(--size));border-radius:80%;background:#ffc472;box-shadow:0 0 6px 1px #fb5719;animation:rise var(--life) linear var(--offset) infinite}
@@ -107,7 +107,7 @@ kbd {font:700 11px/1 var(--body);border:1px solid #ffffff35;border-radius:3px;pa
   .mode{font-size:15px;gap:7px}
   .mode svg{width:22px}
 }
-@media(max-height:490px) and (orientation:landscape) {
+@media(max-height:580px) and (orientation:landscape) {
   .title-menu{margin:0;padding:12px 0}
   .crest,.rule{display:none}
   .title-menu .wordmark{font-size:clamp(35px,7vw,64px)}
@@ -122,7 +122,7 @@ kbd {font:700 11px/1 var(--body);border:1px solid #ffffff35;border-radius:3px;pa
 }
 @media(orientation:portrait),(max-width:650px) and (min-height:491px) {
   #title-screen {align-items:end}
-  .title-art{mask-image:linear-gradient(#000 75%,transparent);top:0;right:0;width:100%;height:68%;object-position:center 45%}
+  .title-art{mask-image:linear-gradient(#000 75%,transparent);top:0;right:0;width:100%;height:64%;object-position:94% 13%}
   .title-shade{background:linear-gradient(0deg,#08090b 0%,#08090bf7 32%,#08090b6b 63%,#08090b10 75%,#06060977)}
   .title-menu{padding:0 14px max(26px,5vh);margin:0;width:100%;max-width:none}
   .title-menu .wordmark{font-size:min(15.3vw,100px);filter:drop-shadow(0 2px 5px #100805)}
@@ -190,11 +190,16 @@ canvas:focus-visible {outline-color:#a08553;outline-offset:1px}
 #boss-bar.slim label {display:none}
 #boss-bar.slim .track {margin:0;height:5px}
 #boss-fill {background:linear-gradient(90deg,#8b1426,#ec4738)}
-#wave-banner {top:11%;width:100%;font:700 clamp(17px,2.5vw,34px)/1.2 var(--display);letter-spacing:.06em;
-  text-shadow:0 2px 6px #000,0 0 20px #000;color:#ffe2b3;background:linear-gradient(90deg,transparent 12%,#100704ab,transparent 88%);padding:.35em 0}
+@container (max-width:440px) {
+  #boss-bar {width:73%}
+  #boss-bar label {letter-spacing:.055em}
+}
+#stage {container-type:inline-size}
+#wave-banner {top:1.6%;width:100%;font:700 clamp(13px,3.45cqw,29px)/1.2 var(--display);letter-spacing:.06em;
+  text-shadow:0 2px 4px #000,0 0 12px #000;color:#ffe2b3;background:linear-gradient(90deg,transparent 9%,#100704c9,transparent 91%);padding:.21em 0}
 #toast {bottom:7%;max-width:92%;width:max-content;font-size:16px;font-weight:700;background:#110c09f5;padding:9px 18px;border:1px solid #ac8358;color:#ffdc9f}
 #wave-banner,#toast {opacity:0;transition:opacity .26s}
-#wave-banner.low {top:auto;bottom:11%}
+#wave-banner.low {top:auto;bottom:1.6%}
 #wave-banner.show,#toast.show {opacity:1}
 #action-bar {gap:10px;min-height:46px;padding:0}
 .action {border:1px solid #806447;background:#211c18;color:#f3d5a8;min-height:44px;padding:8px 14px;gap:7px;font-size:15px;font-weight:700;border-radius:3px}
@@ -203,9 +208,17 @@ canvas:focus-visible {outline-color:#a08553;outline-offset:1px}
 .action:disabled svg,.action:disabled kbd {opacity:.6}
 .action[aria-pressed=true],.action:hover:enabled {background:#3d2b1b;border-color:var(--gold);color:#ffe2af}
 #btn-dash,#touch-dash {background:linear-gradient(90deg,#49351d88 var(--charge),#111014 var(--charge));min-width:132px}
+.knell {touch-action:none;font-variant-numeric:tabular-nums}
+.knell:disabled {background:linear-gradient(90deg,#393023 var(--charge),#121214 var(--charge));color:#ecdbbd}
+.knell.ready {border-color:#ffca6e;color:#fff3bd;background:linear-gradient(118deg,#683519,#452910 73%,#976129);
+  box-shadow:inset 0 0 0 2px #211711,inset 0 0 0 3px #ffd37775,0 0 14px #ff992a22}
+.knell.ready svg {color:#ffcb68;filter:drop-shadow(0 0 4px #ffc34b61)}
+#btn-knell {min-width:125px}
+#touch-knell {display:none}
 #app[data-phase=build] #btn-dash {background:#131214}
 #context {text-align:center;flex:1;color:#c5b69c;font-size:15px}
 #context.lit,#flame-status.lit {color:#ffcf71}
+#context.alarm {color:#ffa293;font-weight:700}
 #touch-controls {display:none}
 #side {display:flex;flex-direction:column;min-height:0;min-width:0;gap:0;padding:0 clamp(13px,1.24vw,20px);border:1px solid #61503b;background:linear-gradient(120deg,#201b17a8,transparent 40%),#121214;box-shadow:inset 0 0 0 3px #090909,inset 0 0 0 4px #2f281f}
 #side>div {padding:clamp(13px,1.8vh,20px) 0}
@@ -260,6 +273,23 @@ canvas:focus-visible {outline-color:#a08553;outline-offset:1px}
 @keyframes blink {0%,74%,82%,100%{scale:1 1}78%{scale:1 .04}}
 #fight-panel {flex:1;display:flex;flex-direction:column;gap:16px}
 #fight-panel .track {height:6px;background:#33291e}
+#apparition {position:relative;min-height:0;max-height:234px;flex:1;isolation:isolate;overflow:hidden;margin-block:auto;
+  mask-image:linear-gradient(transparent,#000 7%,#000 90%,transparent)}
+/* A fixed crop of just one cell. Keep the eyes in the strip even when
+   several active synergies borrow height from the portrait. */
+#portrait {--eyes:30%;position:absolute;top:var(--eyes);width:100%;aspect-ratio:3/2;translate:0 calc(-1 * var(--eyes));
+  background:url(assets/choir/visions.webp) 100% 100% / 200% 200% no-repeat}
+#portrait[data-face=abbot] {background-position:100% 0;--eyes:44%}
+#portrait[data-face=vesper] {background-position:0 100%;--eyes:25%}
+#portrait[data-face=choir] {background-position:0 0;--eyes:37%}
+#meter {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#f7d29f;
+  min-height:21px;font-size:14px;font-weight:700;border-top:1px solid #65533560;padding-top:10px}
+#meter.urgent {color:#ff8f78}
+#beat {display:flex;align-items:center;gap:8px;margin-right:3px}
+#beat i {display:block;width:7px;height:7px;rotate:45deg;background:#403122;border:1px solid #ae834c;transition:background-color .11s}
+#beat i.on {background:currentColor;border-color:currentColor;box-shadow:0 0 7px #ffb54799}
+.wounded .vital b,.wounded .vital svg {color:#ff7d70}
+.wounded .vital svg {filter:drop-shadow(0 0 5px #f3273baf)}
 #progress {background:#ca985d}
 #phase-text {font-size:16px;color:#dfd4c1}
 #flame-status,#boons {color:#b9ae98;font-size:15px}
@@ -327,7 +357,10 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
 .tithe-opt small {display:block;font-size:15px;margin-top:4px;color:#d7c6b2}
 .tithe-opt kbd {margin-left:auto}
 .tithe-opt:hover {border-color:#ffc66e;filter:brightness(1.15)}
-#end-art {width:100%;height:clamp(100px,24vh,250px);object-fit:cover;object-position:50% 52%;mask-image:linear-gradient(#000 65%,transparent);margin-bottom:8px}
+#ending {position:relative;overflow:hidden;aspect-ratio:3.06;mask-image:linear-gradient(#000 74%,transparent);margin-bottom:9px}
+#end-art {width:100%;position:absolute;top:0;left:0}
+#ending[data-scene=won] #end-art {translate:0 -50.4%}
+#ending[data-scene=quiet] #end-art {height:100%;object-fit:cover;object-position:60% 62%}
 #end-screen[open] {animation:enter .6s ease}
 #end-stats p+p {color:#cbbba4;margin-top:6px}
 .leaders {display:flex;gap:12px;justify-content:center;align-items:flex-start;margin-top:20px;padding-top:14px;border-top:1px solid #584333}
@@ -457,7 +490,7 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
 }
 @media (pointer:coarse),(any-pointer:coarse) {
   kbd {display:none}
-  #btn-dash {display:none}
+  #btn-dash,#btn-knell {display:none}
   #touch-controls {display:flex;justify-content:space-between;align-items:center;user-select:none;padding:0 6vw;touch-action:none}
   #stick,#touch-dash {display:grid;place-items:center;aspect-ratio:1;touch-action:none;border-radius:50%;padding:0;
     background:radial-gradient(circle,#211915 25%,#171415 54%,#493320 100%);border:1px solid #a57b48;
@@ -472,6 +505,11 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
   #touch-dash svg {width:28px;height:28px}
   #touch-dash:disabled {filter:saturate(.5)}
   #touch-dash:active:enabled {filter:brightness(1.4)}
+  #touch-knell {display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;min-height:0;
+    width:clamp(64px,9vh,88px);border-radius:50%;aspect-ratio:1;touch-action:none;padding:0;font-size:14px;
+    box-shadow:inset 0 0 0 4px #0e0a09,inset 0 0 0 5px #967141,0 0 20px #0009;margin-left:auto;margin-right:clamp(10px,4vw,48px)}
+  #touch-knell svg {width:24px;height:24px}
+  #touch-knell.ready {box-shadow:inset 0 0 0 4px #0e0a09,inset 0 0 0 5px #edba5a,0 0 22px #d77d2136}
   #app[data-phase=wave] footer {display:none}
 }
 @media (min-width:801px) and (min-height:561px) and (any-pointer:coarse) and (orientation:landscape) {
@@ -520,6 +558,8 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
   #stats-bar b {font-size:14px}
   #fight-panel {gap:10px}
   #fight-panel .eyebrow {font-size:13px}
+  #apparition {display:none}
+  #meter {padding-top:4px;font-size:13px}
   #touch-controls {padding:10px 8vw}
   @media (min-width:541px) and (max-height:1100px) {
     #app #stats-wrap {display:none}
@@ -530,13 +570,21 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
     #inspect:has(.upgrade) {display:block}
     #inspect .upgrade {height:auto;margin-top:5px}
   }
-  #app[data-phase=wave] #side {order:1}
+  #app[data-phase=wave] #side {order:1;margin-bottom:auto}
   #app[data-phase=wave] main {gap:10px}
   #app[data-phase=wave] .board {display:contents}
   #app[data-phase=wave] #touch-controls {order:2;margin-top:auto}
   #app[data-phase=wave] #stats-wrap {display:none}
   #app[data-phase=wave] main {flex:1}
-  #app[data-phase=wave] #side {margin-bottom:auto}
+  /* Give the board and both thumbs their space first. The field guide and
+     Grimoire always have the details that do not fit in the remaining gap. */
+  @supports (container-type:size) {
+    #app[data-phase=wave] {height:100dvh}
+    #app[data-phase=wave] main {min-height:0}
+    #app[data-phase=wave] #side {flex:1;container:battle / size}
+    #app[data-phase=wave] :is(#stage,#action-bar,#touch-controls) {flex-shrink:0}
+    #apparition {display:block;max-height:179px}
+  }
 }
 @media (orientation:portrait) and (max-height:789px),(max-height:740px) and (max-width:740px) {
   #app {width:min(100% - 14px,calc(150dvh - 520px))}
@@ -549,6 +597,7 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
   #app[data-phase=wave] #night-head {display:none}
   #fight-panel {gap:7px}
   #app[data-phase=wave] #fight-panel {border:none}
+  #app[data-phase=wave] #meter {display:none}
   #boon-pairs,#boons:has(#boon-items:empty) {display:none}
 }
 @media (max-width:370px) {
@@ -666,7 +715,10 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
   #app:is([data-phase=wave],[data-phase=dying]) #context {grid-area:3/1/4/-1;font-size:14px;min-height:22px;text-align:center}
   #app:is([data-phase=wave],[data-phase=dying]) #btn-barrier {grid-area:2/3;align-self:start;flex-direction:column;width:100%;max-width:124px;margin:6px auto 0;font-size:13px;gap:1px}
   #app[data-phase=wave] #stick {grid-area:2/1;width:min(100%,24vh,142px);justify-self:center;margin-top:10vh}
-  #app[data-phase=wave] #touch-dash,#app[data-phase=wave] #btn-dash {grid-area:2/3;align-self:center;justify-self:center;margin-top:10vh;width:min(94%,21vh,106px);min-width:0;display:grid}
+  #app[data-phase=wave] #touch-dash,#app[data-phase=wave] #btn-dash {grid-area:2/3;align-self:end;justify-self:center;margin:0 0 4vh;width:min(94%,21vh,106px);min-width:0;display:grid}
+  #app[data-phase=wave] .knell {grid-area:2/3;align-self:center;justify-self:center;margin:0 0 3vh;width:min(92%,19vh,90px);min-width:0}
+  #app[data-phase=wave] #btn-knell {flex-direction:column}
+  #app[data-phase=wave] .knell svg {width:21px;height:21px}
 }
 @media (max-height:400px) and (orientation:landscape) {
   #side>div {padding:6px 0}
@@ -801,7 +853,7 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
   .sheet {--pad:16px;max-height:95dvh}
   .sheet h2 {font-size:21px;margin:5px 0 9px}
   .sheet p {font-size:14px}
-  #end-art {display:none}
+  #ending {display:none}
   #tithe-opts {grid-template-columns:repeat(3,1fr);margin:12px 0}
   #dawn {width:min(93vw,740px)}
   #dawn-forecast {margin-top:8px;padding:7px}
@@ -865,4 +917,31 @@ body.reduced *,body.reduced *::before,body.reduced *::after {transition:none!imp
   .leaders {margin-top:12px;padding-top:7px;row-gap:2px}
   .leaders b {margin-top:0;font-size:17px}
   .end-links {margin-top:7px}
+}
+
+/* Portrait layouts use the actual spare height, including safe areas. */
+@container battle (height < 446px) {
+  #boon-pairs,#boons:has(#boon-items:empty) {display:none}
+}
+@container battle (height < 362px) {
+  #app[data-phase=wave] #boons {display:none}
+  #app[data-phase=wave] #fight-panel {gap:7px}
+}
+@container battle (height < 318px) {
+  #app[data-phase=wave] #night-head {display:none}
+  #app[data-phase=wave] #fight-panel {border:0}
+}
+@container battle (height < 225px) {
+  #app[data-phase=wave] #flame-status {display:none}
+}
+@container battle (height < 166px) {
+  #apparition {display:none}
+  #app[data-phase=wave] #fight-panel {justify-content:space-evenly}
+}
+@container battle (height < 146px) {
+  #app[data-phase=wave] #phase-text {display:none}
+  #app[data-phase=wave] #fight-panel {gap:5px;padding-block:5px}
+}
+@container battle (min-height:125px) {
+  #app[data-phase=wave] #meter {display:flex}
 }

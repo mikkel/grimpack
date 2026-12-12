@@ -1,0 +1,154 @@
+/* The Grasp. The lit outline is the same capsule tested by ritual.js.
+   The hand is an anticipation pose until the instant that outline closes. */
+window.GrimGrasp = function (ctx, settings, image, glow) {
+  "use strict";
+  const BEAT = GRIM.BEAT;
+  const sheet = image("assets/choir/grasp.webp", () => {});
+  const poses = [
+    [0, .02, .435, .461, .46], [.501, 0, .499, .50, .47],
+    [0, .517, .531, .48, .415], [.537, .509, .371, .488, .57],
+  ];
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const tau = Math.PI * 2;
+  function lane(h) {
+    ctx.beginPath();
+    ctx.arc(h.length, 0, h.width, -Math.PI/2, Math.PI/2);
+    ctx.arc(0, 0, h.width, Math.PI/2, 3 * Math.PI/2);
+    ctx.closePath();
+  }
+  function place(h) {
+    ctx.translate(h.x, h.y); ctx.rotate(Math.atan2(h.dy, h.dx));
+  }
+  function limb(tip, pose, scale, time, light) {
+    if (!sheet.naturalWidth || settings.subdued) return;
+    const [x,y,w,h,eye] = poses[pose], iw = sheet.naturalWidth, ih = sheet.naturalHeight;
+    const height = scale * 135, width = height * iw * w / (ih * h);
+    const left = tip - width, wrist = left + .19 * width;
+    ctx.save();
+    if (wrist > 0) {
+      // Continue the tendons out into the darkness. The two ends of a
+      // joint use the same painted cross-section, even when it coils back.
+      const reach = width * .23, bend = Math.sin(time * 5.2) * 5;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#130e14e8"; ctx.lineWidth = height * .245;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(wrist * .6, -bend, wrist * .86, bend, wrist, 0); ctx.stroke();
+      let end = left + .8;
+      for (let i = 0; end > -2; i++) {
+        const len = reach * (1.17 + .19 * Math.sin(i * 2.315 + time * 2.8));
+        const size = height * (1 + .082 * Math.sin(i * 2.2));
+        ctx.save();
+        ctx.translate(end, 0);
+        if (!(i % 2)) ctx.scale(-1, 1);
+        ctx.drawImage(sheet, x * iw, y * ih, w * iw * .23, h * ih, i % 2 ? -len : 0, -size * .5, len, size);
+        ctx.restore();
+        end -= len - 1;
+      }
+      // Thin, curved threads detach from the forearm and snap taut.
+      for (let i = -2; i <= 2; i++) {
+        const side = Math.sign(i) || 1, y = i * height * .071;
+        const lift = side * (9 + 10 * Math.sin(i * 2.57 + time * 6.3));
+        ctx.beginPath(); ctx.moveTo(-6, y * 1.22);
+        ctx.bezierCurveTo(wrist * .37, y + lift * 1.42, wrist * .58, y - lift, wrist, y * .59);
+        ctx.strokeStyle = "#100910e3"; ctx.lineWidth = i % 2 ? 5.8 : 3.6; ctx.stroke();
+        ctx.strokeStyle = i % 2 ? "#463341ea" : "#695257a2"; ctx.lineWidth = i % 2 ? 2.6 : 1.31; ctx.stroke();
+      }
+    }
+    ctx.drawImage(sheet, x * iw, y * ih, w * iw, h * ih, left, -height * .5, width, height);
+    if (pose === 1 || pose === 2) {
+      const cx = left + width * eye, cy = height * (pose === 1 ? -.055 : -.072);
+      glow(cx, cy, 26 * scale, light + "9e");
+      ctx.fillStyle = "#0a0306";
+      ctx.beginPath(); ctx.ellipse(cx, cy, 1.9, 5.9 * scale, 0, 0, tau); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function approach(h, remain) {
+    if (settings.reduced) return Math.min(177, h.length * .52);
+    const k = clamp(1 - remain / (h.tick - h.start));
+    const crawl = Math.min(213 + 91 * k, h.length * (.55 + k * .11));
+    const strike = clamp(1 - remain / 11) ** 3;
+    return (crawl + (h.length - crawl) * strike) * Math.min(1, k * 6);
+  }
+
+  function warning(h, tick) {
+    const remain = h.tick - tick, k = 1 - remain / (h.tick - h.start);
+    const now = settings.reduced ? 0 : tick / 60;
+    const cut = remain <= BEAT;
+    const edge = cut ? "#87ffed" : "#ff5951";
+    ctx.save(); place(h);
+    const l = h.length, r = h.width, t = clamp(k);
+    lane(h);
+    ctx.strokeStyle = "#1b0113dc"; ctx.lineWidth = 5; ctx.stroke();
+    const gr = ctx.createLinearGradient(0, -r, 0, r);
+    gr.addColorStop(0, "#ff17335c"); gr.addColorStop(.51, "#4c011c8f"); gr.addColorStop(1, "#e6012f72");
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.strokeStyle = "#ff6856"; ctx.lineWidth = 2.2; ctx.stroke();
+    // Opposing chevrons become a bright double seam on the counter beat.
+    ctx.save(); ctx.clip();
+    for (const side of [-1, 1]) {
+      const y = r * side;
+      ctx.strokeStyle = edge; ctx.lineWidth = cut ? 2.7 : 1.4;
+      ctx.beginPath();
+      for (let x = -33 + ((now * 58) % 36); x < l; x += 36) {
+        ctx.moveTo(x - 8, y * .72); ctx.lineTo(x, y); ctx.lineTo(x - 13, y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = cut ? "#8af9e6cd" : "#ffe4bcaa";
+      ctx.fillRect(0, y - (side > 0 ? 4.85 : -2.85), l * t, 2);
+    }
+    ctx.fillStyle = cut ? "#ff466b44" : "#ff194638";
+    ctx.fillRect(0, -r, l * t, 2 * r);
+    ctx.restore();
+    // The last mark is a tooth. The hand itself only closes at zero.
+    ctx.save(); ctx.translate(l, 0);
+    ctx.lineWidth = 3; ctx.strokeStyle = edge; ctx.beginPath();
+    ctx.arc(0, 0, r - 5, -Math.PI / 2, -Math.PI / 2 + tau * t); ctx.stroke();
+    ctx.fillStyle = "#ffdbb8"; ctx.beginPath(); ctx.moveTo(-8, -13); ctx.lineTo(12, 0);
+    ctx.lineTo(-8, 13); ctx.lineTo(-1, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+    const tip = approach(h, remain);
+    limb(tip, remain <= 10 ? 2 : k > .32 ? 1 : 0, cut ? .98 : .91, now, "#ff2823");
+    ctx.restore();
+  }
+
+  let retreat = [];
+  function resolve({ name, hand, tick }) {
+    if (name === "sever" || name === "claw") retreat.push({ h: hand, cut: name === "sever", tick });
+  }
+  function draw(s) {
+    if (s.phase !== "wave") return;
+    for (const h of s.hands) warning(h, s.tick);
+    for (let i = retreat.length - 1; i >= 0; i--) {
+      const { h, cut, tick } = retreat[i];
+      const t = (s.tick - tick) / (cut ? 22 : 33);
+      if (t >= 1 || t < 0) { retreat.splice(i, 1); continue; }
+      ctx.save(); place(h);
+      const color = cut ? "#80ffe4" : "#fd4634";
+      ctx.globalAlpha = 1 - t;
+      const l = h.length;
+      for (let j = -1; j <= 1; j++) {
+        ctx.beginPath();
+        ctx.moveTo(0, j * 13); ctx.lineTo(l * .73, j * 21); ctx.lineTo(l + 7, j * 23);
+        ctx.lineWidth = 2 + 9 * (1 - t) ** 3; ctx.strokeStyle = color + "88"; ctx.stroke();
+        ctx.strokeStyle = cut ? "#eaffff" : "#ffd4b0"; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      if (!settings.reduced) {
+        const tip = cut ? approach(h, h.tick - tick) : l + 19;
+        const f = cut ? Math.sqrt(t) : clamp((t - .31) / .69) ** 2;
+        limb(tip * (1 - f), t > .22 || cut ? 3 : 2, 1.03, s.waveTime, color);
+      }
+      ctx.restore();
+    }
+  }
+  function snatch(x, y, dying) {
+    if (settings.reduced || settings.subdued || dying.t < 1.63) return;
+    ctx.save();
+    ctx.translate(x, 0); ctx.rotate(Math.PI / 2);
+    const t = dying.t;
+    const snare = clamp((t - 2.7) / .3);
+    const tip = (y - 74) * (.63 * clamp((t - 1.63) / .79) + .37 * snare * snare);
+    limb(tip * (1 - clamp((t - 3.15) / .62)), t >= 3 ? 3 : t > 2.69 ? 2 : 1, 1.64, t, "#ff3b17");
+    ctx.restore();
+  }
+  return { draw, resolve, snatch, reset: () => { retreat = []; } };
+};

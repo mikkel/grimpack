@@ -102,7 +102,8 @@ async function handsOn(browser, width, height, touch, tear) {
   assert.ok(await p.isEnabled("#btn-begin"));
   await press("#btn-begin");
   await p.waitForFunction(()=>runForTest.tick>2);
-  await fits(p,["#game","#btn-pause","#btn-barrier",...(touch ? ["#stick","#touch-dash"] : ["#btn-dash"])]);
+  await fits(p,["#game","#btn-pause","#btn-barrier",...(touch ?
+    ["#stick","#touch-dash","#touch-knell"] : ["#btn-dash","#btn-knell"])]);
   if (touch && browserName === "chromium") {
     // One thumb steers while the other dashes.
     const cdp = await p.context().newCDPSession(p);
@@ -120,14 +121,38 @@ async function handsOn(browser, width, height, touch, tear) {
     await p.waitForFunction(()=>Math.abs(runForTest.aim?.x-320)<5 && Math.abs(runForTest.aim?.y-220)<5);
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     await p.waitForFunction(()=>runForTest.aim===null);
+    // The second finger can also ring the bell without stealing steering.
+    await p.waitForSelector("#touch-knell:enabled");
+    const bell = await p.locator("#touch-knell").boundingBox();
+    const left = {...a,x:stick.x + stick.width * .2};
+    const ring = {x:bell.x + bell.width/2, y:bell.y + bell.height/2,id:4};
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[left]});
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[left,ring]});
+    await p.waitForFunction(()=>runForTest.stats.knells===1);
+    const from = await p.evaluate(()=>runForTest.player.x);
+    await p.waitForFunction(x=>runForTest.player.x < x-5,from);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     await cdp.detach();
-  } else if (touch) await press("#touch-dash");
+  } else if (touch) {
+    await press("#touch-dash");
+    await press("#touch-knell:enabled");
+  }
   else {
     await p.keyboard.down("d"); await p.keyboard.press("Space"); await p.keyboard.up("d");
+    await p.waitForSelector("#btn-knell:enabled");
+    await p.keyboard.press("e");
   }
-  await p.waitForFunction(()=>runForTest.stats.dashes===1);
+  await p.waitForFunction(()=>runForTest.stats.dashes===1 && runForTest.stats.knells===1);
   await p.waitForFunction(()=>runForTest.tick>60);
   await screen(p,"battle-" + name);
+  if (touch && width === 390) {
+    // The action row and both thumbs must also fit at intermediate widths.
+    for (const [w,h] of [[375,812],[600,800],[768,1024],[932,430],[1024,768]]) {
+      await p.setViewportSize({width:w,height:h});
+      await fits(p,["#game","#btn-pause","#btn-barrier","#stick","#touch-dash","#touch-knell"]);
+    }
+    await p.setViewportSize({width,height});
+  }
   await press("#btn-pause");
   await p.waitForSelector("#menu[open]");
   const tick = await p.evaluate(()=>runForTest.tick);
@@ -140,7 +165,7 @@ async function handsOn(browser, width, height, touch, tear) {
   await press("[data-page=leave]");
   await press("#abandon");
   assert.ok(await p.isVisible("#title-screen"));
-  console.log(name, id, tear, "draft, placement, dash, pause and leave OK");
+  console.log(name, id, tear, "draft, placement, dash, Knell, pause and leave OK");
   await p.close();
 }
 
@@ -164,7 +189,7 @@ async function fullRun(browser, style, outcome) {
       for (let i = 0; i < 90 && phase === s.phase; i++) {
         if (s.tick % TestPlayer.interval(style) === 0) input = TestPlayer.steer(s, style);
         step(input);
-        input.dash = false;
+        input.dash = input.knell = false;
         if (s.waveTime > 160) throw Error("stalled on Night " + s.wave);
         if (shots && phase === "wave" && s.boss && s.boss.volley && window.captured !== s.wave) {
           window.captured = s.wave; window.advance = false; break;
@@ -194,6 +219,14 @@ async function fullRun(browser, style, outcome) {
         await p.waitForSelector(".gcard:enabled");
         break;
       case "takeReward":
+        if (!checkedDawn && style === "counter") {
+          const tick = await p.evaluate(()=>runForTest.tick);
+          if (out) await screen(p,style + "-last-blow");
+          // Skip only the coda. Nothing has advanced, and pressing Space
+          // must not also claim the first reward.
+          if (!await p.isVisible("#dawn")) await p.keyboard.press("Space");
+          assert.equal(await p.evaluate(()=>runForTest.tick), tick);
+        }
         await p.waitForSelector("#dawn[open]");
         if (!checkedDawn) {
           await screen(p, style + "-dawn");
@@ -249,6 +282,7 @@ async function fullRun(browser, style, outcome) {
         await screen(p, style + "-end");
         await p.click("#end-book");
         await p.waitForSelector("#menu[data-page=book][open]");
+        if (style === "counter") assert.match(await p.innerText("#menu .ledger"),/[1-9]\d* counters/);
         assert.ok(await p.locator("#menu .inventory img").count());
         assert.doesNotMatch(await p.innerText("#menu"), /NaN|undefined/);
         if (outcome === "over") assert.ok(await p.isVisible(".threats"));
@@ -287,6 +321,7 @@ async function main() {
     await handsOn(b,844,390,true,"svg");
     await handsOn(b,320,568,true,"skip");
     await fullRun(b, "kite", "win");
+    await fullRun(b, "counter", "win");
     await fullRun(b, "stand", "over");
     assert.deepEqual(errors, []);
   } finally { await b.close(); }

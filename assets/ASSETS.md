@@ -1,6 +1,12 @@
-# Asset manifest — all art generated with Nanoodle → NanoGPT
+# Asset manifest
 
-Every image in this folder was generated live through Nanoodle workflow graphs
+The [Choir of Teeth illustration notes](../docs/ART.md) cover the new
+WebP files in `choir/`. For instruments, effects and recording credits,
+see the [sound notes](../docs/SOUND.md).
+
+## Original Nanoodle and NanoGPT artwork
+
+The following images were generated live through Nanoodle workflow graphs
 (`graphs/` in this repo) calling NanoGPT's `meta/muse-image/text-to-image`
 model, then resized/recompressed locally (no other editing). Prompts are in
 `tools/build_graphs.py`.

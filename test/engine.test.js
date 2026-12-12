@@ -170,10 +170,13 @@ test("Torment elite echoes fire once along the six marked paths", () => {
     ticks(s,4);
     assert.equal(s.blasts.length,0);
     assert.equal(s.ebolts.length,6);
+    assert.ok(G.DIFFS.torment.shots.echo > G.DIFFS.vigil.shots.echo);
     s.ebolts.forEach((shot,i)=>{
       assert.equal(shot.kind,"echo");
-      assert.ok(Math.abs(shot.vx/165 - Math.cos(warning.volley[i])) < 1e-6);
-      assert.ok(Math.abs(shot.vy/165 - Math.sin(warning.volley[i])) < 1e-6);
+      const speed = Math.hypot(shot.vx,shot.vy);
+      assert.ok(Math.abs(speed - G.DIFFS.torment.shots.echo) < 1e-6);
+      assert.ok(Math.abs(shot.vx/speed - Math.cos(warning.volley[i])) < 1e-6);
+      assert.ok(Math.abs(shot.vy/speed - Math.sin(warning.volley[i])) < 1e-6);
     });
   }
 });

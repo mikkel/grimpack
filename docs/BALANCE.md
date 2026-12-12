@@ -1,85 +1,132 @@
-# Grimpack v20 playtest notes
+# Grimpack v21 playtest notes
 
-The goal for Vigil is a forgiving start, a reason to move, and a final fight
-that rewards choices made at dawn. Torment asks more of the player. It adds
-a last volley to fallen elites and cuts dawn healing from 9 to 6 HP.
+Vigil gives a new player time to learn the floor. Torment asks how well
+they can turn an attack back on the horde. A counter should buy breathing
+room. A charged Knell should be worth saving for trouble. A clever draft
+should still matter when the bells fall silent.
 
-## What was going wrong
+## What changed
 
-The two old simulators applied every card in a pack. In the browser you kept
-one. The models also missed collisions, blocked shots and the time spent
-chasing the last enemy. A strong theoretical build could still strand a
-player in a long, nearly empty fight.
+In [v20](https://github.com/mikkel/grimpack/blob/eece91478540f0b07ca00bf4aaa7592803239872/docs/BALANCE.md)
+a dash erased hostile shots. It now returns them, can interrupt a charge
+and cuts through a closing Grasp. A successful counter returns half a
+second of dash recovery and four points of Knell charge, once per dash.
+An ordinary dash through a foe gives two points. Each collected shard
+gives one, even when it's worth several ash. Sweeping the floor at dawn
+gives ash only. You start with 24 points, enough for one Knell. Each
+dawn brings you back to at least eight.
 
-To check the starting point, a temporary test driver stepped the
-[previous browser game](https://github.com/mikkel/grimpack/tree/4df14f94085bc81f446591957e194983a3f4bcad)
-at 60 Hz with its bundled physics, one choice per pack, seeded randomness
-and no waiting at dawn. A stationary player with deliberate shopping won
-11 of 32 Vigils. The evasive player won 20, died in 3 and hit the 160-second
-single-night cutoff in 9. Among that player's wins, the last night took
-a median 114.5 seconds.
+The Knell repels nearby threats, clears shots, grants 0.24 seconds of
+protection and calls three strikes. Its first echo arrives on the first
+beat at least eight ticks after the press. The Grasp locks onto the
+knight's position on a fixed schedule. Its first warning lasts two seconds.
+The turquoise seam marks the last half second. Get out, cut it, or lure
+the horde into it. The last four nights each feature a pair that lands
+one beat apart. [ritual.js](../ritual.js) contains the geometry and timing.
 
-On the same development seed numbers (100–131), v20's stationary player
-won 0 of 32 and the evasive player won 30. The latter's median winning Night
-10 took 47 seconds. No night hit the cutoff. Treat this as a diagnostic
-comparison. The map generator, encounter schedules, shopping decisions
-and available maneuvers differ between versions.
+### Tuning passes
+
+- On development seeds 210–257, ordinary evasive play won 11 of 48
+  Torment runs. Combining counters and a defensive Knell won 43.
+  Cutting the counter refund to a quarter second still yielded 45 wins.
+  Kept the larger refund so a successful dash feels useful.
+- On the same 48 seeds faster shots and a smaller reflection radius gave
+  39 wins with counters and the Knell, and 11 for ordinary evasive play.
+  On 52 more development seeds, 460–511, the tighter settings on Vigil
+  left the slower apprentice with nine wins.
+- The release keeps the more generous 48-pixel reflection radius and
+  slower shots on Vigil. Torment uses a 36-pixel radius, faster shots,
+  six HP at dawn instead of nine, and a marked six-shot burst when an
+  elite dies. The attack schedule and Knell controls are the same on
+  both difficulties. See [balance.js](../balance.js) for exact speeds.
 
 ## Release check
 
-The comparison below uses seeds 72000–72063, separate from the development
-seeds. Each row uses the same 64 seeds per mode. **The counts are results
-for scripted players. They cannot predict human win rates.** A player can
-read the warning lines, focus fire or save a dash for a dangerous shot.
-These scripts do none of those three things.
+**These are scripted playthroughs. They do not predict human win rates.**
+Every row uses the same 64 fresh seeds, 87301–87364, on each difficulty.
+The 2,304 runs entered 18,002 nights. None reached the 160-second timeout.
+After the last scheduled spawn, with any boss dead and at most four other
+foes alive, the longest cleanup was ten seconds, rounded to the nearest
+second. See the [per-night results](run-reports/v21-balance.json).
 
 | Player | Vigil reached 5 | Reached 10 | Won | Torment reached 5 | Reached 10 | Won |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| stand | 33 | 1 | 0 | 1 | 0 | 0 |
-| casual | 57 | 6 | 2 | 16 | 0 | 0 |
-| orbit | 63 | 30 | 14 | 36 | 0 | 0 |
-| apprentice | 62 | 37 | 22 | 39 | 4 | 0 |
-| kite | 64 | 64 | 63 | 63 | 38 | 25 |
-| packs | 64 | 64 | 60 | 64 | 31 | 20 |
-| knight | 64 | 60 | 52 | 54 | 13 | 5 |
-| ranger | 64 | 63 | 61 | 63 | 22 | 11 |
-| towers | 64 | 64 | 61 | 64 | 27 | 18 |
-| fortify | 64 | 64 | 61 | 64 | 33 | 25 |
-| roam | 64 | 64 | 60 | 57 | 30 | 13 |
+| stand | 23 | 0 | 0 | 0 | 0 | 0 |
+| beadle | 22 | 0 | 0 | 0 | 0 | 0 |
+| casual | 54 | 5 | 0 | 13 | 0 | 0 |
+| orbit | 64 | 19 | 8 | 43 | 0 | 0 |
+| apprentice | 63 | 26 | 15 | 42 | 0 | 0 |
+| pilgrim | 64 | 42 | 26 | 51 | 5 | 5 |
+| kite | 64 | 63 | 57 | 62 | 31 | 23 |
+| packs | 64 | 62 | 59 | 63 | 27 | 16 |
+| knight | 64 | 56 | 44 | 53 | 6 | 4 |
+| ranger | 63 | 61 | 60 | 60 | 22 | 13 |
+| towers | 64 | 59 | 53 | 62 | 18 | 11 |
+| fortify | 64 | 63 | 54 | 64 | 21 | 14 |
+| roam | 64 | 60 | 55 | 51 | 19 | 14 |
+| ringer | 64 | 64 | 61 | 62 | 36 | 24 |
+| sentinel | 64 | 63 | 62 | 63 | 43 | 30 |
+| duelist | 64 | 64 | 62 | 64 | 54 | 38 |
+| patient | 64 | 64 | 64 | 64 | 53 | 38 |
+| counter | 64 | 64 | 64 | 64 | 60 | 46 |
 
-No night in the 1,408 runs hit the 160-second cutoff. Once all scheduled
-spawns had arrived, any boss had died and four or fewer ordinary enemies remained,
-the longest remaining fight was 9 seconds, rounded to the nearest second.
+### What the tests say
 
-The mixed build (`kite`) took a median 5m23s of combat to win Vigil and
-5m30s to win Torment. The two highest medians for incoming damage in Vigil
-were on the boss nights. Median damage taken on Nights 5 and 10 was 20 and
-53.5 respectively. The equivalent Torment figures were 53 and 87.5.
-These per-night medians include all runs that reached that night. Later
-nights therefore draw from a more successful group of players.
+- Deliberate movement matters. Neither standing player won. The slower
+  player taking the rarest card won 15 Vigils without the Knell and 26
+  with a simple rule for using it. Both reached the Abbot on nearly
+  every Vigil.
+- On Torment an occasional bell helped less than an informed dodge.
+  The ordinary evasive profile won 23. Ringing at every chance won 24.
+  Holding a charge for danger won 30. Reacting to shots and the Grasp
+  without ever ringing won 38. Combining the two tools won 46.
+- In that last group on Torment the median run used 21 Knells, scored
+  23 counters, deflected 15 shots and severed 13 hands. The median
+  Knell share of credited damage was 4%. Much of its value is defensive.
+- The mixed evasive player took a median 5m24s of fighting to win Vigil
+  and 5m30s to win Torment. With counters and the Knell those times were
+  5m20s and 5m24s. Median incoming damage in the two Torment boss nights
+  fell from 47 and 76 to 24 and 69. Each night includes only runs that
+  reached it. The groups therefore differ, especially on Night 10.
+- The fast counter player cleared every Vigil and had a median of zero
+  damage on eight of its nights. That player reads exact positions six
+  times per second. Torment provides the harder test for someone who
+  has mastered the telegraphs. A crossbow-heavy build was particularly
+  risky there without defensive cards. Small differences in wins on 64
+  seeds are insufficient to rank similar strategies.
 
 ### How to read the players
 
-- `stand` shops and places towers, then never moves.
-- `casual` circles, takes the rarest card and first blessing, buys packs
-  and never dashes. `apprentice` uses the same shopping rules, steers
-  away from nearby foes and blasts, and dashes when pressed. Both
-  reconsider movement every 17 ticks.
-- `orbit` circles without dashing but weighs potential synergies, healing
-  and upgrades. `kite` adds evasive movement and dashes. These and the
-  remaining players reconsider movement every 10 ticks.
-- `packs` buys drafts instead of paid tower upgrades. `knight` strongly
-  favors weapons while doing the same. `ranger` still favors the crossbow
-  but reserves more value for a first Ward, Chalice or Candle.
-- `towers` prioritizes tower cards and overcharges. `fortify` buys
-  barricades. `roam` pursues the golden brazier even in a crowd.
+All profiles pick one card, shop, place towers and use automatic targeting.
+The default build weighs upgrades, healing and potential synergies.
+Movement decisions normally occur every ten simulation ticks. Four profiles
+marked *slower* reconsider every 17 ticks.
 
-Motion alone won't save a weak draft. Among players using the same
-evasive movement, the mixed build and fortifications did best in Torment.
-The crossbow was viable there but risky without defensive cards. The
-brazier was a useful option in Vigil. Going after every flame, regardless
-of the crowd, cost wins on Torment. Differences of only a few wins on
-64 seeds are too small to rank builds confidently.
+| Profile | Behavior |
+| --- | --- |
+| stand | Never moves or rings the Knell. |
+| beadle | Stands still and rings when at least three enemies are alive. |
+| casual | *Slower.* Circles, takes the rarest card and first blessing, buys packs, never dashes. |
+| orbit | Circles without dashing. Uses the default build. |
+| apprentice | *Slower.* Uses casual shopping, steers around nearby foes and blasts, dashes under pressure. |
+| pilgrim | *Slower.* As apprentice, rings against four enemies or a boss. |
+| kite | Default build with evasive movement and dashes. The basis for the rest of the table. |
+| packs | Spends on drafts instead of paid tower upgrades. |
+| knight | Favors weapons and spends on drafts. |
+| ranger | Favors weapons with extra weight for a first Ward, Chalice or Candle. |
+| towers | Prioritizes towers and overcharges. |
+| fortify | Buys barricades. |
+| roam | Pursues the golden brazier even in a crowd. |
+| ringer | Rings whenever charged and a foe is present. |
+| sentinel | Saves the Knell for nearby danger, bosses and late cleanup. |
+| duelist | Also dashes in response to incoming shots and the last beat of the Grasp. Never rings. |
+| patient | *Slower.* Combines the duelist's dash and the sentinel's Knell. |
+| counter | Same decisions as patient at the normal interval. |
+
+The profiles use legal eight-direction inputs. Even players that ignore a
+warning can accidentally counter an attack. No script holds a pointer on
+a particular target. Real players can direct each echo and make different
+choices about which attacks to risk.
 
 ## Tuning rules
 
@@ -111,10 +158,15 @@ Node.js 24.22.1. No npm packages are required for the simulation.
 ```sh
 # Run one trace, then compare all profiles on the release seeds.
 node tools/playsim.js 1 vigil kite 100 --json
-node tools/sim.js 64 72000 --jobs=4
+node tools/sim.js 64 87301 --jobs=4
+
+# Reproduce the JSON in the table's row order.
+node tools/sim.js 64 87301 --jobs=6 \
+  --profiles=stand,beadle,casual,orbit,apprentice,pilgrim,kite,packs,knight,ranger,towers,fortify,roam,ringer,sentinel,duelist,patient,counter \
+  --json > /tmp/grimpack-v21.json
 
 # Compare the two crossbow approaches and print per-night medians.
-node tools/sim.js 64 72000 --profiles=knight,ranger --modes=torment --json
+node tools/sim.js 64 87301 --profiles=knight,ranger --modes=torment --json
 
 # Run a quick regression suite.
 npm test

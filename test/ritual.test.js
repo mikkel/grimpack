@@ -45,6 +45,35 @@ test("the first toll is immediate, shields the same tick and answers three times
   }
 });
 
+test("each echo reads the current aim, skips hidden targets and spends an empty beat", () => {
+  const left = {x:145,y:326,r:13}, right = {x:816,y:234,r:13};
+  const hidden = {x:819,y:234,r:13,hiddenNow:true};
+  const p = {x:480,y:320,invuln:0};
+  const s = {player:p,wave:1,tick:1,stats:{knells:0},phase:"wave",
+    enemies:[left,right,hidden],ebolts:[],blasts:[],aim:left};
+  const hits = [], answers = [];
+  const rite = Ritual.create(s,{
+    hurt(o,dmg,source) { hits.push([o,dmg,source]); },
+    cue(kind,spot,info) { if (kind==="answer") answers.push([info.n,info.empty]); },
+    shake() {},
+  });
+  rite.step({knell:true});
+  assert.equal(hits.length,0,"the first blow cannot reach either group");
+  s.tick=30; s.aim=hidden;
+  rite.step({});
+  assert.deepEqual(hits,[[right,20,"Knell"],[hidden,8,"Knell"]],"hidden foes can only take splash");
+  s.tick=60; s.aim=left;
+  rite.step({});
+  assert.deepEqual(hits.at(-1),[left,20,"Knell"]);
+  s.tick=90; s.enemies=[hidden];
+  rite.step({});
+  s.tick=91; hidden.hiddenNow=false;
+  rite.step({});
+  assert.deepEqual(answers,[[1,false],[2,false],[3,true]]);
+  assert.equal(hits.length,3);
+  assert.equal(s.knell.left,0);
+});
+
 test("collecting ash charges without spending it, idle time and a premature cast do not", () => {
   const { s,p,cues }=room();
   assert.equal(s.knell.charge,G.KNELL.first);

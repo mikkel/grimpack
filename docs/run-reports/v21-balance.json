@@ -1,0 +1,3962 @@
+[
+  {
+    "style": "stand",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 0,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 0,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 26,
+        "minHP": 74,
+        "enemies": 8,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 61,
+        "seconds": 22.5,
+        "damage": 46,
+        "minHP": 37,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 40,
+        "seconds": 25,
+        "damage": 56,
+        "minHP": 12,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 40,
+        "cleared": 23,
+        "seconds": 27,
+        "damage": 61.5,
+        "minHP": 5.5,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 23,
+        "cleared": 4,
+        "seconds": 25,
+        "damage": 71,
+        "minHP": 0,
+        "enemies": 12,
+        "boss": 9
+      },
+      {
+        "reached": 4,
+        "cleared": 2,
+        "seconds": 29.5,
+        "damage": 94,
+        "minHP": 2,
+        "enemies": 13.5,
+        "boss": 0
+      },
+      {
+        "reached": 2,
+        "cleared": 0,
+        "seconds": 27.5,
+        "damage": 92.5,
+        "minHP": 0,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      }
+    ]
+  },
+  {
+    "style": "beadle",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 1,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 1,
+    "longestCleanup": 5,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 18,
+        "minHP": 82,
+        "enemies": 8,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 61,
+        "seconds": 22,
+        "damage": 46,
+        "minHP": 41.5,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 40,
+        "seconds": 25,
+        "damage": 60,
+        "minHP": 14,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 40,
+        "cleared": 22,
+        "seconds": 27,
+        "damage": 63,
+        "minHP": 5,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 22,
+        "cleared": 5,
+        "seconds": 25,
+        "damage": 71.5,
+        "minHP": 0,
+        "enemies": 11.5,
+        "boss": 8.5
+      },
+      {
+        "reached": 5,
+        "cleared": 2,
+        "seconds": 26,
+        "damage": 102,
+        "minHP": 0,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 2,
+        "cleared": 0,
+        "seconds": 29,
+        "damage": 97,
+        "minHP": 0,
+        "enemies": 15.5,
+        "boss": 0
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      }
+    ]
+  },
+  {
+    "style": "casual",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 0,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 0,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 91.5,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 26,
+        "damage": 16,
+        "minHP": 79.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 54,
+        "seconds": 28,
+        "damage": 37,
+        "minHP": 57.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 54,
+        "cleared": 29,
+        "seconds": 29,
+        "damage": 74,
+        "minHP": 6,
+        "enemies": 12,
+        "boss": 11.5
+      },
+      {
+        "reached": 29,
+        "cleared": 19,
+        "seconds": 33,
+        "damage": 46,
+        "minHP": 8,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 19,
+        "cleared": 11,
+        "seconds": 34,
+        "damage": 62,
+        "minHP": 11,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 11,
+        "cleared": 7,
+        "seconds": 36,
+        "damage": 49,
+        "minHP": 2,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 7,
+        "cleared": 5,
+        "seconds": 43,
+        "damage": 132,
+        "minHP": 9,
+        "enemies": 20,
+        "boss": 0
+      },
+      {
+        "reached": 5,
+        "cleared": 0,
+        "seconds": 42,
+        "damage": 106,
+        "minHP": 0,
+        "enemies": 17,
+        "boss": 12
+      }
+    ]
+  },
+  {
+    "style": "orbit",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 8,
+    "timeouts": [],
+    "winningSeconds": 322,
+    "actions": {
+      "knells": 0,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 0,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 8,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 15.5,
+        "minHP": 71.5,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 59,
+        "seconds": 29,
+        "damage": 47,
+        "minHP": 43,
+        "enemies": 12,
+        "boss": 10
+      },
+      {
+        "reached": 59,
+        "cleared": 51,
+        "seconds": 33,
+        "damage": 45,
+        "minHP": 43,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 51,
+        "cleared": 43,
+        "seconds": 35,
+        "damage": 54,
+        "minHP": 32,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 43,
+        "cleared": 35,
+        "seconds": 37,
+        "damage": 57,
+        "minHP": 27,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 35,
+        "cleared": 19,
+        "seconds": 42,
+        "damage": 86,
+        "minHP": 1,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 19,
+        "cleared": 8,
+        "seconds": 44,
+        "damage": 102,
+        "minHP": 0,
+        "enemies": 15,
+        "boss": 9
+      }
+    ]
+  },
+  {
+    "style": "apprentice",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 15,
+    "timeouts": [],
+    "winningSeconds": 333,
+    "actions": {
+      "knells": 0,
+      "counters": 5,
+      "severs": 1,
+      "deflections": 2,
+      "dashes": 18
+    },
+    "knellDamage": 0,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 8,
+        "minHP": 91,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 29,
+        "damage": 21,
+        "minHP": 77,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 59,
+        "seconds": 31,
+        "damage": 38,
+        "minHP": 57,
+        "enemies": 13,
+        "boss": 13
+      },
+      {
+        "reached": 59,
+        "cleared": 52,
+        "seconds": 34,
+        "damage": 41,
+        "minHP": 37,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 52,
+        "cleared": 40,
+        "seconds": 35,
+        "damage": 35,
+        "minHP": 35.5,
+        "enemies": 16.5,
+        "boss": 0
+      },
+      {
+        "reached": 40,
+        "cleared": 33,
+        "seconds": 37,
+        "damage": 44,
+        "minHP": 38.5,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 33,
+        "cleared": 26,
+        "seconds": 44,
+        "damage": 75,
+        "minHP": 16,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 26,
+        "cleared": 15,
+        "seconds": 48,
+        "damage": 113.5,
+        "minHP": 0.5,
+        "enemies": 17,
+        "boss": 17
+      }
+    ]
+  },
+  {
+    "style": "pilgrim",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 26,
+    "timeouts": [],
+    "winningSeconds": 330,
+    "actions": {
+      "knells": 18,
+      "counters": 5,
+      "severs": 3,
+      "deflections": 3,
+      "dashes": 21.5
+    },
+    "knellDamage": 6,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 8,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 9,
+        "minHP": 90,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 31,
+        "damage": 38,
+        "minHP": 62.5,
+        "enemies": 13,
+        "boss": 12
+      },
+      {
+        "reached": 64,
+        "cleared": 58,
+        "seconds": 34,
+        "damage": 32,
+        "minHP": 54.5,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 58,
+        "cleared": 55,
+        "seconds": 35,
+        "damage": 32.5,
+        "minHP": 53,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 55,
+        "cleared": 48,
+        "seconds": 37,
+        "damage": 40,
+        "minHP": 49,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 48,
+        "cleared": 42,
+        "seconds": 44,
+        "damage": 47,
+        "minHP": 37.5,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 42,
+        "cleared": 26,
+        "seconds": 47,
+        "damage": 98.5,
+        "minHP": 7,
+        "enemies": 17,
+        "boss": 16.5
+      }
+    ]
+  },
+  {
+    "style": "kite",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 57,
+    "timeouts": [],
+    "winningSeconds": 324,
+    "actions": {
+      "knells": 0,
+      "counters": 4,
+      "severs": 1,
+      "deflections": 1,
+      "dashes": 18.5
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 9,
+        "minHP": 91,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 30,
+        "damage": 15,
+        "minHP": 83,
+        "enemies": 12,
+        "boss": 10
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 23,
+        "minHP": 75.5,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 35,
+        "damage": 15,
+        "minHP": 82,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 63,
+        "seconds": 37,
+        "damage": 16,
+        "minHP": 91,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 63,
+        "seconds": 44,
+        "damage": 27,
+        "minHP": 83,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 57,
+        "seconds": 47,
+        "damage": 60,
+        "minHP": 58,
+        "enemies": 16,
+        "boss": 15
+      }
+    ]
+  },
+  {
+    "style": "packs",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 59,
+    "timeouts": [],
+    "winningSeconds": 323,
+    "actions": {
+      "knells": 0,
+      "counters": 4,
+      "severs": 1,
+      "deflections": 2,
+      "dashes": 19
+    },
+    "knellDamage": 0,
+    "longestCleanup": 10,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 8,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 0,
+        "minHP": 96.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 30,
+        "damage": 11,
+        "minHP": 89,
+        "enemies": 12,
+        "boss": 10
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 23,
+        "minHP": 86,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 35,
+        "damage": 22,
+        "minHP": 79.5,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 37,
+        "damage": 26,
+        "minHP": 81,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 62,
+        "seconds": 43,
+        "damage": 27,
+        "minHP": 75,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 59,
+        "seconds": 47,
+        "damage": 59,
+        "minHP": 60.5,
+        "enemies": 16,
+        "boss": 16
+      }
+    ]
+  },
+  {
+    "style": "knight",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 44,
+    "timeouts": [],
+    "winningSeconds": 324.5,
+    "actions": {
+      "knells": 0,
+      "counters": 4,
+      "severs": 0,
+      "deflections": 3,
+      "dashes": 18
+    },
+    "knellDamage": 0,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26.5,
+        "damage": 9,
+        "minHP": 91,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 9,
+        "minHP": 91,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 31,
+        "damage": 28,
+        "minHP": 75,
+        "enemies": 12,
+        "boss": 14
+      },
+      {
+        "reached": 62,
+        "cleared": 60,
+        "seconds": 33,
+        "damage": 27.5,
+        "minHP": 63.5,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 60,
+        "cleared": 59,
+        "seconds": 35,
+        "damage": 25,
+        "minHP": 61,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 59,
+        "cleared": 58,
+        "seconds": 37,
+        "damage": 26,
+        "minHP": 62,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 58,
+        "cleared": 56,
+        "seconds": 43,
+        "damage": 28.5,
+        "minHP": 57,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 56,
+        "cleared": 44,
+        "seconds": 46,
+        "damage": 72,
+        "minHP": 28,
+        "enemies": 15,
+        "boss": 14
+      }
+    ]
+  },
+  {
+    "style": "ranger",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 60,
+    "timeouts": [],
+    "winningSeconds": 325,
+    "actions": {
+      "knells": 0,
+      "counters": 5,
+      "severs": 1,
+      "deflections": 2,
+      "dashes": 20.5
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 8,
+        "minHP": 94,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 29,
+        "damage": 9,
+        "minHP": 97,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 62,
+        "seconds": 31,
+        "damage": 22,
+        "minHP": 87,
+        "enemies": 13,
+        "boss": 13
+      },
+      {
+        "reached": 62,
+        "cleared": 62,
+        "seconds": 33,
+        "damage": 20.5,
+        "minHP": 83.5,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 62,
+        "seconds": 35,
+        "damage": 15,
+        "minHP": 78.5,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 61,
+        "seconds": 37,
+        "damage": 26,
+        "minHP": 81,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 61,
+        "seconds": 43,
+        "damage": 27,
+        "minHP": 79,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 60,
+        "seconds": 47,
+        "damage": 63,
+        "minHP": 43,
+        "enemies": 15,
+        "boss": 14
+      }
+    ]
+  },
+  {
+    "style": "towers",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 53,
+    "timeouts": [],
+    "winningSeconds": 326,
+    "actions": {
+      "knells": 0,
+      "counters": 5,
+      "severs": 1,
+      "deflections": 2,
+      "dashes": 21
+    },
+    "knellDamage": 0,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 8,
+        "minHP": 90.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28.5,
+        "damage": 9,
+        "minHP": 88,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 30,
+        "damage": 16,
+        "minHP": 80,
+        "enemies": 12,
+        "boss": 9.5
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 23,
+        "minHP": 76.5,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 35,
+        "damage": 24.5,
+        "minHP": 70,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 61,
+        "seconds": 37,
+        "damage": 30,
+        "minHP": 70,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 59,
+        "seconds": 44,
+        "damage": 41,
+        "minHP": 65,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 59,
+        "cleared": 53,
+        "seconds": 48,
+        "damage": 70,
+        "minHP": 46,
+        "enemies": 18,
+        "boss": 17
+      }
+    ]
+  },
+  {
+    "style": "fortify",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 54,
+    "timeouts": [],
+    "winningSeconds": 326,
+    "actions": {
+      "knells": 0,
+      "counters": 3,
+      "severs": 1,
+      "deflections": 1,
+      "dashes": 19.5
+    },
+    "knellDamage": 0,
+    "longestCleanup": 10,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 0,
+        "minHP": 92,
+        "enemies": 10.5,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28.5,
+        "damage": 9,
+        "minHP": 91,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 30,
+        "damage": 19,
+        "minHP": 83.5,
+        "enemies": 12,
+        "boss": 10
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 23,
+        "minHP": 75.5,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 35,
+        "damage": 20,
+        "minHP": 77,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 37,
+        "damage": 20,
+        "minHP": 77,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 44,
+        "damage": 34,
+        "minHP": 66,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 54,
+        "seconds": 48,
+        "damage": 63,
+        "minHP": 49,
+        "enemies": 17,
+        "boss": 16
+      }
+    ]
+  },
+  {
+    "style": "roam",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 55,
+    "timeouts": [],
+    "winningSeconds": 324,
+    "actions": {
+      "knells": 0,
+      "counters": 5,
+      "severs": 1,
+      "deflections": 1.5,
+      "dashes": 29.5
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 8,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 19,
+        "minHP": 81,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 13.5,
+        "minHP": 80,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 18,
+        "minHP": 80.5,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 17.5,
+        "minHP": 79,
+        "enemies": 12,
+        "boss": 9
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 33,
+        "damage": 20.5,
+        "minHP": 74,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 61,
+        "seconds": 35,
+        "damage": 24.5,
+        "minHP": 74.5,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 61,
+        "seconds": 37,
+        "damage": 26,
+        "minHP": 73,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 60,
+        "seconds": 44,
+        "damage": 31,
+        "minHP": 74,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 60,
+        "cleared": 55,
+        "seconds": 47,
+        "damage": 60.5,
+        "minHP": 52,
+        "enemies": 16,
+        "boss": 15
+      }
+    ]
+  },
+  {
+    "style": "ringer",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 61,
+    "timeouts": [],
+    "winningSeconds": 323,
+    "actions": {
+      "knells": 14.5,
+      "counters": 3.5,
+      "severs": 2,
+      "deflections": 1,
+      "dashes": 18
+    },
+    "knellDamage": 3,
+    "longestCleanup": 9,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 9,
+        "minHP": 91,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29.5,
+        "damage": 11,
+        "minHP": 87.5,
+        "enemies": 12,
+        "boss": 9
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 14,
+        "minHP": 86,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 35,
+        "damage": 16.5,
+        "minHP": 84,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 37,
+        "damage": 20,
+        "minHP": 78.5,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 44,
+        "damage": 27,
+        "minHP": 83,
+        "enemies": 16.5,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 61,
+        "seconds": 47,
+        "damage": 47.5,
+        "minHP": 74.5,
+        "enemies": 16,
+        "boss": 13.5
+      }
+    ]
+  },
+  {
+    "style": "sentinel",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 62,
+    "timeouts": [],
+    "winningSeconds": 320,
+    "actions": {
+      "knells": 13,
+      "counters": 3,
+      "severs": 2,
+      "deflections": 2,
+      "dashes": 18
+    },
+    "knellDamage": 3,
+    "longestCleanup": 9,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 8,
+        "minHP": 92,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 25,
+        "damage": 0,
+        "minHP": 94.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 9,
+        "minHP": 94,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 12,
+        "minHP": 89,
+        "enemies": 12,
+        "boss": 9
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 18,
+        "minHP": 80.5,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 35,
+        "damage": 15,
+        "minHP": 82.5,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 37,
+        "damage": 16,
+        "minHP": 89,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 44,
+        "damage": 19.5,
+        "minHP": 87,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 62,
+        "seconds": 47,
+        "damage": 52,
+        "minHP": 67,
+        "enemies": 16,
+        "boss": 14
+      }
+    ]
+  },
+  {
+    "style": "duelist",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 62,
+    "timeouts": [],
+    "winningSeconds": 322,
+    "actions": {
+      "knells": 0,
+      "counters": 21,
+      "severs": 12,
+      "deflections": 10,
+      "dashes": 41
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 8.5,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 11,
+        "minHP": 91,
+        "enemies": 12,
+        "boss": 9
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 0,
+        "minHP": 95,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 35,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 37,
+        "damage": 0,
+        "minHP": 101,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 44,
+        "damage": 13,
+        "minHP": 100,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 46,
+        "damage": 36.5,
+        "minHP": 70,
+        "enemies": 16,
+        "boss": 14
+      }
+    ]
+  },
+  {
+    "style": "patient",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 64,
+    "timeouts": [],
+    "winningSeconds": 319.5,
+    "actions": {
+      "knells": 15,
+      "counters": 20,
+      "severs": 13,
+      "deflections": 9,
+      "dashes": 35.5
+    },
+    "knellDamage": 4,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 25.5,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 9,
+        "minHP": 99.5,
+        "enemies": 11,
+        "boss": 9
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 35,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 37,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 43,
+        "damage": 13.5,
+        "minHP": 100,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 47,
+        "damage": 47.5,
+        "minHP": 72.5,
+        "enemies": 16.5,
+        "boss": 13
+      }
+    ]
+  },
+  {
+    "style": "counter",
+    "diff": "vigil",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 64,
+    "timeouts": [],
+    "winningSeconds": 320,
+    "actions": {
+      "knells": 15.5,
+      "counters": 20,
+      "severs": 14,
+      "deflections": 9,
+      "dashes": 38
+    },
+    "knellDamage": 3,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 20,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 25.5,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 11.5,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 9,
+        "minHP": 100,
+        "enemies": 11,
+        "boss": 9
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 33,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 35,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 37,
+        "damage": 0,
+        "minHP": 104.5,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 43,
+        "damage": 0,
+        "minHP": 104,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 46,
+        "damage": 38,
+        "minHP": 81,
+        "enemies": 16,
+        "boss": 13
+      }
+    ]
+  },
+  {
+    "style": "stand",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 0,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 0,
+    "longestCleanup": 3,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 21,
+        "damage": 52,
+        "minHP": 48,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 12,
+        "seconds": 16,
+        "damage": 79,
+        "minHP": 0,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 12,
+        "cleared": 1,
+        "seconds": 17,
+        "damage": 55.5,
+        "minHP": 0,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 1,
+        "cleared": 0,
+        "seconds": 11,
+        "damage": 57,
+        "minHP": 0,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      }
+    ]
+  },
+  {
+    "style": "beadle",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 1,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 3,
+    "longestCleanup": 3,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 21,
+        "damage": 52,
+        "minHP": 48,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 13,
+        "seconds": 17,
+        "damage": 78,
+        "minHP": 0,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 13,
+        "cleared": 1,
+        "seconds": 17,
+        "damage": 59,
+        "minHP": 0,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 1,
+        "cleared": 0,
+        "seconds": 11,
+        "damage": 57,
+        "minHP": 0,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      }
+    ]
+  },
+  {
+    "style": "casual",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 0,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 0,
+    "longestCleanup": 5,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 57,
+        "seconds": 23,
+        "damage": 42,
+        "minHP": 45.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 57,
+        "cleared": 39,
+        "seconds": 26,
+        "damage": 40,
+        "minHP": 17,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 39,
+        "cleared": 13,
+        "seconds": 23,
+        "damage": 52,
+        "minHP": 0,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 13,
+        "cleared": 4,
+        "seconds": 23,
+        "damage": 68,
+        "minHP": 0,
+        "enemies": 12,
+        "boss": 7
+      },
+      {
+        "reached": 4,
+        "cleared": 0,
+        "seconds": 18,
+        "damage": 77.5,
+        "minHP": 0,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      }
+    ]
+  },
+  {
+    "style": "orbit",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 0,
+      "counters": 0,
+      "severs": 0,
+      "deflections": 0,
+      "dashes": 0
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21,
+        "damage": 20,
+        "minHP": 80,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 59,
+        "seconds": 23,
+        "damage": 32,
+        "minHP": 54.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 59,
+        "cleared": 58,
+        "seconds": 26,
+        "damage": 32,
+        "minHP": 44,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 58,
+        "cleared": 43,
+        "seconds": 28,
+        "damage": 52,
+        "minHP": 26.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 43,
+        "cleared": 10,
+        "seconds": 27,
+        "damage": 81,
+        "minHP": 0,
+        "enemies": 11,
+        "boss": 10
+      },
+      {
+        "reached": 10,
+        "cleared": 1,
+        "seconds": 26.5,
+        "damage": 74,
+        "minHP": 0,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 1,
+        "cleared": 0,
+        "seconds": 30,
+        "damage": 132,
+        "minHP": 0,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      }
+    ]
+  },
+  {
+    "style": "apprentice",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 0,
+    "timeouts": [],
+    "winningSeconds": null,
+    "actions": {
+      "knells": 0,
+      "counters": 2,
+      "severs": 0,
+      "deflections": 1,
+      "dashes": 9
+    },
+    "knellDamage": 0,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 23,
+        "damage": 30,
+        "minHP": 68,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 57,
+        "seconds": 26,
+        "damage": 32,
+        "minHP": 49,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 57,
+        "cleared": 42,
+        "seconds": 28,
+        "damage": 38,
+        "minHP": 22,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 42,
+        "cleared": 22,
+        "seconds": 30,
+        "damage": 49,
+        "minHP": 2,
+        "enemies": 12,
+        "boss": 12
+      },
+      {
+        "reached": 22,
+        "cleared": 10,
+        "seconds": 28.5,
+        "damage": 72,
+        "minHP": 0,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 10,
+        "cleared": 7,
+        "seconds": 34,
+        "damage": 88,
+        "minHP": 10.5,
+        "enemies": 16.5,
+        "boss": 0
+      },
+      {
+        "reached": 7,
+        "cleared": 2,
+        "seconds": 25,
+        "damage": 92,
+        "minHP": 0,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 2,
+        "cleared": 0,
+        "seconds": 27.5,
+        "damage": 141,
+        "minHP": 0,
+        "enemies": 23,
+        "boss": 0
+      },
+      {
+        "reached": 0,
+        "cleared": 0,
+        "seconds": null,
+        "damage": null,
+        "minHP": null,
+        "enemies": null,
+        "boss": null
+      }
+    ]
+  },
+  {
+    "style": "pilgrim",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 5,
+    "timeouts": [],
+    "winningSeconds": 335,
+    "actions": {
+      "knells": 7,
+      "counters": 2,
+      "severs": 1,
+      "deflections": 1,
+      "dashes": 9.5
+    },
+    "knellDamage": 6,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 21,
+        "minHP": 73,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 26,
+        "damage": 25.5,
+        "minHP": 55,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 51,
+        "seconds": 29,
+        "damage": 42.5,
+        "minHP": 32.5,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 51,
+        "cleared": 27,
+        "seconds": 30,
+        "damage": 46,
+        "minHP": 2,
+        "enemies": 12,
+        "boss": 11
+      },
+      {
+        "reached": 27,
+        "cleared": 15,
+        "seconds": 32,
+        "damage": 49,
+        "minHP": 3,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 15,
+        "cleared": 7,
+        "seconds": 34,
+        "damage": 46,
+        "minHP": 0,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 7,
+        "cleared": 6,
+        "seconds": 37,
+        "damage": 71,
+        "minHP": 30,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 6,
+        "cleared": 5,
+        "seconds": 44.5,
+        "damage": 83.5,
+        "minHP": 20.5,
+        "enemies": 19,
+        "boss": 0
+      },
+      {
+        "reached": 5,
+        "cleared": 5,
+        "seconds": 54,
+        "damage": 141,
+        "minHP": 12,
+        "enemies": 18,
+        "boss": 24
+      }
+    ]
+  },
+  {
+    "style": "kite",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 23,
+    "timeouts": [],
+    "winningSeconds": 330,
+    "actions": {
+      "knells": 0,
+      "counters": 4,
+      "severs": 1,
+      "deflections": 2,
+      "dashes": 21
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 20.5,
+        "minHP": 73.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 11,
+        "minHP": 68.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 28,
+        "damage": 27,
+        "minHP": 54.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 53,
+        "seconds": 30,
+        "damage": 47,
+        "minHP": 36,
+        "enemies": 13,
+        "boss": 12
+      },
+      {
+        "reached": 53,
+        "cleared": 47,
+        "seconds": 33,
+        "damage": 44,
+        "minHP": 32,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 47,
+        "cleared": 42,
+        "seconds": 35,
+        "damage": 43,
+        "minHP": 45,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 42,
+        "cleared": 36,
+        "seconds": 37,
+        "damage": 57,
+        "minHP": 44,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 36,
+        "cleared": 31,
+        "seconds": 44,
+        "damage": 65,
+        "minHP": 29.5,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 31,
+        "cleared": 23,
+        "seconds": 49,
+        "damage": 76,
+        "minHP": 17,
+        "enemies": 16,
+        "boss": 18
+      }
+    ]
+  },
+  {
+    "style": "packs",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 16,
+    "timeouts": [],
+    "winningSeconds": 332,
+    "actions": {
+      "knells": 0,
+      "counters": 4,
+      "severs": 1,
+      "deflections": 2,
+      "dashes": 21
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 21,
+        "minHP": 75.5,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 20,
+        "minHP": 70,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 28,
+        "damage": 25,
+        "minHP": 62.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 58,
+        "seconds": 31,
+        "damage": 49,
+        "minHP": 43,
+        "enemies": 13,
+        "boss": 13
+      },
+      {
+        "reached": 58,
+        "cleared": 49,
+        "seconds": 33,
+        "damage": 50,
+        "minHP": 38.5,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 49,
+        "cleared": 44,
+        "seconds": 35,
+        "damage": 65,
+        "minHP": 31,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 44,
+        "cleared": 35,
+        "seconds": 37,
+        "damage": 65.5,
+        "minHP": 26.5,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 35,
+        "cleared": 27,
+        "seconds": 43,
+        "damage": 72,
+        "minHP": 24,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 27,
+        "cleared": 16,
+        "seconds": 47,
+        "damage": 107,
+        "minHP": 7,
+        "enemies": 16,
+        "boss": 17
+      }
+    ]
+  },
+  {
+    "style": "knight",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 4,
+    "timeouts": [],
+    "winningSeconds": 329,
+    "actions": {
+      "knells": 0,
+      "counters": 3,
+      "severs": 1,
+      "deflections": 1,
+      "dashes": 14
+    },
+    "knellDamage": 0,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 24,
+        "damage": 31,
+        "minHP": 65,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 27,
+        "damage": 30.5,
+        "minHP": 55,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 53,
+        "seconds": 29,
+        "damage": 41.5,
+        "minHP": 36,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 53,
+        "cleared": 40,
+        "seconds": 32,
+        "damage": 61,
+        "minHP": 15,
+        "enemies": 12,
+        "boss": 15
+      },
+      {
+        "reached": 40,
+        "cleared": 21,
+        "seconds": 32,
+        "damage": 61,
+        "minHP": 0.5,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 21,
+        "cleared": 13,
+        "seconds": 34,
+        "damage": 60,
+        "minHP": 11,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 13,
+        "cleared": 6,
+        "seconds": 34,
+        "damage": 63,
+        "minHP": 0,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 6,
+        "cleared": 6,
+        "seconds": 44,
+        "damage": 54.5,
+        "minHP": 43,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 6,
+        "cleared": 4,
+        "seconds": 47,
+        "damage": 119.5,
+        "minHP": 7.5,
+        "enemies": 15.5,
+        "boss": 17
+      }
+    ]
+  },
+  {
+    "style": "ranger",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 13,
+    "timeouts": [],
+    "winningSeconds": 337,
+    "actions": {
+      "knells": 0,
+      "counters": 5,
+      "severs": 1,
+      "deflections": 2,
+      "dashes": 21
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 24,
+        "damage": 31,
+        "minHP": 65,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 27,
+        "damage": 23,
+        "minHP": 62,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 60,
+        "seconds": 29,
+        "damage": 34,
+        "minHP": 51,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 60,
+        "cleared": 52,
+        "seconds": 32,
+        "damage": 60,
+        "minHP": 22,
+        "enemies": 12.5,
+        "boss": 16
+      },
+      {
+        "reached": 52,
+        "cleared": 35,
+        "seconds": 33,
+        "damage": 67.5,
+        "minHP": 11.5,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 35,
+        "cleared": 33,
+        "seconds": 35,
+        "damage": 55,
+        "minHP": 31,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 33,
+        "cleared": 26,
+        "seconds": 37,
+        "damage": 59,
+        "minHP": 14,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 26,
+        "cleared": 22,
+        "seconds": 43.5,
+        "damage": 65.5,
+        "minHP": 39.5,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 22,
+        "cleared": 13,
+        "seconds": 47,
+        "damage": 117,
+        "minHP": 4,
+        "enemies": 15,
+        "boss": 17
+      }
+    ]
+  },
+  {
+    "style": "towers",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 11,
+    "timeouts": [],
+    "winningSeconds": 329,
+    "actions": {
+      "knells": 0,
+      "counters": 4,
+      "severs": 1,
+      "deflections": 1,
+      "dashes": 17
+    },
+    "knellDamage": 0,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 21,
+        "minHP": 72.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 26,
+        "damage": 20,
+        "minHP": 60,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 62,
+        "seconds": 29,
+        "damage": 34,
+        "minHP": 47,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 53,
+        "seconds": 30.5,
+        "damage": 54.5,
+        "minHP": 31,
+        "enemies": 13,
+        "boss": 12
+      },
+      {
+        "reached": 53,
+        "cleared": 40,
+        "seconds": 33,
+        "damage": 59,
+        "minHP": 19,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 40,
+        "cleared": 35,
+        "seconds": 35,
+        "damage": 54,
+        "minHP": 28.5,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 35,
+        "cleared": 23,
+        "seconds": 36,
+        "damage": 58,
+        "minHP": 31,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 23,
+        "cleared": 18,
+        "seconds": 44,
+        "damage": 85,
+        "minHP": 35,
+        "enemies": 19,
+        "boss": 0
+      },
+      {
+        "reached": 18,
+        "cleared": 11,
+        "seconds": 47,
+        "damage": 92,
+        "minHP": 5.5,
+        "enemies": 18,
+        "boss": 15.5
+      }
+    ]
+  },
+  {
+    "style": "fortify",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 14,
+    "timeouts": [],
+    "winningSeconds": 336,
+    "actions": {
+      "knells": 0,
+      "counters": 4,
+      "severs": 1,
+      "deflections": 1.5,
+      "dashes": 18
+    },
+    "knellDamage": 0,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 23,
+        "minHP": 72.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 14,
+        "minHP": 66,
+        "enemies": 11,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 29,
+        "damage": 23,
+        "minHP": 61,
+        "enemies": 13,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 59,
+        "seconds": 31,
+        "damage": 47,
+        "minHP": 33,
+        "enemies": 13,
+        "boss": 13.5
+      },
+      {
+        "reached": 59,
+        "cleared": 44,
+        "seconds": 34,
+        "damage": 55,
+        "minHP": 25,
+        "enemies": 15,
+        "boss": 0
+      },
+      {
+        "reached": 44,
+        "cleared": 31,
+        "seconds": 35,
+        "damage": 65,
+        "minHP": 13.5,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 31,
+        "cleared": 27,
+        "seconds": 37,
+        "damage": 59,
+        "minHP": 24,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 27,
+        "cleared": 21,
+        "seconds": 44,
+        "damage": 72,
+        "minHP": 24,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 21,
+        "cleared": 14,
+        "seconds": 49,
+        "damage": 97,
+        "minHP": 14,
+        "enemies": 16,
+        "boss": 19
+      }
+    ]
+  },
+  {
+    "style": "roam",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 14,
+    "timeouts": [],
+    "winningSeconds": 328,
+    "actions": {
+      "knells": 0,
+      "counters": 2,
+      "severs": 1,
+      "deflections": 1,
+      "dashes": 20
+    },
+    "knellDamage": 0,
+    "longestCleanup": 7,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 59,
+        "seconds": 23,
+        "damage": 23.5,
+        "minHP": 63.5,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 59,
+        "cleared": 58,
+        "seconds": 26,
+        "damage": 22,
+        "minHP": 59,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 58,
+        "cleared": 51,
+        "seconds": 28,
+        "damage": 34.5,
+        "minHP": 46.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 51,
+        "cleared": 47,
+        "seconds": 30,
+        "damage": 45,
+        "minHP": 45,
+        "enemies": 12,
+        "boss": 11
+      },
+      {
+        "reached": 47,
+        "cleared": 35,
+        "seconds": 33,
+        "damage": 54,
+        "minHP": 21,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 35,
+        "cleared": 30,
+        "seconds": 35,
+        "damage": 53,
+        "minHP": 26,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 30,
+        "cleared": 23,
+        "seconds": 36,
+        "damage": 67,
+        "minHP": 30.5,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 23,
+        "cleared": 19,
+        "seconds": 43,
+        "damage": 79,
+        "minHP": 24,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 19,
+        "cleared": 14,
+        "seconds": 47,
+        "damage": 88,
+        "minHP": 12,
+        "enemies": 15,
+        "boss": 16
+      }
+    ]
+  },
+  {
+    "style": "ringer",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 24,
+    "timeouts": [],
+    "winningSeconds": 327,
+    "actions": {
+      "knells": 16,
+      "counters": 4,
+      "severs": 3,
+      "deflections": 2,
+      "dashes": 20.5
+    },
+    "knellDamage": 4,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21.5,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 20,
+        "minHP": 76.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 16.5,
+        "minHP": 71,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 28,
+        "damage": 23,
+        "minHP": 62.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 58,
+        "seconds": 30,
+        "damage": 45.5,
+        "minHP": 41.5,
+        "enemies": 12,
+        "boss": 12
+      },
+      {
+        "reached": 58,
+        "cleared": 48,
+        "seconds": 33,
+        "damage": 54.5,
+        "minHP": 28.5,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 48,
+        "cleared": 43,
+        "seconds": 35,
+        "damage": 40.5,
+        "minHP": 43.5,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 43,
+        "cleared": 40,
+        "seconds": 37,
+        "damage": 45,
+        "minHP": 44,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 40,
+        "cleared": 36,
+        "seconds": 44,
+        "damage": 51,
+        "minHP": 46.5,
+        "enemies": 17.5,
+        "boss": 0
+      },
+      {
+        "reached": 36,
+        "cleared": 24,
+        "seconds": 47,
+        "damage": 82.5,
+        "minHP": 32.5,
+        "enemies": 16,
+        "boss": 16
+      }
+    ]
+  },
+  {
+    "style": "sentinel",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 30,
+    "timeouts": [],
+    "winningSeconds": 326,
+    "actions": {
+      "knells": 16,
+      "counters": 5,
+      "severs": 3,
+      "deflections": 2,
+      "dashes": 24
+    },
+    "knellDamage": 4,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 21,
+        "minHP": 75,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 11,
+        "minHP": 66.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 28,
+        "damage": 23,
+        "minHP": 59.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 63,
+        "cleared": 60,
+        "seconds": 31,
+        "damage": 37,
+        "minHP": 40,
+        "enemies": 12,
+        "boss": 11
+      },
+      {
+        "reached": 60,
+        "cleared": 57,
+        "seconds": 33,
+        "damage": 46,
+        "minHP": 42.5,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 57,
+        "cleared": 55,
+        "seconds": 35,
+        "damage": 39,
+        "minHP": 40,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 55,
+        "cleared": 48,
+        "seconds": 37,
+        "damage": 44,
+        "minHP": 48,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 48,
+        "cleared": 43,
+        "seconds": 43,
+        "damage": 53.5,
+        "minHP": 36.5,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 43,
+        "cleared": 30,
+        "seconds": 47,
+        "damage": 88,
+        "minHP": 14,
+        "enemies": 17,
+        "boss": 16
+      }
+    ]
+  },
+  {
+    "style": "duelist",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 38,
+    "timeouts": [],
+    "winningSeconds": 328.5,
+    "actions": {
+      "knells": 0,
+      "counters": 24,
+      "severs": 10,
+      "deflections": 14.5,
+      "dashes": 59.5
+    },
+    "knellDamage": 0,
+    "longestCleanup": 6,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 22,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 11,
+        "minHP": 87,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 11,
+        "minHP": 84,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 12,
+        "minHP": 77,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 62,
+        "seconds": 30,
+        "damage": 32.5,
+        "minHP": 60,
+        "enemies": 12,
+        "boss": 11
+      },
+      {
+        "reached": 62,
+        "cleared": 59,
+        "seconds": 33,
+        "damage": 29,
+        "minHP": 50,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 59,
+        "cleared": 57,
+        "seconds": 35,
+        "damage": 26,
+        "minHP": 63,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 57,
+        "cleared": 56,
+        "seconds": 37,
+        "damage": 28,
+        "minHP": 67,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 56,
+        "cleared": 54,
+        "seconds": 44,
+        "damage": 51.5,
+        "minHP": 51.5,
+        "enemies": 18,
+        "boss": 0
+      },
+      {
+        "reached": 54,
+        "cleared": 38,
+        "seconds": 47,
+        "damage": 89.5,
+        "minHP": 16.5,
+        "enemies": 16,
+        "boss": 16.5
+      }
+    ]
+  },
+  {
+    "style": "patient",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 38,
+    "timeouts": [],
+    "winningSeconds": 324,
+    "actions": {
+      "knells": 20,
+      "counters": 21,
+      "severs": 12,
+      "deflections": 15,
+      "dashes": 54
+    },
+    "knellDamage": 4,
+    "longestCleanup": 8,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 12.5,
+        "minHP": 85,
+        "enemies": 9,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 9.5,
+        "minHP": 84.5,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 12,
+        "minHP": 77.5,
+        "enemies": 12,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 30,
+        "damage": 46,
+        "minHP": 50,
+        "enemies": 12,
+        "boss": 11
+      },
+      {
+        "reached": 63,
+        "cleared": 56,
+        "seconds": 33,
+        "damage": 28,
+        "minHP": 53,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 56,
+        "cleared": 54,
+        "seconds": 35,
+        "damage": 24.5,
+        "minHP": 59.5,
+        "enemies": 16.5,
+        "boss": 0
+      },
+      {
+        "reached": 54,
+        "cleared": 54,
+        "seconds": 37,
+        "damage": 29,
+        "minHP": 67.5,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 54,
+        "cleared": 53,
+        "seconds": 44,
+        "damage": 36,
+        "minHP": 59.5,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 53,
+        "cleared": 38,
+        "seconds": 47,
+        "damage": 82,
+        "minHP": 28,
+        "enemies": 16,
+        "boss": 16
+      }
+    ]
+  },
+  {
+    "style": "counter",
+    "diff": "torment",
+    "firstSeed": 87301,
+    "count": 64,
+    "wins": 46,
+    "timeouts": [],
+    "winningSeconds": 324,
+    "actions": {
+      "knells": 21,
+      "counters": 23,
+      "severs": 13,
+      "deflections": 15,
+      "dashes": 56.5
+    },
+    "knellDamage": 4,
+    "longestCleanup": 9,
+    "nights": [
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 21,
+        "damage": 0,
+        "minHP": 100,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 23,
+        "damage": 10,
+        "minHP": 90,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 26,
+        "damage": 0,
+        "minHP": 91,
+        "enemies": 10,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 64,
+        "seconds": 28,
+        "damage": 11,
+        "minHP": 87,
+        "enemies": 11.5,
+        "boss": 0
+      },
+      {
+        "reached": 64,
+        "cleared": 63,
+        "seconds": 30,
+        "damage": 24,
+        "minHP": 68.5,
+        "enemies": 12,
+        "boss": 10
+      },
+      {
+        "reached": 63,
+        "cleared": 62,
+        "seconds": 33,
+        "damage": 22,
+        "minHP": 74,
+        "enemies": 14,
+        "boss": 0
+      },
+      {
+        "reached": 62,
+        "cleared": 61,
+        "seconds": 35,
+        "damage": 12.5,
+        "minHP": 84.5,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 61,
+        "seconds": 37,
+        "damage": 14,
+        "minHP": 88,
+        "enemies": 16,
+        "boss": 0
+      },
+      {
+        "reached": 61,
+        "cleared": 60,
+        "seconds": 44,
+        "damage": 29,
+        "minHP": 77,
+        "enemies": 17,
+        "boss": 0
+      },
+      {
+        "reached": 60,
+        "cleared": 46,
+        "seconds": 47,
+        "damage": 69,
+        "minHP": 43.5,
+        "enemies": 16.5,
+        "boss": 15
+      }
+    ]
+  }
+]

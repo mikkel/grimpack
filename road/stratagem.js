@@ -28,7 +28,7 @@
   const utility = [0.36, 0.32, 0.22, 0.1];
   const prior = [0.45, 0.2, 0.2, 0.15];
   const read = Models.raid && Nets.routed(Models.raid);
-  const recognize = Models.habit && Nets.routed(Models.habit);
+  const recognize = Nets.routed(Models.habit);
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   // Describe the formation on the night it actually fought. Keep distances
@@ -127,7 +127,7 @@
   // training policies. Allow a change of mind every night. Never carry
   // knowledge of a player across runs, or read an unplayed formation.
   function habits(s, settings = {}) {
-    if (settings.habits === false || !recognize) return prior.slice();
+    if (settings.habits === false) return prior.slice();
     let mix = prior;
     for (const { formation } of s.stats.nights) {
       const sample = formation?.footprint;

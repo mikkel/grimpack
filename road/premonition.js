@@ -3,9 +3,14 @@
    never given the controls, pending files, AI orders or the next roll. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports)
-    module.exports = build(require("../balance.js"), require("../ritual.js"));
-  else root.RoadPremonition = build(root.GRIM, root.GrimRitual);
-})(globalThis, function (G, R) {
+    module.exports = build(
+      require("../balance.js"),
+      require("../ritual.js"),
+      require("./nets.js"),
+      require("./trained.js"),
+    );
+  else root.RoadPremonition = build(root.GRIM, root.GrimRitual, root.RoadNets, root.RoadModels);
+})(globalThis, function (G, R, Nets, Models) {
   "use strict";
   const clip = (v, l = 0, h = 1) => Math.min(h, Math.max(l, v));
   const proximity = (d, scale) => clip(1 - d / scale);
@@ -166,5 +171,44 @@
       clip(s.cords.length / 2),
     ];
   }
-  return { features, density };
+  // One shared reading for music and light. A music cursor may be ahead
+  // of the video clock. It can still only hear the last completed tick.
+  // Keep the envelope outside simulation state and saves.
+  const interval = 9;
+  const quiet = Object.freeze({ pressure: 0, swell: 0, contact: 0, event: 0 });
+  let forward;
+  const trained = (x) => (forward ||= Nets.routed(Models.pulse))(x);
+  function listenWith(infer) {
+    const cache = new WeakMap();
+    return (s) => {
+      if (!s || s.phase !== "wave") {
+        if (s) cache.delete(s);
+        return quiet;
+      }
+      const last = cache.get(s);
+      if (last && s.wave === last.wave && s.tick >= last.tick && s.tick - last.tick < interval) return last;
+      const here = R.pressure({ ...s, enemies: s.enemies.filter(visible) });
+      const [half, second, react, mass] = infer(features(s));
+      const contact = clip(half);
+      const event = clip(
+        0.52 * contact +
+          0.3 * Math.max(contact, clip(second)) +
+          0.5 * Math.max(contact, clip(react)) +
+          0.44 * clip(mass),
+      );
+      // Preserve the pulse of an injured knight in an empty room.
+      const pressure = Math.max(0.74 * here, 0.4 * here + 0.6 * event);
+      const cue = Object.freeze({
+        wave: s.wave,
+        tick: s.tick,
+        event,
+        pressure,
+        contact,
+        swell: clip((event - 0.46) * 1.96),
+      });
+      cache.set(s, cue);
+      return cue;
+    };
+  }
+  return { features, density, interval, listenWith, listen: listenWith(trained) };
 });

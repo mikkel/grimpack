@@ -706,3 +706,45 @@ test("upgrade comparisons use live stats, respect hidden advice and spend nothin
     }
   }
 });
+
+test("the conductor shares one reading across frames and leaves the battle untouched", () => {
+  const Hear = require("../road/premonition.js");
+  let calls = 0;
+  const scan = Hear.listenWith((x) => {
+    calls++;
+    assert.equal(x.length, 44);
+    assert.ok(x.every(Number.isFinite));
+    return [1, 1, 1, 1];
+  });
+  const s = game();
+  const before = s.checkpoint();
+  assert.equal(scan(s).pressure, 0);
+  assert.equal(s.checkpoint(), before);
+  const control = Player.create("reader");
+  control.build(s);
+  const first = scan(s);
+  assert.equal(first.swell, 1);
+  assert.equal(first.contact, 1);
+  assert(first.pressure >= 0.6 && first.pressure <= 1);
+  for (let i = 0; i < Hear.interval; i++) {
+    assert.equal(scan(s), first);
+    s.step({});
+  }
+  assert.equal(calls, 1);
+  assert.notEqual(scan(s), first);
+  assert.equal(calls, 2);
+  const x = Hear.features(s);
+  const z = scan(s);
+  s.enemies.push({ type: "brute", x: s.player.x, y: s.player.y, r: 27, windT: 35, hiddenNow: true });
+  assert.deepEqual(Hear.features(s), x);
+  assert.deepEqual(Hear.listenWith(() => [1, 1, 1, 1])(s), z);
+  s.enemies.pop();
+  const other = { ...s, tick: 61 };
+  scan(other);
+  other.tick = 60;
+  scan(other);
+  other.wave++;
+  scan(other);
+  assert.equal(calls, 5);
+  assert.equal(scan({ phase: "dying" }).pressure, 0);
+});

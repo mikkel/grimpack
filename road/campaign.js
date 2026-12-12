@@ -61,6 +61,7 @@
     s.phase = "road";
     s.road.offers = Chapter.build(s, settings);
   }
+  const arrival = (map) => ({ x: map.circle.x, y: map.circle.y + 62 });
   function travel(s, id, ring, settings) {
     if (s.phase !== "road") return null;
     const path = s.road.offers.find((o) => o.site.id === id);
@@ -79,8 +80,7 @@
     s.tick = 0;
     s.tail = false;
     Object.assign(s.player, {
-      x: s.map.circle.x,
-      y: s.map.circle.y + 62,
+      ...arrival(s.map),
       vx: 0,
       vy: 0,
       kx: 0,
@@ -93,7 +93,32 @@
     Journey.collect(s, offer);
     return previous;
   }
+  const positions = (list) => list.map((t) => [t.x, t.y]);
+  function move(list, coords) {
+    list.forEach((t, i) => {
+      [t.x, t.y] = coords[i];
+    });
+  }
+  // Validate the whole party together, including clearance between
+  // towers. A stale plan falls back to ordinary transfer.
+  function arrange(list, coords, error) {
+    if (!coords || coords.length !== list.length) return false;
+    const fallback = positions(list);
+    move(list, coords);
+    if (list.every((t) => !error(t, t.x, t.y))) return true;
+    move(list, fallback);
+    return false;
+  }
   function unpack(s, old, canPlace, physics) {
+    const layout = s.road.layouts?.[s.map.site.id];
+    delete s.road.layouts;
+    if (!arrange(s.towers, layout, canPlace)) transfer(s, old, canPlace);
+    for (const t of s.towers) {
+      t.body = null;
+      physics?.tower(t);
+    }
+  }
+  function transfer(s, old, canPlace) {
     const map = s.map,
       packing = s.towers.splice(0);
     for (const t of packing) {
@@ -106,7 +131,6 @@
         goal = map.field.marks.reduce((a, b) => (gap(a, shifted) <= gap(b, shifted) ? a : b));
       const tower = t;
       s.towers.push(tower);
-      tower.body = null;
       function legal(o) {
         return !canPlace(tower, o.x, o.y);
       }
@@ -116,14 +140,62 @@
       if (!point) throw Error("No safe arrival for " + t.type);
       t.x = point.x;
       t.y = point.y;
-      physics.tower(t);
     }
+  }
+  // A tabletop copy of a proposed arrival. No Matter world, random
+  // stream, revealed card or mutable reference to the carried towers.
+  function plan(s, offer, siteError) {
+    if (s.phase !== "road" || !s.towers.length || !s.road?.offers.some((p) => p === offer || p.early === offer))
+      return;
+    const here = offer.site.id;
+    const view = {
+      phase: "build",
+      hand: [],
+      choices: [],
+      wave: s.wave,
+      radius: s.radius,
+      road: { current: offer, scout: true },
+      map: offer.map,
+      forecast: offer.forecast,
+      reward: Journey.gifts[offer.gift]?.reward,
+      active: new Set(s.active),
+      owned: { ...s.owned },
+      diff: s.diff,
+      player: { ...s.player, body: null, ...arrival(offer.map) },
+      towers: s.towers.map(({ type, rarityIdx, level, x, y }) => ({ type, rarityIdx, level, x, y })),
+      towerError: (t, x, y) => siteError(view, t, x, y),
+    };
+    // Returning posts are available to the advisor as candidate sites.
+    unpack(view, s.map, view.towerError);
+    const normal = positions(view.towers);
+    arrange(view.towers, s.road.layouts?.[here], view.towerError);
+    function apply() {
+      if (
+        s.phase !== "road" ||
+        !s.road.offers.some((p) => p === offer || p.early === offer) ||
+        view.towers.some((t) => view.towerError(t, t.x, t.y))
+      )
+        return false;
+      const list = positions(view.towers);
+      if (list.every(([x, y], i) => x === normal[i][0] && y === normal[i][1])) {
+        if (s.road.layouts) delete s.road.layouts[here];
+      } else (s.road.layouts ||= {})[here] = list;
+      return true;
+    }
+    return {
+      view,
+      normal,
+      positions: () => positions(view.towers),
+      apply,
+      reset: () => move(view.towers, normal),
+    };
   }
   return {
     start,
     dawn,
     travel,
     unpack,
+    plan,
     Ledger,
     Cords,
     difficulty,

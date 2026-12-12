@@ -68,6 +68,7 @@
         .map((b) => [b.c, b.r, b.hp]),
       track: s.road.track,
       mark: s.road.mark,
+      layouts: s.road.layouts,
       draft: s.road.draft,
       arrival: s.road.arrival,
       current: take(here, ["proposal", "features", "score", "prediction", "council", "raid", "strategy"]),
@@ -96,6 +97,14 @@
     check(index(d.draws, 5000) && index(d.nextId, 10000) && index(d.current.proposal, 63));
     check(index(d.collection.length, 120) && d.collection.length === d.figures.packsOpened);
     check(d.towers.length + d.hand.length <= G.PACK.maxFieldTowers && d.walls.length <= G.TERRAIN.barrierMax);
+    if (d.layouts != null) {
+      check(d.phase === "road" && Object.keys(d.layouts).length <= 2);
+      for (const [site, posts] of Object.entries(d.layouts)) {
+        check(/^(?:[2-9]|10)\.[0-3]$/.test(site));
+        check(Array.isArray(posts) && posts.length === d.towers.length);
+        for (const p of posts) check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
+      }
+    }
     check(d.reward == null || ["doors", "blood", "bell"].includes(d.reward));
     check(!d.draft || ["weapon", "relic", "tower"].includes(d.draft));
     check(Array.isArray(d.history) && d.history.length <= d.wave);
@@ -171,6 +180,11 @@
     if (d.track.at(-1).called) here = Chapter.ringNow(state, here);
     Object.assign(here, take(d.current, ["features", "prediction", "score", "council", "strategy"]));
     road.current = here;
+    if (d.layouts) {
+      const next = here.site.exits.map((j) => road.sites[here.site.night][j].id);
+      check(Object.keys(d.layouts).every((id) => next.includes(id)));
+      road.layouts = d.layouts;
+    }
     if (d.mark != null && Journey.trail(road, d.mark)) road.mark = d.mark;
     s.map = here.map;
     for (const rock of [...s.map.blocks.values()]) {

@@ -13,6 +13,7 @@ window.BellAtlas = function (controls) {
     close = $("close-scout"),
     details = $("road-inspect");
   const survey = $("floor-preview").querySelector("canvas");
+  const desk = RoadTable(details, controls, readout);
   const fork = $("fork"),
     ring = $("summon"),
     go = $("road-travel"),
@@ -479,6 +480,7 @@ window.BellAtlas = function (controls) {
           ? "Next · " + ahead.map((o) => o.name).join(" or ")
           : (s.towers.length ? "Towers travel with you. " : "") + "A free pack awaits.";
     $("floor-preview").title = "Inspect " + site.name;
+    $("posts-set").hidden = !s.road.layouts?.[site.id];
     $("inspection").textContent = site.name;
     $("road-recon").innerHTML =
       '<p class="scout-key"><strong>Red</strong> · Approach &nbsp; <strong>Gold</strong> · Thief &nbsp; <strong>Blue</strong> · Perch</p>' +
@@ -693,10 +695,11 @@ window.BellAtlas = function (controls) {
     cue({ name: "scout", x: 480 });
     details.showModal();
     details.scrollTop = 0;
-    paint.survey(details.querySelector("canvas"), s, inView());
+    desk.open(s, inView(), paint);
   };
   $("finish-inspect").onclick = $("fold-map").onclick = () => details.close();
   details.onclose = () => {
+    desk.close();
     if (box.open) paint.survey(survey, s, inView());
   };
   // A resize changes both the map scale and the camera. Keep the active

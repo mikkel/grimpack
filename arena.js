@@ -69,7 +69,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   const crossing = GrimCrossing(ctx, settings, {
     IMG, surface, image, circle, glow, diamond, label, shadow, repaint: () => { groundMap = null; },
   });
-  const scenery = window.RoadScenery?.(settings, retryArt, () => { groundMap = null; invalidate?.(); });
+  const scenery = window.RoadScenery?.(settings, retryArt, () => { groundMap = null; invalidate?.(); }, IMG);
   // A failed portrait can retry in place. A stalled request must not
   // hold up the instruments, the pack or the rest of the cast forever.
   function loadExtras() {

@@ -14,6 +14,19 @@
   const choose = (list, rand) => list[Math.floor(rand() * list.length)];
   const radius = n => Math.max(74, WORLD.circle.r - n * WORLD.wane);
 
+  function siteError(s, t, x, y) {
+    const { map, player: p } = s;
+    if (s.phase !== "build" || s.choices.length) return "Wait for the build phase.";
+    if (!t || (!s.hand.includes(t) && !s.towers.includes(t))) return "Select a tower.";
+    if (!Number.isFinite(x + y) || !map.open(x, y, 20) || map.tile(col(x), row(y)) === "f") return "Choose clear stone.";
+    if (map.entrance(x,y)) return "Keep the gate clear.";
+    if (s.towers.some(o => o !== t && Math.hypot(o.x - x, o.y - y) < 54)) return "Too close to another tower.";
+    if (Math.hypot(p.x - x, p.y - y) < 38) return "Leave space for the knight.";
+    if (map.fires.some(b => Math.hypot(b.x - x, b.y - y) < 42)) return "Keep the brazier clear.";
+    return "";
+  }
+  function planTowers(s, offer) { return Road.plan(s, offer, siteError); }
+
   function create({ seed = 1, difficulty = "vigil", horde = "hunt", monsterWeights, prediction = true, emit = null, campaign = false, rules = {}, checkpoint = null } = {}) {
     const saved = checkpoint == null ? null : Road.Ledger.parse(checkpoint);
     if (saved) {
@@ -171,16 +184,7 @@
       say(G.REWARDS[id].name + " · " + G.REWARDS[id].text);
       sound("place"); return true;
     }
-    function towerError(t, x, y) {
-      if (s.phase !== "build" || s.choices.length) return "Wait for the build phase.";
-      if (!t || (!s.hand.includes(t) && !s.towers.includes(t))) return "Select a tower.";
-      if (!Number.isFinite(x + y) || !map.open(x, y, 20) || map.tile(col(x), row(y)) === "f") return "Choose clear stone.";
-      if (map.entrance(x,y)) return "Keep the gate clear.";
-      if (s.towers.some(o => o !== t && Math.hypot(o.x - x, o.y - y) < 54)) return "Too close to another tower.";
-      if (Math.hypot(p.x - x, p.y - y) < 38) return "Leave space for the knight.";
-      if (map.fires.some(b => Math.hypot(b.x - x, b.y - y) < 42)) return "Keep the brazier clear.";
-      return "";
-    }
+    function towerError(t, x, y) { return siteError(s, t, x, y); }
     function place(t, x, y) {
       if (towerError(t, x, y)) return false;
       if (s.hand.includes(t)) {
@@ -1296,5 +1300,5 @@
     return Object.assign(s, { openPack, takeCard, takeReward, travel, towerError, place, upgrade,
       barrierError, raise, reclaim, begin, step, skipDeath });
   }
-  return { create, HZ, dt };
+  return { create, HZ, dt, planTowers };
 });

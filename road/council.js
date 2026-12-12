@@ -51,7 +51,7 @@
         [0, -95],
       ])
         add({ x: fire.x + dx, y: fire.y + dy });
-    if (t.body && Number.isFinite(t.x + t.y)) add(t);
+    if ((t.body || s.road?.scout) && Number.isFinite(t.x + t.y)) add(t);
     return [...points.values()];
   }
   // One sample under the same assumptions used for training. The live

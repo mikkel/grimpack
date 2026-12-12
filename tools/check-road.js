@@ -257,6 +257,7 @@ async function climb(b) {
   const p = await page(b, false);
   await p.click("#btn-start");
   for (let n = 1; n <= 10; n++) {
+    let planned;
     await p.waitForSelector("#pilgrimage[open]");
     if (n === 1 || n === 8) await windows(p, n);
     if (n === 1 || n === 6) {
@@ -295,6 +296,34 @@ async function climb(b) {
       assert.equal(await p.locator("#road-recon li").count(), 2);
       assert.match(await p.locator("#road-recon li.thief").innerText(), /thief.*fire/i);
       await shot(p, "inspect-" + n);
+      await p.click("#try-posts");
+      await p.waitForSelector("#road-inspect.laying");
+      await p.click("#post-crowd");
+      assert.match(await p.innerText("#post-sight"), /damage|heal|boosted/);
+      await p.keyboard.press("1");
+      await p.keyboard.press("ArrowLeft");
+      assert.equal(await p.evaluate(() => document.activeElement.tagName), "CANVAS");
+      await p.keyboard.press("Enter");
+      await p.click("#post-clear");
+      await shot(p, "table-" + n);
+      if (n === 2) {
+        // Click a different perch through the same preview the player sees.
+        const spot = await p.evaluate(() => {
+          const v = GrimEngine.planTowers(live, live.road.offers[0]).view;
+          const t = v.towers[0];
+          return v.map.seats.find((o) => Math.hypot(o.x - t.x, o.y - t.y) > 65 && !v.towerError(t, o.x, o.y));
+        });
+        const box = await p.locator("#road-inspect canvas").boundingBox();
+        await p.mouse.click(box.x + (box.width * spot.x) / 960, box.y + (box.height * spot.y) / 640);
+        await p.click("#post-use");
+        await p.waitForSelector("#posts-set");
+        planned = await p.evaluate(() => live.road.layouts["2.0"]);
+        assert.deepEqual(planned[0], [spot.x, spot.y]);
+        await resume(p);
+        await p.waitForSelector("#posts-set");
+        await p.click("#floor-preview");
+        assert.match(await p.innerText("#try-posts"), /Edit plan/);
+      }
       await p.keyboard.press("Escape");
       await p.waitForSelector("#road-inspect[open]", { state: "detached" });
       await p.keyboard.press("b");
@@ -320,6 +349,10 @@ async function climb(b) {
     const chosen = await p.evaluate(() => document.querySelector("#stones .chosen").dataset.point);
     await shot(p, "road-" + n);
     await p.click("#road-travel");
+    if (planned) {
+      await p.waitForSelector(".gcard:enabled");
+      assert.deepEqual(await p.evaluate(() => live.towers.map((t) => [t.x, t.y])), planned);
+    }
     await card(p);
     assert.equal(await p.evaluate(() => live.map.site.id), chosen);
     if (n === 2) {

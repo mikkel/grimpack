@@ -595,3 +595,79 @@ test("marking a future blessing traces every route to it, persists and cannot ch
   visit(later.road, later.road.sites[1][1]);
   assert.equal(later.road.mark, undefined);
 });
+
+test("previewing both sites never opens a pack and only the chosen layout travels", () => {
+  const s = game(109),
+    pilot = Player.create("reader");
+  assert.equal(Engine.planTowers(s, s.road.current), undefined);
+  pilot.build(s);
+  play(s, pilot);
+  const slot = s.checkpoint();
+  const original = shot(s);
+  const positions = (q) => q.towers.map((t) => [t.x, t.y]);
+  const saved = [];
+  assert.equal(Engine.planTowers(s, s.road.current), undefined);
+  for (const [i, offer] of s.road.offers.entries()) {
+    const plan = Engine.planTowers(s, offer);
+    const { view } = plan;
+    const t = view.towers[0];
+    const reference = Engine.create({ checkpoint: slot });
+    assert.ok(reference.travel(offer.site.id));
+    assert.deepEqual(positions(reference), plan.positions());
+    assert.deepEqual(Cards.towerLive(view, t), Cards.towerLive(reference, reference.towers[0]));
+    assert.deepEqual(Council.advise(view, t), Council.advise(reference, reference.towers[0]));
+    assert.equal(view.openPack, undefined);
+    assert.ok(view.towerError(t, view.player.x, view.player.y));
+    const spare = Council.options(view, t, (p) => !view.towerError(t, p.x, p.y) && gap(p, t) > 20);
+    assert.ok(spare.length);
+    t.x = NaN;
+    assert.equal(plan.apply(), false);
+    plan.reset();
+    assert.deepEqual(positions(reference), plan.positions());
+    [t.x, t.y] = [spare[0].x, spare[0].y];
+    assert.notDeepEqual(positions(reference), plan.positions());
+    if (!i) assert.equal(s.checkpoint(), slot);
+    assert.ok(plan.apply());
+    saved.push(plan.positions());
+    assert.deepEqual(Engine.planTowers(s, offer.early).positions(), saved[i]);
+  }
+  const marked = s.checkpoint();
+  for (const [i, offer] of s.road.offers.entries()) {
+    for (const ring of [false, true]) {
+      const next = Engine.create({ checkpoint: marked }),
+        unmarked = Engine.create({ checkpoint: slot });
+      assert.deepEqual(shot(next), original);
+      const chosen = next.road.offers[i];
+      const at = Engine.planTowers(next, ring ? chosen.early : chosen);
+      assert.deepEqual(at.positions(), saved[i]);
+      const { view } = at;
+      assert.ok(next.travel(offer.site.id, ring));
+      assert.ok(unmarked.travel(offer.site.id, ring));
+      assert.equal(next.road.layouts, undefined);
+      assert.equal(at.apply(), false);
+      assert.deepEqual(positions(next), saved[i]);
+      assert.deepEqual(positions(Engine.create({ checkpoint: next.checkpoint() })), saved[i]);
+      for (const [j, t] of next.towers.entries()) {
+        assert.ok(t.body);
+        assert.equal(next.towerError(t, t.x, t.y), "");
+        assert.deepEqual(Cards.towerLive(view, view.towers[j]), Cards.towerLive(next, t));
+      }
+      assert.deepEqual(next.forecast, unmarked.forecast);
+      assert.deepEqual(next.openPack(), unmarked.openPack());
+    }
+  }
+  const bad = JSON.parse(marked);
+  const front = s.road.offers[0],
+    id = front.site.id;
+  bad.layouts[id][0] = [0, 0];
+  const rejected = Engine.create({ checkpoint: JSON.stringify(bad) });
+  assert.ok(rejected.travel(id));
+  assert.deepEqual(positions(rejected), Engine.planTowers(s, front).normal);
+  bad.layouts[id][0] = [3];
+  assert.throws(() => Engine.create({ checkpoint: JSON.stringify(bad) }));
+  const reset = Engine.planTowers(s, front);
+  reset.reset();
+  assert.ok(reset.apply());
+  assert.equal(s.road.layouts[id], undefined);
+  assert.ok(s.road.layouts[s.road.offers[1].site.id]);
+});

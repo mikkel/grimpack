@@ -1,6 +1,6 @@
 /* Artwork for the journey, loaded as the road becomes visible. The same
    geometry drives the preview, the actor layer and the builder. */
-window.RoadScenery = function (settings, retry, invalidate) {
+window.RoadScenery = function (settings, retry, invalidate, actors) {
   "use strict";
   const W = 960,
     H = 640,
@@ -49,7 +49,7 @@ window.RoadScenery = function (settings, retry, invalidate) {
         }
       }
       invalidate?.();
-      if (peek?.canvas.isConnected) survey(peek.canvas, peek.s, peek.plan);
+      if (peek?.canvas.isConnected) survey(peek.canvas, peek.s, peek.plan, peek.layer);
     };
     img.src = name === "rubble" ? "assets/spr/spr-rubble.webp" : "assets/road/" + name + ".webp";
     return img;
@@ -704,8 +704,8 @@ window.RoadScenery = function (settings, retry, invalidate) {
   // A small, skimmable drawing of the offered floor. Use the real wall
   // tiles, fired gates, walking routes and curved thief path. No labels
   // inside the picture, so the same drawing works in the small preview.
-  function survey(canvas, s, plan) {
-    peek = { canvas, s, plan };
+  function survey(canvas, s, plan, layer) {
+    peek = { canvas, s, plan, layer };
     const { map, forecast } = plan;
     const g = canvas.getContext("2d");
     g.save();
@@ -795,6 +795,7 @@ window.RoadScenery = function (settings, retry, invalidate) {
       ring(g, p, 14, "#ffb817", 5, 1, "#fff6b7");
       if (i === w?.id) ring(g, p, 36, "#ffde75", 6);
     }
+    layer?.(g, actors);
     // Only the enlarged inspector has room for compass marks. Keep
     // their names aligned with the timeline, even when a gate is quiet.
     if (canvas.width >= W) {
@@ -809,6 +810,7 @@ window.RoadScenery = function (settings, retry, invalidate) {
         g.fillText(d.abbr, x, y);
       }
     }
+
     g.restore();
   }
   return {

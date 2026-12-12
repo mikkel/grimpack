@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css?v=24.0.0">
 <link rel="stylesheet" href="road/timetable.css?v=24.0.0">
 <link rel="stylesheet" href="road/atlas.css?v=24.0.0">
+<link rel="stylesheet" href="road/table.css?v=24.0.0">
 <link rel="icon" href="assets/pack.jpg">
 <script defer src="balance.js?v=24.0.0"></script>
 <script defer src="cards.js?v=24.0.0"></script>
@@ -52,6 +53,7 @@
 <script defer src="pack.js?v=24.0.0"></script>
 <script defer src="road/timetable.js?v=24.0.0"></script>
 <script defer src="road/book.js?v=24.0.0"></script>
+<script defer src="road/table.js?v=24.0.0"></script>
 <script defer src="road/atlas.js?v=24.0.0"></script>
 <script defer src="game.js?v=24.0.0"></script>
 </head>
@@ -249,6 +251,7 @@
         <div id="fork" role="group" aria-label="Choose a destination"></div>
         <div id="survey-row">
           <button id="floor-preview" aria-label="Inspect the battlefield"><canvas width="720" height="480"></canvas>
+            <span id="posts-set" hidden>Planned</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>
           </button>
           <div id="ground-notes"></div>
@@ -266,10 +269,33 @@
 </dialog>
 <dialog id="road-inspect" class="sheet" aria-labelledby="inspection">
   <button class="icon-btn" id="fold-map" aria-label="Close preview"><svg><use href="#i-close"/></svg></button>
-  <h2 id="inspection"></h2>
+  <header class="inspection-head">
+    <h2 id="inspection"></h2>
+    <button id="try-posts" class="text-btn" hidden><svg><use href="#i-tower"/></svg><span>Plan towers</span></button>
+  </header>
   <canvas width="960" height="640" aria-label="Routes, towers and four fires"></canvas>
   <div id="road-recon"></div>
   <button id="finish-inspect" class="text-btn">Back to the road</button>
+  <div id="post-table" hidden>
+    <div class="eyebrow">Your travelling towers</div>
+    <div id="post-units" role="group" aria-label="Select a tower"></div>
+    <div class="post-reading" aria-live="polite" aria-atomic="true">
+      <h3 id="post-name"></h3>
+      <div id="post-site"></div>
+      <div id="post-sight"></div>
+    </div>
+    <p id="post-help">Pick a tower. Tap clear ground.</p>
+    <div id="post-ideas">
+      <button id="post-crowd" class="secondary"></button>
+      <button id="post-fire" class="secondary"></button>
+    </div>
+    <p id="post-response" role="status"></p>
+    <div id="post-actions">
+      <button id="post-clear" class="text-btn">Reset</button>
+      <button id="post-use" class="primary">Use this plan</button>
+    </div>
+    <small>You can still move for free after you travel.</small>
+  </div>
 </dialog>
 <dialog id="dawn" class="sheet" aria-labelledby="dawn-title">
   <p class="eyebrow" id="dawn-title"></p>

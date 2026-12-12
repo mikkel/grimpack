@@ -28,6 +28,73 @@
   const utility = [0.36, 0.32, 0.22, 0.1];
   const prior = [0.45, 0.2, 0.2, 0.15];
   const read = Models.raid && Nets.routed(Models.raid);
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  // Describe the formation on the night it actually fought. Keep distances
+  // and coverage, never pointer data or the identity of the controller.
+  function footprint(s, posts, view) {
+    const { watch, busy } = s.forecast;
+    const arms = s.towers.filter((t) => t.type !== "font");
+    if (!watch || !arms.length) return;
+    const last = s.stats.nights.at(-1)?.formation;
+    const pairs = posts.flatMap((t) => {
+      const prev = last?.posts.find((o) => o.type === t.type);
+      return prev
+        ? [{ same: (t.seat >= 0 && t.seat === prev.seat) || gap(t, prev) < 35, span: gap(t, prev) }]
+        : [];
+    });
+    const total = (a, f) => a.reduce((v, p) => v + Number(f(p)), 0);
+    const avg = (a, f) => total(a, f) / Math.max(1, a.length);
+    const mass = total(busy, (o) => o.total);
+    const sight = arms.map((t, i) => {
+      const live = Cards.towerLive(s, t);
+      const sees = (p) => March.covers(s.map, t, live, p.x, p.y);
+      const { lanes, thief } = view[i];
+      return {
+        high: +!!live.high,
+        center: gap(s.map.circle, t),
+        fire: gap(t, watch),
+        ward: +sees(watch),
+        end: +thief,
+        flight: avg(watch.path, sees),
+        weight: total(lanes, (d) => d.total) / mass,
+        main: +lanes.includes(busy[0]),
+        power: live.dmg * live.rate,
+        lanes: lanes.length,
+      };
+    });
+    const power = total(sight, (v) => v.power);
+    const distance = avg(sight, (v) => v.center);
+    return [
+      arms.length / 5,
+      pairs.length / posts.length,
+      avg(pairs, (v) => v.same),
+      avg(pairs, (v) => clip(v.span / 375)),
+      avg(sight, (v) => v.high),
+      avg(sight, (v) => +(v.center <= s.map.circle.r)),
+      distance / 365,
+      avg(sight, (v) => Math.abs(v.center - distance)) / 240,
+      Math.min(...sight.map((v) => v.fire)) / 465,
+      avg(sight, (v) => v.fire) / 516,
+      avg(sight, (v) => v.ward),
+      avg(sight, (v) => v.end),
+      avg(sight, (v) => v.flight),
+      Math.max(...sight.map((v) => v.flight)),
+      total(sight, (v) => v.power * v.flight) / Math.max(1, power),
+      avg(sight, (v) => v.weight),
+      Math.max(...sight.map((v) => v.weight)),
+      avg(sight, (v) => v.main),
+      avg(sight, (v) => v.lanes / 4),
+      total(sight, (v) => v.power * v.weight) / Math.max(1, power),
+      +s.wires.some((line) => March.intercept(line, watch)),
+      +!!s.wires.length,
+      gap(s.map.circle, watch) / 460,
+      watch.length / 476,
+      Math.min(...s.map.seats.map((t) => gap(t, watch))) / 320,
+      avg(s.map.seats, (t) => gap(t, watch) < 245),
+      busy[0].total / mass,
+    ];
+  }
 
   function formation(s) {
     const posts = s.towers.map((t) => ({
@@ -39,6 +106,7 @@
     const view = s.towers.filter((t) => t.type !== "font").map((t) => March.survey(s, t, Cards.towerLive(s, t)));
     return {
       posts,
+      footprint: footprint(s, posts, view),
       // Count a lane only if at least 40px of the flight is in sight.
       watch: !!s.forecast.watch,
       guard: view.filter((v) => v.thief).length / Math.max(1, view.length),

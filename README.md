@@ -226,8 +226,9 @@ at that instant. [Compare a shot, a step or a pack order](docs/ROAD.md#freeze-a-
    marks shelter. Stay until the rim passes, or dash through it.
 7. **Watch the ash settle.** Pick up coals during the fight for their
    full value. At dawn you keep half the ash left on the floor, rounded
-   up. A flawless night adds 5 more. Press **Space** or tap the arena
-   to skip the tally. You keep the same reward either way.
+   up. A flawless night adds 5 more. Once the last enemy falls and
+   the continue prompt appears, press **Space** or tap the arena to
+   skip the tally. You keep the same reward either way.
 8. **At dawn, review your defenses.** Open the Grimoire to compare
    starting positions, coverage, damage and chain catches by night.
    Pick a road and read the next attack. Spend ash on extra

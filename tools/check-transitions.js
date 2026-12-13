@@ -3,6 +3,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const pw = require("playwright");
+const Engine = require("../engine.js");
 const { page, errors, shot } = require("./check-road.js");
 const browser = process.env.BROWSER || "chromium";
 
@@ -17,12 +18,19 @@ async function crossing(b, width, height, exit) {
       await p.click("#close-menu");
     }
     await p.evaluate(() => {
+      const floor = RoadMasonry.create;
+      RoadMasonry.create = (...args) => {
+        if (window.lastHit) lastHit.cover ??= document.getElementById("curtain").style.opacity;
+        return floor(...args);
+      };
       const create = GrimEngine.create;
       GrimEngine.create = (opts) => create({
         ...opts,
         emit(type, data) {
-          if (type === "cue" && data.name === "dawn")
+          if (type === "cue" && data.name === "dawn") {
             window.loose = live.shards.reduce((n, a) => n + a.value, 0);
+            window.lastHit = { at: performance.now(), caption: document.getElementById("night-caption").textContent };
+          }
           opts.emit(type, data);
         },
       });
@@ -70,47 +78,69 @@ async function crossing(b, width, height, exit) {
       // Holding the ring costs health on this seed. Check a dawn without the bonus, too.
       if (stand) pilot.steer = () => ({});
       window.tally = [];
+      window.fades = [];
       window.skipBattle = true;
       requestAnimationFrame(function sample() {
-        if (!document.getElementById("night-clear").hidden)
+        if (!document.getElementById("night-clear").hidden) {
+          lastHit.reveal ??= performance.now() - lastHit.at;
           tally.push(+document.getElementById("hud-ashes").textContent);
+          const opacity = +document.getElementById("curtain").style.opacity;
+          if (opacity > 0 && opacity < 1) fades.push(opacity);
+        }
         if (!document.getElementById("pilgrimage").open) requestAnimationFrame(sample);
       });
     }, exit === "prompt");
     await p.waitForFunction(() => live.phase === "road");
-    const { result, total, loose, saved, tick } = await p.evaluate(() => ({
+    const { result, total, loose, saved, tick, held } = await p.evaluate(() => ({
       result: live.result, total: live.ashes, loose: window.loose, tick: live.tick,
-      saved: JSON.parse(localStorage.getItem("grimpack-road-v1-vigil")).figures.ashes,
+      saved: localStorage.getItem("grimpack-road-v1-vigil"),
+      held: document.getElementById("app").dataset.phase === "wave" &&
+        document.getElementById("night-caption").textContent === lastHit.caption &&
+        document.getElementById("night-clear").hidden && !document.getElementById("pilgrimage").open,
     }));
+    assert(held, "the last hit must land on the combat board before showing the reward");
     assert.equal(result.swept, Math.ceil(loose / 2));
-    assert.equal(saved, total, "save must include the payout before any skip or reload");
+    assert.equal(JSON.parse(saved).figures.ashes, total, "save must include the payout before any skip or reload");
     if (exit === "prompt") assert.equal(result.perfect, false);
     const recovered = "+" + result.swept + " ash recovered";
-    if (!reduced) {
-      assert(await p.isVisible("#night-clear"));
-      assert((await p.innerText("#clear-ash")).includes(recovered));
-      if (exit === "wait") {
-        await p.mouse.up(); // Releasing a held aim must not skip the tally.
-        await p.waitForFunction(() => +document.getElementById("hud-ashes").textContent === live.ashes);
-        await shot(p, "dawn-" + width);
-      } else if (exit === "reload") {
-        await p.reload();
-        await p.click("#resume-road");
-      } else {
-        if (exit === "skip") await p.keyboard.press("Space");
-        else await p.tap(exit === "tap" ? "#game" : "#context");
-        assert(await p.isHidden("#night-clear"), "skip did not immediately end the tally");
-      }
+    if (exit === "tap") await p.tap("#game");
+    else if (exit === "skip" || reduced) await p.keyboard.press("Space");
+    else if (exit === "wait") await p.mouse.up();
+    await p.waitForSelector("#night-clear:visible");
+    assert((await p.innerText("#clear-ash")).includes(recovered));
+    if (exit === "wait" || reduced) {
+      await p.waitForFunction(() => +document.getElementById("hud-ashes").textContent === live.ashes);
+      await shot(p, "dawn-" + width);
+    } else if (exit === "reload") {
+      await p.reload();
+      await p.evaluate(() => {
+        const create = GrimEngine.create;
+        GrimEngine.create = opts => (window.live = create(opts));
+      });
+      await p.click("#resume-road");
+    } else {
+      await p.waitForFunction(() => document.getElementById("context").textContent.includes("to continue"));
+      if (exit === "skip") await p.keyboard.press("Space");
+      else await p.tap(exit === "tap" ? "#game" : "#context");
     }
     await p.waitForSelector("#pilgrimage[open] #road-recovery:visible");
+    // Compare the displayed fork with a fresh simulation from the instant
+    // the hit landed, before the browser had time to generate either map.
+    const routes = Engine.create({ checkpoint: saved }).road.offers.map(o => [o.site.id, o.proposal, o.map.grid]);
+    const offers = await p.evaluate(() => live.road.offers.map(o => [o.site.id, o.proposal, o.map.grid]));
+    assert.deepEqual(offers, routes);
     assert.equal(await p.textContent("#road-vitals > span:last-child"), total + " ash");
     const receipt = await p.innerText("#road-recovery");
     assert(receipt.includes(recovered));
     assert.equal(receipt.includes("+5 flawless"), result.perfect);
     if (exit !== "reload") {
-      const tally = await p.evaluate(() => window.tally);
+      const { tally, fades, lastHit } = await p.evaluate(() => ({ tally, fades, lastHit: window.lastHit }));
       assert.equal(await p.evaluate(() => live.tick), tick);
-      if (reduced) assert.deepEqual(tally, []);
+      assert(lastHit.reveal >= (reduced ? 300 : 650), "no time for the final blow");
+      assert.equal(lastHit.cover, "1", "map generation must wait for the fade to finish");
+      assert(fades.length && fades.every((v, i) => !i || v >= fades[i - 1]), "missing or interrupted fade");
+      if (reduced) assert.deepEqual([...new Set(tally)], [total], "show the full reward without counting up");
+      else if (exit !== "wait") assert(tally.at(-1) < total, "a deliberate skip should shorten the tally");
       if (exit === "wait") {
         assert.equal(tally[0], total - result.swept - (result.perfect ? 5 : 0));
         assert(tally.every((v, i) => !i || tally[i - 1] <= v));

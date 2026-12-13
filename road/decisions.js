@@ -275,7 +275,7 @@ window.RoadDecisions = function (controller) {
       refresh();
     }
     try {
-      const worker = new Worker(new URL("road/run-decisions.js?v=24.0.1", document.baseURI));
+      const worker = new Worker(new URL("road/run-decisions.js?v=24.0.2", document.baseURI));
       job = worker;
       worker.onmessage = ({ data }) => {
         if (worker !== job) return;

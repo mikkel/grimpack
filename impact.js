@@ -367,7 +367,10 @@ window.GrimImpact = function (ctx, settings, tools) {
           break;
         case "collapse": sigil(x, y, 210, "#ffae6c", k, 33); break;
         case "enrage": sigil(x, y, 134, "#ff5245", k, 24); break;
-        case "dawn": case "revive": sigil(x, y, 168, "#ffe9b1", k, 24); break;
+        case "dawn":
+          ctx.globalAlpha *= Math.sin(Math.PI * k) * .84;
+          sigil(x, y, 168, "#ffe9b1", k, 24); break;
+        case "revive": sigil(x, y, 168, "#ffe9b1", k, 24); break;
         case "pyre": case "blast": case "slam":
           glow(x, y, (d.r || 55) * (.75 + f * .55), d.kind === "pyre" ? "#ff8a29d6" : "#ffb475b0");
           break;
@@ -443,9 +446,9 @@ window.GrimImpact = function (ctx, settings, tools) {
     images.set(name, tile);
     return tile;
   }
-  function veil(s) {
-    const life = s.player.hp / s.player.maxHp, playing = s.phase === "wave";
-    const intensity = (settings.subdued || settings.reduced) ? .46 : 1;
+  function veil(s, linger = 0) {
+    const life = s.player.hp / s.player.maxHp, playing = s.phase === "wave" ? 1 : linger;
+    const intensity = (settings.subdued || settings.reduced ? .46 : 1) * playing;
     ctx.save();
     ctx.globalAlpha = .29 + danger * .25;
     ctx.drawImage(vignette("black", "#04020b"), 0, 0);

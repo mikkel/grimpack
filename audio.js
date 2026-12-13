@@ -154,14 +154,16 @@ window.GrimAudio = function (settings, options) {
   }
   function stop(v, seconds) {
     const t = ctx.currentTime;
+    // Never extend a fading voice into the next sample in the bank.
+    const end = Math.min(v.end, t + seconds);
     v.level.gain.cancelScheduledValues(t);
-    v.level.gain.setTargetAtTime(0, t, seconds / 4);
-    v.source.stop(t + seconds);
+    v.level.gain.setTargetAtTime(0, t, Math.max(.001, (end - t) / 4));
+    v.source.stop(end);
     active.delete(v);
     if (v.key) scheduled.delete(v.key);
   }
-  function release(all) {
-    for (const v of active) if (all || !v.priority) stop(v, all ? .025 : .17);
+  function release(all, tail) {
+    for (const v of active) if (all || !v.priority) stop(v, all || v.at > ctx.currentTime ? .025 : tail);
   }
   function duck(depth, duration) {
     const param = hook.gain, t = ctx.currentTime;
@@ -259,16 +261,16 @@ window.GrimAudio = function (settings, options) {
     scheduled.clear();
   }
 
-  function sync(run, paused, onRoad = false) {
+  function sync(run, paused, onRoad = false, clearing = false) {
     load();
-    const next = !run ? "" : onRoad || run.phase === "road" ? "road" : run.phase === "wave" ? "wave" :
+    const next = !run ? "" : clearing ? "dawn" : onRoad || run.phase === "road" ? "road" : run.phase === "wave" ? "wave" :
       run.phase === "pack" || run.phase === "build" ? "altar" : "end";
     const quiet = paused || muted() || !run;
     if (!ctx || unavailable) return;
     volume(quiet);
     if (mode === next && quiet === off) return;
     cancelBells();
-    release(quiet || (mode === "end" && next !== "end"));
+    release(quiet || (mode === "end" && next !== "end"), clearing ? .78 : .17);
     recent.clear();
     fade(hook.gain, 1, .035);
     mode = next; off = quiet; lastTime = -1;
@@ -282,7 +284,7 @@ window.GrimAudio = function (settings, options) {
   // double a beat. If the game actually slowed, move the next unplayed
   // eighth to the simulation's clock. Never repay missed music as a burst.
   function tick(run, fraction = 0) {
-    if (off || !ctx || !run || unavailable || mode === "end" || ctx.state !== "running") return;
+    if (off || !ctx || !run || unavailable || mode === "end" || mode === "dawn" || ctx.state !== "running") return;
     const now = ctx.currentTime;
     const fighting = mode === "wave";
     const elapsed = fighting ? run.waveTime + fraction : now - origin;

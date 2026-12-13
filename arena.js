@@ -144,7 +144,65 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         color: data.color, size: 1.5 + Math.random() * 2, t: 0, life: 0.24 + Math.random() * 0.42 });
     }
   }
-  function tick(dt) {
+  // A render-only copy of the things dawn clears. No hitboxes or further
+  // game steps. The real knight and checkpoint stay on the winning tick.
+  function afterHit(s) {
+    const copy = list => list.map(item => ({ ...item }));
+    const p = s.player;
+    const distance = p.speed / 6 + 420 * p.dashT;
+    return {
+      player: { ...p, hp: p.hp - s.result.heal }, knell: { ...s.knell }, radius: s.radius, rimPulse: s.rimPulse,
+      brake: Math.max(6, Math.hypot(p.vx, p.vy) / distance),
+      towers: copy(s.towers), dyingFx: copy(s.dyingFx), corpses: copy(s.corpses),
+      bolts: copy(s.bolts), ebolts: copy(s.ebolts), zaps: copy(s.zaps),
+      map: s.map, zones: s.zones, blasts: s.blasts, wrecks: s.wrecks, decals: s.decals.slice(),
+    };
+  }
+  function followThrough(scene, dt) {
+    const p = scene.player, speed = Math.hypot(p.vx, p.vy);
+    // Integrate a short coast with a bounded stopping distance, including
+    // mid-dash kills. Test the whole path past walls on slow frames.
+    const drag = Math.exp(-scene.brake * dt), travel = (1 - drag) / scene.brake;
+    const steps = Math.ceil(speed * travel / 4);
+    for (let i = 0; i < steps; i++) {
+      const x = p.x + p.vx * travel / steps, y = p.y + p.vy * travel / steps;
+      if (!scene.map.open(x, y, p.r, true)) { p.vx = p.vy = 0; break; }
+      p.x = x; p.y = y;
+    }
+    p.walkPh += 2 * dt + speed * travel / 22;
+    p.vx *= drag; p.vy *= drag;
+    p.dashT = Math.max(0, p.dashT - dt);
+    p.invuln = Math.max(0, p.invuln - dt);
+    p.firedAt -= dt * GrimEngine.HZ;
+    scene.rimPulse = Math.max(0, scene.rimPulse - dt * 3);
+    for (const t of scene.towers) {
+      t.recoil = Math.max(0, t.recoil - dt * 6);
+      t.tollAnim = Math.max(0, t.tollAnim - dt * 2.6);
+    }
+    const friction = Math.exp(-5 * dt);
+    for (const d of scene.dyingFx) {
+      d.t += dt;
+      d.vx *= friction; d.vy *= friction;
+      d.x = Math.max(17, Math.min(W - 17, d.x + d.vx * dt));
+      d.y = Math.max(17, Math.min(H - 17, d.y + d.vy * dt));
+    }
+    for (const c of scene.corpses) {
+      c.t += dt; c.jerk = Math.max(0, c.jerk - dt * 3.2);
+    }
+    for (const b of scene.bolts) {
+      const step = b.kind === "ember" ? Math.min(dt, b.flight - b.age) : dt;
+      b.x += b.vx * step; b.y += b.vy * step; b.age += step;
+    }
+    for (const b of scene.ebolts) {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.wob += dt * 9;
+    }
+    for (const z of scene.zaps) z.t += dt;
+  }
+  function tick(dt, coda) {
+    if (coda && !coda.reduced) {
+      dt *= .65 + .35 * dSmooth(coda.time / .7);
+      followThrough(coda.scene, dt);
+    }
     clock += dt; delta = dt; impact.tick(dt);
     shake *= Math.exp(-11 * dt);
     if (shake < 0.3) shake = 0;
@@ -721,10 +779,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   }
   const ground = surface(W, H), marked = surface(W, H);
   let lastMark;
-  function knight(s, inFog, cActive) {
+  function knight(s, inFog, cActive, finishing) {
     const p = s.player, dying = s.dying, motion = !settings.reduced;
     const dash = p.dashT > 0, moving = Math.hypot(p.vx, p.vy) > 25;
-    const since = s.tick - (p.firedAt ?? -100), shooting = s.phase === "wave" && since >= 0 && since < 6;
+    const since = s.tick - (p.firedAt ?? -100), shooting = (s.phase === "wave" || finishing) && since >= 0 && since < 6;
     const angle = p.fireAngle || 0, dx = Math.cos(angle), dy = Math.sin(angle);
     if (moving && Math.abs(p.vx) > 30 && (!shooting || since > 4)) facing = Math.sign(p.vx);
     if (shooting && Math.abs(dx) > .19) facing = Math.sign(dx);
@@ -735,9 +793,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (motion) {
       const step = Math.sin(p.walkPh), ringing = dClamp01(1 - (clock - kneltAt) * 2.93);
       if (dash) {
-        impulse = 1;
-        lean = facing * (.37 + p.dashDy * .24);
-        y += 4;
+        impulse = finishing ? dSmooth(p.dashT / .11) : 1;
+        lean = facing * (.37 + p.dashDy * .24) * impulse;
+        y += 4 * impulse;
       } else {
         walk = moving ? step : .08 * Math.sin(clock * 2.8);
         y += moving ? -Math.abs(step) * 2.7 : Math.sin(clock * 3) * .86;
@@ -783,7 +841,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     drawSpr(IMG.hero, x, y, size, { sx: facing, rot: lean, center, walk, attack, impulse,
       lift: motion && moving && !dash && !dying ? Math.cos(p.walkPh) : 0,
       alpha: (p.invuln > 0 && !dying ? .9 : 1) * (inFog ? .72 : 1),
-      flash: dash ? .29 : pain * (motion ? .57 : .2) });
+      flash: dash ? .29 * (finishing ? impulse : 1) : pain * (motion ? .57 : .2) });
     if (!dying) {
       // A fixed chevron always points to the center of the collision disk.
       const yy = Math.max(3, p.y - (compact ? 59 : 55)) + (motion ? 2 * Math.sin(clock * 3) : 0);
@@ -930,6 +988,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     let light = 0;
     for (const a of coals) {
       const step = (time - a.start) / (a.end - a.start);
+      if (step <= 0) continue; // Still on the floor, underneath the cast.
       if (step >= 1) {
         light += dClamp01(1 - (time - a.end) / .26);
         continue;
@@ -973,6 +1032,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     ctx.restore();
   }
   function render(s, ui, coda) {
+    if (coda) s = { ...s, ...coda.scene, shards: coda.coals };
+    const fading = coda ? 1 - dSmooth(coda.time / .52) : 1;
     const { player, enemies, towers, bolts, ebolts, phase: state, shards, zones, wrecks, decals,
       corpses, dyingFx, dying, zaps, radius: circleRNow, rimPulse, wave, kills } = s;
     const { grid, barriers, fog: inFogAt } = s.map;
@@ -1047,7 +1108,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     // burn zones
     for (const z of zones) {
-      const fl = 0.8 + Math.sin(now / 70 + z.x) * 0.2;
+      const fl = fading * (0.8 + Math.sin(now / 70 + z.x) * 0.2);
       ctx.fillStyle = `rgba(255,110,30,${0.22 * fl})`; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 6.283); ctx.fill();
       ctx.fillStyle = `rgba(255,190,60,${0.16 * fl})`; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 0.55, 0, 6.283); ctx.fill();
     }
@@ -1072,7 +1133,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (combat && s.road) scenery?.binding(ctx,s,clock,false,compact);
     if (combat) crossing.funeral(s, compact);
     for (const a of shards) {
-      ctx.globalAlpha = Math.min(1, 24 - a.age);
+      if (coda && (coda.reduced ? coda.announced : coda.time > a.start)) continue;
+      ctx.globalAlpha = Math.min(1, 24 - a.age) * (coda?.reduced ? fading : 1);
       const r = (a.value > 1 ? 18 : 12.6) + (settings.reduced ? 0 : 1.4 * Math.sin(a.t));
       ctx.drawImage(coal, a.x - r, a.y - r, r * 2, r * 2);
       ctx.globalAlpha = 1;
@@ -1093,7 +1155,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
     }
     for (const d of lastFalls.length ? lastFalls : dyingFx) {
-      const t = d.t, dur = d.dur;
+      const dur = d.dur, t = coda?.reduced ? dur : d.t;
       const jerkK = !settings.reduced && t < 0.1 ? 1 - t / 0.1 : 0;
       const jx = d.x + d.kbx * 5 * jerkK, jy = d.y + d.kby * 5 * jerkK;
       const spasm = !settings.reduced && !settings.subdued && t > 0.08 && t < 0.45 ? 1 - t / 0.45 : 0;
@@ -1139,6 +1201,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     grasp.draw(s);
     if (combat) warnings(s);
+    else if (coda && fading > 0) {
+      ctx.save(); ctx.globalAlpha = fading; warnings(s); ctx.restore();
+    }
     if (combat && s.beacon) {
       const b = s.beacon;
       sparkPath(b);
@@ -1184,13 +1249,18 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (ui.pin) trail(ui.pin);
     else if (ui.scout && s.phase==="wave" && s.hunt?.forecast) prediction(player,s.hunt.forecast);
     impact.trails(s, trails);
-    const D = knight(s, inFogAt(player.x, player.y), cActive);
+    const D = knight(s, inFogAt(player.x, player.y), cActive, !!coda);
     if (state === "wave" && ui.step) RoadSteps.draw(ctx, player, ui.step, compact);
-    for (const b of bolts) projectile(b, false);
-    for (const b of ebolts) projectile(b, true);
+    if (fading > 0) {
+      ctx.globalAlpha = fading;
+      for (const b of bolts) projectile(b, false);
+      for (const b of ebolts) projectile(b, true);
+      ctx.globalAlpha = 1;
+    }
     // lightning
     for (const z of zaps) {
-      ctx.strokeStyle = `rgba(255,233,168,${1 - z.t / z.ttl})`; ctx.lineWidth = 2;
+      if (z.t >= z.ttl) continue;
+      ctx.strokeStyle = `rgba(255,233,168,${fading * (1 - z.t / z.ttl)})`; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(z.x1, z.y1);
       const mx = (z.x1 + z.x2) / 2 + (settings.reduced ? 0 : Math.random() * 18 - 9);
       const my = (z.y1 + z.y2) / 2 + (settings.reduced ? 0 : Math.random() * 18 - 9);
@@ -1211,13 +1281,13 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     ctx.globalAlpha = 1;
     impact.strikes(s); impact.letter();
-    if (coda) gather(player, coda);
+    if (coda && !coda.reduced) gather(player, coda);
     if (combat && s.road) scenery?.binding(ctx,s,clock,true,compact);
     if (combat) crossing.drain(s,compact);
     preview(s, ui, plan);
     if (ui.pin) prediction(player,ui.pin.point);
     ctx.restore();
-    impact.veil(s);
+    impact.veil(s, coda ? fading : 0);
     if (state === "dying" && dying) {
       const t = dying.t, cx = D._px, cy = D._py;
       // Let the last movement of the enemies recede behind the wisp.
@@ -1252,5 +1322,5 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
   }
   reset();
-  return { reset, settle, event, prepare, tick, render, scenery };
+  return { reset, settle, event, afterHit, prepare, tick, render, scenery };
 };

@@ -73,7 +73,7 @@
   let arena;
   const soundtrack = GrimAudio(settings, { deferSamples: true });
   const sound = name => soundtrack.cue({ name });
-  const music = () => soundtrack.sync(run, menu.open || !!practice?.waiting, pilgrimage.open);
+  const music = () => soundtrack.sync(run, menu.open || !!practice?.waiting, pilgrimage.open, !!coda);
   function preload() {
     if (arena) return;
     arena = GrimArena(cv, settings, retryArt, () => {
@@ -143,12 +143,19 @@
     "bind", "hush", "unbound", "undertone", "funeral", "shelter", "pursuit", "siphon", "saved", "stolen", "unseal"]);
   function emit(type, data) {
     if (type === "cue") {
-      // This is the last moment the loose coals still have floor positions.
-      if (data.name === "dawn" && run?.phase === "wave" && !practice && !settings.reduced) coda = gatherAsh();
+      // Save the last combat frame before the engine retires the bodies.
+      // The bell and its light belong with the tally, after the impact.
+      if (data.name === "dawn" && run?.phase === "wave" && !practice) {
+        coda = gatherAsh(data);
+        return;
+      }
       soundtrack.cue(data); arena.event(type, data, run);
       if (refreshHUD.has(data.name)) nextHUD = 0;
     }
-    else if (type === "sound") sound(data);
+    else if (type === "sound") {
+      if (coda && data === "win") coda.victory = true;
+      else sound(data);
+    }
     else if (type === "log") {
       journal.unshift(data); if (journal.length > 48) journal.pop();
     } else if (type === "banner") {
@@ -677,7 +684,7 @@
     };
   }
   function showMenu(page = "settings", leaf = {}) {
-    if (coda) { endCoda(); return; }
+    if (coda) return;
     const parent = dawn.open ? "dawn" : end.open ? "results" : run?.phase === "pack" ? "the pack" : "";
     if (parent && page !== "book" && page !== "folio") return;
     if (run?.phase === "dying" || (run?.phase === "pack" && $("pack-book").hidden)) return;
@@ -1011,7 +1018,7 @@
     buildPanel(); updateHUD();
   }
   function toggleBarrier() {
-    if (!run || !["build","wave"].includes(run.phase) || $("btn-barrier").disabled) return;
+    if (!run || coda || !["build","wave"].includes(run.phase) || $("btn-barrier").disabled) return;
     if (practice && takeControl()) return;
     ui.selected = null; ui.barrier = !ui.barrier;
     if (run.phase === "build") buildPanel();
@@ -1120,12 +1127,15 @@
     if (run.boss?.volley) return ["Volley incoming", "Volley · Slip between the lines"];
     if (run.blasts.some(b => b.kind === "toll")) return ["Bell toll", "Step out of the red rings"];
   }
-  function updateHUD() {
-    const p = run.player, fighting = run.phase === "wave", build = run.phase === "build" || run.phase === "pack";
-    const night = Math.min(10, run.wave + Number(build));
+  function updateHealth(p) {
     $("app").classList.toggle("wounded", p.hp <= p.maxHp * .32);
     $("hp-fill").style.width = pct(p.hp / p.maxHp);
     text("hp-text", Math.ceil(p.hp) + " / " + p.maxHp);
+  }
+  function updateHUD() {
+    const p = run.player, fighting = run.phase === "wave", build = run.phase === "build" || run.phase === "pack";
+    const night = Math.min(10, run.wave + Number(build));
+    updateHealth(p);
     text("hud-wave", night); text("hud-kills", run.kills);
     text("hud-ashes", run.ashes); text("hud-time", fmt(run.time));
     const fires=run.lights.filter(Boolean).length;
@@ -1471,28 +1481,59 @@
     if (!onMap) showEnd();
     back(); music();
   }
+  // Generating the next maps blocks the first frame of the last hit.
+  // Only the live board can wait until the curtain is closed. Its checkpoint
+  // saves the completed night, so a reload can rebuild the same fork now.
+  const buildChapter = RoadChapter.build;
+  RoadChapter.build = (s, rules) => {
+    if (s !== run || !coda || s.phase !== "road") return buildChapter(s, rules);
+    const offers = [];
+    coda.prepareFork = () => offers.push(...buildChapter(s, rules));
+    return offers;
+  };
   // The engine has already paid the night out. Only the displayed balance
   // counts up, following the value of the coals that reach the knight.
-  function gatherAsh() {
+  function gatherAsh(dawn) {
+    const reduced = settings.reduced;
+    // Let a brute or boss finish its longer fall if it was the last to die.
+    const reveal = reduced ? .45 : Math.max(.82, ...run.dyingFx.map(d => d.dur - d.t + .12));
     const coals = run.shards.map((a, i) => {
       const distance = Math.hypot(a.x - run.player.x, a.y - run.player.y);
-      const start = .12 + .24 * i / run.shards.length;
-      return { ...a, start, end: start + .34 + Math.min(.38, distance / 1800) };
+      const start = reveal + .32 * i / run.shards.length;
+      return { ...a, start, end: start + .46 + Math.min(.44, distance / 1500) };
     });
     return {
+      scene: arena.afterHit(run), dawn, reduced, reveal,
       coals, loose: coals.reduce((sum, a) => sum + a.value, 0),
-      time: 0, duration: run.wave === 10 ? 2.5 : run.wave === 5 ? 2.2 : 1.9,
+      time: 0, fadeAt: reveal + (reduced ? 1.6 : dawn.final ? 2.55 : 2.15), fadeLength: reduced ? .3 : .65,
     };
   }
   function beginCoda() {
-    // Hold the combat layout until the last blow has landed. Retire any
-    // threat warnings while the coals settle and the balance counts up.
+    // Keep the same board, attack and HUD through the follow-through.
+    $("app").classList.add("settling");
     $("toast").classList.remove("show");
+    text("hud-kills", run.kills);
+    text("left", 0);
+    $("boss-fill").style.width = "0%";
+    updateHealth(coda.scene.player);
+    coda.balance = run.ashes - run.result.swept - flawlessBonus(run.result);
+    text("hud-ashes", coda.balance);
+  }
+  function announceClear() {
+    coda.announced = true;
+    if (coda.victory) sound("win");
+    else soundtrack.cue(coda.dawn);
+    if (!coda.reduced) {
+      const { x, y } = coda.scene.player;
+      arena.event("cue", { ...coda.dawn, x, y });
+    }
     const title = "Night " + run.wave + " cleared";
     const summary = run.result.kills + " slain  ·  " + fmt(run.result.sec);
     text("clear-title", title);
     text("clear-ash", ashReceipt(run.result));
-    $("night-clear").classList.toggle("low", run.player.y < G.WORLD.h / 2);
+    coda.scene.player.hp = run.player.hp;
+    updateHealth(run.player);
+    $("night-clear").classList.toggle("low", coda.scene.player.y < G.WORLD.h / 2);
     $("night-clear").hidden = false;
     $("app").classList.add("cleared");
     text("night-caption", coda.loose ? "You keep half the loose ash" : summary);
@@ -1501,43 +1542,63 @@
     $("battle-title").classList.remove("raid");
     $("flame-status").classList.remove("lit");
     for (const coal of hearths) coal.classList.remove("marked");
-    text("hud-kills", run.kills); text("pressure", title);
-    text("left", 0); $("siege").firstElementChild.style.width = "100%";
+    text("pressure", title);
+    $("siege").firstElementChild.style.width = "100%";
     text("meter-text", run.result.perfect ? "Flawless" : run.result.kills + " slain");
     $("meter").classList.remove("urgent");
     for (const id of ["btn-dash","touch-dash","btn-knell","touch-knell","btn-barrier"]) $(id).disabled = true;
     $("progress").style.width = "100%"; $("boss-bar").hidden = true;
     $("context").classList.remove("alarm");
     $("context").classList.add("lit");
-    advanceCoda(0);
+  }
+  function skipCoda() {
+    // A late combat input can't dismiss the kill. Even an intentional
+    // skip goes through the same dark frame as the map's fade-in.
+    if (!coda.ready || coda.time >= coda.fadeAt) return;
+    coda.fadeAt = coda.time;
+    coda.fadeLength = .32;
   }
   function advanceCoda(delta) {
+    if (coda.covered) { endCoda(); return; }
     coda.time += delta;
-    const t = coda.time;
-    if (t >= coda.duration) { endCoda(); return; }
+    const t = coda.time, elapsed = t - coda.reveal;
+    if (elapsed < 0) return;
+    if (!coda.announced) announceClear();
+    const fade = (t - coda.fadeAt) / coda.fadeLength;
+    if (fade >= 1) {
+      // Present one fully dark frame before laying out the incoming map.
+      $("curtain").style.opacity = "1";
+      coda.covered = true;
+      return;
+    }
+    if (fade > 0) $("curtain").style.opacity = fade * fade * (3 - 2 * fade);
     const { swept } = run.result;
     const arrived = coda.coals.reduce((sum, a) => t >= a.end ? sum + a.value : sum, 0);
     const recovered = coda.loose ? Math.floor(swept * arrived / coda.loose) : 0;
-    const pending = swept - recovered + (t < 1.1 ? flawlessBonus(run.result) : 0);
+    const pending = coda.reduced ? 0 : swept - recovered + (elapsed < 1.25 ? flawlessBonus(run.result) : 0);
     const balance = run.ashes - pending;
-    if (balance !== coda.balance) {
-      if (delta) soundtrack.cue({ name: "ash", x: run.player.x });
+    const ready = elapsed >= .46;
+    if (balance !== coda.balance || ready !== coda.ready) {
+      if (balance !== coda.balance && !coda.reduced && fade < 0) soundtrack.cue({ name: "ash", x: coda.scene.player.x });
+      coda.ready = ready;
       coda.balance = balance;
       text("hud-ashes", balance);
-      setContext(balance + " ash total  ·  " + (touch.matches ? "Tap to continue" : "Space to continue"));
+      const prompt = touch.matches ? "Tap to continue" : "Space to continue";
+      const count = pending ? "Gathering ash" : balance + " ash total";
+      setContext(count + (ready ? "  ·  " + prompt : ""));
     }
-    const fade = (t - coda.duration + .4) / .4;
-    if (fade > 0) $("curtain").style.opacity = fade * fade * (3 - 2 * fade);
   }
   function endCoda() {
+    coda?.prepareFork?.();
     coda = null;
     $("curtain").style.opacity = "";
     $("night-clear").hidden = true;
-    $("app").classList.remove("cleared");
+    $("app").classList.remove("settling", "cleared");
     arena.settle();
     $("app").dataset.phase = run.phase;
     $("touch-controls").hidden = true;
     updateHUD();
+    music();
     if (trial?.test.ended(run)) { finishTrial(); return; }
     if (run.phase === "road") showRoad();
     else if (run.phase === "build") { buildPanel(); showDawn(); }
@@ -1623,7 +1684,7 @@
     const k = ev.key.toLowerCase();
     if (k === "m" && !ev.repeat) { mute(); return; }
     if (coda) {
-      if ([" ", "enter", "escape"].includes(k)) { ev.preventDefault(); if (!ev.repeat) endCoda(); }
+      if ([" ", "enter", "escape"].includes(k)) { ev.preventDefault(); if (!ev.repeat) skipCoda(); }
       return;
     }
     if (menu.open) {
@@ -1703,10 +1764,12 @@
     ev.preventDefault();
     queueKnell();
   });
-  // Accept a fresh tap on the arena or its controls. Releasing an aim
-  // held through the last kill must not skip dawn.
+  // Only a fresh tap on the arena or prompt can advance. The movement
+  // pad, action buttons and release of a held aim never count as taps.
   $("app").querySelector("main").addEventListener("pointerdown", ev => {
-    if (coda && ev.button === 0) { ev.preventDefault(); endCoda(); }
+    if (coda && ev.button === 0 && (ev.target === cv || ev.target === $("context"))) {
+      ev.preventDefault(); skipCoda();
+    }
   });
   cv.addEventListener("pointerdown", ev => {
     placedByTouch=false;
@@ -1776,7 +1839,7 @@
     $("knob").style.transform = "translate(" + controls.x * max + "px," + controls.y * max + "px)";
   }
   stick.onpointerdown = e => {
-    if (stickId != null) return;
+    if (coda || stickId != null) return;
     if (practice && inGame()) takeControl();
     stickId = e.pointerId; stick.setPointerCapture(e.pointerId); steer(e);
   };
@@ -1845,7 +1908,7 @@
     }
     last = ts;
     if (!coda && run.phase === "wave") monitor(delta);
-    arena.tick(delta);
+    arena.tick(delta, coda);
     if (coda) advanceCoda(delta);
     else if (run.phase !== "build") {
       accumulator += delta;

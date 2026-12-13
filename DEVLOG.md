@@ -895,3 +895,14 @@ At dawn, loose coals fly to the knight as the ash counter climbs.
 You keep half the loose ash, rounded up, plus 5 for a flawless night.
 The map shows the payout beside your balance even if you skip the
 tally, use reduced motion or reload during the count.
+
+## v24.0.2 (2026-12-13) — The last hit
+
+The knight finishes the last step or dash, shots fade in flight and
+the last enemy falls before the dawn bell rings. A tap or dash during
+that last hit can no longer skip the tally. Once the continue prompt
+appears, a fresh press fades the arena into the map. The game prepares
+the next roads after the fade so the last strike plays without a hitch.
+
+Reduced motion now holds the result on the board with the full ash
+total. The game still saves the reward on the winning hit.

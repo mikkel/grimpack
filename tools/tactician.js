@@ -310,12 +310,17 @@
         s.towers.filter((t) => t.level < PACK.towerLevelCap),
         (t) => (base[t.type] * (t.level === 3 ? 1.45 : 1) * (t.level === 4 ? 0.84 : 1)) / cost(t),
       );
-      if (
+      const usual =
         t &&
         s.ashes >= cost(t) &&
         (cost(t) <= s.packCost * (0.66 + 0.36 * w.forge) || (s.wave === 9 && s.ashes < s.packCost))
-      ) {
-        act("upgrade", t);
+          ? t
+          : null;
+      // One shop decision. A null choice still obeys the normal price,
+      // hand and placement rules. A study can replay another legal bid.
+      const improve = options.purchase ? options.purchase(s, usual) : usual;
+      if (improve) {
+        act("upgrade", improve);
         continue;
       }
       if (s.ashes >= s.packCost) {

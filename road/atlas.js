@@ -647,6 +647,67 @@ window.BellAtlas = function (controls) {
     cue({ name: early ? "summon" : "scout", x: available().site.x });
     readout();
   }
+  // The knight takes one road. The company left behind either runs
+  // up its warning thread or crosses the valley to meet the knight.
+  // The seals remain on top of both figures at the point of arrival.
+  function march(className, path, image, span, delay = 0) {
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.setAttribute("class", className);
+    group.innerHTML = image + '<animateMotion begin="indefinite" fill="freeze"/>';
+    const motion = group.lastElementChild;
+    motion.setAttribute("dur", span + "s");
+    motion.setAttribute("path", path);
+    $("roads").appendChild(group);
+    // The same SVG stays on the page for the whole campaign. Times
+    // must start now, not at the beginning of the first night.
+    if (!motion.beginElementAt) return group.remove();
+    motion.beginElementAt(delay);
+  }
+
+  function procession(destination, route) {
+    const facing = destination.site.x < here.x ? -1 : 1;
+    const traveller =
+      '<circle r="24" fill="#fa540055"/><circle r="10" fill="#ffc661"/><circle r="6" fill="#fffdda"/>' +
+      '<g transform="scale(' +
+      facing +
+      ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="assets/road/wayfarers.webp"/></svg></g>';
+    march("lantern", route.getAttribute("d"), traveller, 0.54);
+    if (plans.length !== 2) return;
+    const band = destination.called || destination.passed;
+    const warning = $("roads").querySelector(".bloodline.proposed path");
+    const from = coord(plans[1 - selected].site),
+      to = coord(destination.site);
+    const path = destination.called
+      ? "M" +
+        from.x +
+        " " +
+        from.y +
+        " Q" +
+        (from.x + to.x) / 2 +
+        " " +
+        (Math.min(from.y, to.y) - 54) +
+        " " +
+        to.x +
+        " " +
+        to.y
+      : warning?.getAttribute("d");
+    if (!band || !path) return;
+    const ghost = settings.subdued
+      ? ""
+      : '<image x="-43" y="-72" width="86" height="86" href="assets/spr/spr-' + band.type + '.webp"/>';
+    const kind = destination.called ? "recalled" : "returning";
+    // One coal per foe. Small companies march farther apart.
+    for (let i = 0; i < band.count; i++) {
+      march(
+        "procession " + kind,
+        path,
+        '<circle r="16" fill="#d1201040"/><circle r="6" fill="#ff6536"/><circle r="3.5" fill="#ffdcbb"/>' +
+          (i === 0 ? ghost : ""),
+        0.47,
+        (0.14 * i) / band.count,
+      );
+    }
+  }
   function commit() {
     if (closing || !box.open || details.open) return;
     const destination = inView();
@@ -665,20 +726,7 @@ window.BellAtlas = function (controls) {
     }
     cue({ name: "travel", x: destination.site.x });
     const path = $("roads").querySelector(".toward path");
-    if (path) {
-      const light = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      light.setAttribute("class", "lantern");
-      light.innerHTML =
-        '<circle r="24" fill="#fa540055"/><circle r="10" fill="#ffc661"/><circle r="6" fill="#fffdda"/>' +
-        '<g transform="scale(' +
-        (destination.site.x < here.x ? -1 : 1) +
-        ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="assets/road/wayfarers.webp"/></svg></g>' +
-        '<animateMotion dur=".58s" fill="freeze" path="' +
-        path.getAttribute("d") +
-        '"/>';
-      $("roads").appendChild(light);
-      light.lastElementChild.beginElement?.();
-    }
+    if (path) procession(destination, path);
     box.classList.add("walking");
     setTimeout(finish, path ? 680 : 430);
   }

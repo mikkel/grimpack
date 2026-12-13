@@ -103,7 +103,7 @@
 @keyframes hill-mist{0%{opacity:.19;transform:translateX(-6%)}100%{opacity:.46;transform:translateX(8%)}}
 @keyframes lead{to{stroke-dashoffset:-94}}
 @keyframes unveil{from{opacity:0}to{opacity:1}}
-@keyframes depart{0%{opacity:1}100%{opacity:0;transform:scale(1.018)}}
+@keyframes depart{0%,43%{opacity:1}100%{opacity:0;transform:scale(1.018)}}
 /* The choice is deliberately quiet against the larger map. */
 #road-side{position:relative;isolation:isolate;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
  background:radial-gradient(ellipse at 0% 41%,#31201a6e,transparent 68%),linear-gradient(100deg,#0c0a0a,#0b0b0d 90%);}
@@ -411,6 +411,9 @@ body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:b
 .bloodline path.marchers:last-child{stroke-width:5;stroke:#ffab80;stroke-dasharray:.012 .988;animation:company-climb 3.8s linear infinite}
 @keyframes company-climb{to{stroke-dashoffset:-1}}
 .lantern{filter:drop-shadow(0 0 4px #fe6c17b0)}
+.procession{filter:drop-shadow(0 0 5px #dd2013)}
+.procession image{filter:sepia(.66) saturate(1.6) brightness(1.34)}
+#pilgrimage.walking .bloodline.proposed path:nth-child(2){stroke-dasharray:none}
 #pilgrimage.walking:has(.lantern){animation-duration:.68s}
 #pilgrimage.walking:has(.lantern) .milestone .pilgrim {visibility:hidden}
 @media(max-width:720px) {

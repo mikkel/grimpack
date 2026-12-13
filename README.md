@@ -39,8 +39,9 @@ still matters. You can call the same enemies into either fight.
 
 Tap the Abbot or Vesper to count the waiting elites. The top row shows
 who would join them from this fork. Switch roads with **1** and **2** or
-try **B** to see how the toll changes. Nothing leaves until you choose
-**Take this road**.
+try **B** to see how the toll changes. Choose **Take this road** and
+watch the other company climb toward the boss. **Call both here** pulls
+them across the valley to meet you.
 
 Press **C** to compare the floors. Try a position with your own towers
 before committing. Is there a long clear shot along the gold path? Can

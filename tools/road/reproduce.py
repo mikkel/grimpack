@@ -55,6 +55,7 @@ COHORTS = [
     ("double", "0798699e110ca5f29492514474d1ef879583d6dc", "clashes", 2264058, 1728, "calls"),
     ("steps", "bf7e4b71a5d9a9dea288397c23072363b832f364", "steps", 3821900, 1280, "steps"),
     ("defense", Q, "garrison", 1804300, 1600, "defense"),
+    ("chains", "f9b159d633a74dbcba1848598d1bc8e4aabafc96", "chains", 3316110, 1920, "chains"),
 ]
 # Model name, inputs and trainer (the order of this table is also the bundle order).
 MODELS = {
@@ -75,6 +76,7 @@ MODELS = {
     "footwork": ("steps", "fit_footwork"),
     "garrison": ("defense", "fit_garrison"),
     "vow": ("vow", "fit_vow"),
+    "chains": ("chains", "fit_chains"),
 }
 
 

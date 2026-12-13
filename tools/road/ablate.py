@@ -39,6 +39,8 @@ def withheld(name, folder, stories):
     raw = read(folder, name, seeds, digest)
     if name == "fates":
         sample = mod.prepare(raw, mod.stories(stories), digest)
+    elif name == "grounds":
+        sample = mod.prepare(raw, read(folder, "prospect", seeds, digest))
     elif hasattr(mod, "prepare"):
         sample = mod.prepare(raw)
     else:

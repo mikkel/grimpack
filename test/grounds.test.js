@@ -7,24 +7,20 @@ const Chapter = require("../road/chapter.js");
 const Player = require("../tools/road/player.js");
 
 const mock = (x) => {
-  assert.equal(x.length, 169);
+  assert.equal(x.length, 16);
   assert.ok(x.every(Number.isFinite));
-  const j = x[11];
-  const v = Array(24).fill(0);
-  v[0] = 0.15;
-  v[4] = 0.1;
-  v[8] = j;
-  v[9] = j / 2;
-  v[20] = j;
-  v[21] = j / 2;
+  const v = Array(19).fill(0);
+  v[8] = x[0] + x[10];
+  v[13] = 0.2 + v[8] / 2;
   return v;
 };
 function menu(xs = [0, 0.3, 0.1]) {
   return xs.map((z, i) => {
     const x = Array(109).fill(0);
     x[0] = 0.8;
-    x[11] = z;
-    return { x, score: 2.5 - i * 0.01 };
+    x[97] = z / 20;
+    const prospect = Array(159).fill(0);
+    return { x, prospect, score: 2.5 - i * 0.01 };
   });
 }
 test("The three plans share a contrast, never the order of the blueprints", () => {
@@ -36,13 +32,28 @@ test("The three plans share a contrast, never the order of the blueprints", () =
   });
   assert.equal(out.index, 1);
   assert.equal(inputs.length, 3);
-  for (let i = 109; i < 169; i++) assert.ok(Math.abs(inputs.reduce((n, x) => n + x[i], 0)) < 1e-8);
-  assert.ok(Math.abs(inputs[1][109] - 2 * (0.3 - 0.4 / 3)) < 1e-8);
-  assert.deepEqual(Grounds.comparison(options.slice().reverse(), mock).reverse(), out.estimates);
+  for (let i = 0; i < 16; i++) assert.ok(Math.abs(inputs.reduce((n, x) => n + x[i], 0)) < 1e-8);
+  assert.ok(Math.abs(inputs[1][0] - (0.3 - 0.4 / 3)) < 1e-8);
+  const reverse = Grounds.comparison(options.slice().reverse(), mock).reverse();
+  assert.ok(Math.abs(reverse[1][13] - out.estimates[1][13]) < 1e-8);
+  assert.ok(Math.abs(out.estimates[1][13] - (0.3 - 0.4 / 3) * 0.25) < 1e-8);
   assert.equal(Grounds.choose(menu([0, 0, 0]), mock).index, 0);
   options[1].score -= 1;
   assert.equal(Grounds.choose(options, mock).index, 2);
   assert.equal(Grounds.choose(options.slice(0, 2), mock).index, 0);
+});
+test("A difference among rehearsed posts can change a close choice of terrain", () => {
+  const options = menu([0, 0, 0]);
+  options[2].prospect[53 + 4] = 0.09;
+  const out = Grounds.choose(options, mock);
+  assert.equal(out.index, 2);
+  options[2].prospect[4] = 0.09;
+  options[2].prospect[53 + 4] = 0;
+  assert.deepEqual(Grounds.choose(options, mock), out);
+  options[2].prospect.fill(0.09);
+  assert.equal(Grounds.choose(options, mock).index, 0);
+  options[0].prospect.pop();
+  assert.throws(() => Grounds.choose(options, mock), /rehearsal/);
 });
 test("A layout with an answer outranks the same layout where every defense loses the fire", () => {
   const safe = Grounds.comparison(menu(), mock)[1],
@@ -93,12 +104,17 @@ test("All three battlefields are measured before choosing a draft, and paired ad
     assert.equal(offered.length, 3);
     for (const row of offered) {
       assert.equal(row.length, 3);
+      for (const o of row) {
+        assert.equal(o.prospect.length, 159);
+        assert.ok(o.prospect.every(Number.isFinite));
+      }
       const y = Grounds.comparison(row, mock);
       assert.equal(y.length, 3);
     }
     const menu = s.road.offers;
     for (const [i, o] of menu.entries()) {
       assert.deepEqual(Grounds.features(s, o), offered[i + 1][1].x);
+      assert.deepEqual(Grounds.offer(s, o).prospect, offered[i + 1][1].prospect);
       assert.strictEqual(o.early.map, o.map);
       assert.deepEqual(o.early.forecast.watch, o.forecast.watch);
     }

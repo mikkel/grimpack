@@ -52,13 +52,20 @@ function measure(rows) {
     seconds: avg(rows, (r) => r.seconds),
   };
 }
-function read(buffer, seed, choose) {
+function read(buffer, previews, seed, choose) {
+  assert.deepEqual(
+    [0, 4, 8].map((i) => previews.readUInt32LE(i)),
+    [159, 109, 115],
+  );
   assert.deepEqual(
     [0, 4, 8].map((i) => buffer.readUInt32LE(i)),
     [109, 6, 19],
   );
   const bytes = 128 * 4;
   assert.equal((buffer.length - 12) % (12 * bytes), 0);
+  const width = 274 * 4;
+  const count = (buffer.length - 12) / (12 * bytes);
+  assert.equal(previews.length, 12 + count * 3 * width);
   const games = [];
   for (let at = 12; at < buffer.length; at += 12 * bytes) {
     const menu = [],
@@ -77,11 +84,42 @@ function read(buffer, seed, choose) {
         assert.deepEqual([origin, night, rank, reply, ring], [seed, n, i, j, called]);
         assert.equal(Math.round(x[0] * 10), n);
         assert.ok(y.every((v) => v >= 0 && v <= 1));
-        if (j === 0) menu.push({ x, score });
-        else assert.deepEqual({ x, score }, menu[i]);
+        // Both archives must describe exactly this proposal. Every
+        // deployment is measured *before* borrowing any of its outcomes.
+        if (j === 0) {
+          const base = 12 + (games.length * 3 + i) * width;
+          const row = Array.from({ length: 274 }, (_, k) => previews.readFloatLE(base + 4 * k));
+          assert.ok(row.every(Number.isFinite));
+          assert.deepEqual(row.slice(159), [...x, seed, night, rank, proposal, score, ring]);
+          menu.push({ x, score, prospect: row.slice(0, 159) });
+        } else {
+          assert.deepEqual(x, menu[i].x);
+          assert.equal(score, menu[i].score);
+          assert.equal(proposal, outcomes[0].proposal);
+        }
         outcomes.push({ y, proposal, loss, hot, seconds });
       }
-      truth.push(measure(outcomes));
+      const v = measure(outcomes);
+      v.utility = Grounds.utility(
+        [
+          v.harm,
+          v.damage,
+          v.fire,
+          v.defeat,
+          v.danger,
+          v.crowd,
+          0,
+          v.safest,
+          v.spread,
+          v.regret,
+          v.costOfStaying,
+          v.contest,
+          1 - v.possible,
+        ],
+        n,
+        !!menu[i].x[2],
+      );
+      truth.push(v);
     }
     assert.ok(menu.every((o, i) => !i || o.score <= menu[i - 1].score));
     const { index } = choose(menu);
@@ -122,11 +160,13 @@ function report({ work, source, start = 1805660, count = 240, choose = Grounds.c
   const hash = createHash("sha256");
   const campaigns = Array.from({ length: count }, (_, i) => {
     const data = fs.readFileSync(path.join(work, "grounds-" + (start + i) + ".f32"));
-    hash.update(data);
-    return read(data, start + i, choose);
+    const previews = fs.readFileSync(path.join(work, "prospect-" + (start + i) + ".f32"));
+    hash.update(data).update(previews);
+    return read(data, previews, start + i, choose);
   });
   const all = campaigns.flat();
   const keys = [
+    "utility",
     "spread",
     "regret",
     "safest",
@@ -149,6 +189,9 @@ function report({ work, source, start = 1805660, count = 240, choose = Grounds.c
     lastSeed: start + count - 1,
     seeds: count,
     sha256: hash.digest("hex"),
+    trialsPerChoice: "Three floors, four placements per floor. One set per dawn and seed.",
+    comparison:
+      "Selected floor minus the highest structural score. Rehearse the carried towers before any pack opens. Paired intervals resample whole seeds.",
     weights,
     styles: Grounds.goals,
     ...summary(all),
@@ -174,6 +217,7 @@ if (require.main === module) {
     },
   });
   if (!v.source || !v.work) throw Error("Supply --source and --work");
+  if (!Grounds.ready) throw Error("Missing map policy");
   const r = report({ ...v, start: v.start && +v.start, count: v.count && +v.count });
   if (v.out) fs.writeFileSync(v.out, JSON.stringify(r, null, 2) + "\n");
   const { boards, trials, ranks, paired, bootstrap95 } = r;

@@ -2,9 +2,14 @@
    entering it. Nothing here uses a future tower, draft or player input. */
 (function (root, build) {
   if (typeof module !== "undefined" && module.exports)
-    module.exports = build(require("../cards.js"), require("./nets.js"), require("./trained.js"));
-  else root.RoadGrounds = build(root.GrimCards, root.RoadNets, root.RoadModels);
-})(globalThis, function (Cards, Nets, Models) {
+    module.exports = build(
+      require("../cards.js"),
+      require("./nets.js"),
+      require("./trained.js"),
+      require("./prospect.js"),
+    );
+  else root.RoadGrounds = build(root.GrimCards, root.RoadNets, root.RoadModels, root.RoadProspect);
+})(globalThis, function (Cards, Nets, Models, Prospect) {
   "use strict";
   const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
   const clip = (v) => Math.min(1, Math.max(0, v));
@@ -95,29 +100,59 @@
       r?.change || 0,
     ];
   }
-  // Respond to this fork. A different site has a different night, draft
-  // or company, so no data from its other shortlist enters this model.
+  // Compare one shortlist at a time. The 109 measurements and the
+  // three 53-value rehearsals are the same records used in simulation.
+  // Never inspect a future card, attack RNG or any played outcome.
   const forecast = Models.grounds && Nets.routed(Models.grounds);
-  const contrast = Array.from({ length: 109 }, (_, i) => i).filter(
-    (i) => (i >= 11 && i < 29) || (i >= 56 && i < 62) || i >= 73,
-  );
-  const relative = [0, 4, 7, 8, 9, 10, 11];
+  const board = [
+    [97, 20],
+    [98, 6],
+    [99, 4],
+    [101, 2],
+    [102, 18],
+    [103, 8],
+    [104, 8],
+    [105, 18],
+    [106, 18],
+    [107, 8],
+  ];
+  const spread = [
+    [4, 5],
+    [6, 5],
+    [14, 9],
+    [23, 10],
+    [34, 2],
+    [40, 2],
+  ];
+  function offer(s, plan) {
+    return { x: features(s, plan), prospect: Prospect.rehearse(s, plan, s.planTowers), score: plan.score };
+  }
+  function observation({ x, prospect }) {
+    // How far apart are the three available lines of defense? The range
+    // of a measurement has no preferred order for the three rehearsals.
+    if (x.length !== 109 || prospect.length !== 159) throw Error("Incomplete map rehearsal");
+    const result = board.map(([i, scale]) => x[i] * scale);
+    for (const [i, scale] of spread) {
+      const a = prospect[i],
+        b = prospect[i + 53],
+        c = prospect[i + 106];
+      result.push((Math.max(a, b, c) - Math.min(a, b, c)) * scale);
+    }
+    return result;
+  }
+  function centered(rows, scale, limit) {
+    const average = rows[0].map((_, i) => mean(rows, (row) => row[i]));
+    return rows.map((row) => row.map((v, i) => Math.max(-limit, Math.min(limit, (v - average[i]) * scale))));
+  }
   function comparison(list, infer = forecast) {
     if (!infer || list.length !== 3) return;
-    const common = contrast.map((i) => mean(list, (q) => q.x[i]));
-    // The network gives the absolute outcomes and seven estimates of
-    // changes around the mean of these three plans. Average the two.
-    const y = list.map(({ x }) => Array.from(infer(x.concat(contrast.map((j, k) => 2 * (x[j] - common[k]))))));
-    const offsets = relative.map((j, k) => mean(y, (row) => row[17 + k] - row[j]));
-    return y.map((row) => {
-      const v = row.slice(0, 13);
-      relative.forEach((j, k) => {
-        v[j] += 0.5 * (row[17 + k] - v[j] - offsets[k]);
-      });
-      return v;
-    });
+    const x = centered(list.map(observation), 1, 2);
+    const y = x.map((v) => Array.from(infer(v)));
+    return centered(y, 0.5, Infinity);
   }
 
+  // Training objective on the absolute results of the four defenses.
+  // The deployed policy estimates the change in this value directly.
   // A contest pays when bringing the right answer makes a difference.
   // Hurt that the best of four legal defenses still takes is a cost.
   // In particular do not reward a map where all four lose a light.
@@ -138,11 +173,9 @@
   function choose(menu, infer = forecast) {
     const y = comparison(menu, infer);
     if (!y) return { index: 0 };
-    const first = menu[0].x,
-      night = Math.round(first[0] * 10);
     const scores = y.map((v, j) => {
       const cost = menu[0].score - menu[j].score;
-      const fit = utility(v, night, !!first[2]);
+      const fit = v[13];
       // Only trade a small structural advantage for a better battle.
       return cost > 0.48 ? -Infinity : fit - cost * 0.085;
     });
@@ -197,5 +230,5 @@
       }
     return win;
   }
-  return { features, goals, choose, utility, comparison, tension, comparePairs, ready: !!forecast };
+  return { features, offer, goals, choose, utility, comparison, tension, comparePairs, ready: !!forecast };
 });

@@ -18,9 +18,11 @@ SPLITS = {"train": (0, 1040), "guard": (1040, 1200),
           "validation": (1200, 1360), "test": (1360, 1600)}
 STYLES = ["adapt", "carry", "volley", "guard"]
 LABELS = ["harm", "damage", "theft", "fall", "danger", "crowd", "silence",
-          "safest", "spread", "regret", "costOfStaying", "contest", "noCleanEscape"]
+          "safest", "spread", "regret", "costOfStaying", "contest", "noCleanEscape",
+          "utility", "cleanSwing", *STYLES]
 WEIGHTS = torch.tensor([.42, .26, .22, .10])
-CONTRASTS = [*range(11, 29), *range(56, 62), *range(73, 109)]
+BOARD = [(97, 20), (98, 6), (99, 4), (101, 2), (102, 18), (103, 8), (104, 8), (105, 18), (106, 18), (107, 8)]
+SPREAD = [(4, 5), (6, 5), (14, 9), (23, 10), (34, 2), (40, 2)]
 
 
 def center(a):
@@ -67,65 +69,89 @@ def inspect(pack):
     return x[::4], y.view(-1, 4, 6)
 
 
-def prepare(pack):
+def utility(x, g):
+    """Value a real decision, with extra safety on the very first floor."""
+    night = (10*x[:, 0]).round()
+    hard, lesson = x[:, 2].bool(), night == 1
+
+    def cost(first, torment, vigil):
+        return torch.where(lesson, first, torch.where(hard, torment, vigil))
+
+    stakes = .28*g[:, 8] + .32*g[:, 9] + .07*g[:, 10].clamp(-.22, .22) + cost(.03, .14, .1)*g[:, 11]
+    safety = cost(.8, .18, .35)*g[:, 7] + cost(.56, .18, .31)*g[:, 12]
+    target = torch.where(hard, .09 + .022*night, .03 + .01*night)
+    return torch.where(lesson, .5, 1)*stakes - safety - .12*abs(g[:, 0] - target)
+
+
+def inputs(x, rehearsals):
+    # Keep only differences within the three alternatives. Each simulated
+    # team comprises existing towers or one neutral Spire at the opening.
+    trials = rehearsals.reshape(-1, 3, 53)
+    change = trials.amax(1) - trials.amin(1)
+
+    def columns(a, pairs):
+        ids, scales = zip(*pairs)
+        return a[:, ids]*torch.tensor(scales)
+
+    values = torch.cat((columns(x, BOARD), columns(change, SPREAD)), dim=1)
+    return center(values).clamp(-2, 2)
+
+
+def labels(x, results):
+    values = measure(results)
+    possible = ((results[:, :, 1] + results[:, :, 2]) == 0).float()
+    swing = possible.amax(1) - possible.amin(1)
+    return torch.cat((values, utility(x, values)[:, None], swing[:, None],
+                      results[:, :, :4] @ WEIGHTS), dim=1)
+
+
+def prepare(pack, previews):
     x, y = inspect(pack)
-    target = measure(y)
-    absolute = y[:, :, :4] @ WEIGHTS
-    # Independent projections of the value of responding to a particular
-    # map, and its position in this set of three comparable alternatives.
-    inputs = torch.cat((x, 2 * center(x)[:, CONTRASTS]), dim=1)
-    labels = torch.cat((target, absolute, center(target[:, [0, 4, 7, 8, 9, 10, 11]])), dim=1)
-    return inputs, labels, pack
-
-
-def serve(prediction):
-    raw = prediction[:, :len(LABELS)].clone()
-    change = prediction[:, len(LABELS) + len(STYLES):]
-    selected = [0, 4, 7, 8, 9, 10, 11]
-    raw[:, selected] += .5 * center(change - raw[:, selected])
-    return raw
+    trials, measurements, ids = previews
+    # The preview must name the very same seed, dawn, rank, proposal,
+    # floor score and bell. Also require all 109 public readings to agree.
+    assert torch.equal(ids, pack[2][::4, [0, 1, 2, 4, 5, 6]])
+    assert torch.equal(measurements, x)
+    assert trials.shape == (len(x), 159)
+    return inputs(x, trials), 2*center(labels(x, y)), pack
 
 
 def scores(name, data, prediction):
-    _, _, pack = data
+    score = evaluate(name, data, prediction)
+    pack = data[2]
     x, y = inspect(pack)
-    estimates = serve(prediction)
-    values = measure(y)
-    score = evaluate(name, (x, values, None), estimates)
+    values = labels(x, y)
+    estimates = center(prediction)/2
     score["labels"] = LABELS
     score["weights"] = [.42, .26, .22, .10]
     score["replies"] = STYLES
-    score["contrastFeatures"] = CONTRASTS
-    score["trials"] = len(y) * len(STYLES)
+    score["board"] = BOARD
+    score["spread"] = SPREAD
+    score["trials"] = len(y)*len(STYLES)
     score["seeds"] = len(pack[2][:, 0].unique())
-    score["all"] = dict(mean=values.mean(0).tolist(), flatRMSE=values.std(0, unbiased=False).tolist())
-    def correlation(u, v):
-        return [float(np.corrcoef(a, b)[0, 1]) if a.std() and b.std() else None
-                for a, b in zip(u.numpy().T, v.numpy().T)]
-    score["correlation"] = correlation(values, estimates)
-    score["contrastCorrelation"] = correlation(center(values), center(estimates))
+    score["all"] = dict(mean=values.mean(0).tolist(), flatRMSE=center(values).square().mean(0).sqrt().tolist())
+    score["contrastCorrelation"] = [
+        float(np.corrcoef(a, b)[0, 1]) if a.std() and b.std() else None
+        for a, b in zip(center(values).numpy().T, estimates.numpy().T)
+    ]
     truth, predicted = [v.reshape(-1, 3, len(LABELS)).numpy() for v in (values, estimates)]
     i = np.arange(len(truth))
-    def choice(j):
-        k = LABELS.index(j)
-        sign = -1 if j in ["safest", "noCleanEscape", "fall", "harm"] else 1
-        result = truth[:, :, k]
-        which = (predicted[:, :, k] * sign).argmax(1)
-        observed = result[i, which]
-        oracle = (result * sign).max(1) * sign
-        return dict(uniform=float(result.mean()), static=float(result[:, 0].mean()),
-                    learned=float(observed.mean()), oracle=float(oracle.mean()),
-                    ranks=np.bincount(which, minlength=3).tolist())
-    score["choice"] = {key: choice(key) for key in [
-        "spread", "regret", "costOfStaying", "contest", "safest", "danger", "noCleanEscape"]}
+    geometry = pack[2][::4, 5].reshape(-1, 3).numpy()
+    cost = geometry[:, :1] - geometry
+    which = np.where(cost <= .48, predicted[:, :, 13] - .085*cost, -np.inf).argmax(1)
+    score["ranks"] = np.bincount(which, minlength=3).tolist()
+    score["first"] = truth[:, 0].mean(0).tolist()
+    score["learned"] = truth[i, which].mean(0).tolist()
     return score
 
 
 def fit(work):
     digest = hashlib.sha256()
-    samples = {name: prepare(read(work, "grounds", range(START + a, START + b), digest))
-               for name, (a, b) in SPLITS.items()}
-    return train("grounds", samples, work, steps=3600, batch=256,
+    samples = {}
+    for name, (a, b) in SPLITS.items():
+        seeds = range(START + a, START + b)
+        samples[name] = prepare(read(work, "grounds", seeds, digest), read(work, "prospect", seeds, digest))
+    return train("grounds", samples, work, steps=2400, batch=192, dims=(16, 8, 16),
                  digest=digest.hexdigest(), metrics=scores)
 
 

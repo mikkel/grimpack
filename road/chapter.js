@@ -370,7 +370,7 @@
         const plan = settings.landscape?.(s, candidates) ?? candidates[0];
         return [{ plan: lock(plan), score: 0 }];
       }
-      const menu = candidates.map((plan) => ({ x: Grounds.features(s, plan), score: plan.score }));
+      const menu = candidates.map((plan) => Grounds.offer(s, plan));
       const { index, scores } = Grounds.choose(menu);
       if (!together) return [{ plan: lock(candidates[index]), score: scores[index] }];
       // Retain just the maps that can win a comparison across the fork.

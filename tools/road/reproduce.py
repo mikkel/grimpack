@@ -33,6 +33,7 @@ A = "af402c5a1dcc897131880cb89df2c512e7bc76b8"
 P = "9cee0943b9ae1d261b88af0edc54899bdaf5bb7c"
 Q = "9d4c1a699dcbc906c84fac1e215e148c226af4f1"
 OBSERVER = "aef573cbc478735cbee3d3b25730cb714e355fe0"
+REHEARSAL = "b9ac9333219825e0c86b3533b923bfc28dc4208a"
 # File stem, archived Git tree, game tool, seed, number, saved folder.
 COHORTS = [
     ("shots", A, "flights", 65600, 128, "shots"),
@@ -46,6 +47,7 @@ COHORTS = [
     ("fate1", "b76701c58194fb044125f9d753ad8caf3126a324", "fate-trials", 914400, 576, "fate"),
     ("fate2", P, "fate-trials", 914976, 1488, "fate"),
     ("plots", Q, "plots", 1804300, 1600, "plots"),
+    ("prospects", Q, "prospects", 1804300, 1600, "plots"),
     ("embers1", "8cec0545fd17442376cd943fca729c002b7bbd9c", "embers", 2735200, 648, "embers"),
     ("embers2", Q, "embers", 2735848, 1944, "embers"),
     ("vow", "69352301595682f6dc25b5c4f76498f0530a4d0b", "embers", 3025400, 1920, "vow"),
@@ -87,11 +89,15 @@ def checkout(src, revision, *paths):
         subprocess.run(["tar", "x", "-C", src], stdin=archive, check=True)
 
 
-def fingerprints(folder, seed):
+def fingerprints(folder, seed, label):
     files = [folder/"stone.f32"] if seed is None else sorted(folder.glob(f"*-{seed}.f32"))
     # A later training run joins deployments under the garrison prefix.
     if folder.name == "defense":
         files = [f for f in files if f.name.startswith("defense-")]
+    # Raw outcomes and advance floor readings share a folder and seed.
+    if label in ("plots", "prospects"):
+        prefix = "grounds-" if label == "plots" else "prospect-"
+        files = [f for f in files if f.name.startswith(prefix)]
     if not files:
         raise FileNotFoundError(f"No observations in {folder} for {seed}")
     return {f.name: sha256(f.read_bytes()).hexdigest() for f in files}
@@ -108,6 +114,9 @@ def collect(row, work, jobs, sample):
             # Add the observation functions without changing the engine or
             # weights. The join checks that all four deployments still match.
             checkout(src, OBSERVER, "road/garrison.js", "tools/road/garrison.js", "tools/road/plots.js")
+        elif label == "prospects":
+            checkout(src, REHEARSAL, "road/garrison.js", "road/prospect.js",
+                     "tools/road/plots.js", "tools/road/prospects.js")
         cmd = ["node", f"tools/road/{tool}.js"]
         if key == "masonry":
             run([*cmd, folder, count], src)
@@ -121,10 +130,10 @@ def collect(row, work, jobs, sample):
             cmd += [f"--{option}={folder}", f"--start={start}", f"--count={count}", f"--jobs={jobs}"]
             if label in ("double","vow"):
                 cmd.append("--" + label)
-            if key != "defense":
+            if label not in ("defense", "prospects"):
                 cmd.append(f"--output={work/(label+'.jsonl')}")
             run(cmd, src)
-    return fingerprints(folder, start)
+    return fingerprints(folder, start, label)
 
 
 def fit(name, work):
@@ -166,7 +175,8 @@ def main():
     keys = {MODELS[k][0] for k in names}
     if "garrison" in names:
         keys.add("plots")
-    rows = [row for row in COHORTS if row[-1] in keys]
+    rows = [row for row in COHORTS if row[-1] in keys and
+            (row[0] != "prospects" or "grounds" in names)]
     if args.action == "list":
         for label, sha, tool, seed, n, key in rows:
             print(label, sha, tool, seed if seed is not None else "map pool", n, key)

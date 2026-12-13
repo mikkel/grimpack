@@ -122,10 +122,10 @@ window.RoadSignals = function (initial, changed) {
     ],
     grounds: [
       "Road · Ground",
-      "The map maker estimates how much four tower formations would differ on a candidate battlefield.",
-      "Gap between formations",
+      "Three dry runs with the carried towers help the map maker estimate the stakes of placing them well.",
+      "Change in formation gap",
       "score",
-      score(8),
+      (y) => (y[8] / 2).toFixed(3),
       "A wider gap rewards careful placement. The map maker also looks for a way to survive.",
     ],
     director: [

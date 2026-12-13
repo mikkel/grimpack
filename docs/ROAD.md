@@ -69,14 +69,39 @@ with `posts`. It never includes your local save.
    the available ground.
 4. For each shortlisted battlefield the [raiders](../road/stratagem.js)
    consider possible replies to the thief. Recompute the surveyed attack
-   features if the order changes. Compare three plans using [ground](../road/grounds.js)
-   trained on real fights under four different deployments per plan.
-   Try pairs of closely matched floors. Reward a difference in how they
-   play, and a reason to choose a different route for the immediate fight
-   and for the next boss.
+   features if the order changes. On each of three floors, [rehearse](../road/prospect.js)
+   the towers you own in their old positions, against the crowd and
+   guarding the thief’s path. Before the first deal, try a common Bone
+   Spire on all three. The [grounds model](../road/grounds.js) compares
+   those rehearsals and the announced attacks. It learned from real
+   fights with four deployments per floor. For each fork, try pairs of
+   closely matched floors. Reward a difference in how they play, and a
+   reason to choose a different route for the immediate fight and for
+   the next boss.
 5. Lock both offers. Ringing early adds the other company while it is
    mortal. No reroll of walls or thief. Moving a tower, reading a forecast
    or asking the Double cannot change the offered routes.
+
+### Why a difficult map might still be a bad one
+
+At each [sampled dawn](../tools/road/plots.js), try all three floors.
+On each, play the whole night four times. Adapt to the situation, carry
+yesterday’s posts, aim for the horde or concentrate on the thief. Compare
+harm using the same cards, knight and attack schedule within a floor.
+A knight who died before the thief arrived never counts as a successful
+defense.
+
+A good choice of ground should reward reading the lanes. We measure the
+gap between the best and worst deployments, the cost of settling for an
+average reply and how often placement can change survival or a theft.
+We charge for harm that even the best of the four takes, especially on
+Night 1. A map that costs everyone a fire earns a further penalty.
+
+[Train on differences](../tools/road/fit_grounds.py) within each set of
+three, including an explicit output for this tradeoff. At runtime a
+proposal more than 0.48 behind the best structural score is ineligible.
+The rest pay 0.085 per point of structural score given up. A floor
+cannot win just by being hard, or by making every post equally good.
 
 ## The players move in order
 
@@ -265,8 +290,11 @@ Allow hours for the complete sweep. Pass the same `--only` names to the
 last three commands to limit it to e.g. `--only stride opportunity`.
 A single study can supply several models. Garrison also requires the
 plots study and checks the battlefield and all four deployments before
-joining its inputs to outcomes. The fates study also needs both story
-logs. The replay tool handles these dependencies.
+joining its inputs to outcomes. The grounds study replays those same
+seeds to measure the available posts in advance. The join checks all
+109 battlefield measurements as well as the identity of the proposal
+and the order in which it was offered. The fates study also needs both
+story logs. The replay tool handles these dependencies.
 
 The check compares raw data digests and exported parameter hashes.
 Instruction sets and numerical libraries can affect the last bit and,

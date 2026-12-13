@@ -60,6 +60,7 @@
     if (!Object.hasOwn(G.DIFFS, difficulty)) throw new Error("Unknown difficulty " + difficulty);
     if (horde !== "hunt" && horde !== "classic") throw new Error("Unknown horde " + horde);
     s.horde = horde;
+    if (campaign) s.planTowers = planTowers;
     const company = campaign ? Road.start(s,rules,saved) : null;
     map = s.map;
     const hunters = () => horde === "hunt" ?

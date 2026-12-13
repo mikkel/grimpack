@@ -131,6 +131,8 @@ test("A wager on moving can only tip a close contest after the first deal", () =
   const m = menu(),
     v = m.map(() => Array(19).fill(0));
   v[1][10] = 0.15;
+  const cost = (x) => Array.from({ length: 19 }, (_, i) => (i === 10 ? x[0] : 0));
+  assert.equal(Grounds.choose(m, cost).index, 1);
   assert.equal(Grounds.rank(m, v, false).index, 0);
   assert.equal(Grounds.rank(m, v, true).index, 1);
   v[1][7] = 0.21;
@@ -138,6 +140,7 @@ test("A wager on moving can only tip a close contest after the first deal", () =
   v[1][14] = 0.22;
   assert.equal(Grounds.rank(m, v, true).index, 1);
   for (const q of m) q.x[0] = 0.1;
+  assert.equal(Grounds.choose(m, cost).index, 0);
   assert.equal(Grounds.rank(m, v, true).index, 0);
   for (const q of m) q.x[0] = 0.2;
   m[1].score = m[0].score - 0.5;

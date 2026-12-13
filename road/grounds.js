@@ -176,15 +176,15 @@
   function choose(menu, infer = forecast) {
     const y = comparison(menu, infer);
     if (!y) return { index: 0 };
-    return rank(menu, y, false);
+    return rank(menu, y, true);
   }
   function rank(menu, y, move) {
     const carried = move && Math.round(menu[0].x[0] * 10) > 1;
     const scores = y.map((v, j) => {
       const cost = menu[0].score - menu[j].score;
-      // The first deal has no carried formation. On later nights
-      // also test the cost of staying put, whether an answer saves
-      // both the fire and the knight, and harm in the best defense.
+      // The first deal has no carried formation. Later nights also
+      // weight the cost of staying put, whether changing deployment
+      // can save both knight and fire, and harm in the best defense.
       const fit = v[13] + (carried ? 0.24 * v[10] + 0.12 * v[14] - 0.2 * v[7] : 0);
       // Only trade a small structural advantage for a better battle.
       return cost > 0.48 ? -Infinity : fit - cost * 0.085;

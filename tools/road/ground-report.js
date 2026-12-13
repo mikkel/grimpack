@@ -157,7 +157,13 @@ function summary(rows) {
     maximumSpread: mean(rows, (r) => Math.max(...r.truth.map((t) => t.spread))),
   };
 }
-function report({ work, source, start, count, choose = Grounds.choose }) {
+// Reproduce the first terrain test under the original utility-only
+// rule even when the game itself now values redeployment. Both rules
+// are tested prospectively by redeployment-report.js on new seeds.
+function original(menu) {
+  return Grounds.rank(menu, Grounds.comparison(menu), false);
+}
+function report({ work, source, start, count, choose = original }) {
   const study = start == null && count == null ? heldOut("grounds") : null;
   if (study) ({ start, count } = study);
   assert.ok(

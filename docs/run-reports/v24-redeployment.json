@@ -1,0 +1,1580 @@
+{
+  "source": "0a5ea8688c6c4e5b3a1ccc5cad55181fffc6e847",
+  "revision": {
+    "simulationSha256": "2dc35f5a3807002c8fd641e989fca8600566d28ad11c02690ff1cf9bf434c509",
+    "modelsSha256": "c5b80f4bfb6f60aab9e4b7952aa6ea6bb92319679a00847f74516d9a3536e8d7"
+  },
+  "sha256": "f35cab6bfc9eef655d368e0fa549942461c965a4c3bc17f487a09b4df7d9c10d",
+  "campaigns": 1600,
+  "firstSeed": 7626300,
+  "lastSeed": 7627899,
+  "reached": 1557,
+  "fights": 10836,
+  "planned": 2880,
+  "comparison": "Re-rank the same three proposals before pairing with the other road. Compare predicted utility alone and with extra weight on repositioning, a living defense and a safe escape. Both are subject to the same structural penalty.",
+  "primary": "Cost of staying in formation minus the best of three other deployments. Higher means repositioning mattered more.",
+  "denominator": "Reached dawns on nights 2 to 10. Agreements count as zero even when no extra fights were necessary. Resample entire campaigns.",
+  "replicates": 2000,
+  "boards": 2690,
+  "changed": 903,
+  "movingRanks": [
+    1800,
+    644,
+    246
+  ],
+  "referenceRanks": [
+    2007,
+    518,
+    165
+  ],
+  "referenceMinusFirst": {
+    "switched": 683,
+    "mean": {
+      "costOfStaying": 0.00481,
+      "utility": 0.00609,
+      "cleanSwing": 0.02007,
+      "possible": 0.00149,
+      "trade": 0.00967,
+      "safest": 0.00006,
+      "defeat": 0.00139,
+      "fire": 0.00595,
+      "spread": 0.00689,
+      "regret": 0.00364,
+      "damage": 0.32658,
+      "adapt": 0.00053,
+      "carry": 0.0055,
+      "volley": 0.00936,
+      "guard": -0.00059
+    },
+    "bootstrap95": {
+      "costOfStaying": [
+        0.00049,
+        0.00887
+      ],
+      "utility": [
+        0.00299,
+        0.00925
+      ],
+      "cleanSwing": [
+        0.00925,
+        0.03122
+      ],
+      "possible": [
+        -0.00262,
+        0.00556
+      ],
+      "trade": [
+        0,
+        0.01955
+      ],
+      "safest": [
+        -0.00238,
+        0.00244
+      ],
+      "defeat": [
+        -0.00128,
+        0.00405
+      ],
+      "fire": [
+        0.00138,
+        0.01049
+      ],
+      "spread": [
+        0.00333,
+        0.01056
+      ],
+      "regret": [
+        0.0018,
+        0.00548
+      ],
+      "damage": [
+        -0.08574,
+        0.73628
+      ],
+      "adapt": [
+        -0.00304,
+        0.00413
+      ],
+      "carry": [
+        0.00137,
+        0.0097
+      ],
+      "volley": [
+        0.00534,
+        0.01383
+      ],
+      "guard": [
+        -0.00396,
+        0.00287
+      ]
+    }
+  },
+  "movingMinusFirst": {
+    "switched": 890,
+    "mean": {
+      "costOfStaying": 0.00936,
+      "utility": 0.00726,
+      "cleanSwing": 0.02156,
+      "possible": 0.00223,
+      "trade": 0.00446,
+      "safest": -0.0006,
+      "defeat": 0.00046,
+      "fire": 0.00595,
+      "spread": 0.0083,
+      "regret": 0.00402,
+      "damage": 0.33885,
+      "adapt": -0.00089,
+      "carry": 0.00869,
+      "volley": 0.00809,
+      "guard": -0.00221
+    },
+    "bootstrap95": {
+      "costOfStaying": [
+        0.00455,
+        0.01429
+      ],
+      "utility": [
+        0.00393,
+        0.0106
+      ],
+      "cleanSwing": [
+        0.0101,
+        0.03274
+      ],
+      "possible": [
+        -0.00221,
+        0.0063
+      ],
+      "trade": [
+        -0.00626,
+        0.01532
+      ],
+      "safest": [
+        -0.00316,
+        0.00201
+      ],
+      "defeat": [
+        -0.0023,
+        0.00331
+      ],
+      "fire": [
+        0.00102,
+        0.01081
+      ],
+      "spread": [
+        0.0044,
+        0.01223
+      ],
+      "regret": [
+        0.00191,
+        0.00603
+      ],
+      "damage": [
+        -0.09854,
+        0.7712
+      ],
+      "adapt": [
+        -0.00489,
+        0.00311
+      ],
+      "carry": [
+        0.00416,
+        0.0135
+      ],
+      "volley": [
+        0.00358,
+        0.01298
+      ],
+      "guard": [
+        -0.00611,
+        0.00186
+      ]
+    }
+  },
+  "movingMinusReference": {
+    "switched": 255,
+    "mean": {
+      "costOfStaying": 0.00455,
+      "utility": 0.00117,
+      "cleanSwing": 0.00149,
+      "possible": 0.00074,
+      "trade": -0.0052,
+      "safest": -0.00065,
+      "defeat": -0.00093,
+      "fire": 0,
+      "spread": 0.0014,
+      "regret": 0.00037,
+      "damage": 0.01227,
+      "adapt": -0.00141,
+      "carry": 0.00319,
+      "volley": -0.00127,
+      "guard": -0.00163
+    },
+    "bootstrap95": {
+      "costOfStaying": [
+        0.00207,
+        0.00701
+      ],
+      "utility": [
+        -0.00052,
+        0.00287
+      ],
+      "cleanSwing": [
+        -0.0041,
+        0.00669
+      ],
+      "possible": [
+        -0.00111,
+        0.0026
+      ],
+      "trade": [
+        -0.01007,
+        -0.00037
+      ],
+      "safest": [
+        -0.00185,
+        0.0005
+      ],
+      "defeat": [
+        -0.00205,
+        0.00009
+      ],
+      "fire": [
+        -0.00224,
+        0.00206
+      ],
+      "spread": [
+        -0.00064,
+        0.00343
+      ],
+      "regret": [
+        -0.00068,
+        0.00145
+      ],
+      "damage": [
+        -0.18705,
+        0.20957
+      ],
+      "adapt": [
+        -0.00336,
+        0.00045
+      ],
+      "carry": [
+        0.00106,
+        0.0054
+      ],
+      "volley": [
+        -0.00344,
+        0.00098
+      ],
+      "guard": [
+        -0.00337,
+        0.00011
+      ]
+    }
+  },
+  "mode": {
+    "torment": {
+      "boards": 1954,
+      "changed": 706,
+      "movingRanks": [
+        1260,
+        484,
+        210
+      ],
+      "referenceRanks": [
+        1412,
+        397,
+        145
+      ],
+      "referenceMinusFirst": {
+        "switched": 542,
+        "mean": {
+          "costOfStaying": 0.00626,
+          "utility": 0.00812,
+          "cleanSwing": 0.02764,
+          "possible": 0.00205,
+          "trade": 0.01331,
+          "safest": -0.00027,
+          "defeat": 0.00192,
+          "fire": 0.00819,
+          "spread": 0.00867,
+          "regret": 0.00454,
+          "damage": 0.28506,
+          "adapt": 0.00056,
+          "carry": 0.00678,
+          "volley": 0.01143,
+          "guard": -0.00168
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.0003,
+            0.01179
+          ],
+          "utility": [
+            0.0039,
+            0.01249
+          ],
+          "cleanSwing": [
+            0.01274,
+            0.04291
+          ],
+          "possible": [
+            -0.00363,
+            0.00759
+          ],
+          "trade": [
+            0,
+            0.02693
+          ],
+          "safest": [
+            -0.00364,
+            0.00305
+          ],
+          "defeat": [
+            -0.00174,
+            0.00558
+          ],
+          "fire": [
+            0.00192,
+            0.01438
+          ],
+          "spread": [
+            0.00394,
+            0.01357
+          ],
+          "regret": [
+            0.00205,
+            0.00703
+          ],
+          "damage": [
+            -0.2745,
+            0.82385
+          ],
+          "adapt": [
+            -0.00433,
+            0.0055
+          ],
+          "carry": [
+            0.00108,
+            0.01237
+          ],
+          "volley": [
+            0.00599,
+            0.0172
+          ],
+          "guard": [
+            -0.00622,
+            0.00276
+          ]
+        }
+      },
+      "movingMinusFirst": {
+        "switched": 694,
+        "mean": {
+          "costOfStaying": 0.01159,
+          "utility": 0.00955,
+          "cleanSwing": 0.02968,
+          "possible": 0.00307,
+          "trade": 0.00614,
+          "safest": -0.0012,
+          "defeat": 0.00064,
+          "fire": 0.00819,
+          "spread": 0.01015,
+          "regret": 0.00489,
+          "damage": 0.25077,
+          "adapt": -0.00148,
+          "carry": 0.0102,
+          "volley": 0.00936,
+          "guard": -0.00331
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.00507,
+            0.01812
+          ],
+          "utility": [
+            0.00499,
+            0.014
+          ],
+          "cleanSwing": [
+            0.01389,
+            0.0448
+          ],
+          "possible": [
+            -0.00301,
+            0.00866
+          ],
+          "trade": [
+            -0.00847,
+            0.02115
+          ],
+          "safest": [
+            -0.00461,
+            0.00243
+          ],
+          "defeat": [
+            -0.00317,
+            0.00454
+          ],
+          "fire": [
+            0.00141,
+            0.01489
+          ],
+          "spread": [
+            0.00499,
+            0.01527
+          ],
+          "regret": [
+            0.00198,
+            0.00765
+          ],
+          "damage": [
+            -0.33398,
+            0.83599
+          ],
+          "adapt": [
+            -0.00679,
+            0.00392
+          ],
+          "carry": [
+            0.00404,
+            0.01653
+          ],
+          "volley": [
+            0.00335,
+            0.01588
+          ],
+          "guard": [
+            -0.00844,
+            0.00162
+          ]
+        }
+      },
+      "movingMinusReference": {
+        "switched": 195,
+        "mean": {
+          "costOfStaying": 0.00533,
+          "utility": 0.00142,
+          "cleanSwing": 0.00205,
+          "possible": 0.00102,
+          "trade": -0.00716,
+          "safest": -0.00093,
+          "defeat": -0.00128,
+          "fire": 0,
+          "spread": 0.00148,
+          "regret": 0.00035,
+          "damage": -0.03429,
+          "adapt": -0.00204,
+          "carry": 0.00342,
+          "volley": -0.00206,
+          "guard": -0.00164
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.00204,
+            0.00856
+          ],
+          "utility": [
+            -0.00091,
+            0.00369
+          ],
+          "cleanSwing": [
+            -0.0056,
+            0.00923
+          ],
+          "possible": [
+            -0.00152,
+            0.00356
+          ],
+          "trade": [
+            -0.01409,
+            -0.00052
+          ],
+          "safest": [
+            -0.00249,
+            0.00062
+          ],
+          "defeat": [
+            -0.00283,
+            0.00013
+          ],
+          "fire": [
+            -0.00309,
+            0.00282
+          ],
+          "spread": [
+            -0.00122,
+            0.00407
+          ],
+          "regret": [
+            -0.00105,
+            0.00172
+          ],
+          "damage": [
+            -0.30561,
+            0.23554
+          ],
+          "adapt": [
+            -0.0045,
+            0.00031
+          ],
+          "carry": [
+            0.00061,
+            0.00634
+          ],
+          "volley": [
+            -0.00489,
+            0.00085
+          ],
+          "guard": [
+            -0.00399,
+            0.00068
+          ]
+        }
+      }
+    },
+    "vigil": {
+      "boards": 736,
+      "changed": 197,
+      "movingRanks": [
+        540,
+        160,
+        36
+      ],
+      "referenceRanks": [
+        595,
+        121,
+        20
+      ],
+      "referenceMinusFirst": {
+        "switched": 141,
+        "mean": {
+          "costOfStaying": 0.00097,
+          "utility": 0.0007,
+          "cleanSwing": 0,
+          "possible": 0,
+          "trade": 0,
+          "safest": 0.00091,
+          "defeat": 0,
+          "fire": 0,
+          "spread": 0.00216,
+          "regret": 0.00127,
+          "damage": 0.43682,
+          "adapt": 0.00044,
+          "carry": 0.00209,
+          "volley": 0.00388,
+          "guard": 0.00231
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            -0.00193,
+            0.00391
+          ],
+          "utility": [
+            -0.00071,
+            0.00217
+          ],
+          "cleanSwing": [
+            0,
+            0
+          ],
+          "possible": [
+            0,
+            0
+          ],
+          "trade": [
+            0,
+            0
+          ],
+          "safest": [
+            -0.00041,
+            0.00242
+          ],
+          "defeat": [
+            0,
+            0
+          ],
+          "fire": [
+            0,
+            0
+          ],
+          "spread": [
+            -0.00082,
+            0.00513
+          ],
+          "regret": [
+            0.00019,
+            0.0024
+          ],
+          "damage": [
+            0.10618,
+            0.79859
+          ],
+          "adapt": [
+            -0.00182,
+            0.00287
+          ],
+          "carry": [
+            -0.00101,
+            0.00509
+          ],
+          "volley": [
+            0.00115,
+            0.00687
+          ],
+          "guard": [
+            -0.0009,
+            0.00564
+          ]
+        }
+      },
+      "movingMinusFirst": {
+        "switched": 196,
+        "mean": {
+          "costOfStaying": 0.00346,
+          "utility": 0.0012,
+          "cleanSwing": 0,
+          "possible": 0,
+          "trade": 0,
+          "safest": 0.00099,
+          "defeat": 0,
+          "fire": 0,
+          "spread": 0.00336,
+          "regret": 0.0017,
+          "damage": 0.57269,
+          "adapt": 0.00068,
+          "carry": 0.00466,
+          "volley": 0.00472,
+          "guard": 0.0007
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            -0.00003,
+            0.00708
+          ],
+          "utility": [
+            -0.0005,
+            0.00294
+          ],
+          "cleanSwing": [
+            0,
+            0
+          ],
+          "possible": [
+            0,
+            0
+          ],
+          "trade": [
+            0,
+            0
+          ],
+          "safest": [
+            -0.00055,
+            0.00265
+          ],
+          "defeat": [
+            0,
+            0
+          ],
+          "fire": [
+            0,
+            0
+          ],
+          "spread": [
+            -0.00017,
+            0.00683
+          ],
+          "regret": [
+            0.00025,
+            0.00321
+          ],
+          "damage": [
+            0.17564,
+            1.01507
+          ],
+          "adapt": [
+            -0.0019,
+            0.00355
+          ],
+          "carry": [
+            0.00099,
+            0.00832
+          ],
+          "volley": [
+            0.00127,
+            0.00815
+          ],
+          "guard": [
+            -0.00292,
+            0.0046
+          ]
+        }
+      },
+      "movingMinusReference": {
+        "switched": 60,
+        "mean": {
+          "costOfStaying": 0.00248,
+          "utility": 0.00051,
+          "cleanSwing": 0,
+          "possible": 0,
+          "trade": 0,
+          "safest": 0.00008,
+          "defeat": 0,
+          "fire": 0,
+          "spread": 0.0012,
+          "regret": 0.00043,
+          "damage": 0.13587,
+          "adapt": 0.00024,
+          "carry": 0.00257,
+          "volley": 0.00084,
+          "guard": -0.0016
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.00029,
+            0.00494
+          ],
+          "utility": [
+            -0.0005,
+            0.00155
+          ],
+          "cleanSwing": [
+            0,
+            0
+          ],
+          "possible": [
+            0,
+            0
+          ],
+          "trade": [
+            0,
+            0
+          ],
+          "safest": [
+            -0.00074,
+            0.00093
+          ],
+          "defeat": [
+            0,
+            0
+          ],
+          "fire": [
+            0,
+            0
+          ],
+          "spread": [
+            -0.00077,
+            0.00324
+          ],
+          "regret": [
+            -0.00053,
+            0.00146
+          ],
+          "damage": [
+            -0.08233,
+            0.36679
+          ],
+          "adapt": [
+            -0.00118,
+            0.00185
+          ],
+          "carry": [
+            0.00045,
+            0.00501
+          ],
+          "volley": [
+            -0.00133,
+            0.00308
+          ],
+          "guard": [
+            -0.00319,
+            0.00007
+          ]
+        }
+      }
+    }
+  },
+  "stage": {
+    "ascent": {
+      "boards": 1155,
+      "changed": 465,
+      "movingRanks": [
+        699,
+        330,
+        126
+      ],
+      "referenceRanks": [
+        774,
+        287,
+        94
+      ],
+      "referenceMinusFirst": {
+        "switched": 381,
+        "mean": {
+          "costOfStaying": 0.00351,
+          "utility": 0.00649,
+          "cleanSwing": 0.02165,
+          "possible": 0.0026,
+          "trade": 0.00433,
+          "safest": 0.00034,
+          "defeat": 0.00216,
+          "fire": 0.00498,
+          "spread": 0.00771,
+          "regret": 0.00393,
+          "damage": 0.47814,
+          "adapt": 0.00182,
+          "carry": 0.00446,
+          "volley": 0.01341,
+          "guard": -0.00264
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            -0.00525,
+            0.01142
+          ],
+          "utility": [
+            0.00054,
+            0.0123
+          ],
+          "cleanSwing": [
+            0.00353,
+            0.04017
+          ],
+          "possible": [
+            -0.00687,
+            0.01127
+          ],
+          "trade": [
+            -0.01518,
+            0.02326
+          ],
+          "safest": [
+            -0.00467,
+            0.00555
+          ],
+          "defeat": [
+            -0.0037,
+            0.00806
+          ],
+          "fire": [
+            -0.00353,
+            0.01376
+          ],
+          "spread": [
+            0.00098,
+            0.01423
+          ],
+          "regret": [
+            0.00019,
+            0.00734
+          ],
+          "damage": [
+            -0.33847,
+            1.26501
+          ],
+          "adapt": [
+            -0.00517,
+            0.00896
+          ],
+          "carry": [
+            -0.00345,
+            0.01219
+          ],
+          "volley": [
+            0.00581,
+            0.02147
+          ],
+          "guard": [
+            -0.00918,
+            0.0042
+          ]
+        }
+      },
+      "movingMinusFirst": {
+        "switched": 456,
+        "mean": {
+          "costOfStaying": 0.00774,
+          "utility": 0.00701,
+          "cleanSwing": 0.02078,
+          "possible": 0.0026,
+          "trade": 0.00087,
+          "safest": -0.00037,
+          "defeat": 0.00022,
+          "fire": 0.00563,
+          "spread": 0.00879,
+          "regret": 0.00436,
+          "damage": 0.54242,
+          "adapt": 0.00107,
+          "carry": 0.00713,
+          "volley": 0.01117,
+          "guard": -0.00337
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            -0.0016,
+            0.01633
+          ],
+          "utility": [
+            0.00094,
+            0.01296
+          ],
+          "cleanSwing": [
+            0.00258,
+            0.03945
+          ],
+          "possible": [
+            -0.00677,
+            0.01132
+          ],
+          "trade": [
+            -0.01978,
+            0.02083
+          ],
+          "safest": [
+            -0.00546,
+            0.00491
+          ],
+          "defeat": [
+            -0.00551,
+            0.00604
+          ],
+          "fire": [
+            -0.00321,
+            0.01469
+          ],
+          "spread": [
+            0.00183,
+            0.01587
+          ],
+          "regret": [
+            0.00047,
+            0.00801
+          ],
+          "damage": [
+            -0.29078,
+            1.36442
+          ],
+          "adapt": [
+            -0.00675,
+            0.00871
+          ],
+          "carry": [
+            -0.0013,
+            0.0155
+          ],
+          "volley": [
+            0.00348,
+            0.01946
+          ],
+          "guard": [
+            -0.01037,
+            0.00379
+          ]
+        }
+      },
+      "movingMinusReference": {
+        "switched": 103,
+        "mean": {
+          "costOfStaying": 0.00423,
+          "utility": 0.00052,
+          "cleanSwing": -0.00087,
+          "possible": 0,
+          "trade": -0.00346,
+          "safest": -0.0007,
+          "defeat": -0.00195,
+          "fire": 0.00065,
+          "spread": 0.00108,
+          "regret": 0.00044,
+          "damage": 0.06429,
+          "adapt": -0.00075,
+          "carry": 0.00267,
+          "volley": -0.00224,
+          "guard": -0.00073
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.00054,
+            0.00818
+          ],
+          "utility": [
+            -0.00197,
+            0.0032
+          ],
+          "cleanSwing": [
+            -0.00701,
+            0.00602
+          ],
+          "possible": [
+            -0.00342,
+            0.00346
+          ],
+          "trade": [
+            -0.01233,
+            0.00518
+          ],
+          "safest": [
+            -0.00271,
+            0.00143
+          ],
+          "defeat": [
+            -0.00413,
+            0
+          ],
+          "fire": [
+            -0.00237,
+            0.00384
+          ],
+          "spread": [
+            -0.00206,
+            0.00436
+          ],
+          "regret": [
+            -0.00129,
+            0.00226
+          ],
+          "damage": [
+            -0.23506,
+            0.3609
+          ],
+          "adapt": [
+            -0.00367,
+            0.0022
+          ],
+          "carry": [
+            -0.0005,
+            0.00618
+          ],
+          "volley": [
+            -0.00549,
+            0.00107
+          ],
+          "guard": [
+            -0.00373,
+            0.00223
+          ]
+        }
+      }
+    },
+    "boss": {
+      "boards": 575,
+      "changed": 124,
+      "movingRanks": [
+        452,
+        99,
+        24
+      ],
+      "referenceRanks": [
+        499,
+        65,
+        11
+      ],
+      "referenceMinusFirst": {
+        "switched": 76,
+        "mean": {
+          "costOfStaying": -0.00157,
+          "utility": -0.00141,
+          "cleanSwing": -0.00348,
+          "possible": -0.00348,
+          "trade": 0,
+          "safest": 0.00048,
+          "defeat": 0.00348,
+          "fire": 0,
+          "spread": -0.00003,
+          "regret": 0.00023,
+          "damage": -0.15391,
+          "adapt": -0.00141,
+          "carry": -0.00045,
+          "volley": 0.00269,
+          "guard": 0.002
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            -0.00696,
+            0.00402
+          ],
+          "utility": [
+            -0.00553,
+            0.00237
+          ],
+          "cleanSwing": [
+            -0.01633,
+            0.00871
+          ],
+          "possible": [
+            -0.00877,
+            0
+          ],
+          "trade": [
+            0,
+            0
+          ],
+          "safest": [
+            -0.00297,
+            0.00406
+          ],
+          "defeat": [
+            -0.00176,
+            0.00904
+          ],
+          "fire": [
+            0,
+            0
+          ],
+          "spread": [
+            -0.00465,
+            0.00439
+          ],
+          "regret": [
+            -0.0022,
+            0.00255
+          ],
+          "damage": [
+            -1.15192,
+            0.77207
+          ],
+          "adapt": [
+            -0.00616,
+            0.00301
+          ],
+          "carry": [
+            -0.00584,
+            0.00479
+          ],
+          "volley": [
+            -0.0014,
+            0.0066
+          ],
+          "guard": [
+            -0.0032,
+            0.00719
+          ]
+        }
+      },
+      "movingMinusFirst": {
+        "switched": 123,
+        "mean": {
+          "costOfStaying": 0.00077,
+          "utility": -0.00083,
+          "cleanSwing": -0.00174,
+          "possible": -0.00174,
+          "trade": 0,
+          "safest": 0.00061,
+          "defeat": 0.00304,
+          "fire": 0,
+          "spread": 0.00019,
+          "regret": 0.00014,
+          "damage": -0.13348,
+          "adapt": -0.00234,
+          "carry": 0.00171,
+          "volley": 0.00459,
+          "guard": -0.00094
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            -0.00604,
+            0.00739
+          ],
+          "utility": [
+            -0.00558,
+            0.00385
+          ],
+          "cleanSwing": [
+            -0.01607,
+            0.01266
+          ],
+          "possible": [
+            -0.00758,
+            0.00365
+          ],
+          "trade": [
+            0,
+            0
+          ],
+          "safest": [
+            -0.00362,
+            0.00494
+          ],
+          "defeat": [
+            -0.00261,
+            0.00885
+          ],
+          "fire": [
+            0,
+            0
+          ],
+          "spread": [
+            -0.00535,
+            0.00546
+          ],
+          "regret": [
+            -0.00273,
+            0.00314
+          ],
+          "damage": [
+            -1.15773,
+            0.85417
+          ],
+          "adapt": [
+            -0.00798,
+            0.00339
+          ],
+          "carry": [
+            -0.00493,
+            0.00796
+          ],
+          "volley": [
+            -0.00152,
+            0.01076
+          ],
+          "guard": [
+            -0.00777,
+            0.00579
+          ]
+        }
+      },
+      "movingMinusReference": {
+        "switched": 50,
+        "mean": {
+          "costOfStaying": 0.00234,
+          "utility": 0.00057,
+          "cleanSwing": 0.00174,
+          "possible": 0.00174,
+          "trade": 0,
+          "safest": 0.00014,
+          "defeat": -0.00043,
+          "fire": 0,
+          "spread": 0.00022,
+          "regret": -0.00009,
+          "damage": 0.02043,
+          "adapt": -0.00093,
+          "carry": 0.00216,
+          "volley": 0.0019,
+          "guard": -0.00294
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            -0.00214,
+            0.00681
+          ],
+          "utility": [
+            -0.00248,
+            0.00374
+          ],
+          "cleanSwing": [
+            -0.00712,
+            0.0106
+          ],
+          "possible": [
+            0,
+            0.00556
+          ],
+          "trade": [
+            0,
+            0
+          ],
+          "safest": [
+            -0.00221,
+            0.0023
+          ],
+          "defeat": [
+            -0.003,
+            0.0021
+          ],
+          "fire": [
+            0,
+            0
+          ],
+          "spread": [
+            -0.00357,
+            0.0039
+          ],
+          "regret": [
+            -0.00205,
+            0.00194
+          ],
+          "damage": [
+            -0.56658,
+            0.58508
+          ],
+          "adapt": [
+            -0.00444,
+            0.00285
+          ],
+          "carry": [
+            -0.0018,
+            0.00631
+          ],
+          "volley": [
+            -0.00245,
+            0.00621
+          ],
+          "guard": [
+            -0.00747,
+            0.00117
+          ]
+        }
+      }
+    },
+    "valley": {
+      "boards": 960,
+      "changed": 314,
+      "movingRanks": [
+        649,
+        215,
+        96
+      ],
+      "referenceRanks": [
+        734,
+        166,
+        60
+      ],
+      "referenceMinusFirst": {
+        "switched": 226,
+        "mean": {
+          "costOfStaying": 0.0102,
+          "utility": 0.0101,
+          "cleanSwing": 0.03229,
+          "possible": 0.00313,
+          "trade": 0.02187,
+          "safest": -0.00053,
+          "defeat": -0.00078,
+          "fire": 0.01068,
+          "spread": 0.01005,
+          "regret": 0.00535,
+          "damage": 0.43203,
+          "adapt": 0.00013,
+          "carry": 0.01032,
+          "volley": 0.00849,
+          "guard": 0.00034
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.00486,
+            0.01578
+          ],
+          "utility": [
+            0.00579,
+            0.01485
+          ],
+          "cleanSwing": [
+            0.01472,
+            0.05021
+          ],
+          "possible": [
+            0,
+            0.00725
+          ],
+          "trade": [
+            0.00817,
+            0.03633
+          ],
+          "safest": [
+            -0.00282,
+            0.00183
+          ],
+          "defeat": [
+            -0.0026,
+            0.00053
+          ],
+          "fire": [
+            0.0034,
+            0.01825
+          ],
+          "spread": [
+            0.00448,
+            0.01603
+          ],
+          "regret": [
+            0.00302,
+            0.0077
+          ],
+          "damage": [
+            0.03094,
+            0.84637
+          ],
+          "adapt": [
+            -0.00411,
+            0.00421
+          ],
+          "carry": [
+            0.0048,
+            0.01637
+          ],
+          "volley": [
+            0.00224,
+            0.01472
+          ],
+          "guard": [
+            -0.00354,
+            0.0043
+          ]
+        }
+      },
+      "movingMinusFirst": {
+        "switched": 311,
+        "mean": {
+          "costOfStaying": 0.01646,
+          "utility": 0.01242,
+          "cleanSwing": 0.03646,
+          "possible": 0.00417,
+          "trade": 0.01146,
+          "safest": -0.0016,
+          "defeat": -0.00078,
+          "fire": 0.0099,
+          "spread": 0.01256,
+          "regret": 0.00592,
+          "damage": 0.37682,
+          "adapt": -0.00238,
+          "carry": 0.01474,
+          "volley": 0.00649,
+          "guard": -0.00158
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.0101,
+            0.02314
+          ],
+          "utility": [
+            0.00745,
+            0.01762
+          ],
+          "cleanSwing": [
+            0.01744,
+            0.05758
+          ],
+          "possible": [
+            0.00101,
+            0.00843
+          ],
+          "trade": [
+            -0.00431,
+            0.02722
+          ],
+          "safest": [
+            -0.00427,
+            0.00106
+          ],
+          "defeat": [
+            -0.0026,
+            0.00053
+          ],
+          "fire": [
+            0.00105,
+            0.01854
+          ],
+          "spread": [
+            0.00645,
+            0.01871
+          ],
+          "regret": [
+            0.00328,
+            0.00865
+          ],
+          "damage": [
+            -0.09283,
+            0.84747
+          ],
+          "adapt": [
+            -0.00722,
+            0.00216
+          ],
+          "carry": [
+            0.00804,
+            0.02152
+          ],
+          "volley": [
+            -0.00023,
+            0.01375
+          ],
+          "guard": [
+            -0.00603,
+            0.00311
+          ]
+        }
+      },
+      "movingMinusReference": {
+        "switched": 102,
+        "mean": {
+          "costOfStaying": 0.00626,
+          "utility": 0.00232,
+          "cleanSwing": 0.00417,
+          "possible": 0.00104,
+          "trade": -0.01042,
+          "safest": -0.00107,
+          "defeat": 0,
+          "fire": -0.00078,
+          "spread": 0.00251,
+          "regret": 0.00057,
+          "damage": -0.05521,
+          "adapt": -0.0025,
+          "carry": 0.00442,
+          "volley": -0.002,
+          "guard": -0.00191
+        },
+        "bootstrap95": {
+          "costOfStaying": [
+            0.00254,
+            0.01021
+          ],
+          "utility": [
+            -0.00063,
+            0.00526
+          ],
+          "cleanSwing": [
+            -0.00738,
+            0.01569
+          ],
+          "possible": [
+            0,
+            0.0032
+          ],
+          "trade": [
+            -0.01881,
+            -0.00109
+          ],
+          "safest": [
+            -0.00248,
+            0.00031
+          ],
+          "defeat": [
+            0,
+            0
+          ],
+          "fire": [
+            -0.00579,
+            0.00407
+          ],
+          "spread": [
+            -0.00085,
+            0.00583
+          ],
+          "regret": [
+            -0.00096,
+            0.00215
+          ],
+          "damage": [
+            -0.31211,
+            0.21661
+          ],
+          "adapt": [
+            -0.00533,
+            0.00012
+          ],
+          "carry": [
+            0.00079,
+            0.00807
+          ],
+          "volley": [
+            -0.00591,
+            0.00197
+          ],
+          "guard": [
+            -0.00432,
+            0.00046
+          ]
+        }
+      }
+    }
+  }
+}

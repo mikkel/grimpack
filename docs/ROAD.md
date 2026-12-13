@@ -215,8 +215,29 @@ hurts more.
 
 If both rules keep the structural leader, every paired difference is
 exactly zero. Keep those decisions in the denominator. Otherwise test
-all three proposals with all four defenses. The [report](../tools/road/redeployment-report.js)
-resamples whole campaigns. Reproduce it at its recorded source revision.
+all three proposals with all four defenses. The [analysis](../tools/road/redeployment-report.js)
+resamples whole campaigns.
+
+The [fresh trial](run-reports/v24-redeployment.json) reached 2,690 such
+decisions. The two learned rules disagreed 255 times. Using the extra
+weight on redeployment increased the cost of standing still by 0.00455
+on a zero to one harm scale (95% interval 0.00207 to 0.00701). The effect
+was positive in both modes. Average fire losses were unchanged. The
+chance of a trade where it cost at least ten health to save a fire
+between two surviving replies went down by 0.52 percentage points.
+
+**The Bell Road uses the new weighting.** Against taking the structural
+leader, changing the formation could change whether the knight and
+fire both survived on an extra 2.16 percent of boards. The rate of
+theft across the four replies also rose by 0.59 points. We saw no
+clear increase in the harm that the safest reply took. Players have
+a reason to move. A defensive line that worked yesterday can cost
+a fire today.
+
+These comparisons isolate floor selection *before* matching two roads.
+The [original study](run-reports/v24-grounds.json) retains the utility-only
+rule. To reproduce the new test, run the following at its recorded source
+revision `0a5ea86`.
 
 ```sh
 work=$(mktemp -d)

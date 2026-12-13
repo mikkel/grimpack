@@ -29,7 +29,7 @@
     catch { return { ...defaults }; }
   };
   const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* private browsing */ } };
-  const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false, hints:true,
+  const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false, hints:true, steps:false,
     subdued: matchMedia("(prefers-reduced-motion: reduce)").matches,
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
   const settings = read("grimpack-settings", defaults);
@@ -103,6 +103,32 @@
   function toast(message) {
     text("toast", message); $("toast").classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
+  }
+  // An optional visual cue. Never pass these commands into keyInput.
+  const footsteps = RoadSteps.create();
+  function showSteps() {
+    const tip=footsteps.read(run,settings.steps && !practice?.attempt.watching && !ui.barrier);
+    if (tip===ui.step) return;
+    ui.step=tip;
+    const cue=$("echo-ready");
+    if(tip&&practice?.waiting) {
+      cue.dataset.suggest="Double · "+RoadSteps.describe(tip);
+      cue.setAttribute("aria-description",cue.dataset.suggest);
+    } else if(cue.hasAttribute("data-suggest")) {
+      delete cue.dataset.suggest;
+      cue.removeAttribute("aria-description");
+    }
+    for(const key of ["dash","knell"])
+      for(const prefix of ["touch-","btn-"]) $(prefix+key).classList.toggle("double-cue",!!tip?.[key]);
+  }
+  function setSteps(show) {
+    settings.steps=show;
+    saveSettings();
+    showSteps();
+    if(run?.phase==="wave"&&!practice?.attempt.watching) {
+      arena.render(run,ui);
+      if(!practice?.waiting&&!menu.open) toast(show?"Blue arrow to move · Double arrow to dash":"The Double fades");
+    }
   }
   // Put an alarm on screen in the same frame as its tell. The regular
   // HUD refresh can cost a player up to 80 ms of a dodge window.
@@ -298,7 +324,7 @@
   }
   function mainMenu() {
     atlas.close();
-    run = null; echo = null; memories.clear(); returns?.clear(); clearInput(); music();
+    run = null; echo = null; memories.clear(); showSteps(); returns?.clear(); clearInput(); music();
     if (end.open) end.close();
     if (menu.open) menu.close();
     $("app").hidden = true; $("title-screen").hidden = false;
@@ -332,7 +358,7 @@
   function guide() {
     return '<h2>Field guide</h2><p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>' +
       '<div class="tips">' + (onRoad?RoadBook.guide():"") +
-      '<h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night. Spend ash for a level or save up for a pack. At level 4 each tower gains a new ability.' + (onRoad ? ' When you can afford a level, choose Upgrades to compare your towers. Select a tower first to upgrade it directly.' : '') + '</p>' +
+      '<h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night. Spend ash for a level or save up for a pack. At level 4 each tower gains a new ability.' + (onRoad ? ' Open Upgrades to compare your towers and check Pack odds. Select a tower first to upgrade it directly.' : '') + '</p>' +
       '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Blue arrows mark a flying approach. Wraiths fly over stone.</p>' +
       (horde === "hunt" ? '<h3>Break the hunt</h3><p>A pair of copper fangs marks a flanker. A second hunter may hold back until you dash. Switch sides after a dodge, break sight behind stone or vanish into fog. Once a warning appears, the attack direction is fixed.</p>' : '') +
       '<h3>Keep a fire lit</h3><p>The gold path leads to a brazier. Kill the flame thief before it drains the fire. If all four go dark, the run ends. On Vigil, defeating the Abbot relights one. Win without ever losing a fire to earn an Unbroken victory.</p>' +
@@ -340,6 +366,7 @@
       '<p>In barricade mode, gold studs mark places where a chain can catch the thief. Try moving a tower if none appear. A busy lane can break the wall before the thief arrives.</p>' +
       '<h3>Take the high ground</h3><p>On a blue perch, towers reach 30% farther and fire over stone. A tower in the ring hits harder. Point at the floor or slide a finger to preview. Release on the floor to place. Pale arrows show what is in range. A lane counts when you cover a full tile before the ring.</p>' +
       '<h3>Hold the circle</h3><p>Inside the ring, bolts hit 15% harder and fire 10% faster. Towers gain 15% damage or healing. Every ' + G.WORLD.deepenEvery + ' seconds the ring shrinks and the dead quicken.</p>' +
+      (onRoad ? '<h3>The Double’s step</h3><p>Press H in a fight or switch on the Double’s next step in Settings. A blue arrow points the way the Double would step. Two mean dash. Watch the Knell for a blue glow. You still choose every move.</p>' : '') +
       '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. '+(onRoad?'You fire automatically, favoring close threats and thieves.':'You fire at the nearest visible foe and favor nearby thieves.')+' To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
       '<h3>Ring the Knell</h3><p>Start with one toll. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three strikes follow on the beat. Hold your aim to choose their prey. Collect the glowing coals to charge the bell. Three gold marks under the knight mean it’s ready. Ringing it costs no ash.</p>' +
       '<h3>Turn the attack</h3><p>Enemy shots have a slit pupil. Dash through a shot to send it back, through a charging foe to interrupt, or across a blast as it hits. A counter recharges the bell and returns half a second of dash time.</p>' +
@@ -359,6 +386,7 @@
       ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
         '" type="range" min="0" max="1" step="0.05" value="' + Number(settings[k]) + '"></label>').join("") +
       (onRoad ? '<label>Tower, chain and card suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
+      (onRoad ? '<label><span>Show the Double’s next step · H<small>One arrow to move, two to dash. A blue ring marks the suggested skill.</small></span><input id="setting-steps" type="checkbox" ' + (settings.steps ? 'checked' : '') + '></label>' : '') +
       '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
@@ -595,6 +623,7 @@
         try { history.replaceState(null, "", url.href); } catch { /* Direct file playback. */ }
         selectDiff(difficulty);
       };
+      if ($("setting-steps")) $("setting-steps").onchange = ev => setSteps(ev.target.checked);
       if ($("setting-hints")) $("setting-hints").onchange = ev => {
         settings.hints = ev.target.checked;
         saveSettings();
@@ -914,12 +943,14 @@
     sidestepsRead = 0;
     lastRead = -Infinity;
     ui.selected = null; ui.barrier = false;
+    showSteps();
     clearInput(); resetClock(); $("app").dataset.phase = "wave";
     $("toast").classList.remove("show");
     $("build-panel").hidden = true; $("fight-panel").hidden = false;
     $("touch-controls").hidden = false;
     forecast(); music(); updateHUD();
-    text("control-note", "WASD / Arrows to move  ·  Hold to aim  ·  E / Right click for Knell  ·  P to pause");
+    text("control-note", run.road ? "WASD / Arrows to move  ·  Hold to aim  ·  E for Knell  ·  H for the Double  ·  P to pause" :
+      "WASD / Arrows to move  ·  Hold to aim  ·  E / Right click for Knell  ·  P to pause");
     cv.focus({ preventScroll: true }); window.scrollTo(0,0);
   }
   $("btn-pack").onclick = openPack;
@@ -1258,7 +1289,7 @@
     journal = practice.journal;
     formations = practice.formations;
     const source = practice;
-    practice = null;
+    practice = null; showSteps();
     delete $("app").dataset.practice;
     $("touch-controls").hidden = $("echo-ready").hidden = true;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
@@ -1424,6 +1455,7 @@
     if (ev.repeat) return;
     if (k === "escape" && (ui.selected || ui.barrier)) cancelPlacement();
     else if (k === "p" || k === "escape") showMenu();
+    else if (k === "h" && run.phase==="wave" && run.road && !practice?.attempt.watching) setSteps(!settings.steps);
     else if (k === "h" && run.phase==="build" && !$("find-post").hidden) findPost();
     else if (k === "b") toggleBarrier();
     else if (k === "r" && run.road && run.phase==="build") showRoad(true);
@@ -1605,6 +1637,7 @@
       }
     }
     soundtrack.tick(run, accumulator);
+    if(settings.steps||ui.step)showSteps();
     if (!coda && ts >= nextHUD) {
       updateHUD();
       if (run.phase==="build" && !run.choices.length) inspectGround();

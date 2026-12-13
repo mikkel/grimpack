@@ -334,6 +334,22 @@ It plans for the strongest predicted reply 70% of the time and a knight
 holding course 30% of the time. The Double reads the announced order and
 uses its predicted best reply. Both must execute it on the actual floor.
 
+### Ask the Double for one step
+
+In combat, press **H** or pause and turn on the movement guide. It is
+off by default. At most five times a second, [the guide](../road/steps.js)
+asks the same [player](../tools/road/player.js) as the spectator to read
+your actual fight. The knight scores moves against the floor, threats and
+pack order. Where the scores are close, [footwork](../road/footwork.js)
+can tip the decision by scoring up to five candidates with ParticleGAN.
+The blue marks show its direction and whether it would dash or toll.
+You keep control of every input, including aim.
+
+The guide skips the middle of a dash and hides a spent skill immediately.
+In a paused practice link the suggested move also appears in words.
+[A replay test](../test/steps.test.js) compares the guide to the Double
+at decision ticks and checks that observing leaves the same dawn.
+
 ## What actually runs
 
 The live game serves **the networks trained with [ParticleGAN at

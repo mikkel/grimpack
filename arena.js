@@ -1152,6 +1152,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     else if (ui.scout && s.phase==="wave" && s.hunt?.forecast) prediction(player,s.hunt.forecast);
     impact.trails(s, trails);
     const D = knight(s, inFogAt(player.x, player.y), cActive);
+    if (state === "wave" && ui.step) RoadSteps.draw(ctx, player, ui.step, compact);
     for (const b of bolts) projectile(b, false);
     for (const b of ebolts) projectile(b, true);
     // lightning

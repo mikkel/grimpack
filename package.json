@@ -9,6 +9,7 @@
     "test:previews": "node tools/check-previews.js",
     "test:road": "node tools/check-road.js",
     "test:inference": "node tools/check-inference.js",
+    "test:steps": "node tools/check-steps.js",
     "test:odds": "node tools/check-odds.js",
     "test:memories": "node tools/check-memories.js",
     "test:rescue": "node tools/check-rescue.js",

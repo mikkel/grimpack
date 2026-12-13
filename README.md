@@ -173,6 +173,12 @@ for your dash. Look for eyes brightening together. A rush closes the
 distance, a flank closes an exit and a feint draws out your escape.
 Break sight behind a pillar or in grave fog to throw off their prediction.
 
+To see how the Double would escape, press **H** in a fight or switch on
+**Show the Double’s next step** in Settings. One blue arrow means move,
+two mean dash. A blue ring around the Knell means ring now. Try the
+[paused dash](https://mikkel.github.io/grimpack/?take=1&mode=vigil&seed=100&tick=240)
+and press H before moving. The knight still waits for your hand.
+
 ## Controls
 
 | Action | Keyboard and mouse | Touch |
@@ -181,6 +187,7 @@ Break sight behind a pillar or in grave fog to throw off their prediction.
 | Focus fire and steer echoes | Hold the left button over a foe | Touch a foe while using the stick |
 | Dash | Space or Shift | Dash button |
 | Ring the Knell | E or right-click the arena | Knell button |
+| Show the Double’s next step | H in a fight | Pause, then Settings |
 | Open pack | F, then drag the corner, click or press Space | Tap the pack and tear or tap the seal |
 | Choose a road | 1 or 2, B to ring early, F to travel | Tap a site, optionally ring early, then travel |
 | Visit your last defeat | S on the map | Your shade |
@@ -271,6 +278,7 @@ npm run test:echo
 npm run test:rescue
 npm run test:memories
 npm run test:odds
+npm run test:steps
 npm run test:shade
 npm run test:bells
 npm run test:browser

@@ -318,9 +318,15 @@ def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=eva
     chosen = None
     t = time.time()
     trace = []
+    # The first few passes can already predict how a card changes the
+    # outcome ten nights away. Compare them before fitting very noisy
+    # differences between complete runs. Keep the other schedules fixed.
+    inspect = {1, steps}
+    if name == "vow":
+        inspect.update((20, 40, 60, 80, 120, 140, 160, 180, 250, 350, 450))
     for i in range(1, steps + 1):
         step(p, draw("train", batch), draw("guard", 48), name in ("stride","pursuit"))
-        if i % 100 and i != 1 and i != steps:
+        if i % 100 and i not in inspect:
             continue
         v, target, _ = samples["validation"]
         served = p.served_model()

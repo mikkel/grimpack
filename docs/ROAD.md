@@ -1,0 +1,264 @@
+# The Bell Road
+
+[Play](https://mikkel.github.io/grimpack/) · [Inspect a prediction](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&net=pursuit) · [Read the controls](../README.md#controls)
+
+The first thing to learn is the gold line. Follow it to the fire.
+The second is what it costs to guard that line. At the next fork, find
+a position that catches the thief. Now switch to the crowd. If those
+two marks disagree, look at the other road before committing.
+
+## Decisions you can undo
+
+| Moment | Still open | Already committed |
+| --- | --- | --- |
+| Looking ahead | Mark a place to trace the paths that lead there. | The seed fixes the road graph. A wounded knight can be offered a rest. |
+| Comparing a fork | Inspect each floor, arrange your towers, try the early bell. | The two layouts, attackers and thief paths are visible. |
+| Taking a road | Open packs, place towers, buy levels or stakes. | Your blessing or early fight, the company left for the boss and the gates. |
+| Seeing a red cord | Cross the line, reach the tower or save the fire instead. | The caster has picked a tower. |
+| Hearing the pack | Reverse, kite them away or break through. | The hunters have called a flank, a rush or a feint. Sight can still break. |
+| After the run | Retry a moment, or visit alternate roads from the same dawn. | The campaign result and its record. |
+
+The seven forks give 128 itineraries. Choosing when to ring the early bell
+makes 16,384 sequences of journey decisions before considering any purchases.
+Those counts describe choices in a complete run. They say nothing about
+how many are wise. A tower draft, a dark fire and a different choice of
+ground all change the value of leaving the same elite for the boss.
+
+There are two kinds of replay. **Roads untaken** in the game remembers the
+player’s actual dawns. **The Other Road** at [`/road/`](../road/) is an
+independent knight who starts from the seed. It can follow your turns,
+buy other cards, place its own towers and die earlier. Share a moment with
+the link button. The URL can encode a road with `way` and tower priorities
+with `posts`. It never includes your local save.
+
+## How the floor gets made
+
+1. [Place a site](../road/pilgrimage.js) on a hand-authored graph. Each
+   site has a terrain, a family of layouts, a military company or boss
+   and two or fewer exits. A crossing can offer a better blessing at the
+   cost of closing the way to a later one.
+2. Draw eight sets of map controls with the [ParticleGAN generator](../tools/road/masonry.py).
+   Each draw uses a row of the trained V17 prior. The generator turns 16
+   coordinates into 40 continuous controls. The [builder](../road/masonry.js)
+   interprets these as bends, shifts, walls and openings under constraints.
+   Perches, gates, walkability, cover and approaches must work in the
+   actual collision map. A high neural score cannot make a wall passable.
+3. [Survey](../road/survey.js) the resulting playspace. Ask how much
+   coverage a knight gains by moving towers, whether a stationary defense
+   can dominate every approach and how long the trip to a distant fire is.
+   The [director](../road/chapter.js) estimates pressure on this knight and
+   favors some change in attack, entrance and ring position from last night.
+   The [tower forecast](../road/council.js) gives credit for distinct uses of
+   the available ground.
+4. For each shortlisted battlefield the [raiders](../road/stratagem.js)
+   consider possible replies to the thief. Recompute the surveyed attack
+   features if the order changes. Compare three plans using [ground](../road/grounds.js)
+   trained on real fights under four different deployments per plan.
+   Try pairs of closely matched floors. Reward a difference in how they
+   play, and a reason to choose a different route for the immediate fight
+   and for the next boss.
+5. Lock both offers. Ringing early adds the other company while it is
+   mortal. No reroll of walls or thief. Moving a tower, reading a forecast
+   or asking the Double cannot change the offered routes.
+
+## The players move in order
+
+The thief has to announce an attack. A hidden simultaneous move would
+make the worst defense look too attractive. In a matrix of harms, take
+the minimum of each row. That is how badly that attack hurts the best
+of the four replies. Take the maximum of those minima to get the pack’s
+guarantee against those replies. Reverse the order of play to measure
+what a defender gives up by sticking to one policy. The difference is
+a reason to read the map. The calculation covers these particular replies.
+A human player can invent others.
+
+The game also estimates a simultaneous mixed strategy as a reference.
+It looks at earlier, visible formations to judge what this particular
+knight is likely to do. Vigil values a readable reply near a target level
+of danger. Torment gives the pack more reason to exploit a familiar
+habit. Both penalize a fight in which even the strongest modeled reply
+takes excessive harm. The forecast is then public. Placing differently
+from last night is a real counter.
+
+Inside the fight the pack has a shorter clock. Starting on Night 2 a
+group must first see the knight. Orders use the delayed sighting. The
+hunters cannot read a keypress or move the aim after a warning locks.
+A call lasts at most 150 ticks. After that comes a rest of 210 ticks at
+60 Hz. A new call needs another eligible sighting. The Double can answer
+with ordinary movement, a break through the screen or a wider retreat.
+The warning is visible with sound off.
+
+## What actually runs
+
+The live game serves **the networks trained with [ParticleGAN at
+0ee34a0](https://github.com/HyperGAN/ParticleGAN/tree/0ee34a042146c8cfda9e0200783870b6b33eee83)**.
+There is no teacher imitation or fitted replacement for these forwards.
+The engine supplies measurements, enforces legal choices and applies
+the predictions. The weights are fixed for a release. Recent behavior
+changes inputs during a run. Training is offline and uses simulated
+play. The game does not upload your run.
+
+| Model | When it runs | Decision or prediction |
+| --- | --- | --- |
+| [masonry](../tools/road/masonry.py) | Generating a candidate | A sampled learned prior and its generator propose map controls. |
+| [director](../road/chapter.js) | Evaluating an approach | Estimate crowd, danger and theft for a candidate. |
+| [grounds](../road/grounds.js) | Comparing three layouts | Favor ground on which moving a defense changes real outcomes. |
+| [fates](../road/fates.js) | Weighing the four turns at a fork | Compare tonight’s consequences and prospects through the boss. |
+| [habit](../road/stratagem.js) | Examining past positions | Infer a mix of four styles of defense from the visible formation. |
+| [raid](../road/raid.js) | Committing a thief order | Compare four orders against the four styles. |
+| [pitch](../road/council.js) | Previewing tower posts | Estimate earned damage in this position, alongside geometric reach. |
+| [garrison](../road/garrison.js) | Comparing a shortlist with the team in place | Read the whole defense, including overlapping fire and chains. |
+| [embers](../road/embers.js) | Asking about an opened pack | Estimate changes in the next fight from each visible card. |
+| [cord](../road/cords.js) | Choosing a tower to bind | Estimate the contribution a company can interrupt. |
+| [pursuit](../road/stalker.js) | Seeing the knight | Project displacement at half a second, one second and a second and a half. |
+| [calls](../road/calls.js) | Issuing a group order | Compare three formations against three immediate replies. |
+| [opportunity](../road/volley.js) | Target selection | Estimate survival, danger, nearby targets and opportunities to pierce a line. |
+| [stride](../road/volley.js) | Aiming or correcting a projectile | Lead a moving target. The total turn is capped at about five degrees. |
+| [footwork](../road/footwork.js) | Steering the Double | Compare the risk of contact, damage and crowding on candidate moves. |
+| [pulse](../road/premonition.js) | Listening to the last completed tick | Forecast approaching pressure for the score. No changes to combat. |
+
+The Double’s policies also run in the spectator and simulation. They
+cannot drive a human player. **Scout** and **Ask the Double** are
+optional. A useful post depends on your objective. A pack reading covers
+a single night, so you may prefer a much later combination. The marked
+thief path shows geometric reach. The tower still needs time to fire.
+
+### From a trainer to a browser
+
+The [V17 trainer](../tools/road/masonry.py) calls `GANTrainer` with
+`unified_v17`. Its training set contains 8,192 designs selected from a
+pool of 65,536 using the geometric survey. We export the served prior and
+generator. The browser actually evaluates the generator on the chosen row.
+
+The other policies use [routed E22](https://github.com/HyperGAN/ParticleGAN/blob/0ee34a042146c8cfda9e0200783870b6b33eee83/docs/e22_routed.md)
+through [our binding](../tools/road/routed.py). Each has its own learned
+table of twelve six-dimensional particles. A context encoder, router,
+generator and table train together under `E22Policy`. The critic compares
+a noisy zero error and a noisy error against an observed outcome. We add
+a point-forecast term with weight 1.5 to the generator’s adversarial loss.
+It uses a smooth bounded slope for the two displacement tasks and squared
+error for the other tasks. These targets are measured outcomes of play or
+known interventions. For example, [pursuit](../tools/road/fit_pursuit.py)
+recovers the observed movement from a recorded residual and removes the
+old tracker’s guess and derived values from the inputs.
+
+Training, guard, validation and test use separate seed blocks. We remove
+identical training contexts from the E22 guard. Only validation selects
+the served checkpoint. The [model manifest](run-reports/v24-models.json)
+records split sizes, validation history, row-update counters, SHA-256
+hashes and separate test measurements. The table receives gradients even
+if the guards accept no discrete row moves or splits.
+
+[The bundle](../road/trained.js) carries the original float32 words in
+base64. [The runtime](../road/nets.js) decodes them once. With the
+selected checkpoint from `served_model()`, a clean E22 forward evaluates
+
+```text
+context = encoder(observation)
+query   = router(context)
+weights = softmax(table × query / sqrt(6) + log_mass)
+code    = transpose(table) × weights
+result  = mean + std × generator(context, code)
+```
+
+Every row participates. There is no projection to a single winner or
+rounding to an integer model. JavaScript uses double precision arithmetic
+on the exported values. Only training uses the critic and noise.
+
+Press **I** in [the spectator](../road/) to see the most recent evaluation
+of a model. This can be a candidate the game rejected. Compare the result
+to the same context and decoder with equal particle shares. V17 instead
+shows the rows actually drawn. The observer copies the forward and works
+in private buffers. A replay never consumes a random draw to make a chart.
+
+## Reproduce the release
+
+The game itself is static. A local file works. The steps below are for
+checking the release or doing another experiment. Use the full Git history
+of this revision. A shallow checkout may lack an earlier simulator.
+
+### Inspect and replay
+
+The [replay tool](../tools/road/reproduce.py) lists the exact collector,
+Git tree, first seed and count for every cohort. A collector often used a
+smaller set of networks than today’s build. This detail matters. Adding a
+new movement policy to an older simulation changes the future labels.
+
+```sh
+node --version
+python3 tools/road/reproduce.py list
+work=$(mktemp -d)
+python3 tools/road/reproduce.py sample "$work/check" --only stride
+```
+
+A sample plays the first seed, then checks the raw little-endian files
+against the [recorded digests](run-reports/v24-samples.json). Omit
+`--only stride` for all the cohorts, including the full map search.
+A sample alone cannot train the release.
+
+### Train
+
+The reference machine used Linux x86-64, Node 24.22.1, Python 3.12.16,
+NumPy 2.5.5 and PyTorch 2.15.0+cpu. All trainers use one CPU thread.
+Install the exact [ParticleGAN source](https://github.com/HyperGAN/ParticleGAN/tree/0ee34a042146c8cfda9e0200783870b6b33eee83)
+in an isolated environment. These commands assume a POSIX shell in the
+Grimpack root with Git, tar and Python 3.12 available.
+
+```sh
+python3.12 -m venv "$work/lab"
+. "$work/lab/bin/activate"
+python -m pip install numpy==2.5.5
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu
+git clone https://github.com/HyperGAN/ParticleGAN.git "$work/pg"
+git -C "$work/pg" checkout --detach 0ee34a042146c8cfda9e0200783870b6b33eee83
+export PYTHONPATH="$work/pg"
+python tools/road/reproduce.py collect "$work/data" --jobs 4
+python tools/road/reproduce.py train "$work/data"
+python tools/road/reproduce.py check "$work/data"
+```
+
+Allow hours for the complete sweep. Pass the same `--only` names to the
+last three commands to limit it to e.g. `--only stride opportunity`.
+A single study can supply several models. Garrison also requires the
+plots study and checks the battlefield and all four deployments before
+joining its inputs to outcomes. The fates study also needs both story
+logs. The replay tool handles these dependencies.
+
+The check compares raw data digests and exported parameter hashes.
+Instruction sets and numerical libraries can affect the last bit and,
+later, the optimization trajectory. A mismatch is a reason to investigate.
+To install an exact reproduction, run
+`python tools/road/reproduce.py bundle "$work/data"`. This last command
+writes the game bundle and the manifest after checking model hashes and
+independent validation probes. Use [bundle.js](../tools/road/bundle.js)
+directly with `name=folder` arguments when intentionally changing a model.
+
+### Check the live path
+
+From the repository root, in the same environment, run
+
+```sh
+npm ci
+npx playwright install chromium firefox webkit
+node tools/road/observations.js > "$work/node.json"
+for browser in chromium firefox webkit
+do
+  BROWSER=$browser BROWSER_CAPTURE="$work/$browser.json" node tools/check-inference.js
+done
+python tools/road/verify.py --out "$work/live.json" --clients \
+  "$work/node.json" "$work/chromium.json" "$work/firefox.json" "$work/webkit.json"
+```
+
+This plays complete campaigns, counts actual decisions and takes a
+reproducible sample of live inputs. [The verifier](../tools/road/verify.py)
+loads the on-page parameters back into ParticleGAN. It compares the
+router, mixed code and final predictions against the clean served
+PyTorch forward. The check is independent of the validation probes
+used when building the bundle. It also compares play across engines.
+Use `python tools/road/verify.py` for a Node-only check.
+
+A [separate test](../tools/road/ablate.py) holds the encoder and generator
+fixed and replaces the code with either the mean test mix or equal shares.
+That checks how much predictions depend on changing the mix. The reported
+error averages standardized prediction heads, including auxiliary targets.
+It cannot tell you by itself whether a player will win more often.

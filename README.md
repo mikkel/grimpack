@@ -1,12 +1,12 @@
-# GRIMPACK · Choir of Teeth
+# GRIMPACK · The Bell Road
 
-**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Watch the hunt](https://mikkel.github.io/grimpack/hunt/) · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Compare strategies](https://mikkel.github.io/grimpack/strategy/) · [Monster training](docs/HUNT.md)
+**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Follow the Ashen Double](https://mikkel.github.io/grimpack/road/) · [How the game learns](docs/ROAD.md)
 
-![The hooded grave-knight stands between the dead and a row of bone spires. A horned figure holds the bell overhead.](assets/title-art.jpg)
+![The grave-knight looks out over the Bell Road.](assets/road/cover.webp)
 
 *Crack the seal. Raise your towers. Silence the bells.*
 
-Four braziers still burn in the ruined cathedral. The dead are coming for
+Four braziers still burn. The dead are coming for
 you. A flame thief is coming for the fires. **Keep one lit through ten
 nights.** Lose the last one and the vigil ends, even at full health.
 Save every fire and earn an **Unbroken** victory.
@@ -22,35 +22,36 @@ the turquoise edge, dash across and cut it off. If you're cornered, ring
 the Knell. The first blow clears space immediately. Three bells answer on
 the beat, and you can steer each strike.
 
-## The hunt
+## Two roads and one bell
 
-The dead practiced against the ParticleGAN knight. One keeps up the
-chase while another cuts across your likely escape. **Watch for copper
-fangs.** Draw the flanker into a chain or turn back after the attack line
-locks. A second attacker may be waiting for you to spend your dash.
-Break sight behind a pillar or in grave fog to throw off their prediction.
+At Cinder Gate, learn the shape of a fight. Place a tower near the red
+lanes and watch the **gold path**. It belongs to the thief.
 
-[Watch the knight fight both packs](https://mikkel.github.io/grimpack/hunt/).
-Tap a pack to change the camera. The eye marks a guess at where the
-knight will be one second after a sighting. Tap **Test the eye** to
-hold that prediction still and see how close it comes. A blue line
-traces the knight’s path. **Tap the clock** or press
-**→** to advance both fights by one sixth of a second. Pause to see
-copper arrows on flanking runs and gold arrows on guards. Then choose
-**Play this seed** to try it yourself from Night 1.
-[Torment trials](https://mikkel.github.io/grimpack/hunt/#trials) lists
-all 320 comparison seeds for the knight with the movement fixes.
-Choose a cathedral to see where each pack won and lost.
-**Split-screen replay** shows the two fights together in a short
-[recording](https://mikkel.github.io/grimpack/hunt/duel.mp4?v=23.0.0).
-Choose [One hex](https://mikkel.github.io/grimpack/hunt/#hex) for a
-close-up of a cultist catching the knight. The lower fight changes
-just one decision. Watch what an 8.4° turn can do.
-[Inspect the cast](https://mikkel.github.io/grimpack/hunt/?seed=464361&mode=torment&night=7&tick=1142)
-pauses the game just as the cultist locks its aim. Pause or step
-through any fight and share the address to send someone that moment.
-You can enable **Classic monsters** in the title settings or open [the
-original encounters](https://mikkel.github.io/grimpack/?horde=classic).
+At the next dawn, choose where to carry the fires. You can take a blessing
+at the Drowned Parish and lure the dead through deep water, or risk the
+furnaces of the Bell Kiln. The land changes under your feet. Look ahead
+and mark a place on the map to trace the paths that still reach it.
+
+**The company you pass marches on.** Leave the Kiln untouched and its
+dead return as elites with the Abbot. Ring early to fight both companies
+now. They’re mortal, but you give up the blessing. Your choice of ground
+still matters. You can call the same enemies into either fight.
+
+Press **C** to compare the floors. Try a position with your own towers
+before committing. Is there a long clear shot along the gold path? Can
+you reach your best tower in time to cut the red cord? The evening’s
+gates and thief are already set. The pack has to live with its choice too.
+
+When you finish, open **Roads untaken** to revisit an actual fork with the
+cards and wounds you carried there. Send the Double down all four roads
+through the next boss. Take over to fight one of those nights yourself.
+Practice leaves your record alone.
+
+[Watch a live reading](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&net=pursuit).
+Pause, press **I** and choose a ParticleGAN network. Step forward with
+**.** to see how a new sighting, formation or shot changes a prediction.
+The Double can also replay the same dawn with different tower priorities.
+All inference runs in your browser.
 
 ## Your first vigil
 
@@ -58,10 +59,12 @@ original encounters](https://mikkel.github.io/grimpack/?horde=classic).
    see the opening approach. The dead turn to chase you once they see
    you. Some rise inside the walls. The thief flies along the gold path.
 2. **Open your free pack.** Choose one of three damage towers. The gold
-   ring adds 15% damage or healing and shrinks every 12 seconds. The four
-   blue perches add 30% range and let towers shoot over walls. Hover or
+   ring normally adds 15% damage or healing and shrinks every 12 seconds.
+   Blue perches add 30% range and let towers shoot over walls. Hover or
    drag to compare which approaches and thief routes a site can reach.
-   Reposition towers for free between fights.
+   Reposition towers for free between fights. Press **H** while placing
+   one to compare posts. Test one goal at a time. A good spot for the
+   horde can leave a fire completely exposed.
 3. **String a chain.** Place a free barricade across an approach from a
    tower. A chain reaches the nearest tower within 304 units on a clear
    line. Each crossing hurts and slows an enemy and wears down the wood.
@@ -72,7 +75,8 @@ original encounters](https://mikkel.github.io/grimpack/?horde=classic).
 4. **Keep moving.** Your crossbow fires automatically. Aim to pick a
    target, dash through a shot to reflect it, or bait a brute into stone.
    Ring the Knell to clear nearby shots. Three more strikes follow on
-   the beat. Aim each strike or let it find a visible foe.
+   the beat. Aim each strike or let it find a visible foe. When a company
+   binds a tower, cross the red cord or touch the tower to free it.
 5. **Protect the marked fire.** Your first chain strips a third of a
    thief’s health. The golden flame lets you stagger the horde, clear
    shots, refresh your dash and collect 12 ash. Time it to interrupt
@@ -82,7 +86,7 @@ original encounters](https://mikkel.github.io/grimpack/?horde=classic).
    marks shelter. Stay until the rim passes, or dash through it.
 7. **At dawn, review your defenses.** Open the Grimoire to compare
    starting positions, coverage, damage and chain catches by night.
-   Read the next attack before picking a blessing. Spend ash on extra
+   Pick a road and read the next attack. Spend ash on extra
    packs, tower upgrades or more barricades. A duplicate tower gains a
    level and keeps the higher rarity. Each gains a special ability at
    level 4.
@@ -92,14 +96,12 @@ leaves lost fires dark. Shots fly faster and fallen elites fire one last
 volley. From Night 3, cultists split their shots and thieves wear armor
 until they start draining a fire. A chain or dash can break it early.
 
-### Four openings to try
+### Read the hunt
 
-| Cathedral | A first decision |
-| --- | --- |
-| [The Colonnade](https://mikkel.github.io/grimpack/?seed=100&mode=vigil) | Take the northeast perch to see the thief, or keep the ring bonus and guard the corner yourself. |
-| [The Crooked Choir](https://mikkel.github.io/grimpack/?seed=0&mode=vigil) | Follow the bend in the red path. Use the long sightline or turn the corner into a trap. |
-| [The Cloister](https://mikkel.github.io/grimpack/?seed=1&mode=vigil) | Keep a path back from the fire. Cross an aisle with a chain where pursuers have to turn. |
-| [The Shattered Nave](https://mikkel.github.io/grimpack/?seed=3010&mode=vigil) | Check the forecast again after rubble falls. A newly opened lane can put a tower out of position. |
+A pair of copper fangs marks a flanker. A second hunter may be waiting
+for your dash. Look for eyes brightening together. A rush closes the
+distance, a flank closes an exit and a feint draws out your escape.
+Break sight behind a pillar or in grave fog to throw off their prediction.
 
 ## Controls
 
@@ -110,8 +112,14 @@ until they start draining a fire. A chain or dash can break it early.
 | Dash | Space or Shift | Dash button |
 | Ring the Knell | E or right-click the arena | Knell button |
 | Open pack | F, then drag the corner, click or press Space | Tap the pack and tear or tap the seal |
-| Take a card or blessing | Number key or click | Tap a choice |
+| Choose a road | 1 or 2, B to ring early, F to travel | Tap a site, optionally ring early, then travel |
+| Compare the fork | C, then 1 or 2 to inspect | Compare, then tap a map |
+| Take a card | Number key or click | Tap a choice |
+| Ask the Double | H in a comparison or open pack | Ask the Double |
 | Select and place a tower | 1–6, then arrows and Enter, or click | Tap its slot, slide on the ground and release |
+| Compare posts | H with a tower selected | Scout |
+| Review this road | R while building | Map |
+| Compare upgrades | U with no tower selected | Upgrades |
 | Overcharge a tower | Select it and press U, or double-click it | Select it and tap Overcharge |
 | Place or reclaim a barricade | B, then click a tile | Tap Barricade and a tile |
 | Inspect your build | G | Book icon or Review defenses |
@@ -124,16 +132,27 @@ Use **Soften horror effects** for a quieter, less bloody cathedral and
 device requests reduced motion. **Quick packs** skips the opening animation.
 Music and effects have separate sliders. The warnings and beat markers
 still work when muted. Leaving the tab pauses a fight. Settings and records
-stay in the browser. A reload ends an active run.
+stay in the browser. The Bell Road saves a journey per difficulty on
+this device when storage is available. **Continue** returns to the fork or
+preparations before a fight. Use **Save & leave** to rest. Abandoning a run
+erases its save.
 
 Use **Records** to enter a seed, or **Copy seed link** after a run. The link
-sets the cathedral, mode, pack and random streams. **Watch the knight**
-at the end of a run opens the same challenge at the night you reached.
-The knight earns its own cards and can fall earlier. Movement, decisions
-and small physics differences between browsers can change the ending.
-Records also links to the knight on your last seed for the selected
-difficulty. Play against both packs to see their separate win counts
-alongside your all-time totals.
+sets the seed and mode. Following the same route can still give different
+fights. The road remembers your earlier defenses. The Double drafts and
+fights for itself, and can fall before it reaches the night you chose.
+
+<details>
+<summary>Earlier games and experiments</summary>
+
+Play [Choir of Teeth](https://mikkel.github.io/grimpack/?journey=0) or
+[Classic](https://mikkel.github.io/grimpack/?horde=classic) in a single
+cathedral. [Watch both monster packs](https://mikkel.github.io/grimpack/hunt/)
+against the same knight. [Test the eye](https://mikkel.github.io/grimpack/hunt/?seed=464361&mode=torment&night=7&tick=1142)
+at the instant a cultist locks its aim. [Compare tower strategies](https://mikkel.github.io/grimpack/strategy/)
+and read the [original monster study](docs/HUNT.md).
+
+</details>
 
 ## Local play and development
 
@@ -151,6 +170,14 @@ following run without installing any packages.
 
 ```sh
 npm test
+node tools/road/study.js --count=2 --start=100 --diff=vigil --profiles=double --jobs=2 --output=/tmp/roads.jsonl
+```
+
+See [the simulation notes](docs/ROAD.md) to reproduce a training cohort,
+rebuild the served models and check live browser inference. Earlier
+single-floor studies have separate commands.
+
+```sh
 node tools/playsim.js 1 torment particleAnalog 100
 node tools/playsim.js 1 torment particle 100
 node tools/playsim.js 1 torment particle 100 --classic
@@ -163,6 +190,10 @@ For the optional browser tests, install Playwright and its browser.
 ```sh
 npm ci
 npx playwright install chromium
+npm run test:road
+npm run test:inference
+npm run test:witness
+npm run test:echo
 npm run test:browser
 npm run test:audio
 ```
@@ -188,7 +219,7 @@ example night in the [tower trials](strategy/). Run `FULL=1 npm run test:hunt`
 to check both games against independent opponents through the last
 night they reach. [Reproduce the monster search and evaluation](docs/HUNT.md#reproduce-the-study).
 
-The [trailer](trailer/) cuts between four real runs on Torment. The
+The [trailer](trailer/) follows the Double on Torment. The
 [recording notes](docs/TRAILER.md) explain how to capture it, test the
 chapters and play the same maps.
 
@@ -199,6 +230,9 @@ engine.
 
 | File | Responsibility |
 | --- | --- |
+| [road](road/) | The overworld, sites, tower forecasts, adversary decisions, saves, practice and spectator |
+| [road/nets.js](road/nets.js), [road/trained.js](road/trained.js) | ParticleGAN inference and the original served weights |
+| [tools/road](tools/road/) | Seeded experiments, direct ParticleGAN training and browser parity checks |
 | [balance.js](balance.js) | Night budgets, enemies, omens, economy, cards and synergies |
 | [cards.js](cards.js) | Drafting, eligibility, previews, stacking and effective stats |
 | [engine.js](engine.js), [ritual.js](ritual.js) | The 60 Hz run, counters, Knell, Grasp and boss attacks |
@@ -231,6 +265,6 @@ The game bundles [Matter.js](https://github.com/liabru/matter-js) under
 the [MIT license](assets/matter-LICENSE.txt). Cinzel, Cinzel Decorative and Source Sans 3 are served
 locally under the [SIL Open Font License](assets/fonts/).
 
-The spectator's [angle calculations](hunt/math.js) adapt
+The road and spectator’s [angle calculations](hunt/math.js) adapt
 [fdlibm code in V8](https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/base/ieee754.cc)
 to JavaScript. The source includes the Sun and V8 notices and terms.

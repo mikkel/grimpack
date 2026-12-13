@@ -27,7 +27,7 @@
     const before = map.approaches();
     const covered = watch && s.wires.some((line) => seen(line, watch));
     const context = [
-      +s.diff.vengeance,
+      +!!s.diff.vengeance,
       (s.wave + 1) / 10,
       s.towers.length / 6,
       s.wires.length / 5,

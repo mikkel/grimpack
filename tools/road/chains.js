@@ -80,7 +80,10 @@ function trial(job, point, k, observation) {
   const line = M.link(s.map, s.towers, { c, r });
   const x = Chains.features(Chains.world(s), line);
   assert.equal(x.length, width);
-  assert.ok(x.every(Number.isFinite));
+  assert.ok(
+    x.every(Number.isFinite),
+    "Bad observation at " + [seed, night, k, c, r, x.findIndex((v) => !Number.isFinite(v))],
+  );
   assert.ok(s.raise(c, r));
   wall = s.map.block(c, r);
   const actual = s.wires.find((a) => a.wall === wall);

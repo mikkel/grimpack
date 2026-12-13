@@ -912,3 +912,14 @@ total. The game still saves the reward on the winning hit.
 Some visits to the public site received empty scripts even though the
 download reported success. This release gives browsers fresh URLs for
 the game and its workers. The last-hit timing and saved runs are unchanged.
+
+## v24.0.4 (2026-12-13) — Break the seal
+
+Tap, click, drag or press Space or Enter to tear the foil. The cards
+rise out of the wrapper, fan out and turn over to a rising chord. The
+seal lights up behind the highest Rare, Epic or Legendary as it turns
+last. It keeps its original place in the hand and its number key.
+
+The opening works while the paintings load. Esc or Skip reveals the
+same hand immediately. Quick packs and Reduce motion still skip the
+animation. The price, odds and rewards are unchanged.

@@ -22,8 +22,6 @@ const root = path.resolve(__dirname, "..");
 // engine or controller on different clocks. Run the real RAF callback.
 function offlineClock({ rate, seconds, fork = false }) {
   localStorage.setItem("grimpack-settings", JSON.stringify({ fast: !fork }));
-  // Exercise the game's SVG pack opening on a fixed frame clock.
-  if (fork) Object.defineProperty(navigator, "connection", { value: { saveData: true } });
   const rawRAF = requestAnimationFrame.bind(window),
     rawNow = performance.now.bind(performance);
   const rawSet = window.setTimeout.bind(window),

@@ -378,8 +378,35 @@ window.GrimAudio = function (settings, options) {
         break;
       case "crack": hit("steel", .31, -3, .56); hit("scrape", .17, 0, .71); break;
       // Between fights
-      case "crinkle": case "flip": case "tear": case "rip":
-        if (once(.079)) hit(name, name === "tear" ? .39 : .3, between(-1, .5));
+      case "seal":
+        hit("flip", .26, -6);
+        hit("set", .22, -3, .26, .19);
+        break;
+      case "crinkle": case "rip":
+        if (once(.084)) hit(clip.has(name) ? name : "flip", name === "rip" ? .28 : .17, between(-1, 2));
+        break;
+      case "unsealPack":
+        duck(.44, .85);
+        hit("tear", .45, 3, .7);
+        hit("drum", .46, -2, .96, .019);
+        hit("dash", .24, -4, .56, .084);
+        hit("gong", .13, 0, 2);
+        break;
+      // The flick leads the face. Together the reveals climb a D minor
+      // chord, in reveal order, panned to the card that actually turns.
+      case "turn": hit("flip", .34, -2 + data.order * 1.5, .42); break;
+      case "face": {
+        const pitch = [0, 3, 7, 12, 15][data.order] ?? 12;
+        hit("set", .23, pitch - 4, .18);
+        hit("harp", .36, pitch, 1.45, .018);
+        if (data.foil || data.rarity >= 1) hit("spark", .14, pitch - 7, .69);
+        if (data.rarity >= 2) hit("chime", .24, 0, 1.3, .044);
+        if (data.rarity >= 3) hit("bell", .26, -5, 2);
+        if (data.rarity === 4) hit("choir", .25, 0, 2.1, .038);
+        break;
+      }
+      case "flip":
+        if (once(.079)) hit("flip", .3, between(-1, .5));
         break;
       case "boom": hit("drum", .47, -1); hit("gong", .1, 0); break;
       case "toll": hit("bell", .35, -5); hit("spark", .17, 0); break;

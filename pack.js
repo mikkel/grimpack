@@ -1,169 +1,23 @@
-/* A single transaction per pack. Tearing the wrapper is optional. The
-   cards are already committed by the game before any animations start. */
+/* One draw per pack. The engine owns the draft, price and choice. The
+   opening only ever moves the wrapper and the buttons for that draft. */
 window.GrimPack = function (settings, sound, onTake) {
   "use strict";
   const G = window.GRIM, Cards = window.GrimCards;
   const $ = id => document.getElementById(id);
   const modal = $("pack-modal"), wrapper = $("pack-closed"), tray = $("pack-cards");
-  const playSnd = key => sound(key);
-  const SFX = { crinkle: () => sound("crinkle"), tear: () => sound("tear"), boom: () => sound("boom") };
-  let run, revealed = false, chosen = false, ready = false;
-  let timers = [];
-  function later(fn, time) { timers.push(setTimeout(fn, time)); }
-  function clear() {
-    for (const timer of timers) clearTimeout(timer);
-    timers = []; ripLive = ripVidLive = false; rip = null;
-    packVid.pause();
-  }
-  // ---- THE RIP v2: a tear that travels, strains, and gives ----
-  // The seam is 8 segments torn from the grabbed corner (B) to the hinge
-  // (A). Each segment stalls (the foil stretches and whitens), then pops.
-  // Geometry is rebuilt every frame: the flap peels and crumples along a
-  // traveling front instead of swinging like a lid.
-  const SEAM = [[78,150],[120,138],[163,147],[205,128],[248,133],[290,112],[333,116],[372,95],[398,82]];
-  const SEG_W = [1.25, 1.0, 0.9, 1.2, 1.35, 1.1, 0.8, 0.62];
-  const W_SUM = SEG_W.reduce((a, b) => a + b, 0);
-  let rip = null, ripLive = false;
-  function stallMap(u) { return u < 0.45 ? 0 : (u - 0.45) / 0.55; }
-  function rawToF(raw) {
-    let budget = raw * W_SUM, F = 0, strain = 0;
-    for (let k = 0; k < 8; k++) {
-      const i = 7 - k, w = SEG_W[i];
-      if (budget >= w) { F += 1; budget -= w; }
-      else { const u = budget / w; strain = u < 0.45 ? u / 0.45 : 0; F += stallMap(u); break; }
-    }
-    return { F, strain };
-  }
-  function foilFlecksAt(sx, sy, n) {
-    const el = $("pack-svg"); if (!el) return;
-    const r = el.getBoundingClientRect();
-    for (let i = 0; i < n; i++) {
-      const s = document.createElement("span"); s.className = "foil-fleck";
-      s.style.left = (r.left + sx / 443 * r.width + (Math.random() * 16 - 8)) + "px";
-      s.style.top = (r.top + sy / 598 * r.height + (Math.random() * 10 - 5)) + "px";
-      modal.appendChild(s);
-      s.animate([
-        { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-        { transform: `translate(${Math.random() * 90 - 45}px, ${50 + Math.random() * 80}px) rotate(${Math.random() * 320 - 160}deg)`, opacity: 0 }
-      ], { duration: 700 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => s.remove();
-    }
-  }
-  function ripPop(i) {
-    SFX.crinkle(0.55); rip.flash = 1;
-    rip.os[i] = 1; rip.impP[i] = Math.min(1, rip.impP[i] + 0.75); rip.impP[i + 1] = Math.min(1, rip.impP[i + 1] + 0.75);
-    if (i === 3 || i === 4) playSnd("rip", 0.30, 0.1);
-    const a = SEAM[i], b = SEAM[i + 1];
-    foilFlecksAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 4);
-    const now = performance.now();
-    if (now - rip.lastShake > 140) { rip.lastShake = now; const pc = $("pack-closed"); pc.classList.remove("snapshake"); void pc.offsetWidth; pc.classList.add("snapshake"); }
-  }
-  function ripFrame(t) {
-    if (!ripLive || !rip) return;
-    const dt = Math.min(0.05, rip.lastT ? (t - rip.lastT) / 1000 : 0.016); rip.lastT = t;
-    const { F, strain } = rawToF(rip.raw); rip.F = F; rip.strain = strain;
-    for (let i = 0; i < 8; i++) {
-      const base = Math.max(0, Math.min(1, F - (7 - i)));
-      if (rip.prevP[i] === 0 && base > 0 && !rip.done) ripPop(i);
-      rip.prevP[i] = base;
-      rip.os[i] = Math.max(0, rip.os[i] - dt * 4.2);
-      const target = base + 0.28 * rip.os[i] * (base > 0 ? 1 : 0);
-      rip.segS[i] += (target - rip.segS[i]) * Math.min(1, dt * 19);
-    }
-    for (let j = 0; j < 9; j++) rip.impP[j] = Math.max(0, rip.impP[j] - dt * 6.5);
-    rip.flash = Math.max(0, rip.flash - dt * 5);
-    if (strain > 0.4 && t - rip.lastCreak > 150 && Math.random() < 0.5) { rip.lastCreak = t; SFX.crinkle(0.10); }
-    const S = rip.segS, sep = [];
-    for (let j = 0; j < 9; j++) sep[j] = j === 0 ? S[0] : j === 8 ? S[7] : (S[j - 1] + S[j]) / 2;
-    const meanS = S.reduce((a, b) => a + b, 0) / 8;
-    const fi2 = 8 - F;
-    const fx = [], fy = [], bx = [], by = [];
-    for (let j = 0; j < 9; j++) {
-      const behind = j - fi2;
-      let bend = 0;
-      if (behind >= 0) bend = 32 * Math.exp(-behind / 1.8);
-      else if (behind > -1) bend = 8 * (1 + behind);
-      const lift = sep[j] * (18 + 46 * Math.pow(j / 8, 1.3)) + bend * Math.min(1, sep[j] + strain * 0.35) + rip.impP[j] * 8 + meanS * 4;
-      fx.push(SEAM[j][0] - sep[j] * (j / 8) * 12); fy.push(SEAM[j][1] - lift);
-      bx.push(SEAM[j][0]); by.push(SEAM[j][1] + sep[j] * 8);
-    }
-    const trx = 453 - sep[8] * 22, try_ = -12 + sep[8] * 24, tlx = -12 + sep[0] * 20, tly = -12 + sep[0] * 14;
-    const tmx = 220, tmy = -12 + meanS * 10;
-    const rmx = (fx[8] + trx) / 2 + meanS * 7, rmy = (fy[8] + try_) / 2;
-    const flapD = `M${fx[0]},${fy[0]} ` + fx.slice(1).map((x, i) => `L${x},${fy[i + 1]}`).join(" ") + ` L${rmx},${rmy} L${trx},${try_} L${tmx},${tmy} L${tlx},${tly} Z`;
-    const bodyD = `M${bx[0]},${by[0]} ` + bx.slice(1).map((x, i) => `L${x},${by[i + 1]}`).join(" ") + ` L453,610 L-12,610 Z`;
-    const gapD = `M${fx[0]},${fy[0]} ` + fx.slice(1).map((x, i) => `L${x},${fy[i + 1]}`).join(" ") + ` ` + bx.slice().reverse().map((x, i) => `L${x},${by[8 - i]}`).join(" ") + ` Z`;
-    $("clip-top-path").setAttribute("d", flapD);
-    $("clip-body-path").setAttribute("d", bodyD);
-    $("clip-gap-path").setAttribute("d", gapD);
-    $("gap-fill").setAttribute("d", gapD);
-    $("flap-edge").setAttribute("points", fx.map((x, i) => `${x},${fy[i]}`).join(" "));
-    $("flap-edge").setAttribute("opacity", Math.min(1, meanS * 2.2).toFixed(2));
-    $("gap-light").setAttribute("points", fx.map((x, i) => `${(x + bx[i]) / 2},${(fy[i] + by[i]) / 2}`).join(" "));
-    $("gap-light").setAttribute("opacity", (meanS * 0.75).toFixed(2));
-    const flick = 0.5 + 0.18 * Math.sin(t * 0.013) + 0.12 * Math.sin(t * 0.0047 + 1.7);
-    $("rip-glow").setAttribute("opacity", Math.max(0, meanS * flick + rip.flash * 0.25).toFixed(2));
-    const fi = 8 - F, i0 = Math.max(0, Math.floor(fi)), i1 = Math.min(8, i0 + 1), fr = fi - i0;
-    const frontX = SEAM[i0][0] + (SEAM[i1][0] - SEAM[i0][0]) * fr, frontY = SEAM[i0][1] + (SEAM[i1][1] - SEAM[i0][1]) * fr;
-    const fg = $("front-glow");
-    fg.setAttribute("cx", frontX.toFixed(1)); fg.setAttribute("cy", frontY.toFixed(1));
-    fg.setAttribute("opacity", F < 8 ? (0.45 + strain * 0.5 + rip.flash * 0.4).toFixed(2) : "0");
-    const fc = $("front-core");
-    fc.setAttribute("cx", frontX.toFixed(1)); fc.setAttribute("cy", frontY.toFixed(1));
-    fc.setAttribute("opacity", F < 8 ? (0.30 + strain * 0.45 + rip.flash * 0.5).toFixed(2) : "0");
-    const sl = $("stress-line");
-    sl.setAttribute("points", SEAM.slice(0, Math.max(2, Math.ceil(fi) + 1)).map(p => `${p[0]},${p[1] + 1}`).join(" "));
-    sl.setAttribute("opacity", F < 8 ? (0.07 + strain * 0.48).toFixed(2) : "0");
-    const creases = [["crease-a", 3], ["crease-b", 5], ["crease-c", 7]];
-    for (const [id, j] of creases) {
-      const el = $(id), liftJ = fy[j] - SEAM[j][1];
-      el.setAttribute("d", `M${fx[j]},${fy[j]} Q${fx[j] - 12 - j * 3},${fy[j] - 62 + liftJ * 0.3} ${fx[j] - 34 - j * 7},${fy[j] - 128 + liftJ * 0.45}`);
-      el.setAttribute("opacity", Math.min(1, sep[j] * 1.15).toFixed(2));
-    }
-    const flapG = $("pack-flap");
-    if (rip.flying) {
-      rip.flyK = Math.min(1, rip.flyK + dt / 0.56);
-      const k = rip.flyK, e = k * k, flut = Math.sin(k * 28) * 11 * (1 - k);
-      flapG.setAttribute("transform", `translate(${(-180 * e).toFixed(1)} ${(-80 * e - 34 * k).toFixed(1)}) rotate(${(-14 - 108 * e + flut).toFixed(1)} 78 150)`);
-      flapG.setAttribute("opacity", (1 - k * 0.92).toFixed(2));
-    } else {
-      flapG.setAttribute("transform", `translate(${(-meanS * 6).toFixed(1)} ${(-meanS * 9).toFixed(1)}) rotate(${(-meanS * 4).toFixed(1)} 240 300)`);
-      flapG.style.filter = `brightness(${(1 - 0.22 * meanS).toFixed(2)})`;
-    }
-    if (F >= 7.9 && !rip.done) theGive();
-    if (ripLive) requestAnimationFrame(ripFrame);
-  }
-  function theGive() {
-    rip.done = true; rip.flying = true; rip.flyK = 0;
-    SFX.tear(); playSnd("rip", 0.45, 0.1); later(() => SFX.boom(), 260);
-    const pc = $("pack-closed"); pc.classList.remove("snapshake"); void pc.offsetWidth; pc.classList.add("snapshake");
-    foilFlecksAt(300, 110, 16);
-    later(showPackCards, 410);
-  }
-  function resetRip() {
-    rip = { raw: 0, segS: [0, 0, 0, 0, 0, 0, 0, 0], prevP: [0, 0, 0, 0, 0, 0, 0, 0], os: [0, 0, 0, 0, 0, 0, 0, 0], impP: [0, 0, 0, 0, 0, 0, 0, 0, 0], F: 0, strain: 0, flash: 0, done: false, flying: false, flyK: 0, lastCreak: 0, lastShake: 0, lastT: 0, drag: null, dragAcc: 0 };
-    const flap = $("pack-flap"); if (flap) { flap.setAttribute("transform", ""); flap.setAttribute("opacity", "1"); flap.style.filter = ""; }
-    const gh = $("grab-hint"); if (gh) gh.style.display = "";
-    ripLive = true; rip.lastT = 0;
-    requestAnimationFrame(ripFrame);
-  }
-  function autoRip() {
-    if (!rip || rip.auto) return;
-    rip.auto = true;
-    const t0 = performance.now(), from = rip.raw, active = rip;
-    (function step(t) {
-      if (rip !== active || rip.done) return;
-      const k = Math.min(1, (t - t0) / 900);
-      rip.raw = from + (1 - from) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-      if (k < 1) requestAnimationFrame(step);
-    })(t0);
-  }
-  const packSvg = $("pack-svg");
-  // A fast tap can open the pack before either the movie or the big
-  // wrapper has arrived. Both sides of the tear use the same fallback.
+  const svg = $("pack-svg"), title = modal.querySelector(".pack-title"), skip = $("quick-reveal");
+  const aura = $("pack-aura"), hint = wrapper.querySelector(".pack-breathe-label");
+  const caption = modal.querySelector(".pack-caption");
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const smooth = n => { const t = clamp(n); return t * t * (3 - 2 * t); };
+  const out = n => 1 - (1 - clamp(n)) ** 3;
+  let run, ready, chosen, rip, deal, frame, last;
+
+  // The same art on both sides of the tear, even before the large webp arrives.
   const seal = $("btn-pack").querySelector("img");
   const wrapperArt = window.RoadSketches?.["assets/spr/spr-pack.webp"];
   if (wrapperArt && !(seal.complete && seal.naturalWidth)) {
-    const wrap = src => packSvg.querySelectorAll("image:not(#foil-strip)").forEach(image => image.setAttribute("href", src));
+    const wrap = src => svg.querySelectorAll("image:not(#foil-strip)").forEach(image => image.setAttribute("href", src));
     wrap(wrapperArt.url);
     seal.style.setProperty("--ink", 'url("' + wrapperArt.url + '")');
     seal.classList.add("unpainted");
@@ -172,100 +26,190 @@ window.GrimPack = function (settings, sound, onTake) {
       wrap(seal.src);
     }, { once:true });
   }
-  // ---- v12: the tear, rendered — drag scrubs a Seedance clip ----
-  // The SVG rig is the fallback; the film is the real material. Same
-  // resistance model: stalls hold the frame while the wrapper strains,
-  // pops lurch it forward.
-  let ripMode = "svg", ripVidLive = false;
-  const packVid = $("pack-vid"), vidWrap = $("pack-vid-wrap");
-  // Reserve the cold load for the playable floor. The SVG tear can
-  // open the first pack immediately even if the film is still arriving.
-  window.addEventListener("load", () => {
-    if (settings.fast || settings.reduced || navigator.connection?.saveData || !packVid.canPlayType("video/mp4")) return;
-    packVid.preload = "auto";
-  }, { once: true });
-  function resetRipAny() {
-    ripMode = (packVid.readyState >= 3 && !packVid.error) ? "vid" : "svg";
-    if (ripMode === "vid") resetRipVid();
-    else { vidWrap.classList.add("hidden"); $("pack-svg").style.display = ""; resetRip(); }
+
+  // A single transparent layer follows the tear, even while the wrapper
+  // drops behind the sparks. Keep its resolution bounded on dense screens.
+  const canvas = $("pack-fx"), ctx = canvas.getContext("2d");
+  const sparks = [], lights = [], glows = new Map();
+  const amber = "#ff882c";
+  function light(x, y, radius, color, alpha) {
+    if (alpha <= 0) return;
+    if (!glows.has(color)) {
+      const texture = document.createElement("canvas");
+      texture.width = texture.height = 96;
+      const g = texture.getContext("2d"), fill = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+      fill.addColorStop(0, color);
+      fill.addColorStop(.3, color + "78");
+      fill.addColorStop(1, color + "00");
+      g.fillStyle = fill;
+      g.fillRect(0, 0, 96, 96);
+      glows.set(color, texture);
+    }
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(glows.get(color), x - radius, y - radius, radius * 2, radius * 2);
   }
-  function resetRipVid() {
-    ripLive = false;
-    rip = { raw: 0, segS: [0, 0, 0, 0, 0, 0, 0, 0], prevP: [0, 0, 0, 0, 0, 0, 0, 0], os: [0, 0, 0, 0, 0, 0, 0, 0], impP: [0, 0, 0, 0, 0, 0, 0, 0, 0], F: 0, strain: 0, flash: 0, done: false, flying: false, flyK: 0, lastCreak: 0, lastShake: 0, lastT: 0, drag: null, dragAcc: 0, segIdx: 0, vt: 0 };
-    $("pack-svg").style.display = "none";
-    vidWrap.classList.remove("hidden");
-    packVid.pause(); try { packVid.currentTime = 0; } catch (e) {}
-    $("vid-hint").style.display = "";
-    ripVidLive = true; rip.lastT = 0;
-    requestAnimationFrame(ripVidFrame);
-  }
-  function vidPop() {
-    SFX.crinkle(0.55);
-    if (rip.segIdx === 4 || rip.segIdx === 5) playSnd("rip", 0.30, 0.1);
-    const now = performance.now();
-    if (now - rip.lastShake > 140) { rip.lastShake = now; const pc = $("pack-closed"); pc.classList.remove("snapshake"); void pc.offsetWidth; pc.classList.add("snapshake"); }
-    const r = vidWrap.getBoundingClientRect();
-    for (let i = 0; i < 5; i++) {
-      const s = document.createElement("span"); s.className = "foil-fleck";
-      s.style.left = (r.left + r.width * (0.45 + Math.random() * 0.4)) + "px";
-      s.style.top = (r.top + r.height * (0.10 + Math.random() * 0.16)) + "px";
-      modal.appendChild(s);
-      s.animate([
-        { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-        { transform: `translate(${Math.random() * 90 - 45}px, ${50 + Math.random() * 80}px) rotate(${Math.random() * 320 - 160}deg)`, opacity: 0 }
-      ], { duration: 700 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => s.remove();
+  function burst(x, y, radius, count, color, foil = false) {
+    const power = settings.subdued ? .4 : 1;
+    lights.push({ x, y, radius, color, age: 0 });
+    for (let i = 0; i < count * power; i++) {
+      const a = Math.random() * Math.PI * 2, speed = radius * (1.2 + Math.random() * 3.7);
+      sparks.push({ x, y, vx: Math.cos(a) * speed, vy: (Math.sin(a) - .38) * speed,
+        chip: foil && i % 4 === 0, angle: a, age: 0, life: .32 + Math.random() * .66,
+        color: i % 3 ? color : "#fff0ad", size: .7 + Math.random() * 1.75 });
     }
   }
-  function ripVidFrame(t) {
-    if (!ripVidLive || !rip) return;
-    const dt = Math.min(0.05, rip.lastT ? (t - rip.lastT) / 1000 : 0.016); rip.lastT = t;
-    const { F, strain } = rawToF(rip.raw); rip.F = F; rip.strain = strain;
-    const idx = Math.floor(F);
-    if (idx > rip.segIdx && !rip.done) { rip.segIdx = idx; vidPop(); }
-    if (strain > 0.4 && t - rip.lastCreak > 150 && Math.random() < 0.5) { rip.lastCreak = t; SFX.crinkle(0.10); }
-    vidWrap.style.transform = rip.done ? "" : `scale(${(1 + strain * 0.010).toFixed(4)}) rotate(${(strain * 0.5).toFixed(2)}deg)`;
-    if (!rip.done) {
-      const dur = packVid.duration || 5.17;
-      const target = (F / 8) * (dur - 0.45);
-      rip.vt += (target - rip.vt) * Math.min(1, dt * 11);
-      if (Math.abs(packVid.currentTime - rip.vt) > 0.02) { try { packVid.currentTime = rip.vt; } catch (e) {} }
-      if (F >= 7.9) theGiveVid();
+  function paint(dt) {
+    if (canvas.hidden) {
+      const res = Math.min(devicePixelRatio, 1.5, 1120 / Math.max(innerWidth, innerHeight));
+      canvas.width = Math.round(innerWidth * res);
+      canvas.height = Math.round(innerHeight * res);
+      canvas.hidden = false;
+      ctx.setTransform(res, 0, 0, res, 0, 0);
     }
-    if (ripVidLive) requestAnimationFrame(ripVidFrame);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = lights.length - 1; i >= 0; i--) {
+      const l = lights[i], progress = l.age / .5;
+      if (progress >= 1) { lights.splice(i, 1); continue; }
+      const r = l.radius * (.52 + .7 * out(progress));
+      const fade = (settings.subdued ? .18 : .62) * (1 - progress) ** 2;
+      light(l.x, l.y, r, l.color, fade);
+      if (l.radius > 90) {
+        light(l.x, l.y, r * .48, "#ffe696", fade);
+        ctx.beginPath(); ctx.arc(l.x, l.y, l.radius * out(progress), 0, 2 * Math.PI);
+        ctx.lineWidth = 1.4; ctx.strokeStyle = l.color; ctx.globalAlpha = fade * .64; ctx.stroke();
+      }
+      l.age += dt;
+    }
+    const drag = Math.exp(-3.8 * dt);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i], f = s.age / s.life;
+      if (f >= 1) { sparks.splice(i, 1); continue; }
+      s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      s.vx *= drag; s.vy = s.vy * drag + (s.chip ? 750 : 220) * dt;
+      ctx.globalAlpha = 1 - f * f;
+      if (s.chip) {
+        const turn = Math.sin(s.angle + 17 * s.age);
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle + 11 * s.age); ctx.scale(1, turn);
+        ctx.fillStyle = turn < 0 ? "#b07548" : "#fff1cd";
+        ctx.fillRect(-s.size * 2, -s.size, s.size * 4, s.size * 2);
+        ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * .023, s.y - s.vy * .023);
+        ctx.lineWidth = s.size * (1 - f * .76); ctx.strokeStyle = s.color; ctx.stroke();
+        light(s.x, s.y, s.size * 4.1, s.color, .36 * (1 - f));
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!sparks.length && !lights.length) canvas.hidden = true;
   }
-  function theGiveVid() {
-    rip.done = true;
-    SFX.tear(); playSnd("rip", 0.45, 0.1); later(() => SFX.boom(), 260);
-    vidWrap.style.transform = "";
-    packVid.play().catch(() => {});
-    later(showPackCards, 480);
+
+  // Travel from the burning corner to the left edge. Each tooth holds
+  // momentarily before giving way. The exposed foil follows the two lips.
+  const seam = [[77,207],[99,202],[126,184],[153,192],[181,173],[215,181],
+    [249,156],[276,164],[307,143],[333,150],[364,136]];
+  const teeth = seam.length - 1;
+  const line = points => points.map(([x,y]) => x + "," + y).join(" ");
+  function peel(progress) {
+    const amount = progress * teeth;
+    const tooth = Math.min(teeth - 1, Math.floor(amount)), k = amount - tooth;
+    const tension = Math.sin(Math.PI * k);
+    const step = smooth((k - .17) / .83), front = teeth - tooth - step;
+    const edge = seam.map(([x,y], j) => {
+      const bend = smooth((j - front) * .6);
+      return [x - bend * 8, y - bend * (22 + j * 4.3) - 14 * tension * Math.max(0, 1 - Math.abs(j - front))];
+    });
+    const top = line(edge), base = line(seam);
+    $("clip-top-path").setAttribute("d", "M" + top + " L460,-10 H-10Z");
+    $("clip-body-path").setAttribute("d", "M" + base + " L460,620 H-10Z");
+    const gap = "M" + top + " " + line(seam.slice().reverse()) + "Z";
+    $("clip-gap-path").setAttribute("d", gap);
+    $("gap-fill").setAttribute("d", gap);
+    $("foil-crease").setAttribute("d", "M" + line(edge.map(([x,y], j) => [x, y * .25 + seam[j][1] * .75])));
+    const [ax,ay] = seam[teeth - tooth], [bx,by] = seam[teeth - tooth - 1];
+    const x = ax + (bx - ax) * step;
+    const y = ay + (by - ay) * step;
+    const torn = Math.floor(front) + 1;
+    $("flap-edge").setAttribute("points", line([[x,y], ...edge.slice(torn)]));
+    $("body-edge").setAttribute("points", line([[x,y], ...seam.slice(torn)]));
+    for (const id of ["front-glow","front-core"]) {
+      $(id).setAttribute("cx", x); $(id).setAttribute("cy", y);
+    }
+    $("front-glow").setAttribute("opacity", .52 + tension * .48);
+    svg.style.transform = "rotate(" + (-progress * 5 + tension * .75) + "deg) scale(" + (1 - .043 * progress) + ")";
+    if (amount >= rip.next) {
+      rip.next = Math.floor(amount) + 1;
+      const r = svg.getBoundingClientRect();
+      burst(r.x + r.width * x / 443, r.y + r.height * y / 598, r.width * .17, 7, amber, true);
+      sound("crinkle", { x: x * 2.1 });
+      if (tooth === 3 || tooth === 7) sound("rip", { x: x * 2.1 });
+    }
   }
-  // A pull can start anywhere on the wrapper. A tap still plays the
-  // complete tear, and a cancelled pointer never leaves a stuck drag.
-  for (const el of [packSvg, vidWrap]) {
-    el.addEventListener("pointerdown", ev => {
-      if (!rip || rip.auto || rip.done || revealed || rip.drag || ev.button !== 0) return;
-      el.setPointerCapture(ev.pointerId);
-      rip.drag = { x: ev.clientX, y: ev.clientY, raw0: rip.raw, id: ev.pointerId, moved: 0 };
-      $(el === packSvg ? "grab-hint" : "vid-hint").style.display = "none";
-      ev.preventDefault();
-    });
-    el.addEventListener("pointermove", ev => {
-      if (!rip?.drag || rip.drag.id !== ev.pointerId || rip.done) return;
-      const d = Math.hypot(ev.clientX - rip.drag.x, ev.clientY - rip.drag.y);
-      rip.drag.moved = Math.max(rip.drag.moved, d);
-      const progress = Math.min(1, rip.drag.raw0 + d / Math.min(215, el.clientWidth * 0.64));
-      if (progress > rip.raw + 0.08) SFX.crinkle();
-      rip.raw = Math.max(progress, rip.raw);
-    });
-    el.addEventListener("pointerup", ev => {
-      if (!rip?.drag || rip.drag.id !== ev.pointerId) return;
-      const complete = rip.drag.moved < 9 || rip.raw > 0.42;
-      rip.drag = null;
-      if (complete && !rip.done) autoRip();
-    });
-    el.addEventListener("lostpointercapture", ev => { if (rip?.drag?.id === ev.pointerId) rip.drag = null; });
+  function schedule() {
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(advance); }
   }
+  function advance(now) {
+    const ms = Math.max(0, Math.min(84, now - last));
+    last = now;
+    if (!modal.open) { frame = 0; return; }
+    if (deal) spread(ms);
+    else if (rip) {
+      if (rip.rest > 0) {
+        rip.rest -= ms;
+        if (rip.rest <= 0) finishPull();
+      }
+      if (rip.auto) {
+        rip.elapsed += ms;
+        const k = clamp(rip.elapsed / rip.duration);
+        rip.target = rip.start + (1 - rip.start) * (.25 * k + .75 * smooth(k));
+      }
+      if (rip.progress < rip.target) {
+        // Even a single-frame swipe has to pull the foil across the seal.
+        rip.progress = Math.min(rip.target, rip.progress + ms / 390);
+        peel(rip.progress);
+        hint.style.opacity = 1 - smooth((rip.progress - .42) / .4);
+        title.style.opacity = 1 - smooth((rip.progress - .68) / .32);
+        if (rip.progress === 1) breakSeal();
+      }
+    }
+    if (sparks.length || lights.length) paint(ms / 1000);
+    const moving = deal || rip?.auto || rip?.rest > 0 || (rip && rip.progress < rip.target);
+    frame = moving || sparks.length || lights.length ? requestAnimationFrame(advance) : 0;
+  }
+  function finishPull() {
+    if (!rip || rip.auto) return;
+    modal.dataset.state = "tearing";
+    rip.auto = true; rip.rest = 0; rip.drag = null; rip.elapsed = 0; rip.start = rip.target;
+    rip.duration = Math.max(150, (1 - rip.start) * 740);
+    sound("crinkle");
+    schedule();
+  }
+  wrapper.onpointerdown = ev => {
+    if (!rip || rip.auto || rip.drag || ev.button !== 0) return;
+    wrapper.setPointerCapture(ev.pointerId);
+    rip.rest = 0;
+    rip.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, start: rip.target, moved: 0 };
+    ev.preventDefault();
+  };
+  wrapper.onpointermove = ev => {
+    if (rip?.drag?.id !== ev.pointerId) return;
+    const d = rip.drag;
+    d.moved = Math.max(d.moved, Math.hypot(ev.clientX - d.x, ev.clientY - d.y));
+    if (d.moved < 8) return;
+    modal.dataset.state = "tearing";
+    rip.target = Math.min(1, d.start + d.moved / Math.min(220, svg.clientWidth * .68));
+    schedule();
+  };
+  wrapper.onpointerup = wrapper.onlostpointercapture = wrapper.onpointercancel = ev => {
+    if (rip?.drag?.id !== ev.pointerId) return;
+    const tap = ev.type === "pointerup" && rip.drag.moved < 8;
+    rip.drag = null;
+    if (tap || rip.target >= .42) finishPull();
+    // Leave time to regrip a short pull, then carry it through. A tap
+    // with some finger drift should never strand a half-open wrapper.
+    else if (rip.target > 0) { rip.rest = 480; schedule(); }
+  };
+  wrapper.onclick = ev => { if (ev.detail === 0) finishPull(); };
 
   // An engraved mark identifies a card while the painted face is loading
   // or if the connection fails. The full effect is always readable.
@@ -296,7 +240,7 @@ window.GrimPack = function (settings, sound, onTake) {
       '<span class="cname">' + def.name + '</span><span class="cstat">' + fx.text + '</span>' +
       (fx.tower ? '<span class="creach">' + Cards.towerReach(Cards.towerStats(fx.tower)) + '</span>' : '') +
       '<span class="cblurb">' + (match ? match.desc : def.blurb) + '</span>' +
-      '<span class="pair' + (match ? ' matched' : '') + '">' + bonus + '</span></span></span></span>';
+      '<span class="pair' + (match ? ' matched' : '') + '">' + bonus + '</span></span><i class="shine" aria-hidden="true"></i></span></span>';
     const painting = el.querySelector("img");
     const sketch = window.RoadSketches?.[def.art];
     if (sketch) {
@@ -343,92 +287,212 @@ window.GrimPack = function (settings, sound, onTake) {
   $("pack-now").onclick = () => explain(false);
   $("pack-end").onclick = () => explain(true);
   ask.onclick = consult;
-  function enable() {
-    if (ready) return;
-    ready = true;
-    for (const el of tray.children) { el.disabled = false; el.classList.add("flipped"); }
-    // Move focus before hiding the reveal button, or key events can fall
-    // through to the document and the numbered choices stop responding.
-    tray.focus({ preventScroll: true });
-    $("quick-reveal").hidden = true;
-    $("pack-book").hidden = !run.collection.length;
-    ask.hidden = !(run.road && settings.hints && RoadEmbers.ready);
-    $("pack-prompt").textContent = "Take one. The rest burn.";
-  }
-  function showPackCards(quick = false) {
-    if (revealed || !modal.open || chosen) return;
-    clear(); revealed = true;
-    wrapper.hidden = true; tray.hidden = false;
+  function showHand() {
     $("pack-heading").textContent = run.packsOpened === 1 ? "Choose your first tower" : "Choose one card";
-    $("pack-prompt").textContent = "";
-    tray.classList.toggle("instant", quick);
-    tray.style.setProperty("--count", run.pack.length);
-    run.pack.forEach((pull, i) => {
-      if (quick) return;
-      const el = tray.children[i];
-      el.style.setProperty("--delay", i * 100 + "ms");
-      later(() => {
-        el.classList.add("flipped");
-        sound(pull.rarityIdx === 4 ? "toll" : "flip");
-      }, 260 + i * 155);
+    $("pack-prompt").textContent = "Take one. The rest burn.";
+    ask.hidden = !(run.road && settings.hints && RoadEmbers.ready);
+    $("pack-book").hidden = !run.collection.length;
+    tray.hidden = false;
+    title.style.opacity = "";
+  }
+  function breakSeal() {
+    const box = wrapper.getBoundingClientRect(), pack = svg.getBoundingClientRect();
+    const x = pack.x + pack.width * .5, y = pack.y + pack.height * .31;
+    rip = null;
+    // Pin the wrapper in place while the real hand takes over the layout.
+    // The cards rise out of its mouth, then fan to their actual buttons.
+    Object.assign(wrapper.style, { left: box.x + "px", top: box.y + "px", width: box.width + "px" });
+    modal.dataset.state = "dealing";
+    skip.focus({ preventScroll: true });
+    showHand();
+    const n = run.pack.length, highest = Math.max(...run.pack.map(p => p.rarityIdx));
+    const prize = highest >= 2 ? run.pack.findLastIndex(p => p.rarityIdx === highest) : -1;
+    const hand = Array.from(tray.children, (el, i) => {
+      const r = el.getBoundingClientRect();
+      // Save the strongest reveal for last without reordering a seeded
+      // hand, the keyboard shortcuts, or the Double's recommendation.
+      const order = i === prize ? n - 1 : i - Number(prize >= 0 && i > prize);
+      const tier = run.pack[i].rarityIdx;
+      const pause = i === prize ? (tier - 1) * 75 : 0;
+      const turn = 505 + order * (n > 3 ? 142 : 186) + pause;
+      const flat = r.width > r.height;
+      el.classList.toggle("sideways", flat);
+      el.style.zIndex = n - i;
+      return { el, inner: el.firstElementChild, i, order, tier, turn, flat,
+        x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height,
+        tilt: getComputedStyle(el).transform === "none" ? 0 : parseFloat(el.style.getPropertyValue("--tilt")),
+        color: tier ? G.RARITIES[tier].color : "#ffc164" };
     });
-    if (quick) { sound("flip"); enable(); }
-    else later(enable, 570 + (run.pack.length - 1) * 155);
+    if (prize >= 0) {
+      const c = hand[prize];
+      Object.assign(aura.style, { left: c.x + "px", top: c.y + "px", color: c.color,
+        width: Math.max(c.width, c.height) * 1.6 + "px" });
+    }
+    deal = { hand, x, y, prize, size: pack.width, elapsed: 0, end: Math.max(...hand.map(c => c.turn)) + 490 };
+    sound("unsealPack");
+    burst(x, y, pack.width * .78, 54, amber, true);
+    spread(0);
+  }
+  function spread(ms) {
+    const { hand, x, y, size } = deal;
+    deal.elapsed += ms;
+    const t = deal.elapsed;
+    if (deal.prize >= 0) {
+      const c = hand[deal.prize], rise = clamp((t - c.turn + 195) / 415);
+      const release = clamp((t - c.turn - 220) / 270);
+      aura.style.opacity = smooth(rise) * (1 - smooth(release)) * (.14 + c.tier * .1);
+      aura.style.transform = "rotate(" + (rise * 30 + release * 10 - 40) + "deg) scale(" +
+        (.62 + .38 * out(rise) + .19 * out(release)) + ")";
+    }
+    if (!wrapper.hidden) {
+      const flap = clamp(t / 425), fall = clamp((t - 35) / 510);
+      $("pack-flap").setAttribute("transform", "translate(" + (-485 * flap) + " " + (-420 * flap + 230 * flap ** 2) +
+        ") rotate(" + (-118 * flap) + " 210 120)");
+      $("pack-body").setAttribute("transform", "translate(" + (118 * fall) + " " + (735 * fall ** 2 - 58 * fall) +
+        ") rotate(" + (31 * fall) + " 220 360)");
+      $("pack-light").style.opacity = 1 - smooth(t / 155);
+      wrapper.style.opacity = 1 - smooth((t - 195) / 350);
+      if (fall >= 1) wrapper.hidden = true;
+    }
+    for (const c of hand) {
+      const p = clamp((t - 45 - 34 * c.i) / 530);
+      const travel = out((p - .17) / .83), lift = Math.sin(p * Math.PI);
+      const start = Math.min(.8, size * .54 / c.width, size * .8 / c.height);
+      const turn = clamp((t - c.turn) / 490);
+      const push = Math.sin(turn * Math.PI);
+      const scale = start + (1 - start) * out(p) + lift * (c.flat ? .025 : .06) +
+        push * (c.flat ? .018 : .075 + .014 * c.tier);
+      const dx = (x - c.x) * (1 - travel);
+      const dy = (y - c.y) * (1 - travel) + size * (.24 * (1 - p) - lift * (c.flat ? .1 : .21)) - push * (c.flat ? 5 : 10);
+      const angle = (7 + (c.i - hand.length / 2) * 4) * (1 - p) + c.tilt * p;
+      c.el.style.opacity = smooth(p * 5);
+      c.el.style.transform = "translate3d(" + dx + "px," + dy + "px,0) rotate(" + angle + "deg) scale(" + scale + ")";
+      const spin = 180 * smooth(turn) + 11 * Math.sin(Math.PI * turn);
+      c.inner.style.transform = c.flat ? "rotateX(" + -spin + "deg)" : "rotateY(" + spin + "deg)";
+      if (c.tier >= 2 && !c.kindled && t >= c.turn - 195) {
+        c.kindled = true;
+        c.el.classList.add("kindled");
+        burst(c.x, c.y, Math.min(c.width, c.height) * .8, 12, c.color);
+      }
+      if (turn > 0 && !c.turning) {
+        c.turning = true;
+        sound("turn", { x: 960 * c.x / innerWidth, order: c.order });
+      }
+      if (spin >= 90 && !c.shown) {
+        c.shown = true;
+        c.el.classList.add("flipped");
+        sound("face", { x: 960 * c.x / innerWidth, order: c.order, rarity: c.tier, foil: run.pack[c.i].foil });
+        const spread = Math.min(c.width, c.height);
+        burst(c.x, c.y - 12, spread * (.36 + c.tier * .085), 12 + c.tier * 6, c.color);
+      }
+    }
+    if (t >= deal.end) enable();
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    sparks.length = lights.length = 0;
+    canvas.hidden = true;
+    aura.removeAttribute("style");
+  }
+  function enable() {
+    ready = true;
+    rip = deal = null;
+    wrapper.hidden = true;
+    caption.inert = false;
+    tray.removeAttribute("aria-busy");
+    for (const el of tray.children) {
+      el.style.opacity = el.style.transform = el.style.zIndex = el.firstElementChild.style.transform = "";
+      el.disabled = false;
+      el.classList.add("flipped");
+    }
+    modal.dataset.state = "ready";
+    tray.focus({ preventScroll: true });
+    skip.hidden = true;
   }
   function reveal() {
-    if (chosen || !modal.open || ready) return;
-    if (!revealed) showPackCards(true);
-    else { clear(); tray.classList.add("instant"); enable(); }
+    if (!modal.open || chosen || ready) return;
+    stop();
+    tray.classList.add("instant");
+    showHand();
+    enable();
+    sound("flip");
   }
   function select(i) {
     if (!ready || chosen || !run.pack[i]) return;
     chosen = true;
-    ask.hidden = goals.hidden = true; help = null;
-    tray.removeAttribute("data-long");
-    clear();
-    $("pack-book").hidden = true;
+    modal.dataset.state = "taking";
+    caption.inert = true;
+    stop();
+    const instant = settings.reduced || settings.fast;
     for (const [index, el] of [...tray.children].entries()) {
       el.disabled = true;
       el.classList.remove("favored");
       el.removeAttribute("aria-describedby");
       el.classList.add(i === index ? "chosen" : "burning");
+      if (!instant) {
+        const r = el.getBoundingClientRect();
+        const color = i === index ? G.RARITIES[run.pack[i].rarityIdx].color : amber;
+        burst(r.x + r.width / 2, r.y + r.height * .66, Math.min(r.width, r.height) * .48, 15, color);
+      }
     }
+    if (!instant) schedule();
     sound("toll");
-    $("pack-prompt").textContent = G.CARD[run.pack[i].id].name;
-    later(() => {
+    setTimeout(() => {
+      stop();
       modal.close();
       const pull = run.takeCard(i);
       onTake(pull);
-    }, settings.reduced || settings.fast ? 80 : 490);
+    }, instant ? 80 : 490);
   }
   function open(s) {
-    if (!s.openPack()) return false;
-    clear(); run = s; revealed = ready = chosen = false;
-    ask.hidden = goals.hidden = true; help = null;
+    if (modal.open || !s.openPack()) return false;
+    stop();
+    run = s; ready = chosen = false;
+    help = null;
+    caption.inert = true;
+    ask.hidden = goals.hidden = true;
     tray.removeAttribute("data-long");
+    tray.classList.remove("instant");
+    tray.setAttribute("aria-busy", "true");
+    tray.style.setProperty("--count", run.pack.length);
+    tray.hidden = true;
     ask.setAttribute("aria-pressed", "false");
     $("pack-ask-label").textContent = "Ask the Double";
-    tray.hidden = true; wrapper.hidden = false;
-    // The draft is fixed as soon as the pack opens. Fetch the
-    // illustrations under the wrapper so the tear gives them a head start.
+    // Fetch the illustrations under the wrapper. Opening never waits for media.
     tray.replaceChildren(...run.pack.map(card));
-    wrapper.classList.remove("snapshake");
-    $("quick-reveal").hidden = false;
+    wrapper.removeAttribute("style");
+    hint.style.opacity = "";
+    wrapper.hidden = skip.hidden = false;
     $("pack-book").hidden = true;
     $("pack-prompt").textContent = "";
     $("pack-heading").textContent = "Break the seal";
-    $("foil-note").textContent = s.pack[0].foil ? "Foil pack  ·  +1 rarity" :
+    const foil = s.pack[0].foil;
+    modal.toggleAttribute("data-foil", foil);
+    $("foil-note").textContent = foil ? "Foil pack  ·  +1 rarity" :
       s.packsOpened === 1 ? "The founding pack" : "Grimpack  ·  " + s.pack.length + " cards";
+    modal.dataset.state = "sealed";
     modal.showModal(); modal.scrollTop = 0;
-    if (settings.fast || settings.reduced) showPackCards(true);
-    else resetRipAny();
+    if (settings.fast || settings.reduced) reveal();
+    else {
+      rip = { target: 0, progress: 0, next: 1 };
+      $("pack-flap").removeAttribute("transform");
+      $("pack-body").removeAttribute("transform");
+      $("pack-light").style.opacity = "";
+      peel(0);
+      sound("seal");
+    }
     return true;
   }
   modal.addEventListener("cancel", e => { e.preventDefault(); reveal(); });
-  $("quick-reveal").onclick = reveal;
+  skip.onclick = reveal;
   modal.addEventListener("keydown", e => {
-    if ((e.code === "Space" || e.key === "Enter") && !ready) { e.preventDefault(); reveal(); }
-    else if (e.key.toLowerCase() === "h" && !e.ctrlKey && !e.metaKey && !e.altKey && !ask.hidden && !e.repeat) {
+    if ((e.code === "Space" || e.key === " " || e.key === "Enter") && !ready) {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.target === skip || !rip || rip.auto) reveal();
+      else finishPull();
+    } else if (e.key.toLowerCase() === "h" && !e.ctrlKey && !e.metaKey && !e.altKey && !ask.hidden && !e.repeat) {
       e.preventDefault(); consult();
     }
     else if (/^[1-5]$/.test(e.key) && !e.repeat) { e.preventDefault(); select(Number(e.key) - 1); }

@@ -269,7 +269,8 @@ and press H before moving. The knight still waits for your hand.
 | Dash | Space or Shift | Dash button |
 | Ring the Knell | E or right-click the arena | Knell button |
 | Show the Double’s next step | H in a fight | Pause, then Settings |
-| Open pack | F, then drag the corner, click or press Space | Tap the pack and tear or tap the seal |
+| Open a pack | F during build, then click, drag, Space or Enter | Tap or drag the seal |
+| Skip one opening | Esc or click Skip | Tap Skip |
 | Choose a road | 1 or 2, B to ring early, F to travel | Tap a site, optionally ring early, then travel |
 | Visit your last defeat | S on the map | Your shade |
 | Compare the fork | C, then 1 or 2 to inspect | Compare, then tap a map |
@@ -288,7 +289,10 @@ and press H before moving. The knight still waits for your hand.
 The game includes blood, sudden apparitions, screen shake and monster cries.
 Use **Soften horror effects** for a quieter, less bloody cathedral and
 **Reduce motion** to cut shake and fast animation. Both start on when your
-device requests reduced motion. **Quick packs** skips the opening animation.
+device requests reduced motion. **Quick packs** and **Reduce motion** both
+skip the pack opening. The game draws the cards before the seal breaks.
+If you draw a Rare or better, the highest rarity turns over last. The
+order on the table and the number keys stay the same.
 Music and effects have separate sliders. The warnings and beat markers
 still work when muted. Leaving the tab pauses a fight. Settings and records
 stay in the browser. The Bell Road saves a journey per difficulty on
@@ -371,6 +375,7 @@ npm ci
 npx playwright install chromium
 npm run test:road
 npm run test:transitions
+npm run test:packs
 GAME_URL=http://127.0.0.1:8000/ npm run test:visit
 GAME_URL=http://127.0.0.1:8000/ npm run test:live-play
 npm run test:previews

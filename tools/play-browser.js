@@ -68,28 +68,23 @@ async function handsOn(browser, width, height, touch, tear) {
   assert.deepEqual(await p.evaluate(() => [runForTest.seed,runForTest.difficulty]),[100,"torment"]);
   await fits(p, ["#game","#btn-pack","#btn-begin","#btn-pause"]);
   await screen(p,"build-" + name);
-  if (tear === "svg") await p.evaluate(() => Object.defineProperty(document.getElementById("pack-vid"), "error", { value: {code:4} }));
   await press("#btn-pack");
-  const cover = p.locator("#pack-svg:visible,#pack-vid-wrap:visible").first();
-  const id = await cover.getAttribute("id");
-  if (tear === "svg") assert.equal(id, "pack-svg");
+  const cover = p.locator("#pack-svg:visible");
+  assert.ok(await cover.isVisible());
   assert.ok(await p.isHidden("#pack-cards"));
   assert.equal(await p.locator(".gcard:disabled img[src]").count(), 3);
   await p.keyboard.press("2");
   assert.equal(await p.evaluate(() => runForTest.collection.length), 0, "the sealed draft accepted a choice");
   await screen(p,"wrapper-" + name);
-  if (tear === "drag" || tear === "svg") {
+  if (tear === "drag") {
     const r = await cover.boundingBox();
     await p.mouse.move(r.x+r.width*0.73, r.y+r.height*0.18);
     await p.mouse.down();
     await p.mouse.move(r.x+r.width*0.15,r.y+r.height*0.58,{steps:10});
     await p.mouse.up();
-  } else if (tear === "tap") {
-    // The animated SVG continually breathes. Tap the seal at its current
-    // coordinates rather than waiting for the outline to stop moving.
-    const r = await cover.boundingBox();
-    await p.touchscreen.tap(r.x + r.width/2, r.y + r.height/2);
-  } else await p.keyboard.press("Space");
+  } else if (tear === "tap") await press("#pack-closed");
+  else if (tear === "skip") await press("#quick-reveal");
+  else await p.keyboard.press("Space");
   await p.waitForSelector(".gcard:enabled");
   await p.waitForFunction(() => [...document.querySelectorAll(".gcard img")].every(i =>
     i.naturalWidth > 0 && i.classList.contains("painted")));
@@ -227,7 +222,7 @@ async function handsOn(browser, width, height, touch, tear) {
   await press("[data-page=leave]");
   await press("#abandon");
   assert.ok(await p.isVisible("#title-screen"));
-  console.log(name, id, tear, "draft, placement, dash, Knell, pause and leave OK");
+  console.log(name, tear, "draft, placement, dash, Knell, pause and leave OK");
   await p.close();
 }
 
@@ -499,7 +494,7 @@ async function main() {
   try {
     await handsOn(b,1366,768,false,"drag");
     await handsOn(b,390,844,true,"tap");
-    await handsOn(b,844,390,true,"svg");
+    await handsOn(b,844,390,true,"keyboard");
     await handsOn(b,320,568,true,"skip");
     await motion(b);
     if (process.env.CONTROLS_ONLY) {

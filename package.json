@@ -1,6 +1,6 @@
 {
   "name": "grimpack",
-  "version": "24.0.3",
+  "version": "24.0.4",
   "private": true,
   "description": "Carry four fires along the Bell Road. A standalone browser game.",
   "license": "MIT",
@@ -13,6 +13,7 @@
     "test:trial": "node tools/check-trial.js",
     "test:road": "node tools/check-road.js",
     "test:transitions": "node tools/check-transitions.js",
+    "test:packs": "node tools/check-packs.js",
     "test:visit": "node tools/check-visit.js",
     "test:live-play": "node tools/check-live-play.js",
     "test:pace": "node tools/check-pace.js",

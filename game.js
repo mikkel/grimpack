@@ -72,7 +72,7 @@
   // Begin can always jump the queue, even if the cover request hangs.
   let arena;
   const soundtrack = GrimAudio(settings, { deferSamples: true });
-  const sound = name => soundtrack.cue({ name });
+  const sound = (name, details) => soundtrack.cue({ name, ...details });
   const music = () => soundtrack.sync(run, menu.open || !!practice?.waiting, pilgrimage.open, !!coda);
   function preload() {
     if (arena) return;
@@ -491,7 +491,7 @@
       (onRoad ? '<label>Tower, chain and card suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
       (!trial && !practice ? '<label id="race-option"' + (onRoad ? '' : ' hidden') + '><span>Race the Double<small>Same seed, different choices. Save more fires, take less damage, then finish faster.</small></span><input id="setting-race" type="checkbox" ' + (racing ? 'checked' : '') + '></label>' : '') +
       (onRoad ? '<label><span>Show the Double’s next step · H<small>One arrow to move, two to dash. A blue ring marks the suggested skill.</small></span><input id="setting-steps" type="checkbox" ' + (settings.steps ? 'checked' : '') + '></label>' : '') +
-      '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
+      '<label><span>Quick packs<small>Skip the pack opening. Reduce motion also skips it.</small></span><input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
       (run?.road && canSave && !practice ? '<p class="muted">Saved on this device. If you leave during battle, resume from the start of this night.</p>' : '') +
@@ -687,7 +687,7 @@
     if (coda) return;
     const parent = dawn.open ? "dawn" : end.open ? "results" : run?.phase === "pack" ? "the pack" : "";
     if (parent && page !== "book" && page !== "folio") return;
-    if (run?.phase === "dying" || (run?.phase === "pack" && $("pack-book").hidden)) return;
+    if (run?.phase === "dying" || (run?.phase === "pack" && ($("pack-book").hidden || $("pack-modal").dataset.state !== "ready"))) return;
     clearInput(); menuPage = page; menu.dataset.page = page;
     const body = $("menu-content");
     const contents = { guide, settings: settingsContent, book: grimoire, records: recordContent,

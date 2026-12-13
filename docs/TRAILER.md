@@ -1,7 +1,7 @@
 # The Bell Road in 55 seconds
 
 [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) or
-[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=24.0.3).
+[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=24.0.4).
 On a slow connection, [request the smaller version](https://mikkel.github.io/grimpack/trailer/?lite=1).
 The WebM plays at 960×720 and 30 fps. The MP4 plays at
 1440×1080 and 60 fps. The page prefers WebM when the browser supports
@@ -30,8 +30,8 @@ blessings, bells, wounds and stolen fires. While recording combat the
 browser checks its own knight position, health, kill count, enemy and
 projectile counts, lit fires and launches against the simulation at each
 frame. A mismatch stops the recording. The fork uses the actual map, pack
-and tower controls with a timed swipe. The recorder uses the built-in
-reduced-data pack opening for that take.
+and tower controls with a timed swipe. The original trailer shows the
+earlier seal. New captures use the same interactive opening as the game.
 
 The game draws all 3,300 frames, one per tick during combat. Its Web
 Audio mixer supplies 48 kHz stereo sound. Each fight has three seconds

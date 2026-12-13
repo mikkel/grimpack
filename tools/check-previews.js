@@ -89,7 +89,8 @@ async function trial(page) {
         ),
     );
     await shot("seal");
-    await page.tap("#quick-reveal");
+    await page.tap("#pack-closed");
+    await page.waitForSelector('#pack-modal[data-state="dealing"] .gcard:disabled');
     const cards = page.locator(".gcard:enabled");
     await cards.first().waitFor();
     assert.equal(

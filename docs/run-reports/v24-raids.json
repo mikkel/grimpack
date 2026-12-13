@@ -4,7 +4,7 @@
   "lastSeed": 714063,
   "seeds": 96,
   "sha256": "938477d135708d1a50ecdc397e61d08611f93041e4f7d5a72c48dfad11a08f3b",
-  "model": "1a6611f72acf31c98995e3defcde7aba531d2143ca3cc3b671e1dc104fde5691",
+  "model": "cfe50512d5eab40801662402bd13df66ed78e7814646a11a2a641481f9557e2c",
   "objective": [
     0.36,
     0.32,
@@ -28,60 +28,60 @@
   "attack": {
     "blind": 0.26388,
     "base": 0.2757,
-    "played": 0.30362,
-    "estimated": 0.3101,
+    "played": 0.30324,
+    "estimated": 0.31004,
     "oracle": 0.36395,
-    "safest": 0.1862,
-    "answered": 0.2259,
-    "harm": 0.25314,
+    "safest": 0.186,
+    "answered": 0.22503,
+    "harm": 0.253,
     "harmBase": 0.23434,
-    "stolen": 0.15556,
+    "stolen": 0.15501,
     "stolenBase": 0.12089,
     "fallen": 0.01463,
     "fallenBase": 0.01103
   },
   "forms": {
-    "Diversion": 254,
-    "Escort": 136,
+    "Diversion": 255,
+    "Escort": 135,
     "Pincer": 140,
     "Decoy": 109
   },
   "byDefense": {
     "adapt": {
       "base": 0.24456,
-      "selected": 0.26311,
+      "selected": 0.26289,
       "steal": 0.09077,
-      "favorable": 0.3302,
+      "favorable": 0.33177,
       "solo": 0.23474,
       "guess": 0,
-      "strongHabit": 0.00152
+      "strongHabit": 0.00174
     },
     "crowd": {
       "base": 0.37308,
-      "selected": 0.41661,
+      "selected": 0.41664,
       "steal": 0.34116,
-      "favorable": 0.09546,
-      "solo": 0.06103,
+      "favorable": 0.0939,
+      "solo": 0.05947,
       "guess": 0,
-      "strongHabit": 0.00441
+      "strongHabit": 0.00438
     },
     "flame": {
       "base": 0.20917,
-      "selected": 0.2259,
-      "steal": 0.04069,
+      "selected": 0.22503,
+      "steal": 0.03912,
       "favorable": 0.53208,
       "solo": 0.46635,
       "guess": 1,
-      "strongHabit": 0.00071
+      "strongHabit": 0.00158
     },
     "stay": {
       "base": 0.29827,
-      "selected": 0.34005,
-      "steal": 0.20188,
-      "favorable": 0.18466,
+      "selected": 0.33929,
+      "steal": 0.20031,
+      "favorable": 0.18623,
       "solo": 0.12676,
       "guess": 0,
-      "strongHabit": 0.01658
+      "strongHabit": 0.01734
     }
   },
   "limits": {
@@ -94,33 +94,47 @@
     "uniformResponse": 0.16748,
     "gain": 0.02682
   },
-  "swungByPlacement": 248,
+  "swungByPlacement": 247,
   "savePossible": 622,
-  "savedAndAliveVaried": 253,
-  "theftVariedAmongSurvivors": 244,
+  "savedAndAliveVaried": 252,
+  "theftVariedAmongSurvivors": 243,
   "reversedTheft": 85,
   "reversedPressure": 486,
   "changedByHabit": 225,
+  "equalShares": {
+    "changedAttack": 48,
+    "changedDecision": 50,
+    "value": 0.30372,
+    "theft": 0.15634
+  },
   "bootstrap95": {
+    "offerMinusEqual": [
+      -0.00352,
+      0.00257
+    ],
+    "theftMinusEqual": [
+      -0.00642,
+      0.00366
+    ],
     "offerMinusOriginal": [
-      0.01909,
-      0.03705
+      0.01856,
+      0.0367
     ],
     "theftMinusOriginal": [
-      0.01936,
-      0.05024
+      0.01896,
+      0.04945
     ],
     "predictedReplyMinusPrior": [
-      -0.08945,
-      -0.06553
+      -0.08995,
+      -0.06592
     ],
     "changedTheft": [
-      0.32855,
-      0.44828
+      0.32701,
+      0.44635
     ],
     "changeAmongSurvivors": [
-      0.32344,
-      0.44182
+      0.32238,
+      0.43994
     ],
     "reversals": [
       0.71207,
@@ -131,8 +145,8 @@
       0.02993
     ],
     "strongHabitGain": [
-      0.00242,
-      0.00926
+      0.00287,
+      0.00965
     ]
   },
   "replicates": 2000,
@@ -143,60 +157,60 @@
       "attack": {
         "blind": 0.32654,
         "base": 0.34054,
-        "played": 0.37554,
-        "estimated": 0.38387,
+        "played": 0.37503,
+        "estimated": 0.38378,
         "oracle": 0.44859,
-        "safest": 0.22944,
-        "answered": 0.27725,
-        "harm": 0.33593,
+        "safest": 0.22918,
+        "answered": 0.27607,
+        "harm": 0.33575,
         "harmBase": 0.31013,
-        "stolen": 0.21104,
+        "stolen": 0.2103,
         "stolenBase": 0.16401,
         "fallen": 0.01985,
         "fallenBase": 0.01497
       },
       "forms": {
-        "Diversion": 194,
-        "Escort": 94,
+        "Diversion": 195,
+        "Escort": 93,
         "Pincer": 101,
         "Decoy": 82
       },
       "byDefense": {
         "adapt": {
           "base": 0.30109,
-          "selected": 0.32481,
+          "selected": 0.32451,
           "steal": 0.12314,
-          "favorable": 0.32059,
+          "favorable": 0.32272,
           "solo": 0.23567,
           "guess": 0,
-          "strongHabit": 0.00193
+          "strongHabit": 0.00223
         },
         "crowd": {
           "base": 0.46239,
-          "selected": 0.5175,
+          "selected": 0.51754,
           "steal": 0.46285,
-          "favorable": 0.08493,
-          "solo": 0.05945,
+          "favorable": 0.0828,
+          "solo": 0.05732,
           "guess": 0,
-          "strongHabit": 0.00423
+          "strongHabit": 0.00419
         },
         "flame": {
           "base": 0.25658,
-          "selected": 0.27725,
-          "steal": 0.0552,
+          "selected": 0.27607,
+          "steal": 0.05308,
           "favorable": 0.56051,
           "solo": 0.49469,
           "guess": 1,
-          "strongHabit": 0.00054
+          "strongHabit": 0.00171
         },
         "stay": {
           "base": 0.37043,
-          "selected": 0.42144,
-          "steal": 0.27389,
-          "favorable": 0.16348,
+          "selected": 0.4204,
+          "steal": 0.27176,
+          "favorable": 0.16561,
           "solo": 0.11253,
           "guess": 0,
-          "strongHabit": 0.01934
+          "strongHabit": 0.02037
         }
       },
       "limits": {
@@ -209,10 +223,10 @@
         "uniformResponse": 0.20677,
         "gain": 0.033
       },
-      "swungByPlacement": 248,
+      "swungByPlacement": 247,
       "savePossible": 454,
-      "savedAndAliveVaried": 253,
-      "theftVariedAmongSurvivors": 244,
+      "savedAndAliveVaried": 252,
+      "theftVariedAmongSurvivors": 243,
       "reversedTheft": 85,
       "reversedPressure": 414,
       "changedByHabit": 163
@@ -224,7 +238,7 @@
         "blind": 0.08821,
         "base": 0.0939,
         "played": 0.10198,
-        "estimated": 0.10331,
+        "estimated": 0.1033,
         "oracle": 0.12666,
         "safest": 0.06497,
         "answered": 0.08194,
@@ -305,60 +319,60 @@
       "attack": {
         "blind": 0.15973,
         "base": 0.15835,
-        "played": 0.1989,
-        "estimated": 0.16824,
+        "played": 0.19641,
+        "estimated": 0.16808,
         "oracle": 0.23896,
-        "safest": 0.12483,
-        "answered": 0.14057,
-        "harm": 0.0677,
+        "safest": 0.12351,
+        "answered": 0.13481,
+        "harm": 0.06681,
         "harmBase": 0.0543,
-        "stolen": 0.07917,
+        "stolen": 0.07552,
         "stolenBase": 0.03646,
         "fallen": 0,
         "fallenBase": 0
       },
       "forms": {
-        "Diversion": 26,
-        "Escort": 35,
+        "Diversion": 27,
+        "Escort": 34,
         "Pincer": 14,
         "Decoy": 21
       },
       "byDefense": {
         "adapt": {
           "base": 0.14598,
-          "selected": 0.17968,
+          "selected": 0.17822,
           "steal": 0.05208,
-          "favorable": 0.375,
+          "favorable": 0.38542,
           "solo": 0.07292,
           "guess": 0,
-          "strongHabit": 0.00438
+          "strongHabit": 0.00584
         },
         "crowd": {
           "base": 0.20863,
-          "selected": 0.26239,
+          "selected": 0.26259,
           "steal": 0.17708,
-          "favorable": 0.23958,
-          "solo": 0.125,
+          "favorable": 0.22917,
+          "solo": 0.11458,
           "guess": 0,
-          "strongHabit": 0.00081
+          "strongHabit": 0.00061
         },
         "flame": {
           "base": 0.12098,
-          "selected": 0.14057,
-          "steal": 0.01042,
+          "selected": 0.13481,
+          "steal": 0,
           "favorable": 0.67708,
           "solo": 0.40625,
           "guess": 1,
-          "strongHabit": 0.00239
+          "strongHabit": 0.00815
         },
         "stay": {
           "base": 0.16393,
-          "selected": 0.22243,
-          "steal": 0.09375,
-          "favorable": 0.20833,
+          "selected": 0.21737,
+          "steal": 0.08333,
+          "favorable": 0.21875,
           "solo": 0.0625,
           "guess": 0,
-          "strongHabit": 0.00854
+          "strongHabit": 0.0136
         }
       },
       "limits": {
@@ -371,10 +385,10 @@
         "uniformResponse": 0.10708,
         "gain": 0.0121
       },
-      "swungByPlacement": 21,
+      "swungByPlacement": 20,
       "savePossible": 96,
-      "savedAndAliveVaried": 21,
-      "theftVariedAmongSurvivors": 21,
+      "savedAndAliveVaried": 20,
+      "theftVariedAmongSurvivors": 20,
       "reversedTheft": 4,
       "reversedPressure": 54,
       "changedByHabit": 25
@@ -386,7 +400,7 @@
         "blind": 0.19611,
         "base": 0.2115,
         "played": 0.23335,
-        "estimated": 0.23371,
+        "estimated": 0.23365,
         "oracle": 0.28088,
         "safest": 0.13558,
         "answered": 0.16127,
@@ -466,7 +480,7 @@
         "blind": 0.22382,
         "base": 0.23602,
         "played": 0.26665,
-        "estimated": 0.26496,
+        "estimated": 0.2649,
         "oracle": 0.31125,
         "safest": 0.16079,
         "answered": 0.18802,
@@ -546,7 +560,7 @@
         "blind": 0.25916,
         "base": 0.26488,
         "played": 0.28202,
-        "estimated": 0.30424,
+        "estimated": 0.30416,
         "oracle": 0.35221,
         "safest": 0.17241,
         "answered": 0.2122,
@@ -626,7 +640,7 @@
         "blind": 0.32915,
         "base": 0.35389,
         "played": 0.39669,
-        "estimated": 0.41444,
+        "estimated": 0.41441,
         "oracle": 0.45379,
         "safest": 0.22597,
         "answered": 0.26868,
@@ -706,7 +720,7 @@
         "blind": 0.29607,
         "base": 0.31965,
         "played": 0.3465,
-        "estimated": 0.3693,
+        "estimated": 0.36924,
         "oracle": 0.40591,
         "safest": 0.22091,
         "answered": 0.28106,
@@ -786,7 +800,7 @@
         "blind": 0.41255,
         "base": 0.41514,
         "played": 0.4287,
-        "estimated": 0.44816,
+        "estimated": 0.44815,
         "oracle": 0.54037,
         "safest": 0.28275,
         "answered": 0.35674,

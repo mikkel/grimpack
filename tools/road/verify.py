@@ -38,6 +38,26 @@ def layers(mod, params):
 
 
 @torch.no_grad()
+def conditional(m, batch, check=None):
+    # Load the very same conditional network for parity tests and for
+    # interventions. Start from the documented seed to compare the bank.
+    torch.manual_seed(0)
+    dims = (m["encode"][0][1], m["encode"][1][1], m["decode"][0][1])
+    policy = routed.bind(m["encode"][0][0], m["decode"][-1][1], batch, dims)
+    ready = policy.served_model()
+    layers(ready.encoder.layers, m["encode"])
+    restore(ready.router.query, m["query"])
+    layers(ready.generator.layers, m["decode"])
+    candidate = routed.bank(ready)
+    deployed = words(m["particles"]).view_as(candidate.table)
+    if check:
+        check(candidate.table, deployed)
+    candidate.table.copy_(deployed)
+    candidate.log_mass.copy_(words(m["mass"]))
+    return ready, candidate
+
+
+@torch.no_grad()
 def replay(item):
     m = item["model"]
     if m["format"] != "f32le":
@@ -71,17 +91,7 @@ def replay(item):
         layers(ready.generator, m["layers"])
         compare("output", ready.generate(ready.table[item["inputs"]]))
     else:
-        dims = (m["encode"][0][1], m["encode"][1][1], m["decode"][0][1])
-        policy = routed.bind(m["encode"][0][0], m["decode"][-1][1], item["batch"], dims)
-        ready = policy.served_model()
-        layers(ready.encoder.layers, m["encode"])
-        restore(ready.router.query, m["query"])
-        layers(ready.generator.layers, m["decode"])
-        candidate = routed.bank(ready)
-        deployed = words(m["particles"]).view_as(candidate.table)
-        rows(candidate.table, deployed)
-        candidate.table.copy_(deployed)
-        candidate.log_mass.copy_(words(m["mass"]))
+        ready, candidate = conditional(m, item["batch"], rows)
         x = torch.tensor(item["inputs"], dtype=torch.float32)
         prediction = ready.routed_forward(x)
         weights = ready.routing.weights_for(ready.models, x, candidate)

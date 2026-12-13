@@ -206,7 +206,12 @@ function report(work, model, start, count) {
     digest.update(b);
     const group = load(b, read);
     assert.ok(group.length && group.length <= 7);
-    return group;
+    // Same public menu and decoder, with the learned particles forced
+    // to contribute equally. Feed both decisions the recorded outcomes,
+    // before considering what a later knight might do in response.
+    const equal = load(b, (x) => read.inspect(x, true).uniform);
+    assert.equal(group.length, equal.length);
+    return group.map((row, i) => ({ ...row, equal: equal[i] }));
   });
   const rows = campaigns.flat();
   return {
@@ -220,7 +225,15 @@ function report(work, model, start, count) {
     prior: Strategy.prior,
     styles: Raid.styles,
     ...summary(rows),
+    equalShares: {
+      changedAttack: total(rows, (x) => x.choice !== x.equal.choice),
+      changedDecision: total(rows, (x) => x.choice !== x.equal.choice || x.guess !== x.equal.guess),
+      value: mean(rows, (x) => x.equal.played),
+      theft: mean(rows, (x) => x.equal.stolen),
+    },
     bootstrap95: intervals(campaigns, {
+      offerMinusEqual: (x) => x.played - x.equal.played,
+      theftMinusEqual: (x) => x.stolen - x.equal.stolen,
       offerMinusOriginal: (x) => x.played - x.base,
       theftMinusOriginal: (x) => x.stolen - x.stolenBase,
       predictedReplyMinusPrior: (x) => x.answered - x.played,

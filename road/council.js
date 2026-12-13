@@ -68,7 +68,7 @@
       };
     }
     const view = {};
-    const x = Seer.pitch(s, site, view);
+    const x = Seer.pitch(s, site, view, st);
     const [total, critical] = Seer.nightSight(x);
     const power = (st.rate * st.dmg) / 52;
     // A shot that cannot reach a target has zero priority value, even

@@ -432,6 +432,40 @@ test("a company warns once, selects a free attack tower and can be cut before or
   assert.equal(s.cords.length, 0);
 });
 
+test("Reusing a sightline never freezes nearby allies, the knight or the path through a new wall", () => {
+  const s = game();
+  const t = { type: "spire", x: s.map.circle.x - 55, y: s.map.circle.y, level: 1, rarityIdx: 0 };
+  const base = Seer.pitch(s, t);
+  // The pitch uses current combat stats even on the very same geometry.
+  const power = s.player.dmg;
+  s.player.dmg *= 2;
+  const withBlade = Seer.pitch(s, t);
+  assert.notDeepEqual(withBlade, base);
+  s.towers.push({ ...t, type: "frost", x: t.x - 50 });
+  assert.notDeepEqual(Seer.pitch(s, t), withBlade);
+  s.towers.pop();
+  s.player.dmg = power;
+  assert.deepEqual(Seer.pitch(s, t), base);
+  const paths = s.map.approaches();
+  let changed = false;
+  for (const point of paths.flat()) {
+    const col = Math.floor(point.x / 40), row = Math.floor(point.y / 40);
+    if (s.barrierError(col,row)) continue;
+    assert.ok(s.raise(col,row));
+    assert.notEqual(s.map.approaches(), paths);
+    const revised = Seer.pitch(s,t);
+    const fresh = Seer.pitch({ ...s, forecast: { ...s.forecast } },t);
+    assert.deepEqual(revised, fresh);
+    assert.ok(s.reclaim(col,row));
+    assert.deepEqual(Seer.pitch(s,t), base);
+    if(revised.some((x,i)=>x!==base[i])){
+      changed = true;
+      break;
+    }
+  }
+  assert.ok(changed, "Expected a reachable position on a moving lane");
+});
+
 test("the knight and towers respect hidden enemies, manual focus and small correction budgets", () => {
   const s = game();
   const pilot = Player.create("reader");

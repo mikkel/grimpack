@@ -70,12 +70,22 @@
     }
     return [seen / Math.max(whole, 1), outside / 320, aligned / 250];
   }
-  function pitch(s, t, view) {
-    const st = Cards.towerLive(s, t);
-    const { map, forecast } = s,
-      p = s.player;
-    const fire = forecast.watch,
-      paths = map.approaches();
+  // The approaches are replaced when a wall is placed or falls. Within
+  // one unaltered floor and one announced order many towers try the same
+  // post. Reuse just its geometry. Haste, damage, allies and every call
+  // to the network are evaluated afresh, even for an identical position.
+  const sketches = new WeakMap();
+  function lines(map, forecast, t, st) {
+    const paths = map.approaches();
+    let page = sketches.get(forecast);
+    if (page?.paths !== paths || page.fire !== forecast.watch) {
+      page = { paths, fire: forecast.watch, marks: new Map() };
+      sketches.set(forecast, page);
+    }
+    const key = [t.x, t.y, st.range, +(st.high || t.type === "bell" || t.type === "font")].join("/");
+    const old = page.marks.get(key);
+    if (old) return old;
+    const fire = forecast.watch;
     const lanes = paths.map((path) => corridors(map, path, t, st));
     const [main, outer, line] = lanes[forecast.busy[0].side];
     const mix = [0, 0, 0],
@@ -93,6 +103,16 @@
       if (door.types.wraith) spirit += (door.types.wraith / 32) * corridors(map, [door, map.circle], t, st)[0];
     }
     const focus = fire && corridors(map, fire.path, t, st);
+    const mark = { main, outer, line, mix, mass, max, boss, spirit, gate, focus };
+    if (page.marks.size >= 256) page.marks.clear();
+    page.marks.set(key, mark);
+    return mark;
+  }
+  function pitch(s, t, view, st = Cards.towerLive(s, t)) {
+    const { map, forecast } = s,
+      p = s.player,
+      fire = forecast.watch;
+    const { main, outer, line, mix, mass, max, boss, spirit, gate, focus } = lines(map, forecast, t, st);
     if (view)
       Object.assign(view, {
         mean: mix[0],

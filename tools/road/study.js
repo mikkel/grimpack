@@ -3,6 +3,7 @@
    Input policy names are never visible to the game. */
 "use strict";
 const fs = require("node:fs");
+const { revision, measured, identify } = require("./revision.js");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { parseArgs } = require("node:util");
@@ -315,7 +316,9 @@ function identity(job) {
 }
 function signature(job) {
   const { work, ...policy } = job;
-  return createHash("sha256").update(JSON.stringify(policy)).digest("hex");
+  return createHash("sha256")
+    .update(JSON.stringify([revision(), policy]))
+    .digest("hex");
 }
 // The seed is crossed with each mode and policy. Refuse to silently
 // combine arms, or repeat a finished run after an interrupted append.
@@ -330,6 +333,7 @@ function remaining(batch, existing = "") {
   for (const line of clean.split("\n").filter(Boolean)) {
     const row = JSON.parse(line);
     const id = identity(row);
+    if (row.revision) identify([{ revision: revision() }, row]);
     if (!all.has(id) || row.configHash !== signature(all.get(id))) throw Error("Campaign mismatch " + id);
     all.delete(id);
   }
@@ -351,7 +355,6 @@ async function main() {
       resume: { type: "boolean" },
     },
   });
-  if (v.resume && !v.output) throw Error("Resume needs a file");
   const policies = v.matrix
     ? JSON.parse(fs.readFileSync(v.matrix, "utf8"))
     : v.profiles.split(",").map((profile) => ({ profile, id: profile }));
@@ -390,6 +393,10 @@ async function main() {
         for (const policy of policies) batch.push({ seed, diff, trace: v.trace, ...policy });
     }
   }
+  await runBatch(batch, v);
+}
+async function runBatch(batch, v, script = __filename, every = 16) {
+  if (v.resume && !v.output) throw Error("Resume needs a file");
   if (!batch.length) throw Error("No campaigns");
   const existing = v.resume && fs.existsSync(v.output) ? fs.readFileSync(v.output, "utf8") : "";
   const { jobs, clean } = remaining(batch, existing);
@@ -398,19 +405,35 @@ async function main() {
   const checks = new Map(jobs.map((job) => [identity(job), signature(job)]));
   let done = batch.length - jobs.length;
   const started = Date.now();
-  const out = v.output ? fs.createWriteStream(v.output, { flags: v.resume ? "a" : "w" }) : process.stdout;
-  await pool(jobs, +v.jobs, (row) => {
-    row.configHash = checks.get(identity(row));
-    out.write(JSON.stringify(row) + "\n");
-    if (++done % 16 === 0 || done === batch.length)
-      console.error(done + "/" + batch.length, Math.round((Date.now() - started) / 1000) + "s");
-  });
-  if (v.output) out.end();
+  const out = v.output ? fs.openSync(v.output, v.resume ? "a" : "w") : null;
+  try {
+    await pool(
+      jobs,
+      +v.jobs,
+      (row) => {
+        const key = identity(row);
+        if (!checks.has(key)) throw Error("Unexpected campaign " + key);
+        identify([{ revision: revision() }, row]);
+        row.configHash = checks.get(key);
+        checks.delete(key);
+        const line = JSON.stringify(row) + "\n";
+        if (out != null) fs.writeFileSync(out, line);
+        else process.stdout.write(line);
+        if (++done % every === 0 || done === batch.length)
+          console.error(done + "/" + batch.length, Math.round((Date.now() - started) / 1000) + "s");
+      },
+      script,
+    );
+    if (checks.size) throw Error("Missing campaigns");
+  } finally {
+    if (out != null) fs.closeSync(out);
+  }
 }
-if (!isMainThread && require.main === module) parentPort.on("message", (job) => parentPort.postMessage(play(job)));
+if (!isMainThread && require.main === module)
+  parentPort.on("message", (job) => parentPort.postMessage(measured(play(job))));
 else if (require.main === module)
   main().catch((err) => {
     console.error(err);
     process.exitCode = 1;
   });
-module.exports = { play, pool, save, amplify, remaining, signature };
+module.exports = { play, pool, runBatch, save, amplify, remaining, signature };

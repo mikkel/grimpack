@@ -157,7 +157,7 @@ function summarize(rows, full) {
         ...fields(group, ["loss", "quiet", "hot", "peak", "gates", "coverage"]),
       }),
     );
-    data.route = hist(forks, (t) => t.branch || "bell");
+    data.blessings = hist(forks, (t) => t.branch || "bell");
     data.hunt = huntCounts(nights);
   }
   return data;
@@ -239,7 +239,7 @@ function report(runs, base, source, policies) {
           assert.equal(r.seed, control[0].seed + i);
           assert.deepEqual([r.route, r.profile, r.horde], [rows[0].route, rows[0].profile, rows[0].horde]);
         }
-        summaries[id] = summarize(rows, id === base || ["touch", "walker", "patient", "easy"].includes(id));
+        summaries[id] = summarize(rows, id === base || ["double", "touch", "walker", "patient", "easy"].includes(id));
         if (id !== base) pairedMinusBaseline[id] = paired(control, rows);
       }
       return { firstSeed: control[0].seed, lastSeed: control.at(-1).seed, arms: summaries, pairedMinusBaseline };
@@ -247,6 +247,7 @@ function report(runs, base, source, policies) {
   );
   return {
     source,
+    revision: require("./revision.js").identify(runs),
     sortedJsonlSha256: hash.digest("hex"),
     campaigns: sorted.length,
     replicates: 2000,

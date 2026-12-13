@@ -158,6 +158,15 @@ test("a resumed matrix keeps matched seeds and checks changed policies", () => {
   assert.throws(() => remaining([a, { ...a, route: "read" }]));
   assert.throws(() => remaining([{ ...a, route: "read" }, b], result));
   assert.throws(() => remaining([a, b], result + result));
+  const { identify, measured, revision } = require("../tools/road/revision.js");
+  const old = { ...JSON.parse(result), revision: { ...revision(), modelsSha256: "older weights" } };
+  const existing = measured(JSON.parse(result));
+  assert.match(existing.revision.simulationSha256, /^[0-9a-f]{64}$/);
+  assert.match(existing.revision.modelsSha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(identify([existing, measured(b)]), revision());
+  assert.equal(identify([a, b]), undefined);
+  assert.throws(() => identify([existing, b]), /different/);
+  assert.throws(() => remaining([a, b], JSON.stringify(old) + "\n"), /different/);
 });
 test("paired comparisons include fallen campaigns and keep their deaths in the denominator", () => {
   const { paired } = require("../tools/road/report.js");

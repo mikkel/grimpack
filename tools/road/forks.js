@@ -4,9 +4,9 @@
    pack roll is permitted for the intervention. */
 "use strict";
 const { parseArgs } = require("node:util");
-const fs = require("node:fs");
+const { measured } = require("./revision.js");
 const { parentPort, isMainThread } = require("node:worker_threads");
-const { play, pool } = require("./study.js");
+const { play, runBatch } = require("./study.js");
 const Player = require("./player.js");
 const sum = (a, key) => a.reduce((v, r) => v + r[key], 0);
 function result(c, night, stop) {
@@ -94,33 +94,24 @@ async function main() {
       output: { type: "string" },
       route: { type: "string", default: "read,careful" },
       profiles: { type: "string", default: "reader,patient,touch" },
+      resume: { type: "boolean" },
       diff: { type: "string", default: "torment" },
     },
   });
   const cycle = (k) => v[k].split(",");
   const batch = Array.from({ length: Number(v.count) }, (_, i) => ({
+    id: "fork",
     seed: +v.start + i,
-    diff: cycle("diff")[Math.floor(i / (cycle("profiles").length * cycle("route").length)) % cycle("diff").length],
+    diff: cycle("diff")[
+      Math.floor(i / (cycle("profiles").length * cycle("route").length)) % cycle("diff").length
+    ],
     route: cycle("route")[Math.floor(i / cycle("profiles").length) % cycle("route").length],
     profile: cycle("profiles")[i % cycle("profiles").length],
   }));
-  const out = v.output ? fs.createWriteStream(v.output) : process.stdout;
-  let done = 0;
-  const start = Date.now();
-  await pool(
-    batch,
-    +v.jobs,
-    (value) => {
-      out.write(JSON.stringify(value) + "\n");
-      if (++done % 4 === 0 || done === batch.length)
-        console.error(done + "/" + batch.length, Math.round((Date.now() - start) / 1000) + "s");
-    },
-    __filename,
-  );
-  if (v.output) out.end();
+  await runBatch(batch, v, __filename, 4);
 }
 if (!isMainThread && require.main === module)
-  parentPort.on("message", (job) => parentPort.postMessage(trials(job)));
+  parentPort.on("message", (job) => parentPort.postMessage(measured(trials(job))));
 else if (require.main === module)
   main().catch((e) => {
     console.error(e);

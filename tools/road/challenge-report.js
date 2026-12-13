@@ -90,6 +90,7 @@ function report(entries, source) {
   for (const c of data) digest.update(JSON.stringify(c) + "\n");
   return {
     source,
+    revision: require("./revision.js").identify(entries),
     sortedJsonlSha256: digest.digest("hex"),
     firstSeed: data[0].seed,
     lastSeed: data.at(-1).seed,

@@ -3,11 +3,11 @@
    choosing a road and before the pack opens. The player can respond
    freely to a different public warning. Nothing is fitted here. */
 "use strict";
-const fs = require("node:fs");
+const { measured } = require("./revision.js");
 const assert = require("node:assert/strict");
 const { parseArgs } = require("node:util");
 const { isMainThread, parentPort } = require("node:worker_threads");
-const { play, pool } = require("./study.js");
+const { play, runBatch } = require("./study.js");
 const { approach } = require("./raids.js");
 const Player = require("./player.js");
 const Engine = require("../../engine.js");
@@ -149,39 +149,16 @@ async function main() {
     },
   });
   const batch = Array.from({ length: +v.count }, (_, i) => ({
+    id: "challenge",
     seed: +v.start + i,
     diff: v.diff,
     profile: v.profile,
     route: v.route,
   }));
-  const done = new Set();
-  if (v.resume && v.output && fs.existsSync(v.output)) {
-    for (const line of fs.readFileSync(v.output, "utf8").trim().split("\n").filter(Boolean)) {
-      const { seed, diff, profile, route } = JSON.parse(line);
-      assert.deepEqual({ seed, diff, profile, route }, batch[seed - v.start]);
-      assert.ok(!done.has(seed));
-      done.add(seed);
-    }
-  }
-  const out = v.output ? fs.createWriteStream(v.output, { flags: v.resume ? "a" : "w" }) : process.stdout;
-  const start = Date.now(),
-    remaining = batch.filter((j) => !done.has(j.seed));
-  let completed = 0;
-  if (remaining.length)
-    await pool(
-      remaining,
-      +v.jobs,
-      (row) => {
-        out.write(JSON.stringify(row) + "\n");
-        if (++completed % 4 === 0 || completed === remaining.length)
-          console.error(completed + "/" + remaining.length, Math.round((Date.now() - start) / 1000) + "s");
-      },
-      __filename,
-    );
-  if (v.output) out.end();
+  await runBatch(batch, v, __filename, 4);
 }
 if (!isMainThread && require.main === module)
-  parentPort.on("message", (job) => parentPort.postMessage(challenge(job)));
+  parentPort.on("message", (job) => parentPort.postMessage(measured(challenge(job))));
 else if (require.main === module)
   main().catch((e) => {
     console.error(e);

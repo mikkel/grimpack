@@ -3,7 +3,7 @@
    knight, deal and defenses four times. The controls may react. No
    intervention is active at the fork or during the draft. Node only. */
 "use strict";
-const fs = require("node:fs");
+const { measured } = require("./revision.js");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
 const { parseArgs } = require("node:util");
@@ -74,7 +74,7 @@ function worker() {
     Nets.routed = original;
   }
   assert.deepEqual(comparison.installed, new Set(selection));
-  parentPort.on("message", (job) => parentPort.postMessage(replay(job, play, comparison)));
+  parentPort.on("message", (job) => parentPort.postMessage(measured(replay(job, play, comparison))));
 }
 function opening(s) {
   const p = s.player;
@@ -150,7 +150,7 @@ function replay(job, play, comparison) {
   return { ...job, bundle, nights, won: base.won };
 }
 async function main() {
-  const { pool } = require("./study.js");
+  const { runBatch } = require("./study.js");
   const { values: v } = parseArgs({
     options: {
       start: { type: "string", default: "7385000" },
@@ -162,40 +162,13 @@ async function main() {
   });
   assert.ok(v.output && Number.isSafeInteger(+v.start) && Number.isSafeInteger(+v.count) && +v.count > 0);
   const jobs = Array.from({ length: +v.count }, (_, i) => ({
+    id: "routing",
     seed: +v.start + i,
     diff: "torment",
     profile: "double",
     route: "counsel",
   }));
-  const done = new Set();
-  if (v.resume && fs.existsSync(v.output)) {
-    const raw = fs.readFileSync(v.output, "utf8");
-    for (const row of raw
-      .slice(0, raw.lastIndexOf("\n") + 1)
-      .split("\n")
-      .filter(Boolean)) {
-      const { seed, diff, profile, route, bundle: sha } = JSON.parse(row);
-      assert.deepEqual({ seed, diff, profile, route }, jobs[seed - v.start]);
-      assert.equal(sha, bundle);
-      assert.ok(!done.has(seed));
-      done.add(seed);
-    }
-    fs.truncateSync(v.output, Buffer.byteLength(raw.slice(0, raw.lastIndexOf("\n") + 1)));
-  } else fs.writeFileSync(v.output, "", { flag: "wx" });
-  const begin = Date.now();
-  await pool(
-    jobs.filter((j) => !done.has(j.seed)),
-    +v.jobs,
-    (row) => {
-      assert.equal(row.bundle, bundle);
-      assert.ok(!done.has(row.seed));
-      fs.appendFileSync(v.output, JSON.stringify(row) + "\n");
-      done.add(row.seed);
-      if (done.size % 5 === 0 || done.size === jobs.length)
-        console.error(done.size + "/" + jobs.length, Math.round((Date.now() - begin) / 1000) + "s");
-    },
-    __filename,
-  );
+  await runBatch(jobs, v, __filename, 5);
 }
 if (require.main === module) {
   if (isMainThread)

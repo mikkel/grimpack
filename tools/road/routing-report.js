@@ -84,6 +84,7 @@ function report(input, source) {
     .digest("hex");
   return {
     source,
+    revision: require("./revision.js").identify(input),
     bundleSha256: bundle,
     sortedJsonlSha256: dataHash,
     firstSeed: seed,

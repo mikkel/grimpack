@@ -140,6 +140,7 @@ function report(data, source) {
   const combined = (items) => ({ site: branch(items), bell: compare(paths(items)) });
   return {
     source,
+    revision: require("./revision.js").identify(data),
     sortedJsonlSha256: digest,
     firstSeed: ordered[0].seed,
     lastSeed: ordered.at(-1).seed,

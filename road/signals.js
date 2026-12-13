@@ -22,10 +22,10 @@ window.RoadSignals = function (initial, changed) {
     ],
     calls: [
       "Pack · Order",
-      "A hunting party weighs three orders against three possible replies by the knight.",
+      "The hunters weigh three formations against three replies. They can press the knight or hold a screen for a thief or caster.",
       "Favored order",
-      "best reply",
-      (y) => RoadCalls.orders[RoadCalls.choose(y).row].name,
+      "visible to the knight",
+      (y, x) => RoadCalls.orders[RoadCalls.choose(RoadCalls.payoffs(y, x)).row].name,
       "Orders start on Night 2. The pack commits before seeing the reply.",
     ],
     raid: [

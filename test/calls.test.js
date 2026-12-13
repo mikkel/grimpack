@@ -121,3 +121,56 @@ test("A formation sounds once at commitment, never while the pack is still waiti
   }
   assert.ok(heard[0][2] >= 145 + 2 * Vision.interval);
 });
+
+test("The value of a screen comes from the old sighting", () => {
+  const x = new Float32Array(112);
+  x[26] = 3;
+  x[27] = -4;
+  x[67] = -12;
+  x[68] = 5;
+  const price = () => Calls.formation(x).at(-1);
+  assert.deepEqual(Calls.formation(x).slice(-3), [5, 13, 0.08]);
+  x[17] = 1;
+  x[18] = 1;
+  assert.equal(price(), 0.08);
+  x[18] = 0.5;
+  assert.equal(price(), 0.56);
+  x[18] = -0.1;
+  assert.equal(price(), 0.08);
+  x[19] = 1;
+  assert.equal(price(), 1);
+  x[19] = 0;
+  x[20] = 1;
+  assert.equal(price(), 1);
+  x[21] = 1;
+  assert.equal(price(), 1.2);
+});
+
+test("One forward pass weighs all nine counters, including the cost of losing the screen", () => {
+  const x = new Float32Array(112);
+  const y = new Float32Array(21);
+  // A rush forces the most pressure. A feint keeps more hunters alive.
+  y[1] = 5;
+  y[5] = 16;
+  // Kiting beats this rush, breaking the line beats this feint.
+  y[11] = -0.3;
+  y[13] = -0.3;
+  let reads = 0;
+  function infer(z) {
+    assert.deepEqual(z, Calls.formation(x));
+    reads++;
+    return y;
+  }
+  assert.deepEqual(Calls.weigh(x, infer), { row: 1, column: 2 });
+  assert.equal(reads, 1);
+  x[19] = 1;
+  assert.deepEqual(Calls.weigh(x, infer), { row: 2, column: 1 });
+  assert.equal(reads, 2);
+  // Protecting a thief does not force a feint.
+  y[5] = 0;
+  assert.deepEqual(Calls.weigh(x, infer), { row: 1, column: 2 });
+  y[17] = -1;
+  assert.deepEqual(Calls.weigh(x, infer), { row: 1, column: 2 });
+  y[16] = -2;
+  assert.deepEqual(Calls.weigh(x, infer), { row: 1, column: 1 });
+});

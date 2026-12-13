@@ -24,9 +24,11 @@ LABELS = ["damage", "contact", "theft", "death", "near", "hazards",
           "kills", "done", "dash", "bell", "ash", "thief", "survivors", "exposure"]
 ORDERS = ["flank", "rush", "feint"]
 REPLIES = ["read", "break", "kite"]
-# Enemies value unprotected contact and crowding as well as actual
-# damage. A quick death fills the remaining exposure measurements.
-COST = [.24, .12, .09, .10, .29, .10, 0, 0, .06, 0, 0, 0, 0, 0]
+# Two distinct outcomes. Crowding an exposed knight and forcing a
+# dodge now are valuable. In a screen, keeping the original pack on
+# the field also buys the thief time or covers a binding caster.
+PRESSURE = [.14, .12, 0, .08, .38, .09, 0, 0, .06, .035, 0, .095, 0, 0]
+SCREEN = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -.22, 0, 1, 0]
 
 
 def seeds_for(split):
@@ -54,20 +56,54 @@ def inspect(pack):
     return x[::9], y.view(-1, 3, 3, 14), m
 
 
+def formation(x):
+    # x is a delayed public sighting. The last feature prices a screen.
+    # It does not select a call. A committed order lasts 150 ticks even
+    # if the weight would change on a more recent sighting.
+    cover = torch.full_like(x[:, 0], .08)
+    cover[(x[:, 17] > 0) & (x[:, 18] > 0) & (x[:, 18] < 1)] = .56
+    cover[(x[:, 19] > 0) | (x[:, 20] > 0)] = 1.
+    cover[x[:, 21] > 0] = 1.2
+    # Difficulty, elapsed time, nearby force, two dash observations,
+    # the alignment of the wings, travel and distance to the thief.
+    keys = [0, 2, 4, 12, 13, 19, 38, 39, 99, 101]
+    lengths = [(x[:, j:j+2]**2).sum(1).sqrt() for j in [26, 67]]
+    return torch.cat((x[:, keys], torch.stack([*lengths, cover], 1)), 1)
+
+
+def center(v):
+    return v - v.mean(1, keepdims=True)
+
+
+def consequences(y, w):
+    a = y @ torch.tensor(PRESSURE)
+    b = y @ torch.tensor(SCREEN)
+    return a, b, a + b*w[:, None, None]
+
+
 def prepare(pack):
-    x, y, m = inspect(pack)
-    risk = y @ torch.tensor(COST)
-    contrast = risk - risk.mean((1, 2), keepdims=True)
-    # First nine outputs are the actual differences, relative to the
-    # mean at this sighting. Predict marginal effects of either change
-    # as auxiliary tasks. Scale small contrasts before normalisation.
-    labels = torch.cat((4*contrast.flatten(1), 6*contrast.mean(2), 6*contrast.mean(1),
-                        y.mean((1, 2))[:, [0, 1, 2, 3, 4, 5, 6, 8, 9]]), dim=1)
-    return x, labels, pack
+    x, y, _ = inspect(pack)
+    z = formation(x)
+    a, b, cost = consequences(y, z[:, -1])
+    # Across stances, what changes when the pack switches orders?
+    # Within each order, what changes when the knight switches stance?
+    # All 21 outputs are measured contrasts, never a best-action label.
+    within = cost - cost.mean(2, keepdims=True)
+    labels = torch.cat((
+        5*center(a.mean(2)), 8*center(b.mean(2)), 5*within.flatten(1),
+        5*center(a.mean(1)), 8*center(b.mean(1)),
+    ), dim=1)
+    return z, labels, pack
 
 
-def serve(prediction):
-    return prediction[:, :9].reshape(-1, 3, 3) / 4
+def serve(p, w):
+    # Reduce variance on individual cells by averaging the within-row
+    # effects and the pooled effects for the same reply.
+    attack = center(p[:, :3])/5 + center(p[:, 3:6])/8*w[:, None]
+    mat = p[:, 6:15].reshape(-1, 3, 3)/5
+    reply = mat - mat.mean(2, keepdims=True)
+    pooled = center(p[:, 15:18])/5 + center(p[:, 18:21])/8*w[:, None]
+    return attack[:, :, None] + (reply + pooled[:, None, :])*.5
 
 
 def choose(matrix):
@@ -78,57 +114,90 @@ def choose(matrix):
     return row, col
 
 
-def scores(name, data, prediction):
-    _, target, pack = data
-    x, y, meta = [v.numpy() for v in inspect(pack)]
-    score = evaluate(name, data, prediction)
-    guess = serve(prediction).numpy()
-    risk = y @ COST
-    contrast = risk - risk.mean((1, 2), keepdims=True)
-    order, reply = choose(guess)
+def contest(guess, risk, y, meta, cover):
+    # Follow a chosen formation with the response predicted for that
+    # formation. Do this afresh for every baseline. The perfect response
+    # below is an offline bound and never touches an actual decision.
     seeds = meta[:, 0, 0, 0]
     i = np.arange(len(risk))
-    zero = np.zeros_like(i)
-    score.update(labels=LABELS, orders=ORDERS, replies=REPLIES, cost=COST,
-                 seeds=len(np.unique(seeds)), trials=len(risk)*9,
-                 payoff=risk.mean(0).tolist(),
+    order, reply = choose(guess)
+    baseline = (cover > .3).astype(int)+1
+    responses = guess.argmin(2)
+    answered = np.take_along_axis(risk, responses[:, :, None], axis=2)[:, :, 0]
+    actual = .70*answered + .30*risk[:, :, 0]
+    worst = .70*risk.min(2) + .30*risk[:, :, 0]
+    chosen = actual[i, order]
+    yours = risk[i, order, reply]
+
+    def compare(delta):
+        return effect(delta, seeds)
+
+    def counts(k):
+        return np.bincount(k, minlength=3).tolist()
+
+    contrast = risk - risk.mean((1, 2), keepdims=True)
+    return {
+        "seeds": len(np.unique(seeds)), "decisions": len(i),
+        "choice": counts(order), "response": counts(reply),
+        "joint": np.bincount(3*order+reply, minlength=9).reshape(3, 3).tolist(),
+        "attackCorrelation": coefficient(contrast.mean(2), guess.mean(2)),
+        "replyCorrelation": coefficient(contrast.mean(1), guess.mean(1)),
+        "attackVsUniform": compare(chosen-actual.mean(1)),
+        "attackVsFlank": compare(chosen-actual[:, 0]),
+        "attackVsRush": compare(chosen-actual[:, 1]),
+        "attackVsFeint": compare(chosen-actual[:, 2]),
+        "attackVsRushUnlessScreen": compare(chosen-actual[i, baseline]),
+        "attackVsPerfect": compare(worst[i, order]-worst[:, 0]),
+        "attackVsUnchanged": compare(risk[i, order, 0]-risk[:, 0, 0]),
+        "attackDamageHP": compare(meta[i, order, 0, 5]-meta[:, 0, 0, 5]),
+        "replyVsUnchanged": compare(yours-risk[i, order, 0]),
+        "replyVsUniform": compare(yours-risk[i, order].mean(1)),
+        "replyVsKite": compare(yours-risk[i, order, 2]),
+        "replyDamageHP": compare(meta[i, order, reply, 5]-meta[i, order, 0, 5]),
+        "replyContact": compare(y[i, order, reply, 1]-y[i, order, 0, 1]),
+    }
+
+
+def scores(name, data, prediction):
+    z, target, pack = data
+    _, y, meta = inspect(pack)
+    score = evaluate(name, data, prediction)
+    w = z[:, -1]
+    guess = serve(prediction, w).numpy()
+    _, _, risk = consequences(y, w)
+    risk = risk.numpy()
+    y, meta, w = y.numpy(), meta.numpy(), w.numpy()
+    contrast = risk - risk.mean((1, 2), keepdims=True)
+    order, reply = choose(guess)
+    i = np.arange(len(risk))
+    score.update(labels=LABELS, orders=ORDERS, replies=REPLIES, pressure=PRESSURE, screen=SCREEN,
+                 trials=len(i)*9, payoff=risk.mean(0).tolist(),
                  flatRMSE=target.square().mean(0).sqrt().tolist(),
                  correlation=coefficient(contrast, guess),
-                 attackCorrelation=coefficient(contrast.mean(2), guess.mean(2)),
-                 replyCorrelation=coefficient(contrast.mean(1), guess.mean(1)),
                  changedDamage=int((np.ptp(meta[:, :, :, 5], (1, 2)) > 0).sum()),
                  changedContact=int((np.ptp(y[:, :, :, 1], (1, 2)) > 0).sum()))
+
     def summary(rows, columns):
         data = y[i, rows, columns]
         mat = meta[i, rows, columns]
         return dict(risk=float(risk[i, rows, columns].mean()),
                     damageHP=float(mat[:, 5].mean()), hits=float(mat[:, 7].mean()),
                     **dict(zip(LABELS, data.mean(0).tolist())))
-    def replies(rows):
-        return guess[i, rows].argmin(1)
-    def value(rows):
-        # Against its own predicted opponent, using the actual outcomes.
-        return .7*risk[i, rows, replies(rows)] + .3*risk[i, rows, zero]
-    def worst(rows):
-        return .7*risk[i, rows].min(1) + .3*risk[i, rows, zero]
-    base = np.tile(np.arange(3), (len(i), 1))
+
     score["fixed"] = {o: {r: summary(a, b) for b, r in enumerate(REPLIES)}
                       for a, o in enumerate(ORDERS)}
     score["live"] = {
-        "attacker": summary(order, zero),
+        "attacker": summary(order, 0),
         "both": summary(order, reply),
-        "defender": summary(zero, replies(zero)),
         "oracle": summary(*choose(risk)),
-        "choice": np.bincount(order, minlength=3).tolist(),
-        "response": np.bincount(reply, minlength=3).tolist(),
-        "joint": np.bincount(3*order+reply, minlength=9).reshape(3, 3).tolist(),
-        "attackVsUnchanged": effect(risk[i, order, 0] - risk[i, 0, 0], seeds),
-        "attackVsReply": effect(value(order) - value(zero), seeds),
-        "attackVsPerfect": effect(worst(order) - worst(zero), seeds),
-        "replyVsUnchanged": effect(risk[i, order, reply] - risk[i, order, 0], seeds),
-        "attackVsUniform": effect(value(order) - np.stack([value(a) for a in base.T]).mean(0), seeds),
-        "replyVsUniform": effect(risk[i, order, reply] - risk[i, order].mean(1), seeds),
+        **contest(guess, risk, y, meta, w),
     }
+    double = meta[:, 0, 0, 0] >= DOUBLE
+    score["seeds"] = score["live"]["seeds"]
+    for group, mask in (("double", double), ("other", ~double),
+                        ("screened", w > .3), ("open", w <= .3)):
+        if mask.any():
+            score[group] = contest(guess[mask], risk[mask], y[mask], meta[mask], w[mask])
     return score
 
 
@@ -137,7 +206,7 @@ def fit(work):
     samples = {name: prepare(read(work, "calls", seeds_for(name), digest))
                for name in SPLITS}
     return train("calls", samples, work, steps=3000, batch=192,
-                 digest=digest.hexdigest(), metrics=scores)
+                 digest=digest.hexdigest(), metrics=scores, dims=(20, 10, 16))
 
 
 if __name__ == "__main__":

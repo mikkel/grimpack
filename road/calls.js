@@ -73,8 +73,8 @@
   // The signs are public. The Double sees the same read as a human.
   // Its response is a preference among legal moves, never a free dodge.
   function advice(row, reply) {
-    if (reply === 1) return "Break through the pack";
-    if (reply === 2) return "Draw them wide";
+    if (reply === 1) return ["Cut between the wings", "Break through the rush", "Step inside their arc"][row];
+    if (reply === 2) return ["Outrun the wings", "Draw them wide", "Back off · Save a dash"][row];
     return orders[row].hint;
   }
   const clamp = (x) => Math.min(1, Math.max(-1, x));
@@ -197,6 +197,50 @@
       ...o.wings,
     ];
   }
+  // Inputs to the served E22 block. Everything in x was captured at
+  // the *old* sighting. Prices express how much the pack can afford to
+  // lose in a rush. They never name a preferred order or response.
+  function formation(x) {
+    const closing = x[17] > 0 && x[18] > 0 && x[18] < 1;
+    const screen = x[21] > 0 ? 1.2 : x[19] > 0 || x[20] > 0 ? 1 : closing ? 0.56 : 0.08;
+    return [
+      x[0],
+      x[2],
+      x[4],
+      x[12],
+      x[13],
+      x[19],
+      x[38],
+      x[39],
+      x[99],
+      x[101],
+      hypot(x[26], x[27]),
+      hypot(x[67], x[68]),
+      screen,
+    ];
+  }
+
+  // First the pressure and the ability to hold a screen for each order.
+  // Then average the row-specific effect of each reply with the effect
+  // across all three orders. All nine cells share one network evaluation.
+  function payoffs(y, x) {
+    const screen = x[12];
+    const centered = (at, k, scale) => (y[at + k] - (y[at] + y[at + 1] + y[at + 2]) / 3) / scale;
+    const table = [];
+    for (let i = 0; i < 3; i++) {
+      const attack = centered(0, i, 5) + screen * centered(3, i, 8);
+      for (let j = 0; j < 3; j++) {
+        const pooled = centered(15, j, 5) + screen * centered(18, j, 8);
+        table.push(attack + 0.5 * (centered(6 + 3 * i, j, 5) + pooled));
+      }
+    }
+    return table;
+  }
+
+  function weigh(raw, infer = network) {
+    const z = formation(raw);
+    return choose(payoffs(infer(z), z));
+  }
   // The first stance keeps the same choices as the original knight.
   // The others look for a gap in the screen or bait a longer approach.
   // These are additional values for ordinary legal movement candidates.
@@ -267,7 +311,7 @@
         active = null;
         if (!o.group || o.tick < next) return null;
         const x = vector(o);
-        const choice = trial ? { row: trial.row, column: trial.column } : choose(network(x));
+        const choice = trial ? { row: trial.row, column: trial.column } : weigh(x);
         const row = choice.row,
           info = orders[row];
         const card = {
@@ -288,5 +332,5 @@
       },
     };
   }
-  return { create, orders, reply, read, vector, length, rest, choose, advice };
+  return { create, orders, reply, read, vector, length, rest, choose, advice, formation, payoffs, weigh };
 });

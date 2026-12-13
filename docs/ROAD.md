@@ -155,6 +155,23 @@ A call lasts at most 150 ticks. After that comes a rest of 210 ticks at
 with ordinary movement, a break through the screen or a wider retreat.
 The warning is visible with sound off.
 
+The pack [learns from nine fights](../tools/road/fit_calls.py) at the
+same sighting. The **Double** plays one set of these fights, with its
+ParticleGAN footwork. Other defenders supply the rest. Each formation
+has to work against all three replies. Pressing close, forcing a dash
+and landing a blow can pay off. So can keeping the pack alive, especially
+when it is covering a thief or a binding caster. The price of that
+screen rises from 0.08 in open play to 0.56 just before the thief
+arrives, 1 while the thief or the beacon is active and 1.2 during a
+binding. The network estimates both consequences from sight.
+
+One pass predicts effects for each formation and each reply. To damp
+the noise in a single matchup, the pack gives equal weight to how a
+reply fares against this formation and how it fares across formations.
+It plans for the strongest predicted reply 70% of the time and a knight
+holding course 30% of the time. The Double reads the announced order and
+uses its predicted best reply. Both must execute it on the actual floor.
+
 ## What actually runs
 
 The live game serves **the networks trained with [ParticleGAN at

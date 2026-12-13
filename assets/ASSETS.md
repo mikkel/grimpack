@@ -5,6 +5,21 @@ game and explain how each figure moves. They also list the additional
 Choir of Teeth illustrations. For instruments, effects and recording
 credits, see the [sound notes](../docs/SOUND.md).
 
+## The Bell Road
+
+The [campaign artwork](road/) was made for Grimpack with OpenAI image
+generation. These are WebP exports. The [art notes](../docs/ART.md)
+show which paintings appear on each road.
+
+- `cover`, `valley` and `ascent` are the title view and the two map plates.
+- `gate`, `fen`, `kiln`, `tomb`, `wood`, `abbey`, `ice`, `rust`, `spire` and
+  `heart` are grounds. The game builds the actual walls and paths.
+- `frieze-a`, `frieze-b`, `frieze-s`, `frieze-u` and `frieze-v` hold
+  architectural details. `reliquaries` holds nine ruins and `sigils`
+  holds four painted circles for the terrain.
+- `wayfarers` holds the knight, the flame thief, the Abbot and Vesper.
+  See the [atlas](../road/atlas.js) and [timetable](../road/timetable.css).
+
 ## Crossing the aisles
 
 The [new sheet](choir/crossing.webp) contains the flame thief, a gate,

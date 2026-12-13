@@ -1,10 +1,11 @@
 # GRIMPACK — design doc
 
 > This is the original pitch and preserves the early rules. See the
-> [player guide](README.md) for the current game and the
-> [balance notes](docs/BALANCE.md) for v21 playtest results.
-> The current [score](docs/SOUND.md) and [visual design](docs/ART.md)
-> follow the knight's counters, the Knell and the Grasp.
+> [player guide](README.md) for the current game. [The Bell Road](docs/ROAD.md)
+> covers the campaign, the choices at each fork and the trained opponents.
+> The [score](docs/SOUND.md) and [visual design](docs/ART.md) follow the
+> knight from the Cinder Vale to the last bell. The [v21 balance
+> notes](docs/BALANCE.md) describe the earlier cathedral.
 
 **Name:** GRIMPACK
 **Tagline:** *Crack the seal. Raise your towers. Survive the night.*

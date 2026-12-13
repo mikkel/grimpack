@@ -6,6 +6,35 @@ looks like a coal with one bright fleck. The red gouges of the Grasp turn
 turquoise on the last beat. Their outer edge follows the same rounded
 line that [the combat code](../ritual.js) tests.
 
+## The Bell Road
+
+![Looking up from the valley at the gates of the city](../assets/road/cover.webp)
+
+The two maps are original paintings made for Grimpack with OpenAI image
+generation. Neither has lettering or routes painted into the ground.
+The [atlas](../road/atlas.js) lays the roads over the
+[Cinder Vale](../assets/road/valley.webp) and the
+[Ascent](../assets/road/ascent.webp). Look closely at a red thread.
+A company at the far end of it will be at the bell if you pass them by.
+As the knight climbs, the drawing remembers which way you came.
+
+The fight takes place on a new floor with the same stone and weather.
+Ten paintings supply its ground. Carved wall faces sit on exposed edges.
+[Ruins](../assets/road/reliquaries.webp) stand in for clusters of stone.
+The [renderer](../road/scenery.js) places those pieces against the actual
+floor plan. The route preview, the battle and the replay use the same
+geometry. A distant battlement is paint. A broken wall inside the gates
+can cost the archer a shot.
+
+| Place | Floor paintings |
+| --- | --- |
+| The Cinder Vale | [Gate](../assets/road/gate.webp) · [Fen](../assets/road/fen.webp) · [Kiln](../assets/road/kiln.webp) · [Tomb](../assets/road/tomb.webp) · [Wood](../assets/road/wood.webp) · [Abbey](../assets/road/abbey.webp) |
+| The Ascent | [Ice](../assets/road/ice.webp) · [Rust](../assets/road/rust.webp) · [Spire](../assets/road/spire.webp) · [Tomb](../assets/road/tomb.webp) · [Wood](../assets/road/wood.webp) · [Heart](../assets/road/heart.webp) |
+
+The [new artwork](../assets/road/) also includes the wall reliefs, the
+traveling knight, painted sigils and figures for the timetable. The knight you
+control, its towers and their enemies still come from the original cast.
+
 ## Paintings in the game
 
 The [original artwork](../assets/ASSETS.md) supplies the cover, stone,

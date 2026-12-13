@@ -1,4 +1,26 @@
-# The sound of Choir of Teeth
+# The sound of the Bell Road
+
+The map has a memory you can hear. At each fork, a company you pass joins
+the next boss. Listen to the gap after the first bell. There is room for
+one distant answer per company still waiting for you. At the White Stair,
+glass and solo voice take over the parts the psaltery and cello played
+in the valley. The bass figure stays with you.
+
+In a fight, listen for a pair of metal strikes about a fifth of a second
+apart. A **Flank** has begun. The two answers come from opposite sides.
+A **Rush** brings a horn and a drum almost together. A **Feint** brings
+a whisper and the scrape of a bow. These are the [actual calls](../audio.js)
+the pack has committed to. The eyes and the on-screen warning carry the
+same information with the sound off.
+
+A different sound comes *before* contact. At most once every nine ticks
+[Pulse](../road/premonition.js) reads the visible fight. Its estimate of
+pressure can bring a bow in a semitone above the root and sometimes an
+answer from the choir. This is a prediction. It can be wrong. The
+[score](../score.js) leaves space for boss warnings and gives each place
+its own sound. Listen for steel in the Kiln and plucked strings in the wood.
+
+## Choir of Teeth
 
 The knight's Knell plays like an instrument. Ring it during a fight. The
 first blow lands as soon as the game accepts input, even between beats.

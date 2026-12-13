@@ -797,7 +797,7 @@ async function climb(b) {
   }
   await p.close();
 }
-module.exports = {page, card, drive, shot, errors};
+module.exports = { page, card, drive, point, shot, errors };
 if (require.main === module) (async () => {
   const b = await pw[browser].launch();
   try {

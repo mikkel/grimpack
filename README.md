@@ -155,6 +155,12 @@ All inference runs in your browser.
    level and keeps the higher rarity. Each gains a special ability at
    level 4.
 
+Press **U** with no tower selected. If you can afford a pack as well
+as an upgrade, open **Pack odds**. Each number gives the chance that
+the pack contains at least one of that kind. Check a specific tower
+before you bet on a match. A tower at the level cap leaves the draw.
+After two packs without a Rare, the next one guarantees a Rare or better.
+
 **Vigil** rekindles one lost fire after the Abbot falls. **Torment**
 leaves lost fires dark. Shots fly faster and fallen elites fire one last
 volley. From Night 3, cultists split their shots and thieves wear armor
@@ -264,6 +270,7 @@ npm run test:floors
 npm run test:echo
 npm run test:rescue
 npm run test:memories
+npm run test:odds
 npm run test:shade
 npm run test:bells
 npm run test:browser

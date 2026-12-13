@@ -195,35 +195,43 @@
       default: return true;
     }
   }
-  function rarity(rand, luck) {
+  function weights(luck) {
     // Luck transfers common weight to the four higher tiers.
+    return RARITIES.map((r,i) => r.weight + (i ? luck / 4 : -luck));
+  }
+  function rarity(rand, chances) {
     let roll = rand() * 100;
-    for (let i = 0; i < RARITIES.length; i++) {
-      roll -= RARITIES[i].weight + (i ? luck / 4 : -luck);
+    for (let i = 0; i < chances.length; i++) {
+      roll -= chances[i];
       if (roll < 0) return i;
     }
     return RARITIES.length - 1;
   }
-  function draft(s, rand) {
-    const first = s.packsOpened === 1;
-    const count = PACK.cardsPerPack + s.bonusCards;
-    const foil = s.packsThisBuild >= 3;
-    const luck = Math.min(45, s.diff.luck + s.bonusLuck);
-    s.bonusCards = s.bonusLuck = 0;
-    // The opening pack offers three ways to fight. Every later pack
-    // includes a weapon or damage tower, with no duplicate names.
-    const pool = CARDS.filter(c => eligible(s, c.id));
+
+  // The engine increments both counters before it calls draft. A preview
+  // is one step earlier, before payment. The same rules drive both and
+  // making a plan cannot inspect the dealer's random state.
+  function plan(s, ahead = false) {
+    const first = s.packsOpened + Number(ahead) === 1;
+    const foil = s.packsThisBuild + Number(ahead) >= 3;
     const promise = s.road?.draft;
-    if (promise) s.road.draft=null;
-    const giftAt=promise==="weapon" ? 0 : 1;
-    const pulls = [];
-    for (let i = 0; i < count; i++) {
+    const giftAt = promise === "weapon" ? 0 : 1;
+    const dry = s.dryPacks >= 2;
+    const chances = weights(Math.min(45, s.diff.luck + s.bonusLuck));
+    const pool = CARDS.filter(c => eligible(s, c.id));
+    const count = Math.min(pool.length, PACK.cardsPerPack + s.bonusCards);
+    function grade(i, ri) {
+      if (promise && i === giftAt) ri = Math.max(1,ri);
+      if (dry && i === 0) ri = Math.max(2,ri);
+      return Math.min(4, ri + Number(foil));
+    }
+    function draw(pulls) {
+      const i = pulls.length;
       const remaining = pool.filter(c => !pulls.some(p => p.id === c.id));
-      if (!remaining.length) break;
       let candidates = remaining.filter(c => {
         if (first) return c.kind === "tower" && c.id !== "font";
-        if (promise && i === giftAt) return c.kind===promise;
-        if (promise && i === 0) return c.kind==="weapon";
+        if (promise && i === giftAt) return c.kind === promise;
+        if (promise && i === 0) return c.kind === "weapon";
         if (i === 0) return c.kind === "weapon" || (c.kind === "tower" && c.id !== "font");
         if (i === 1) return c.kind !== CARD[pulls[0].id].kind;
         return true;
@@ -231,18 +239,28 @@
       // When a collection is capped out, only weapons may remain.
       if (!candidates.length) candidates = remaining;
       const kinds = [...new Set(candidates.map(c => c.kind))];
-      let pick = rand() * kinds.reduce((sum, k) => sum + G.KIND_WEIGHTS[k], 0);
+      const total = kinds.reduce((sum, k) => sum + G.KIND_WEIGHTS[k], 0);
+      return { kinds, total, candidates };
+    }
+    return { first, count, foil, promise, chances, draw, grade };
+  }
+  function draft(s, rand) {
+    const { first, count, foil, promise, chances, draw, grade } = plan(s);
+    s.bonusCards = s.bonusLuck = 0;
+    if (promise) s.road.draft = null;
+    const pulls = [];
+    for (let i = 0; i < count; i++) {
+      const { kinds, total, candidates } = draw(pulls);
+      let pick = rand() * total;
       const kind = kinds.find(k => (pick -= G.KIND_WEIGHTS[k]) < 0) || kinds[0];
       const options = candidates.filter(c => c.kind === kind);
       const card = options[Math.floor(rand() * options.length)];
-      let ri = first ? 0 : rarity(rand, luck);
-      if (promise && i === giftAt) ri=Math.max(1,ri);
-      if (s.dryPacks >= 2 && i === 0) ri = Math.max(2, ri);
-      pulls.push({ id: card.id, rarityIdx: Math.min(4, ri + Number(foil)), foil });
+      const ri = first ? 0 : rarity(rand, chances);
+      pulls.push({ id: card.id, rarityIdx: grade(i,ri), foil });
     }
     s.dryPacks = pulls.some(p => p.rarityIdx >= 2) ? 0 : s.dryPacks + 1;
     return G.shuffle(pulls, rand);
   }
 
-  return { item, inside, high, reach, towerStats, towerLive, towerLabel, towerReach, knightLive, synergyHints, refreshSynergies, effect, apply, eligible, draft };
+  return { item, inside, high, reach, towerStats, towerLive, towerLabel, towerReach, knightLive, synergyHints, refreshSynergies, effect, apply, eligible, plan, draft };
 });

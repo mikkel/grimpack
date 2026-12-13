@@ -34,6 +34,58 @@
   margin: 7px 0 16px;
   color: #d9cbbe;
 }
+#menu #forge-pack {
+  min-height: 37px;
+  padding: 6px 12px;
+  line-height: 1.2;
+  font-size: 15px;
+  color: #ffdd95;
+  border-color: #a3884f;
+}
+#forge-odds {
+  margin: 0 0 10px;
+  border: 1px solid #80603970;
+  background: #120e0a99;
+  color: #f6d298;
+  text-align: left;
+}
+#forge-odds summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 9px 12px;
+}
+#forge-odds summary:hover {
+  background: #d78c3214;
+}
+#forge-odds dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 4px 12px;
+  margin: 2px 12px 8px;
+  color: var(--bone);
+}
+#forge-odds dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 15px;
+}
+#forge-odds dd {
+  margin: 0;
+  color: #ffd583;
+  white-space: nowrap;
+}
+#forge-odds b {
+  display: block;
+  margin: 0 12px 3px;
+  font-size: 15px;
+}
+#menu #forge-odds p {
+  color: #cebeaf;
+  margin: 0 12px 10px;
+  font-size: 14px;
+}
 .forge-list {
   list-style: none;
   margin: 0;

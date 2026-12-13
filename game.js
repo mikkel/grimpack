@@ -572,6 +572,9 @@
         cv.focus({ preventScroll:true });
       },t => {
         menu.close(); ui.selected = null; select(t);
+      },() => {
+        if (!menu.open || run.phase !== "build" || run.freePacks || run.ashes < run.packCost) return;
+        menu.close(); openPack();
       });
     }
     if (page === "book" && formations.length) bindMemories();

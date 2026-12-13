@@ -370,6 +370,22 @@ cannot drive a human player. **Scout** and **Ask the Double** are
 optional. A useful post depends on your objective. The marked thief
 path shows geometric reach. The tower still needs time to fire.
 
+### Read the sealed pack
+
+[Pack odds](../road/odds.js) enumerate the dealer’s legal draws using
+the same [rules](../cards.js) as the game. Each step weights the remaining
+kinds first and then chooses a name from that kind. No repeats. First
+and second cards have special constraints, including gifts. Names of
+non-tower cards can be grouped because their kind and count determine
+every later tower draw. Rarity has a separate roll with luck, foil
+and a floor on the first card after two packs with no Rare or better.
+
+The percentages are rounded marginal chances under the draw rules.
+They can sum to more than 100%. The calculation sees no seed, consumes
+no random draws, opens no cards and makes no assumption about which
+card you would keep. Revealing the chances also leaves the draft that
+the Double will see unchanged.
+
 ### A stake in the ground
 
 In **Barricade** mode try **Scout**. The red lanes move on the preview

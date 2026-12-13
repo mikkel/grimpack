@@ -8,9 +8,10 @@
       require("../cards.js"),
       require("../procession.js"),
       require("./council.js"),
+      require("./odds.js"),
     );
-  else root.RoadForge = build(root.GRIM, root.GrimCards, root.Procession, root.RoadCouncil);
-})(globalThis, function (G, C, M, Council) {
+  else root.RoadForge = build(root.GRIM, root.GrimCards, root.Procession, root.RoadCouncil, root.RoadOdds);
+})(globalThis, function (G, C, M, Council, Odds) {
   "use strict";
   const stats = (s, t) => C.towerLive(s, t);
   const number = (v) => +v.toFixed(2);
@@ -25,7 +26,13 @@
     const natural = hit(t, w),
       potential = hit(t, next);
     const gains = price ? " → " + potential : "";
-    const unit = font ? " HP/s" : t.type === "bell" ? " per toll" : t.type === "pyre" ? " per blast" : " per hit";
+    const unit = font
+      ? " HP/s"
+      : t.type === "bell"
+        ? " per toll"
+        : t.type === "pyre"
+          ? " per blast"
+          : " per hit";
     const lanes = [];
     if (font) lanes.push(survey.haste + (survey.haste === 1 ? " tower boosted" : " towers boosted"));
     else {
@@ -68,8 +75,33 @@
       unlocks: t.level + 1 === G.PACK.traitLevel,
     };
   }
+  function packOdds(s, odds) {
+    if (!odds) return "";
+    const row = (name, p) => "<div><dt>" + name + "</dt><dd>" + Odds.pct(p) + "</dd></div>";
+    const matches = s.towers
+      .filter((t) => odds.copies[t.type] > 0)
+      .map((t) => row(G.CARD[t.type].name, odds.copies[t.type]));
+    return (
+      '<details id="forge-odds"><summary>Pack odds · ' +
+      odds.count +
+      (odds.foil ? " foil" : "") +
+      " cards, keep one</summary><dl>" +
+      row("New tower", odds.fresh) +
+      row("Tower upgrade", odds.level) +
+      row("Rare or better", odds.rare) +
+      "</dl>" +
+      (matches.length ? "<b>Matches for your towers</b><dl>" + matches.join("") + "</dl>" : "") +
+      "<p>" +
+      (s.dryPacks >= 2 ? "Two packs without a Rare. This one guarantees a Rare or better. " : "") +
+      "A pack can offer several of these. Maxed towers leave the draw.</p></details>"
+    );
+  }
   function show(s, hints) {
     const pack = s.packCost;
+    const odds = !s.freePacks && s.ashes >= pack ? Odds.preview(s) : null;
+    const price = odds
+      ? '<button id="forge-pack" class="action">Buy pack · ' + pack + " ash</button>"
+      : "<span>Next pack · " + pack + " ash</span>";
     const rows = s.towers.map((t, i) => {
       const o = compare(s, t, hints);
       const trait = o.unlocks || o.active ? ' class="ready"' : "";
@@ -131,10 +163,12 @@
       "</div><h2>Tower upgrades</h2>" +
       '<div class="forge-funds"><strong>' +
       s.ashes +
-      " ash</strong><span>Next pack · " +
-      pack +
-      " ash</span></div>" +
-      '<p>Levels travel with you. Moving a tower is free.</p><ol class="forge-list">' +
+      " ash</strong>" +
+      price +
+      "</div>" +
+      "<p>Levels travel with you. Moving a tower is free.</p>" +
+      packOdds(s, odds) +
+      '<ol class="forge-list">' +
       rows.join("") +
       "</ol>" +
       (hints
@@ -142,7 +176,9 @@
         : "")
     );
   }
-  function bind(body, s, upgrade, select) {
+  function bind(body, s, upgrade, select, buyPack) {
+    const pack = body.querySelector("#forge-pack");
+    if (pack) pack.onclick = buyPack;
     for (const b of body.querySelectorAll("[data-improve]"))
       b.onclick = () => upgrade(s.towers[+b.dataset.improve]);
     for (const b of body.querySelectorAll("[data-move]")) b.onclick = () => select(s.towers[+b.dataset.move]);

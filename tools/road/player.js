@@ -14,6 +14,7 @@
       require("../../road/embers.js"),
       require("../../road/fates.js"),
       require("../../road/footwork.js"),
+      require("../../road/garrison.js"),
     );
   else
     root.RoadPlayer = build(
@@ -27,8 +28,9 @@
       root.RoadEmbers,
       root.RoadFates,
       root.RoadFootwork,
+      root.RoadGarrison,
     );
-})(globalThis, function (G, T, B, weights, Cords, Council, Calls, Embers, Fates, Feet) {
+})(globalThis, function (G, T, B, weights, Cords, Council, Calls, Embers, Fates, Feet, Garrison) {
   "use strict";
   // Extend the frozen knight only on the new terrain. Never inspect a
   // target before a rope is drawn, nor a hazard before its warning.
@@ -95,7 +97,12 @@
     flame: { terrain: readGround, suggest: suggest("guard") },
     mixed: { terrain: readGround, suggest: suggest("mixed") },
     reader: { terrain: readGround },
-    double: { terrain: respond, prefer, footwork: Feet.ready ? Feet.select : null },
+    double: {
+      terrain: respond,
+      prefer,
+      footwork: Feet.ready ? Feet.select : null,
+      reconsider: Garrison.ready ? Garrison.reconsider : null,
+    },
     counsel: { terrain: readGround, prefer },
     patient: { terrain: readGround, every: 18 },
     touch: { terrain: readGround, every: 18, auto: true },

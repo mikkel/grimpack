@@ -204,6 +204,7 @@
 #field-choices button:hover{border-color:#ffda8a}
 #field-choices button[aria-pressed=true]{color:#ffdc95;background:linear-gradient(#68321e99,#1b130c);border-color:#ffbf62}
 #field-choices button:first-child[aria-pressed=true]{color:#aeedfe;background:linear-gradient(#203b47,#101921);border-color:#8cdaeb}
+#field-choices button:last-child[aria-pressed=true]{color:#eee5ff;background:linear-gradient(#342849,#1b1521);border-color:#c2acf5}
 #field-help{color:#d9cbb4;margin:0 0 4px;text-wrap:pretty;font-size:15px}
 .choosing #post-response:empty{display:none}
 .choosing #post-actions{margin:18px 0 0;gap:14px}

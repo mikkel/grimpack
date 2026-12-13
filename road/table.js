@@ -28,8 +28,8 @@ window.RoadTable = function (dialog, controls, refresh) {
     if (!board?.live) return;
     g.save();
     const gold = goal === 1;
-    const dark = gold ? "#b95414" : goal === 2 ? "#ce8e4a" : "#218b96";
-    const pale = gold ? "#ffe69f" : goal === 2 ? "#fdd6ab" : "#97f2ff";
+    const dark = goal === 3 ? "#8174b5" : gold ? "#b95414" : goal === 2 ? "#ce8e4a" : "#218b96";
+    const pale = goal === 3 ? "#e1d8ff" : gold ? "#ffe69f" : goal === 2 ? "#fdd6ab" : "#97f2ff";
     g.fillStyle = "#03030562";
     g.fillRect(0, 0, 960, 640);
     // Keep the actual stakes and nearest towers in view.
@@ -104,6 +104,7 @@ window.RoadTable = function (dialog, controls, refresh) {
       : "Forecast · " + rows.length + " spots";
     $("first-goal").textContent = font ? "Towers in reach" : "Est. damage/s";
     $("second-goal").textContent = font ? "Health/s" : route + " path in reach";
+    choices[3].hidden = !board.company;
     const [damage, path, even] = choices;
     damage.textContent = font ? "Boost" : "Crowd";
     path.textContent = font ? "Heal" : route;
@@ -123,6 +124,11 @@ window.RoadTable = function (dialog, controls, refresh) {
             : "more expected damage";
     const phrase = goal === 2 ? "Brighter marks balance both goals." : "Brighter marks favor " + purpose + ".";
     $("field-help").textContent = phrase + " Tap clear ground to try another spot.";
+    if (goal === 3) {
+      $("field-name").textContent = "Team · " + board.company.light.size + " posts";
+      $("field-help").textContent =
+        "The Double favors posts that may save a fire or spare a wound with this defense.";
+    }
     for (const [i, key] of ["first", "second"].entries()) {
       const v = data.values[i],
         prev = origin?.values[i];
@@ -451,7 +457,7 @@ window.RoadTable = function (dialog, controls, refresh) {
   };
   dialog.addEventListener("keydown", (e) => {
     if (!board || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (board.live && /^[123hH]$/.test(e.key)) {
+    if (board.live && /^[1234hH]$/.test(e.key)) {
       e.preventDefault();
       if (e.repeat) return;
       // H also opens this table from the battlefield.

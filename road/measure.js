@@ -8,9 +8,10 @@
       require("../cards.js"),
       require("./council.js"),
       require("../procession.js"),
+      require("./garrison.js"),
     );
-  else root.RoadMeasure = build(root.GRIM, root.GrimCards, root.RoadCouncil, root.Procession);
-})(globalThis, function (G, C, Council, March) {
+  else root.RoadMeasure = build(root.GRIM, root.GrimCards, root.RoadCouncil, root.Procession, root.RoadGarrison);
+})(globalThis, function (G, C, Council, March, Garrison) {
   "use strict";
   const point = ({ x, y }) => ({ x, y });
   const same = (a, b) => a.x === b.x && a.y === b.y;
@@ -39,7 +40,28 @@
       compromise: distinct && !same(best[2], best[0]) && !same(best[2], best[1]),
     };
   }
-  function scan(s, original, snap = (p) => p) {
+  // Give the formation reader a few widely spaced alternatives for
+  // each goal and the option to leave an established post untouched.
+  // Avoid hundreds of full-company evaluations on a phone.
+  function alternatives(rows, ranks, origin, tips) {
+    const keep = new Set([origin, ...ranks.best, ...tips].filter(Boolean));
+    const gap = (u, v) => Math.hypot(u.x - v.x, u.y - v.y);
+    for (const k of [0, 1, 2]) {
+      const value = (p) => ranks.ratio(p, k);
+      const best = value(ranks.best[k]);
+      if (!best) continue;
+      let count = 0;
+      for (const p of rows.slice().sort((a, b) => value(b) - value(a))) {
+        if (value(p) < 0.63 * best || count === 4) break;
+        if (Array.from(keep).every((q) => gap(p, q) >= 87)) {
+          keep.add(p);
+          count++;
+        }
+      }
+    }
+    return [...keep];
+  }
+  function scan(s, original, snap = (p) => p, infer) {
     if (
       !s?.road ||
       s.phase !== "build" ||
@@ -90,6 +112,18 @@
     const rows = [...cache.values()];
     const ranks = rank(rows);
     if (!ranks) return null;
+    let company;
+    if ((Garrison.ready || infer) && (towers.length > 1 || s.map.barriers.length)) {
+      const sites = alternatives(rows, ranks, origin, tips.map(measure));
+      if (sites.length > 1) {
+        const reading = Garrison.compare(view, tower, sites, infer);
+        const light = new Map(reading.rows.map((q) => [q.site, q.light]));
+        company = { light, best: reading.best.site };
+        const first = ranks.ratio;
+        ranks.ratio = (p, k) => (k === 3 ? light.get(p) || 0 : first(p, k));
+        ranks.best.push(company.best);
+      }
+    }
     const initial = origin || ranks.best[0];
     const select = (p) => {
       const o = measure(p);
@@ -109,6 +143,7 @@
       tower,
       rows,
       font,
+      company,
       tips,
       origin,
       measure,

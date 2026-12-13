@@ -389,6 +389,12 @@ the predictions. The weights are fixed for a release. Recent behavior
 changes inputs during a run. Training is offline and uses simulated
 play. The game does not upload your run.
 
+The Double still starts with the [sixteen weights of the old
+knight](../hunt/knight.js) to score ordinary moves. Those coefficients
+are separate from the eighteen networks below. The new [footwork
+policy](../road/footwork.js) can choose between the closest candidates
+after checking the risks of each.
+
 | Model | When it runs | Decision or prediction |
 | --- | --- | --- |
 | [masonry](../tools/road/masonry.py) | Generating a candidate | A sampled learned prior and its generator propose map controls. |
@@ -507,6 +513,23 @@ These readings predict a difference between choices under the kinds of
 play in the study. They cannot promise a win or price an exact future
 combo. A small gap is labeled a close call. Advice never spends ash,
 redraws, changes rarity or commits the player to a choice.
+
+On [1,068 hands from 400 unseen journeys](run-reports/v24-drafts.json),
+a different card changed the final outcome in 325 hands. For each hand
+we tried all the cards, then played to the end with the same controller.
+The two forecasts chose different cards in 507 hands. **Tonight** took
+21.05 damage that night on average, **Last bell** 22.07. The long pick
+turned 55 of the short pick’s losses into wins and gave back 44 wins.
+The estimated gain of 1.03 percentage points has a 95% interval from
+−0.65 to +2.74 when resampling whole journeys. It is unclear whether
+either reading wins more often than the historical player. Both beat
+a uniform pick on final survival here. Each comparison changes one
+hand. Chains of decisions get a separate whole-road test below.
+
+```sh
+node tools/road/draft-report.js --work="$work/vow" \
+  --source=69352301595682f6dc25b5c4f76498f0530a4d0b --out="$work/drafts.json"
+```
 
 ### From a trainer to a browser
 
@@ -686,6 +709,12 @@ node "$r/study.js" --matrix="$r/comparisons.json" --diff=torment \
 node "$r/report.js" "$work/changes.jsonl" --matrix="$r/comparisons.json" \
   --source="$ref" --out="$work/changes.json"
 
+# Give the Double one less decision aid at a time, keeping the same purchase policy.
+node "$r/study.js" --matrix="$r/policies.json" --diff=torment \
+  --trace --start=7940800 --count=180 --jobs=4 --output="$work/policies.jsonl" --resume
+node "$r/report.js" "$work/policies.jsonl" --matrix="$r/policies.json" \
+  --base=double --source="$ref" --out="$work/policies.json"
+
 # Replay every choice at every qualifying fork through the next boss.
 node "$r/forks.js" --start=7261000 --count=144 --jobs=4 --diff=torment \
   --profiles=double,reader,touch --route=counsel --output="$work/forks.jsonl" --resume
@@ -701,6 +730,13 @@ node "$r/posts.js" --start=7825000 --count=180 --jobs=5 --diff=torment \
   --output="$work/posts.jsonl" --resume
 node "$r/posts-report.js" "$work/posts.jsonl" --source="$ref" --out="$work/posts.json"
 ```
+
+The [Double comparisons](../tools/road/policies.json) keep the Double’s
+purchase policy. Remove one aid at a time, or all six with **unaided**.
+**Tonight only** keeps the short draft forecast. **No draft** removes
+both. **No reply** removes the response to the pack order while keeping
+the ability to notice cords and vents. The same seed can lead to quite
+different later fights once that first decision changes.
 
 The [roster](../tools/road/players.json) includes the following simulated
 players. They all play through the engine’s normal input and placement rules. The results describe

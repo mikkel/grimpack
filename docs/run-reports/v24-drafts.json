@@ -1,0 +1,1290 @@
+{
+  "source": "69352301595682f6dc25b5c4f76498f0530a4d0b",
+  "modelSHA256": {
+    "embers": "0b55ee61e57c17a76cee2c91cc1da4789e2331b85044ebfe32a1f95c11df6acb",
+    "vow": "a42d28e3f4cf1cb4747d5e34f70e9508084d04db83ac9e1e66fe0639a9b1037e"
+  },
+  "start": 3028000,
+  "count": 400,
+  "rawSHA256": "71bda05cd93bb627eed34879c75a370ab5bb3664a4758659ae7721f12407d2d8",
+  "design": "One intervention per recorded hand. Future policies fixed. Each hand carries equal weight. Resample whole seeds 2,000 times for paired percentile intervals.",
+  "choices": {
+    "uniform": "Mean of every option",
+    "usual": "Pick under the historical controller",
+    "now": "Tonight",
+    "late": "Last bell",
+    "combined": "Use the live Double’s margin rule with the historical controller’s pick as the plan"
+  },
+  "metrics": {
+    "tonight": "Weighted cost to dawn",
+    "last": "Weighted cost to the end",
+    "death": "Defeat tonight",
+    "theft": "Theft tonight",
+    "damage": "Damage tonight",
+    "lost": "Defeat by the end",
+    "dark": "Final number of dark fires",
+    "missed": "Nights left unfinished"
+  },
+  "direction": "Lower is better. Mean differences are to minus from. Gained and lost count changes in final victory.",
+  "overall": {
+    "hands": 1068,
+    "seeds": 400,
+    "trials": 3217,
+    "winnerChanges": 325,
+    "disagreement": 507,
+    "changesToPlan": 180,
+    "averages": {
+      "uniform": {
+        "tonight": 0.13829,
+        "last": 0.2737,
+        "death": 0.02271,
+        "theft": 0.05103,
+        "damage": 23.57397,
+        "lost": 0.2674,
+        "dark": 0.53706,
+        "missed": 0.67798
+      },
+      "usual": {
+        "tonight": 0.13587,
+        "last": 0.25415,
+        "death": 0.02154,
+        "theft": 0.05243,
+        "damage": 23.48221,
+        "lost": 0.24532,
+        "dark": 0.51966,
+        "missed": 0.60393
+      },
+      "now": {
+        "tonight": 0.12792,
+        "last": 0.26045,
+        "death": 0.01685,
+        "theft": 0.04588,
+        "damage": 21.04682,
+        "lost": 0.25187,
+        "dark": 0.52903,
+        "missed": 0.6236
+      },
+      "late": {
+        "tonight": 0.13147,
+        "last": 0.2504,
+        "death": 0.01685,
+        "theft": 0.05337,
+        "damage": 22.07022,
+        "lost": 0.24157,
+        "dark": 0.5309,
+        "missed": 0.58708
+      },
+      "combined": {
+        "tonight": 0.12959,
+        "last": 0.25624,
+        "death": 0.01592,
+        "theft": 0.04588,
+        "damage": 22.10581,
+        "lost": 0.24906,
+        "dark": 0.51966,
+        "missed": 0.59644
+      }
+    }
+  },
+  "byMode": {
+    "torment": {
+      "hands": 781,
+      "seeds": 296,
+      "trials": 2352,
+      "winnerChanges": 325,
+      "disagreement": 357,
+      "changesToPlan": 171,
+      "averages": {
+        "uniform": {
+          "tonight": 0.16798,
+          "last": 0.36854,
+          "death": 0.03105,
+          "theft": 0.06936,
+          "damage": 30.8965,
+          "lost": 0.36566,
+          "dark": 0.73271,
+          "missed": 0.92712
+        },
+        "usual": {
+          "tonight": 0.16443,
+          "last": 0.34265,
+          "death": 0.02945,
+          "theft": 0.07042,
+          "damage": 30.72343,
+          "lost": 0.33547,
+          "dark": 0.70679,
+          "missed": 0.82586
+        },
+        "now": {
+          "tonight": 0.15428,
+          "last": 0.35068,
+          "death": 0.02305,
+          "theft": 0.06274,
+          "damage": 27.42894,
+          "lost": 0.34443,
+          "dark": 0.72343,
+          "missed": 0.85275
+        },
+        "late": {
+          "tonight": 0.15881,
+          "last": 0.33728,
+          "death": 0.02305,
+          "theft": 0.0717,
+          "damage": 28.90269,
+          "lost": 0.33035,
+          "dark": 0.72343,
+          "missed": 0.80282
+        },
+        "combined": {
+          "tonight": 0.15602,
+          "last": 0.34549,
+          "death": 0.02177,
+          "theft": 0.06146,
+          "damage": 28.93086,
+          "lost": 0.34059,
+          "dark": 0.70679,
+          "missed": 0.81562
+        }
+      }
+    },
+    "vigil": {
+      "hands": 287,
+      "seeds": 104,
+      "trials": 865,
+      "winnerChanges": 0,
+      "disagreement": 150,
+      "changesToPlan": 9,
+      "averages": {
+        "uniform": {
+          "tonight": 0.05751,
+          "last": 0.01561,
+          "death": 0,
+          "theft": 0.00116,
+          "damage": 3.6475,
+          "lost": 0,
+          "dark": 0.00465,
+          "missed": 0
+        },
+        "usual": {
+          "tonight": 0.05816,
+          "last": 0.01332,
+          "death": 0,
+          "theft": 0.00348,
+          "damage": 3.777,
+          "lost": 0,
+          "dark": 0.01045,
+          "missed": 0
+        },
+        "now": {
+          "tonight": 0.05618,
+          "last": 0.01489,
+          "death": 0,
+          "theft": 0,
+          "damage": 3.67944,
+          "lost": 0,
+          "dark": 0,
+          "missed": 0
+        },
+        "late": {
+          "tonight": 0.05708,
+          "last": 0.01398,
+          "death": 0,
+          "theft": 0.00348,
+          "damage": 3.47735,
+          "lost": 0,
+          "dark": 0.00697,
+          "missed": 0
+        },
+        "combined": {
+          "tonight": 0.05764,
+          "last": 0.01337,
+          "death": 0,
+          "theft": 0.00348,
+          "damage": 3.5331,
+          "lost": 0,
+          "dark": 0.01045,
+          "missed": 0
+        }
+      }
+    }
+  },
+  "byNight": {
+    "1": {
+      "hands": 100,
+      "seeds": 100,
+      "trials": 300,
+      "winnerChanges": 39,
+      "disagreement": 23,
+      "changesToPlan": 22,
+      "averages": {
+        "uniform": {
+          "tonight": 0.04129,
+          "last": 0.24583,
+          "death": 0,
+          "theft": 0,
+          "damage": 1.62,
+          "lost": 0.25333,
+          "dark": 0.54333,
+          "missed": 0.61
+        },
+        "usual": {
+          "tonight": 0.04562,
+          "last": 0.28312,
+          "death": 0,
+          "theft": 0,
+          "damage": 2.48,
+          "lost": 0.31,
+          "dark": 0.45,
+          "missed": 0.75
+        },
+        "now": {
+          "tonight": 0.03728,
+          "last": 0.24507,
+          "death": 0,
+          "theft": 0,
+          "damage": 1.36,
+          "lost": 0.25,
+          "dark": 0.59,
+          "missed": 0.58
+        },
+        "late": {
+          "tonight": 0.0383,
+          "last": 0.21479,
+          "death": 0,
+          "theft": 0,
+          "damage": 1.48,
+          "lost": 0.21,
+          "dark": 0.58,
+          "missed": 0.49
+        },
+        "combined": {
+          "tonight": 0.04389,
+          "last": 0.245,
+          "death": 0,
+          "theft": 0,
+          "damage": 2.18,
+          "lost": 0.26,
+          "dark": 0.47,
+          "missed": 0.58
+        }
+      }
+    },
+    "2": {
+      "hands": 150,
+      "seeds": 100,
+      "trials": 450,
+      "winnerChanges": 52,
+      "disagreement": 81,
+      "changesToPlan": 22,
+      "averages": {
+        "uniform": {
+          "tonight": 0.06192,
+          "last": 0.27896,
+          "death": 0,
+          "theft": 0.02222,
+          "damage": 4.02222,
+          "lost": 0.29333,
+          "dark": 0.51111,
+          "missed": 0.88667
+        },
+        "usual": {
+          "tonight": 0.05492,
+          "last": 0.23575,
+          "death": 0,
+          "theft": 0.00667,
+          "damage": 3,
+          "lost": 0.24,
+          "dark": 0.45333,
+          "missed": 0.69333
+        },
+        "now": {
+          "tonight": 0.05731,
+          "last": 0.27082,
+          "death": 0,
+          "theft": 0.02,
+          "damage": 3.44,
+          "lost": 0.28667,
+          "dark": 0.46667,
+          "missed": 0.80667
+        },
+        "late": {
+          "tonight": 0.06072,
+          "last": 0.25756,
+          "death": 0,
+          "theft": 0.02,
+          "damage": 4.01333,
+          "lost": 0.27333,
+          "dark": 0.49333,
+          "missed": 0.81333
+        },
+        "combined": {
+          "tonight": 0.05763,
+          "last": 0.25363,
+          "death": 0,
+          "theft": 0.01333,
+          "damage": 3.38667,
+          "lost": 0.26667,
+          "dark": 0.42667,
+          "missed": 0.78667
+        }
+      }
+    },
+    "3": {
+      "hands": 137,
+      "seeds": 100,
+      "trials": 412,
+      "winnerChanges": 42,
+      "disagreement": 72,
+      "changesToPlan": 13,
+      "averages": {
+        "uniform": {
+          "tonight": 0.08424,
+          "last": 0.3235,
+          "death": 0,
+          "theft": 0.0219,
+          "damage": 10.36496,
+          "lost": 0.34063,
+          "dark": 0.56509,
+          "missed": 0.92092
+        },
+        "usual": {
+          "tonight": 0.08179,
+          "last": 0.31165,
+          "death": 0,
+          "theft": 0.0219,
+          "damage": 9.53285,
+          "lost": 0.32847,
+          "dark": 0.53285,
+          "missed": 0.86131
+        },
+        "now": {
+          "tonight": 0.0783,
+          "last": 0.338,
+          "death": 0,
+          "theft": 0.0146,
+          "damage": 8.9635,
+          "lost": 0.36496,
+          "dark": 0.52555,
+          "missed": 0.9562
+        },
+        "late": {
+          "tonight": 0.07869,
+          "last": 0.31475,
+          "death": 0,
+          "theft": 0.0146,
+          "damage": 8.80292,
+          "lost": 0.33577,
+          "dark": 0.45255,
+          "missed": 0.93431
+        },
+        "combined": {
+          "tonight": 0.07857,
+          "last": 0.3053,
+          "death": 0,
+          "theft": 0.0146,
+          "damage": 8.91971,
+          "lost": 0.32117,
+          "dark": 0.53285,
+          "missed": 0.82482
+        }
+      }
+    },
+    "4": {
+      "hands": 150,
+      "seeds": 100,
+      "trials": 452,
+      "winnerChanges": 50,
+      "disagreement": 88,
+      "changesToPlan": 26,
+      "averages": {
+        "uniform": {
+          "tonight": 0.12323,
+          "last": 0.29131,
+          "death": 0.00222,
+          "theft": 0.05556,
+          "damage": 19.27444,
+          "lost": 0.28389,
+          "dark": 0.62333,
+          "missed": 0.84333
+        },
+        "usual": {
+          "tonight": 0.11917,
+          "last": 0.26695,
+          "death": 0,
+          "theft": 0.06,
+          "damage": 19.01333,
+          "lost": 0.25333,
+          "dark": 0.62667,
+          "missed": 0.72667
+        },
+        "now": {
+          "tonight": 0.10295,
+          "last": 0.27907,
+          "death": 0,
+          "theft": 0.02,
+          "damage": 15.28,
+          "lost": 0.26667,
+          "dark": 0.61333,
+          "missed": 0.77333
+        },
+        "late": {
+          "tonight": 0.1181,
+          "last": 0.2812,
+          "death": 0,
+          "theft": 0.06667,
+          "damage": 18.06667,
+          "lost": 0.27333,
+          "dark": 0.64,
+          "missed": 0.71333
+        },
+        "combined": {
+          "tonight": 0.11072,
+          "last": 0.29235,
+          "death": 0,
+          "theft": 0.03333,
+          "damage": 17.81333,
+          "lost": 0.28667,
+          "dark": 0.64667,
+          "missed": 0.79333
+        }
+      }
+    },
+    "5": {
+      "hands": 115,
+      "seeds": 80,
+      "trials": 347,
+      "winnerChanges": 36,
+      "disagreement": 57,
+      "changesToPlan": 26,
+      "averages": {
+        "uniform": {
+          "tonight": 0.16736,
+          "last": 0.24407,
+          "death": 0.02319,
+          "theft": 0,
+          "damage": 36.80072,
+          "lost": 0.22826,
+          "dark": 0.4942,
+          "missed": 0.66884
+        },
+        "usual": {
+          "tonight": 0.16348,
+          "last": 0.18924,
+          "death": 0.01739,
+          "theft": 0,
+          "damage": 37.58261,
+          "lost": 0.15652,
+          "dark": 0.53913,
+          "missed": 0.50435
+        },
+        "now": {
+          "tonight": 0.16023,
+          "last": 0.22557,
+          "death": 0.01739,
+          "theft": 0,
+          "damage": 35.02609,
+          "lost": 0.2,
+          "dark": 0.49565,
+          "missed": 0.57391
+        },
+        "late": {
+          "tonight": 0.15857,
+          "last": 0.19554,
+          "death": 0.0087,
+          "theft": 0,
+          "damage": 36,
+          "lost": 0.16522,
+          "dark": 0.51304,
+          "missed": 0.45217
+        },
+        "combined": {
+          "tonight": 0.16018,
+          "last": 0.22131,
+          "death": 0.01739,
+          "theft": 0,
+          "damage": 35.8,
+          "lost": 0.2,
+          "dark": 0.53913,
+          "missed": 0.56522
+        }
+      }
+    },
+    "6": {
+      "hands": 120,
+      "seeds": 80,
+      "trials": 364,
+      "winnerChanges": 33,
+      "disagreement": 61,
+      "changesToPlan": 22,
+      "averages": {
+        "uniform": {
+          "tonight": 0.15707,
+          "last": 0.26208,
+          "death": 0.01597,
+          "theft": 0.04444,
+          "damage": 28.73403,
+          "lost": 0.25208,
+          "dark": 0.53403,
+          "missed": 0.65903
+        },
+        "usual": {
+          "tonight": 0.16354,
+          "last": 0.23846,
+          "death": 0.025,
+          "theft": 0.05833,
+          "damage": 30.86667,
+          "lost": 0.225,
+          "dark": 0.53333,
+          "missed": 0.60833
+        },
+        "now": {
+          "tonight": 0.13913,
+          "last": 0.25263,
+          "death": 0,
+          "theft": 0.025,
+          "damage": 25.18333,
+          "lost": 0.24167,
+          "dark": 0.5,
+          "missed": 0.59167
+        },
+        "late": {
+          "tonight": 0.15126,
+          "last": 0.21422,
+          "death": 0.00833,
+          "theft": 0.04167,
+          "damage": 28.05,
+          "lost": 0.19167,
+          "dark": 0.50833,
+          "missed": 0.49167
+        },
+        "combined": {
+          "tonight": 0.1437,
+          "last": 0.22631,
+          "death": 0.00833,
+          "theft": 0.025,
+          "damage": 26.74167,
+          "lost": 0.20833,
+          "dark": 0.49167,
+          "missed": 0.54167
+        }
+      }
+    },
+    "7": {
+      "hands": 112,
+      "seeds": 76,
+      "trials": 337,
+      "winnerChanges": 28,
+      "disagreement": 43,
+      "changesToPlan": 19,
+      "averages": {
+        "uniform": {
+          "tonight": 0.20439,
+          "last": 0.2523,
+          "death": 0.0506,
+          "theft": 0.10417,
+          "damage": 36.55952,
+          "lost": 0.23512,
+          "dark": 0.42857,
+          "missed": 0.49107
+        },
+        "usual": {
+          "tonight": 0.19536,
+          "last": 0.23855,
+          "death": 0.05357,
+          "theft": 0.08036,
+          "damage": 34.32143,
+          "lost": 0.22321,
+          "dark": 0.39286,
+          "missed": 0.44643
+        },
+        "now": {
+          "tonight": 0.19911,
+          "last": 0.21169,
+          "death": 0.0625,
+          "theft": 0.10714,
+          "damage": 33.14286,
+          "lost": 0.1875,
+          "dark": 0.44643,
+          "missed": 0.41964
+        },
+        "late": {
+          "tonight": 0.18991,
+          "last": 0.22808,
+          "death": 0.04464,
+          "theft": 0.09821,
+          "damage": 32.91964,
+          "lost": 0.21429,
+          "dark": 0.45536,
+          "missed": 0.42857
+        },
+        "combined": {
+          "tonight": 0.18795,
+          "last": 0.22472,
+          "death": 0.04464,
+          "theft": 0.08036,
+          "damage": 33.38393,
+          "lost": 0.20536,
+          "dark": 0.40179,
+          "missed": 0.39286
+        }
+      }
+    },
+    "8": {
+      "hands": 86,
+      "seeds": 73,
+      "trials": 260,
+      "winnerChanges": 22,
+      "disagreement": 40,
+      "changesToPlan": 10,
+      "averages": {
+        "uniform": {
+          "tonight": 0.17881,
+          "last": 0.23815,
+          "death": 0.0155,
+          "theft": 0.10562,
+          "damage": 31.86143,
+          "lost": 0.20736,
+          "dark": 0.56977,
+          "missed": 0.32267
+        },
+        "usual": {
+          "tonight": 0.17077,
+          "last": 0.20352,
+          "death": 0,
+          "theft": 0.12791,
+          "damage": 30.24419,
+          "lost": 0.16279,
+          "dark": 0.56977,
+          "missed": 0.2093
+        },
+        "now": {
+          "tonight": 0.17221,
+          "last": 0.22271,
+          "death": 0.01163,
+          "theft": 0.12791,
+          "damage": 27.69767,
+          "lost": 0.18605,
+          "dark": 0.5814,
+          "missed": 0.30233
+        },
+        "late": {
+          "tonight": 0.17522,
+          "last": 0.23652,
+          "death": 0.02326,
+          "theft": 0.10465,
+          "damage": 28.93023,
+          "lost": 0.2093,
+          "dark": 0.56977,
+          "missed": 0.32558
+        },
+        "combined": {
+          "tonight": 0.17335,
+          "last": 0.21287,
+          "death": 0,
+          "theft": 0.15116,
+          "damage": 29.73256,
+          "lost": 0.17442,
+          "dark": 0.61628,
+          "missed": 0.22093
+        }
+      }
+    },
+    "9": {
+      "hands": 98,
+      "seeds": 67,
+      "trials": 295,
+      "winnerChanges": 23,
+      "disagreement": 42,
+      "changesToPlan": 20,
+      "averages": {
+        "uniform": {
+          "tonight": 0.28462,
+          "last": 0.30213,
+          "death": 0.12585,
+          "theft": 0.14031,
+          "damage": 56.99575,
+          "lost": 0.26871,
+          "dark": 0.54847,
+          "missed": 0.39456
+        },
+        "usual": {
+          "tonight": 0.28819,
+          "last": 0.31041,
+          "death": 0.12245,
+          "theft": 0.16327,
+          "damage": 58.69388,
+          "lost": 0.28571,
+          "dark": 0.57143,
+          "missed": 0.40816
+        },
+        "now": {
+          "tonight": 0.26419,
+          "last": 0.26267,
+          "death": 0.08163,
+          "theft": 0.15306,
+          "damage": 52.67347,
+          "lost": 0.22449,
+          "dark": 0.56122,
+          "missed": 0.30612
+        },
+        "late": {
+          "tonight": 0.26793,
+          "last": 0.28504,
+          "death": 0.09184,
+          "theft": 0.17347,
+          "damage": 53.30612,
+          "lost": 0.2551,
+          "dark": 0.58163,
+          "missed": 0.34694
+        },
+        "combined": {
+          "tonight": 0.26907,
+          "last": 0.29959,
+          "death": 0.09184,
+          "theft": 0.15306,
+          "damage": 54.76531,
+          "lost": 0.27551,
+          "dark": 0.56122,
+          "missed": 0.36735
+        }
+      }
+    }
+  },
+  "byPrice": {
+    "ash": {
+      "hands": 254,
+      "seeds": 254,
+      "trials": 765,
+      "winnerChanges": 70,
+      "disagreement": 119,
+      "changesToPlan": 40,
+      "averages": {
+        "uniform": {
+          "tonight": 0.1385,
+          "last": 0.26129,
+          "death": 0.01575,
+          "theft": 0.04856,
+          "damage": 24.9685,
+          "lost": 0.25033,
+          "dark": 0.55052,
+          "missed": 0.63058
+        },
+        "usual": {
+          "tonight": 0.13695,
+          "last": 0.24731,
+          "death": 0.01575,
+          "theft": 0.05118,
+          "damage": 24.95669,
+          "lost": 0.23228,
+          "dark": 0.56299,
+          "missed": 0.55906
+        },
+        "now": {
+          "tonight": 0.1283,
+          "last": 0.24275,
+          "death": 0.01575,
+          "theft": 0.04331,
+          "damage": 21.49606,
+          "lost": 0.22835,
+          "dark": 0.56299,
+          "missed": 0.5748
+        },
+        "late": {
+          "tonight": 0.13217,
+          "last": 0.23332,
+          "death": 0.01181,
+          "theft": 0.05118,
+          "damage": 23.32283,
+          "lost": 0.21654,
+          "dark": 0.61417,
+          "missed": 0.4685
+        },
+        "combined": {
+          "tonight": 0.12664,
+          "last": 0.24585,
+          "death": 0.01181,
+          "theft": 0.0315,
+          "damage": 22.53543,
+          "lost": 0.23228,
+          "dark": 0.55118,
+          "missed": 0.5315
+        }
+      }
+    },
+    "free": {
+      "hands": 814,
+      "seeds": 400,
+      "trials": 2452,
+      "winnerChanges": 255,
+      "disagreement": 388,
+      "changesToPlan": 140,
+      "averages": {
+        "uniform": {
+          "tonight": 0.13823,
+          "last": 0.27757,
+          "death": 0.02488,
+          "theft": 0.0518,
+          "damage": 23.13882,
+          "lost": 0.27273,
+          "dark": 0.53286,
+          "missed": 0.69277
+        },
+        "usual": {
+          "tonight": 0.13554,
+          "last": 0.25628,
+          "death": 0.02334,
+          "theft": 0.05283,
+          "damage": 23.02211,
+          "lost": 0.24939,
+          "dark": 0.50614,
+          "missed": 0.61794
+        },
+        "now": {
+          "tonight": 0.1278,
+          "last": 0.26597,
+          "death": 0.0172,
+          "theft": 0.04668,
+          "damage": 20.90663,
+          "lost": 0.25921,
+          "dark": 0.51843,
+          "missed": 0.63882
+        },
+        "late": {
+          "tonight": 0.13126,
+          "last": 0.25573,
+          "death": 0.01843,
+          "theft": 0.05405,
+          "damage": 21.67936,
+          "lost": 0.24939,
+          "dark": 0.50491,
+          "missed": 0.62408
+        },
+        "combined": {
+          "tonight": 0.1305,
+          "last": 0.25948,
+          "death": 0.0172,
+          "theft": 0.05037,
+          "damage": 21.97174,
+          "lost": 0.2543,
+          "dark": 0.50983,
+          "missed": 0.61671
+        }
+      }
+    }
+  },
+  "compared": [
+    {
+      "from": "uniform",
+      "to": "now",
+      "hands": 1068,
+      "mean": {
+        "tonight": -0.01038,
+        "last": -0.01325,
+        "death": -0.00585,
+        "theft": -0.00515,
+        "damage": -2.52715,
+        "lost": -0.01553,
+        "dark": -0.00804,
+        "missed": -0.05439
+      },
+      "bootstrap95": {
+        "tonight": [
+          -0.01422,
+          -0.00682
+        ],
+        "last": [
+          -0.02433,
+          -0.00238
+        ],
+        "death": [
+          -0.01078,
+          -0.00116
+        ],
+        "theft": [
+          -0.01386,
+          0.0034
+        ],
+        "damage": [
+          -3.4875,
+          -1.63689
+        ],
+        "lost": [
+          -0.03073,
+          -0.0007
+        ],
+        "dark": [
+          -0.0326,
+          0.01559
+        ],
+        "missed": [
+          -0.10252,
+          -0.00708
+        ]
+      }
+    },
+    {
+      "from": "uniform",
+      "to": "late",
+      "hands": 1068,
+      "mean": {
+        "tonight": -0.00682,
+        "last": -0.0233,
+        "death": -0.00585,
+        "theft": 0.00234,
+        "damage": -1.50375,
+        "lost": -0.02583,
+        "dark": -0.00616,
+        "missed": -0.0909
+      },
+      "bootstrap95": {
+        "tonight": [
+          -0.01003,
+          -0.00359
+        ],
+        "last": [
+          -0.03377,
+          -0.01298
+        ],
+        "death": [
+          -0.01085,
+          -0.0011
+        ],
+        "theft": [
+          -0.00511,
+          0.01011
+        ],
+        "damage": [
+          -2.46104,
+          -0.65135
+        ],
+        "lost": [
+          -0.04007,
+          -0.0119
+        ],
+        "dark": [
+          -0.03284,
+          0.01977
+        ],
+        "missed": [
+          -0.13606,
+          -0.04257
+        ]
+      }
+    },
+    {
+      "from": "usual",
+      "to": "now",
+      "hands": 1068,
+      "gained": 61,
+      "lost": 68,
+      "mean": {
+        "tonight": -0.00796,
+        "last": 0.0063,
+        "death": -0.00468,
+        "theft": -0.00655,
+        "damage": -2.43539,
+        "lost": 0.00655,
+        "dark": 0.00936,
+        "missed": 0.01966
+      },
+      "bootstrap95": {
+        "tonight": [
+          -0.01345,
+          -0.00303
+        ],
+        "last": [
+          -0.01288,
+          0.02426
+        ],
+        "death": [
+          -0.01209,
+          0.00189
+        ],
+        "theft": [
+          -0.01808,
+          0.00469
+        ],
+        "damage": [
+          -3.7809,
+          -1.16123
+        ],
+        "lost": [
+          -0.01953,
+          0.03142
+        ],
+        "dark": [
+          -0.02944,
+          0.04625
+        ],
+        "missed": [
+          -0.06315,
+          0.09621
+        ]
+      }
+    },
+    {
+      "from": "usual",
+      "to": "late",
+      "hands": 1068,
+      "gained": 52,
+      "lost": 48,
+      "mean": {
+        "tonight": -0.0044,
+        "last": -0.00375,
+        "death": -0.00468,
+        "theft": 0.00094,
+        "damage": -1.41199,
+        "lost": -0.00375,
+        "dark": 0.01124,
+        "missed": -0.01685
+      },
+      "bootstrap95": {
+        "tonight": [
+          -0.00849,
+          -0.00046
+        ],
+        "last": [
+          -0.02006,
+          0.01152
+        ],
+        "death": [
+          -0.01033,
+          0
+        ],
+        "theft": [
+          -0.0086,
+          0.01037
+        ],
+        "damage": [
+          -2.33553,
+          -0.47495
+        ],
+        "lost": [
+          -0.02521,
+          0.01689
+        ],
+        "dark": [
+          -0.01981,
+          0.04413
+        ],
+        "missed": [
+          -0.0887,
+          0.05184
+        ]
+      }
+    },
+    {
+      "from": "now",
+      "to": "late",
+      "hands": 1068,
+      "gained": 55,
+      "lost": 44,
+      "mean": {
+        "tonight": 0.00356,
+        "last": -0.01005,
+        "death": 0,
+        "theft": 0.00749,
+        "damage": 1.02341,
+        "lost": -0.0103,
+        "dark": 0.00187,
+        "missed": -0.03652
+      },
+      "bootstrap95": {
+        "tonight": [
+          -0.00013,
+          0.0072
+        ],
+        "last": [
+          -0.02294,
+          0.00203
+        ],
+        "death": [
+          -0.00467,
+          0.00466
+        ],
+        "theft": [
+          -0.00185,
+          0.0174
+        ],
+        "damage": [
+          -0.026,
+          2.05477
+        ],
+        "lost": [
+          -0.02742,
+          0.00652
+        ],
+        "dark": [
+          -0.02498,
+          0.03078
+        ],
+        "missed": [
+          -0.09519,
+          0.02103
+        ]
+      }
+    },
+    {
+      "from": "usual",
+      "to": "combined",
+      "hands": 1068,
+      "gained": 21,
+      "lost": 25,
+      "mean": {
+        "tonight": -0.00629,
+        "last": 0.00209,
+        "death": -0.00562,
+        "theft": -0.00655,
+        "damage": -1.3764,
+        "lost": 0.00375,
+        "dark": 0,
+        "missed": -0.00749
+      },
+      "bootstrap95": {
+        "tonight": [
+          -0.01006,
+          -0.0027
+        ],
+        "last": [
+          -0.00768,
+          0.01183
+        ],
+        "death": [
+          -0.01035,
+          -0.00187
+        ],
+        "theft": [
+          -0.01601,
+          0.00191
+        ],
+        "damage": [
+          -2.34302,
+          -0.49579
+        ],
+        "lost": [
+          -0.00937,
+          0.01682
+        ],
+        "dark": [
+          -0.01885,
+          0.01881
+        ],
+        "missed": [
+          -0.05028,
+          0.03403
+        ]
+      }
+    }
+  ],
+  "whenReadingsDiffer": {
+    "hands": 507,
+    "seeds": 324,
+    "trials": 1530,
+    "winnerChanges": 159,
+    "disagreement": 507,
+    "changesToPlan": 91,
+    "averages": {
+      "uniform": {
+        "tonight": 0.12727,
+        "last": 0.25709,
+        "death": 0.01644,
+        "theft": 0.04043,
+        "damage": 22.03189,
+        "lost": 0.24869,
+        "dark": 0.4903,
+        "missed": 0.62344
+      },
+      "usual": {
+        "tonight": 0.13223,
+        "last": 0.24123,
+        "death": 0.0217,
+        "theft": 0.04339,
+        "damage": 23.67653,
+        "lost": 0.23077,
+        "dark": 0.46351,
+        "missed": 0.55621
+      },
+      "now": {
+        "tonight": 0.12148,
+        "last": 0.26438,
+        "death": 0.01578,
+        "theft": 0.03353,
+        "damage": 20.17949,
+        "lost": 0.25641,
+        "dark": 0.4714,
+        "missed": 0.65878
+      },
+      "late": {
+        "tonight": 0.12897,
+        "last": 0.24321,
+        "death": 0.01578,
+        "theft": 0.04931,
+        "damage": 22.33531,
+        "lost": 0.23471,
+        "dark": 0.47535,
+        "missed": 0.58185
+      },
+      "combined": {
+        "tonight": 0.12609,
+        "last": 0.25419,
+        "death": 0.01578,
+        "theft": 0.03748,
+        "damage": 22.20118,
+        "lost": 0.24852,
+        "dark": 0.46351,
+        "missed": 0.59566
+      }
+    },
+    "contrast": {
+      "from": "now",
+      "to": "late",
+      "hands": 507,
+      "gained": 55,
+      "lost": 44,
+      "mean": {
+        "tonight": 0.00749,
+        "last": -0.02117,
+        "death": 0,
+        "theft": 0.01578,
+        "damage": 2.15582,
+        "lost": -0.0217,
+        "dark": 0.00394,
+        "missed": -0.07692
+      },
+      "bootstrap95": {
+        "tonight": [
+          -0.00029,
+          0.01527
+        ],
+        "last": [
+          -0.04811,
+          0.00447
+        ],
+        "death": [
+          -0.00986,
+          0.00973
+        ],
+        "theft": [
+          -0.00366,
+          0.03651
+        ],
+        "damage": [
+          -0.05243,
+          4.33333
+        ],
+        "lost": [
+          -0.0587,
+          0.01365
+        ],
+        "dark": [
+          -0.05231,
+          0.06452
+        ],
+        "missed": [
+          -0.204,
+          0.04375
+        ]
+      }
+    }
+  }
+}

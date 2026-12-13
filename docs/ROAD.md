@@ -117,6 +117,29 @@ four forecasts, then compares the two that meet your condition.
 The Double’s through-boss estimates assume the usual range of future
 decisions. A restriction today makes no promise about your next move.
 
+**The Book of the Living** remembers your highest clear at each of the
+[21 places](../road/book.js), shared across both difficulties. Each
+numbered page holds a line from the Abbot that appears once you’ve
+cleared all the places on that night. The [final page](../road/folio.js)
+is a coda you can read with any ending. No upgrade or stat crosses
+from the book to the game.
+
+Open the book on the map and choose a night. The two numbers next
+to a missing place, if different, tell you how many new places you
+could clear by Night 10 via each side of the next fork. The book tries
+all walks that pass through the place. Each count starts **after**
+your current stop, includes the chosen place, and takes the best
+single walk for that side. It assumes you survive. It ignores
+blessings and bells. Mark a place to trace all paths to it, including
+the ones with fewer discoveries.
+
+There are four places on Night 8 and you can visit one per journey.
+[Four complete walks](../test/folio.test.js) cover the whole map.
+A visit only counts after clearing the fight on a real journey.
+The book still works for the current visit if the browser blocks
+storage. Run `npm run test:folio` to check the book and the effect
+of a mark across a reload.
+
 **Your shade** marks your last defeat on the next journey. It stores
 one [opening formation](../road/shade.js) per difficulty, including
 the cards, levels, walls, attack and condition of the knight before

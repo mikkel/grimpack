@@ -45,6 +45,12 @@ decisions determine which panel you see. If you ring early and take a
 blessing on the same journey, **The Last Hand** keeps the original
 broken bell at dawn. Soften horror effects hides the choir painting.
 
+[The Book of the Living](../assets/road/folio.webp) uses a second
+original diptych made for Grimpack with OpenAI image generation.
+The book loads the sheet only when you open it. Its lower half
+illustrates the last page. The page numbers and the places you’ve
+cleared are live buttons and text.
+
 ## Paintings in the game
 
 The [original artwork](../assets/ASSETS.md) supplies the cover, stone,

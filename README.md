@@ -54,6 +54,18 @@ dead return as elites with the Abbot. Ring early to fight both companies
 now. They’re mortal, but you give up the blessing. Your choice of ground
 still matters. You can call the same enemies into either fight.
 
+When you clear a place, tap the little book beside the night number.
+**The Book of the Living** remembers which places you’ve cleared across
+journeys. The diamonds under each night run west to east. Fill a row
+to read a line in the Abbot’s hand. Find all 21 inscriptions to turn
+the last page. You can read the book again from **Records** or the
+Grimoire.
+
+Choose a night in the book and **Mark on map** to find a place you
+missed. You’ll see how many new places you could reach by Night 10 if
+you go that way. A mark travels with the save. It leaves the choice
+of road and bell to you.
+
 Tap the Abbot or Vesper to count the waiting elites. The top row shows
 who would join them from this fork. Switch roads with **1** and **2** or
 try **B** to see how the toll changes. Choose **Take this road** and

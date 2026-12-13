@@ -21,6 +21,7 @@
     "test:shade": "node tools/check-shade.js",
     "test:bells": "node tools/check-bells.js",
     "test:witness": "node tools/check-witness.js",
+    "test:folio": "node tools/check-folio.js",
     "test:floors": "node tools/check-floors.js",
     "balance:road": "node tools/road/study.js",
     "test:browser": "node tools/play-browser.js",

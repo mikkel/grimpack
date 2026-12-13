@@ -629,8 +629,8 @@ async function climb(b) {
     if (n === 2 || n === 8) {
       if (n === 2) {
         await p.click("#read-stone");
-        assert.match(await p.innerText("#landmark"), /handprints/);
-        await p.click("#close-scout");
+        assert.match(await p.innerText("#folio-entry"), /handprints/);
+        await p.click("#resume");
         await p.click('#stones [data-point="3.0"]');
         assert.match(await p.innerText("#landmark"), /Only via Drowned Parish/);
         await p.click("#pin-road");

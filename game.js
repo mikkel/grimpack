@@ -219,6 +219,7 @@
   const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
     shades, fmt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
+    folio: at => showMenu("folio", { at }), rehearsing: () => !!(practice || trial),
     remember: () => saveRoad(),
     cue: data => soundtrack.cue(data),
     travel(plan,review) {
@@ -542,7 +543,7 @@
       pct(p.critC) + ' crit  ·  ' + pct(p.critM) + ' crit damage  ·  ' + p.speed + ' speed  ·  ' + p.collectR + ' reach<br>' +
       p.regen + ' HP/s  ·  ' + Math.round(live.dash) + ' dash damage  ·  ' + p.dashDelay + 's cooldown<br>' +
       battleStats() + '</div>';
-    if (run.road) html+=RoadBook.chronicle(run);
+    if (run.road) html+=RoadBook.chronicle(run) + RoadBook.register();
     if (run.hunt) {
       const h = run.hunt.counts;
       html += '<h3>The hunt</h3>' +
@@ -638,20 +639,37 @@
       inspectNight().open(tape,null,shelf);
     };
   }
-  function showMenu(page = "settings") {
+  function showMenu(page = "settings", leaf = {}) {
     if (coda) { endCoda(); return; }
     const parent = dawn.open ? "dawn" : end.open ? "results" : run?.phase === "pack" ? "the pack" : "";
-    if (parent && page !== "book") return;
+    if (parent && page !== "book" && page !== "folio") return;
     if (run?.phase === "dying" || (run?.phase === "pack" && $("pack-book").hidden)) return;
     clearInput(); menuPage = page; menu.dataset.page = page;
     const body = $("menu-content");
     const contents = { guide, settings: settingsContent, book: grimoire, records: recordContent,
+      folio: () => '<div id="living-book"></div>',
       forge: () => RoadForge.show(run,settings.hints),
       replace: () => '<h2>Take a new road?</h2><p>This will replace your saved ' + G.DIFFS[difficulty].name + ' journey on this device.</p><button id="start-over" class="text-btn">Start a new journey</button>',
       leave: () => '<h2>Abandon the vigil?</h2><p>This run will end. The seed is ' + run.seed + '.</p><button id="abandon" class="text-btn">End run and return to the menu</button>' };
     body.innerHTML = contents[page]() + '<button class="primary" id="resume">' +
       (parent ? "Back to " + parent : page === "leave" ? "Keep playing" : run ? "Resume" : "Back") + '</button>';
     $("resume").onclick = () => menu.close();
+    if ($("read-living")) $("read-living").onclick = () => showMenu("folio",{ from:page });
+    if (page === "folio") {
+      const road = pilgrimage.open && !practice && !trial ? run?.road : null;
+      RoadBook.read();
+      RoadFolio.render($("living-book"), RoadBook, road, leaf.at, id => {
+        menu.close();
+        atlas.pin(id);
+      });
+      if (leaf.from) {
+        text("resume", leaf.from === "book" ? "Back to Grimoire" : "Back to Records");
+        $("resume").onclick = () => {
+          showMenu(leaf.from);
+          $("read-living")?.focus();
+        };
+      } else text("resume","Back to the road");
+    }
     if (onRoad && page === "guide") primer.guide(!run);
     if (page === "forge") {
       text("resume","Back to building");
@@ -1488,7 +1506,7 @@
       return;
     }
     if (menu.open) {
-      if ((k === "p" || (k === "g" && menuPage === "book") || (k === "u" && menuPage === "forge")) && !ev.repeat) menu.close();
+      if ((k === "p" || (k === "g" && (menuPage === "book" || menuPage === "folio")) || (k === "u" && menuPage === "forge")) && !ev.repeat) menu.close();
       return;
     }
     if ($("bell-trial").open || $("rehearsal").open || $("other-roads").open || atlas.key(ev)) return;

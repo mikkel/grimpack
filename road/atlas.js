@@ -857,14 +857,14 @@ window.BellAtlas = function (controls) {
     if (!review && controls.shades.released === here.id) {
       $("road-last").querySelector("b").textContent = "Night " + s.wave + " · Shade laid to rest";
     }
-    if (!review && s.phase === "road" && RoadBook.held.has(here.id)) {
+    if (!review && !controls.rehearsing() && (s.phase === "road" || first) && RoadBook.held.size) {
       const b = $("road-last").querySelector("b");
       const leaf = document.createElement("button");
       leaf.id = "read-stone";
-      leaf.setAttribute("aria-label", "Read the inscription at " + here.name);
+      leaf.setAttribute("aria-label", "Read the Book of the Living · " + RoadBook.held.size + " places cleared");
       leaf.className = s.road.discovery ? "new" : "";
-      leaf.innerHTML = icon("book") + RoadBook.held.size + "/21";
-      leaf.onclick = () => markScout(here);
+      leaf.innerHTML = icon("book") + RoadBook.held.size + "/" + RoadFolio.count;
+      leaf.onclick = () => controls.folio(first ? null : here.id);
       b.append(leaf);
     }
     fork.hidden = plans.length === 1;
@@ -1132,6 +1132,18 @@ window.BellAtlas = function (controls) {
   else addEventListener("resize", recenter);
   return {
     open,
+    pin(id) {
+      if (!box.open || closing || controls.rehearsing()) return;
+      const path = J.trail(s.road, id);
+      if (!path?.goal.company) return;
+      if (s.road.mark === id) delete s.road.mark;
+      else s.road.mark = id;
+      markScout(null);
+      controls.remember();
+      markers();
+      center(path.goal);
+      cue({ name: "scout", x: path.goal.x });
+    },
     find: desk.live,
     key,
     close() {

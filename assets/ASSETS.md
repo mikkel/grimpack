@@ -17,6 +17,7 @@ show which paintings appear on each road.
 - `frieze-a`, `frieze-b`, `frieze-s`, `frieze-u` and `frieze-v` hold
   architectural details. `reliquaries` holds nine ruins and `sigils`
   holds four painted circles for the terrain.
+- `lastbells` holds two endings. `folio` holds the illuminated book and its last page.
 - `wayfarers` holds the knight, the flame thief, the Abbot and Vesper.
   See the [atlas](../road/atlas.js) and [timetable](../road/timetable.css).
 

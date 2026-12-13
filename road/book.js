@@ -67,37 +67,11 @@ window.RoadBook = (() => {
     read();
     if (!held.size) return "";
     return (
-      '<details class="leaves"><summary>The Bell Road · ' +
+      '<button id="read-living" class="action"><span>The Book of the Living</span><small>' +
       held.size +
       " of " +
       places.length +
-      " places cleared</summary>" +
-      "<p>Records " +
-      (device ? "on this device" : "for this visit") +
-      ". Return by a different road to read the other inscriptions.</p>" +
-      places
-        .map((site) => {
-          const n = held.get(site.id);
-          return (
-            '<div class="leaf ' +
-            (n ? "lit" : "") +
-            '"><span>' +
-            site.night +
-            "</span><div><b>" +
-            site.name +
-            "</b>" +
-            (n
-              ? "<small>" +
-                { 3: "Flawless", 2: "Torment", 1: "Cleared" }[n] +
-                "</small><p>" +
-                fragment(site.id) +
-                "</p>"
-              : "") +
-            "</div></div>"
-          );
-        })
-        .join("") +
-      "</details>"
+      " places cleared</small></button>"
     );
   }
   function chronicle(s) {
@@ -113,7 +87,9 @@ window.RoadBook = (() => {
           const result = s.stats.nights[i];
           const site = lookup.get(entry.id);
           const blessing = entry.gift ? J.gifts[entry.gift].name : entry.called ? "Rang early" : "";
-          const aside = entry.passed ? " · " + lookup.get(entry.passed).name + " joined " + J.bossName(i + 1) : "";
+          const aside = entry.passed
+            ? " · " + lookup.get(entry.passed).name + " joined " + J.bossName(i + 1)
+            : "";
           return (
             '<div class="leaf lit"><span>' +
             (i + 1) +
@@ -216,5 +192,19 @@ window.RoadBook = (() => {
   function approach() {
     return '<details class="leaves"><summary>How the hunt works</summary><p>Small networks trained with ParticleGAN run here on your device. The road draws eight plans for each place and weighs the approaches, your last fight and where a tower could stand. The thief compares four attacks against four ways to set towers. It remembers how you defended past fires. You see the chosen gates before you buy a card, and they stay fixed.</p><p>The pack forecasts movement from earlier sightings. From the second night it can order a flank, a rush or a feint. Its eyes brighten together. Follow the hint or break its line of sight. A company estimates which tower is about to hurt it most. Once a spell starts, its target stays fixed.</p><p>Towers consider the shots already on their way and look for lines or clusters. Bolts can correct by five degrees in total. Hold your aim to choose your own target.</p></details>';
   }
-  return { held, record, fragment, chronicle, register, page, passage, guide, approach };
+  return {
+    held,
+    get device() {
+      return device;
+    },
+    read,
+    record,
+    fragment,
+    chronicle,
+    register,
+    page,
+    passage,
+    guide,
+    approach,
+  };
 })();

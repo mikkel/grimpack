@@ -23,6 +23,10 @@ window.RoadPractice = function (options) {
     memory,
     scene,
     wounds,
+    reads,
+    legend,
+    paragraph,
+    scanning = false,
     busy = null;
 
   function label(node, value) {
@@ -52,6 +56,79 @@ window.RoadPractice = function (options) {
       (result.lost ? " · Fire stolen" : result.cords ? " · " + result.cut + "/" + result.cords + " cut" : "");
     row.append(name, end, score);
     $("echo-summary").append(row);
+  }
+  // Private study of the original inputs. Draw one actual lead and
+  // the matching position from this run, including a change of post.
+  function study(ctx, t) {
+    const readings = memory.first.eyes;
+    const current = readings.findLast((v) => v.t <= t && v.until > t);
+    const points = memory.first.points;
+    const ink = change && !memory.previous ? ash : gold;
+    ctx.save();
+    ctx.lineJoin = ctx.lineCap = "round";
+    const pen = (color, width) => {
+      ctx.strokeStyle = "#0d0705";
+      ctx.lineWidth = width + 6;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+    // Leave the present mark and the trail leading to it, but use
+    // only the active run. A second knight has a different observer.
+    const path = points.filter((p) => p.t <= t && t - p.t < 3 * HZ);
+    const here = path.at(-1);
+    if (here) {
+      ctx.beginPath();
+      for (const p of path) ctx.lineTo(p.x, p.y);
+      pen(ink, 5);
+      ctx.beginPath();
+      ctx.arc(here.x, here.y, 13, 0, Math.PI * 2);
+      ctx.fillStyle = ink;
+      ctx.fill();
+      pen("#fff6df", 3);
+    }
+    if (current) {
+      const { start, aim, actual } = current;
+      const red = "#ff806c";
+      const pin = { x: Math.max(31, Math.min(929, aim.x)), y: Math.max(23, Math.min(617, aim.y)) };
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      ctx.lineTo(pin.x, pin.y);
+      ctx.setLineDash([9, 10]);
+      pen(red, 4);
+      ctx.setLineDash([]);
+      if (actual) {
+        ctx.beginPath();
+        ctx.moveTo(pin.x, pin.y);
+        ctx.lineTo(actual.x, actual.y);
+        pen("#ffead6", 2);
+        ctx.beginPath();
+        for (const [dx, dy] of [
+          [0, -1],
+          [1, 0],
+          [0, 1],
+          [-1, 0],
+        ])
+          ctx.lineTo(actual.x + 27 * dx, actual.y + 27 * dy);
+        ctx.closePath();
+        pen("#fff9ee", 6);
+      }
+      const { x, y } = pin;
+      ctx.beginPath();
+      ctx.moveTo(x - 25, y);
+      ctx.quadraticCurveTo(x, y - 28, x + 25, y);
+      ctx.quadraticCurveTo(x, y + 28, x - 25, y);
+      ctx.closePath();
+      ctx.fillStyle = "#360807";
+      ctx.fill();
+      pen(red, 4);
+      ctx.beginPath();
+      ctx.ellipse(x, y, 5, 10, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffecd8";
+      ctx.fill();
+    }
+    ctx.restore();
   }
   function draw(ctx, actors) {
     const comparing = change && !memory.previous;
@@ -102,6 +179,11 @@ window.RoadPractice = function (options) {
       const img = actors?.[tower.type];
       disc(tower, 28, "#170f0b", "#c5a875", 2);
       if (img?.width) ctx.drawImage(img, tower.x - 28, tower.y - 34, 56, 56);
+    }
+    if (scanning) {
+      study(ctx, t);
+      ctx.restore();
+      return;
     }
     // Draw the whole journey faintly, then retrace the last three
     // seconds in light. A dashed second trail survives monochrome.
@@ -159,6 +241,57 @@ window.RoadPractice = function (options) {
     disc(original, 6, "#fffadc", "#fae7ae", 2);
     ctx.restore();
   }
+  function navigate(active) {
+    scanning = active;
+    const eye = $("echo-vision");
+    eye.hidden = !reads.length;
+    eye.setAttribute("aria-pressed", String(active));
+    modal.toggleAttribute("data-vision", active);
+    const marks = active ? reads : wounds;
+    $("echo-prev").parentElement.hidden = !wounds.length && !reads.length;
+    const calls = active && marks.every((o) => o.order);
+    const target = active ? (calls ? "order" : "read") : "wound";
+    $("echo-prev").textContent = "‹ Earlier " + target;
+    $("echo-next").textContent = "Next " + target + " ›";
+    $("echo-prev").hidden = $("echo-next").hidden = !marks.length;
+    const track = $("echo-notches");
+    track.replaceChildren();
+    for (const p of marks) {
+      const notch = document.createElement("i");
+      notch.style.left = (p.t / +slider.max) * 100 + "%";
+      track.append(notch);
+    }
+    canvas.setAttribute(
+      "aria-label",
+      active
+        ? "The red eye marks the pack’s prediction. The white diamond marks the knight’s actual position one second after the sighting."
+        : legend,
+    );
+    if (!active) label("echo-copy", paragraph);
+  }
+  function inspect(t) {
+    const eye = memory.first.eyes.findLast((o) => o.t <= t && o.until > t);
+    if (!eye) {
+      label("echo-copy", "No fresh prediction here. Use the arrows to jump to a sighting.");
+      return "No prediction";
+    }
+    const { order, aim, actual } = eye;
+    const who = change ? "the new post" : "your run";
+    const key = order || "Sight";
+    if (!actual) {
+      label(
+        "echo-copy",
+        "The red eye shows where the pack expected you to go. The recording ends before that moment.",
+      );
+      return key + " · No result";
+    }
+    const gap = Math.hypot(actual.x - aim.x, actual.y - aim.y) / GRIM.TILE;
+    label(
+      "echo-copy",
+      "The red eye is their one-second prediction for " + who + ". The white diamond shows where you went.",
+    );
+    return key + " · " + gap.toFixed(1) + " " + (gap.toFixed(1) === "1.0" ? "tile" : "tiles") + " off";
+  }
   function sync() {
     const t = +slider.value;
     const first = memory.first;
@@ -174,8 +307,9 @@ window.RoadPractice = function (options) {
       then.textContent = Math.max(0, old.hp) + " → ";
       health.prepend(then);
     }
-    const event =
-      last && t - last.t < HZ * 2
+    const event = scanning
+      ? inspect(t)
+      : last && t - last.t < HZ * 2
         ? last.event
         : t >= first.ticks
           ? first.standing
@@ -205,8 +339,9 @@ window.RoadPractice = function (options) {
           ? "Retry the last 4 seconds"
           : "Play from " + stamp(t),
     );
-    $("echo-prev").disabled = !wounds.some((p) => p.t < t);
-    $("echo-next").disabled = !wounds.some((p) => p.t > t);
+    const marks = scanning ? reads : wounds;
+    $("echo-prev").disabled = !marks.some((p) => p.t < t);
+    $("echo-next").disabled = !marks.some((p) => p.t > t);
     // Leave the old gate arrows off this drawing. Here both trails
     // represent movement by the knight.
     paint.survey(canvas, scene, { map: scene.map, forecast: { busy: [] } }, draw);
@@ -273,14 +408,18 @@ window.RoadPractice = function (options) {
         ash,
       );
     wounds = first.points.filter((p) => p.hit);
-    const track = $("echo-notches");
-    track.replaceChildren();
-    for (const p of wounds) {
-      const notch = document.createElement("i");
-      notch.style.left = (p.t / end) * 100 + "%";
-      track.append(notch);
+    legend = canvas.getAttribute("aria-label");
+    paragraph = $("echo-copy").textContent;
+    const orders = first.eyes.filter((p) => p.order);
+    reads = orders;
+    if (!reads.length) {
+      // No order on the first night. Stop on the last available
+      // forecast of each second, or scrub for the moments between.
+      const bins = new Map();
+      for (const p of first.eyes) if (p.actual) bins.set(Math.floor(p.t / HZ), p);
+      reads = Array.from(bins.values());
     }
-    $("echo-prev").parentElement.hidden = !wounds.length;
+    navigate(false);
     if (!modal.open) modal.showModal();
     else $("echo-branch").focus({ preventScroll: true });
     modal.scrollTop = 0;
@@ -289,7 +428,7 @@ window.RoadPractice = function (options) {
   function close() {
     busy = null;
     paint.release();
-    source = change = memory = scene = wounds = null;
+    source = change = memory = scene = wounds = reads = null;
     modal.close();
   }
   // This is a causal comparison of one legal pre-battle decision.
@@ -402,13 +541,18 @@ window.RoadPractice = function (options) {
     sync();
     unit.focus({ preventScroll: true });
   };
+  $("echo-vision").onclick = () => {
+    navigate(!scanning);
+    if (scanning) slider.value = (reads.findLast((p) => p.t <= +slider.value && p.actual) || reads[0]).t;
+    sync();
+  };
   slider.oninput = sync;
   $("echo-prev").onclick = () => {
-    slider.value = wounds.findLast((p) => p.t < +slider.value).t;
+    slider.value = (scanning ? reads : wounds).findLast((p) => p.t < +slider.value).t;
     sync();
   };
   $("echo-next").onclick = () => {
-    slider.value = wounds.find((p) => p.t > +slider.value).t;
+    slider.value = (scanning ? reads : wounds).find((p) => p.t > +slider.value).t;
     sync();
   };
   $("echo-branch").onclick = () =>

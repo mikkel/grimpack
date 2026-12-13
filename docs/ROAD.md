@@ -32,6 +32,15 @@ the enemies react. Comparison stops at the first new ending or at the
 end of the old recording. If the knight is still standing, take control
 to find out how the rest of the night will go. Only practice changes.
 
+**Pack sight** remembers the exact forecasts used in combat. If the pack
+sees you at tick 100, it gets the reading at 110 on Torment or 120 on
+Vigil. Both point at 160. The white diamond marks the actual position at
+160 and the miss distance is measured in 40-pixel floor tiles. The red
+eye stays inside the border even if the forecast points off the floor.
+An interrupted sightline can leave a gap. No accuracy is reported after
+the recording ends. Press the arrows to step between orders. On a quiet
+night the arrows visit a reading from each available second instead.
+
 **Roads untaken** in the game remembers the
 player’s actual dawns. **The Other Road** at [`/road/`](../road/) is an
 independent knight who starts from the seed. It can follow your turns,

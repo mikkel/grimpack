@@ -12,15 +12,64 @@
   const won = (s) => s.phase === "road" || s.phase === "win";
   const damage = (s) => Object.values(s.stats.received).reduce((a, b) => a + b, 0);
 
+  // The hunters observe tick t before its input moves the knight. Keep
+  // their actual forecast when it becomes public at the order, and measure
+  // the result at sighting + one second. Never ask the model a second time.
+  function watch(s) {
+    const eyes = [],
+      pending = [];
+    const ring = new Float64Array((Engine.HZ + 1) * 2);
+    const slot = (t) => 2 * (t % (Engine.HZ + 1));
+    let active,
+      last = -1;
+    function see() {
+      if (s.tick === last || s.tick > limit) return;
+      last = s.tick;
+      const i = slot(last);
+      ring[i] = s.player.x;
+      ring[i + 1] = s.player.y;
+      const t = last - 1;
+      const view = s.hunt?.forecast;
+      if (active && active.sighting !== view?.at) {
+        active.until = t;
+        active = null;
+      }
+      if (!active && view && view.at <= t && view.at + Engine.HZ > t) {
+        const j = slot(view.at);
+        const order = s.hunt.call;
+        active = {
+          t,
+          sighting: view.at,
+          until: last + 1,
+          start: { x: ring[j], y: ring[j + 1] },
+          aim: { x: view.x, y: view.y },
+          order: order?.at === t ? order.name : null,
+        };
+        eyes.push(active);
+        pending.push(active);
+      }
+      // A new snapshot replaces the old one. If sight breaks there
+      // will be a real gap in the record, even during a standing order.
+      if (active) active.until = last + 1;
+      while (pending.length && pending[0].sighting + Engine.HZ <= last) {
+        const sample = pending.shift();
+        if (sample.sighting + Engine.HZ === last) sample.actual = { x: s.player.x, y: s.player.y };
+      }
+    }
+    return { eyes, see };
+  }
+
   // Sample the path ten times a second. Always keep the actual tick of
   // a hit, a saved/lost brazier, a broken cord and the end of the battle.
   function trace(s) {
     const start = { kills: s.kills, lights: s.stats.stolen, damage: damage(s) };
     const points = [];
+    const journal = watch(s);
     let last = { ...s.stats, received: { ...s.stats.received }, cut: 0 };
     let result;
     function note(stop = false) {
       if (result) return;
+      journal.see();
       const r = s.stats,
         end = s.phase !== "wave";
       const hit = r.hits !== last.hits;
@@ -64,6 +113,7 @@
           cause: won(s) ? "" : r.cause,
           won: won(s),
           points,
+          eyes: journal.eyes,
         };
     }
     note();

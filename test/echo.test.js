@@ -36,6 +36,9 @@ test("Replay the same battle command for command, then give the knight to the pl
   for (let round = 1; round <= 3; round++) {
     const m = build(r, pilot);
     assert.equal(m.night, round);
+    const actual = [{ x: r.player.x, y: r.player.y }],
+      orders = [],
+      aims = new Map();
     const trial = m.tryAgain(P.create("reader"));
     assert.ok(trial.watching);
     assert.equal(m.first, undefined);
@@ -43,6 +46,9 @@ test("Replay the same battle command for command, then give the knight to the pl
     while (r.phase === "wave") {
       if (r.tick % pilot.interval === 0) cmd = pilot.steer(r);
       m.step(cmd);
+      actual.push({ x: r.player.x, y: r.player.y });
+      if (r.hunt?.call?.at === r.tick - 1) orders.push(r.hunt.call.name);
+      if (r.hunt?.forecast) aims.set(r.tick - 1, { x: r.hunt.forecast.x, y: r.hunt.forecast.y });
       if (r.tick === 399) assert.ok(trial.takeOver());
       trial.step(cmd);
       cmd.knell = cmd.dash = false;
@@ -54,6 +60,21 @@ test("Replay the same battle command for command, then give the knight to the pl
     assert.equal(m.previous.damage, m.first.damage);
     assert.equal(m.previous.cut, m.first.cut);
     assert.deepEqual(m.previous.points, m.first.points);
+    assert.deepEqual(m.previous.eyes, m.first.eyes);
+    const eyes = m.first.eyes;
+    assert.ok(eyes.some((o) => o.actual));
+    assert.deepEqual(
+      eyes.filter((o) => o.order).map((o) => o.order),
+      orders,
+    );
+    for (const f of eyes) {
+      assert.deepEqual(f.start, actual[f.sighting]);
+      assert.deepEqual(f.aim, aims.get(f.t));
+      assert.equal(f.t - f.sighting, 10);
+      assert.deepEqual(f.actual, actual[f.sighting + E.HZ]);
+      assert.ok(f.until > f.t);
+      for (let i = f.t; i < f.until && i < r.tick; i++) assert.deepEqual(aims.get(i), f.aim);
+    }
     assert.equal(m.first.points[0].t, 0);
     assert.equal(m.first.points.at(-1).t, r.tick);
     assert.ok(!trial.takeOver());

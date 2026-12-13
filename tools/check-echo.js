@@ -25,7 +25,7 @@ async function makePage(browser, touch) {
     hasTouch: touch,
     viewport: touch ? { width: 390, height: 844 } : { width: 1230, height: 788 },
   });
-  p.setDefaultTimeout(45000);
+  p.setDefaultTimeout(Number(process.env.PW_TIMEOUT) || 45000);
   p.on("pageerror", (e) => {
     errors.push(e.stack);
     console.error(e.message);
@@ -102,7 +102,7 @@ async function makePage(browser, touch) {
 async function returnToReview(p) {
   // A branch can be within a single frame of death. If the game
   // reaches the review screen before pause lands, leave it open.
-  await p.keyboard.press("p");
+  if (!(await p.isVisible("#menu"))) await p.keyboard.press("p");
   await p.waitForSelector("#rehearsal[open], #end-practice:visible");
   if (await p.isVisible("#rehearsal")) return;
   assert.equal(await p.locator("#rest-here, #abandon, [data-page=leave]").count(), 0);
@@ -123,7 +123,20 @@ async function newPost(p, touch) {
   if (touch) await p.touchscreen.tap(...pos);
   else await p.mouse.click(...pos);
   await p.click("#post-use");
-  await p.waitForSelector("#rehearsal[open][data-altered]");
+  try {
+    await p.waitForSelector("#rehearsal[open][data-altered]");
+  } catch (error) {
+    console.error(
+      await p.evaluate(() => [
+        document.querySelector("#echo-state").textContent,
+        window.moved?.tick,
+        window.moved?.until,
+        document.querySelector("dialog[open]:last-of-type")?.id,
+      ]),
+    );
+    await shot(p, "missing-post");
+    throw error;
+  }
   console.log(await p.innerText("#echo-summary"));
   await shot(p, touch ? "new-post-touch" : "new-post");
   const res = await p.evaluate(() => moved.recording.first);
@@ -162,6 +175,21 @@ async function check(p, touch) {
   await p.waitForSelector("#rehearsal[open]");
   assert.equal(await p.locator("#echo-summary>div").count(), 1);
   assert.ok(await p.locator("#echo-notches i").count());
+  const clock = await p.inputValue("#echo-seek");
+  await p.click("#echo-vision");
+  await p.waitForSelector("#rehearsal[data-vision]");
+  assert.match(await p.innerText("#echo-copy"), /red eye/i);
+  assert.match(await p.innerText("#echo-event"), /tiles? off/i);
+  const target = await p.inputValue("#echo-seek");
+  await p.click("#echo-prev");
+  assert.ok(Number(await p.inputValue("#echo-seek")) < Number(target));
+  await p.click("#echo-next");
+  assert.equal(await p.inputValue("#echo-seek"), target);
+  await shot(p, touch ? "their-eyes-touch" : "their-eyes");
+  await p.click("#echo-vision");
+  assert.ok(!(await p.isVisible("#rehearsal[data-vision]")));
+  await p.locator("#echo-seek").press("End");
+  assert.equal(await p.inputValue("#echo-seek"), clock);
   await p.click("#echo-prev");
   const tick = Number(await p.inputValue("#echo-seek"));
   assert.ok(tick > 0);
@@ -184,6 +212,7 @@ async function check(p, touch) {
   assert.equal(await p.evaluate(() => attempt.watching), false);
   await returnToReview(p);
   await p.click("#echo-restart");
+  await p.waitForSelector("#app[data-practice=play]");
   await p.waitForFunction(() => !attempt.watching && attempt.game.tick > 1);
   await returnToReview(p);
   await p.evaluate(() => {

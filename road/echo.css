@@ -20,6 +20,15 @@
 #echo-notches i {position:absolute;border-left:2px solid #ed6946;height:100%}
 .echo-choices,.echo-skip {display:flex;gap:8px;justify-content:space-between}
 .echo-choices {margin-top:6px}
+#echo-vision {color:#ffc1ae;min-width:72px;padding:4px 6px;margin-inline:auto;
+ border:1px solid #a8574955;background:#260f0f6b;line-height:1.15}
+#echo-vision[aria-pressed=true] {color:white;border-color:#e8947b;background:#631d14}
+#rehearsal[data-vision] #echo-seek {accent-color:#ff9f80}
+#rehearsal[data-vision] #echo-notches i {border-color:#ff9672}
+@media(max-width:490px),(max-height:560px) {
+ .echo-skip {gap:3px}
+ #echo-vision {font-size:13px;min-width:64px;padding:3px}
+}
 .echo-choices button,.echo-skip button {min-height:33px;text-align:center}
 .echo-choices button {color:#f4d6a8;font-weight:700}
 .echo-skip button:disabled {color:#aba298;cursor:default}

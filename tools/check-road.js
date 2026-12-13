@@ -312,6 +312,30 @@ async function mobile(b) {
   await p.waitForFunction(() => live.map.barriers.length === 1);
   await resume(p);
   assert.equal(await p.evaluate(() => live.map.barriers.length), 1);
+  if (await p.evaluate(() => RoadGarrison.ready)) {
+    // A single tower can already play as a team with a stake.
+    const before = await p.evaluate(() => live.checkpoint());
+    await p.tap("#hand button:first-child");
+    await p.tap("#find-post");
+    const team = p.locator("#field-choices button:nth-child(4)");
+    await team.tap();
+    assert.equal(await team.getAttribute("aria-pressed"), "true");
+    assert.match(await p.innerText("#first-goal"), /team/i);
+    assert.match(await p.innerText("#post-sight"), /lane coverage/);
+    assert.match(await p.innerText("#field-name"), /^Team · (?:[2-9]|1[0-8]) posts$/);
+    assert.equal(await p.isDisabled("#post-use"), false);
+    const left = await p.innerText("#first-number");
+    const right = await p.innerText("#second-number");
+    await shot(p, "touch-team");
+    await p.keyboard.press("1");
+    await p.keyboard.press("4");
+    assert.equal(await p.innerText("#first-number"), left);
+    assert.equal(await p.innerText("#second-number"), right);
+    await p.keyboard.press("h");
+    await p.waitForSelector("#road-inspect[open]", { state: "detached" });
+    assert.equal(await p.evaluate(() => live.checkpoint()), before);
+    await p.keyboard.press("Escape");
+  }
   await p.tap("#btn-barrier");
   await point(p, stake, true);
   await p.waitForFunction(() => !live.map.barriers.length);

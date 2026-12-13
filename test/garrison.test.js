@@ -118,3 +118,34 @@ test("the Double must pay for and physically place its last move before combat",
   assert.equal(t.y, y);
   assert.equal(s.phase, "wave");
 });
+
+test("Team shows what the whole line gains and passes over positions worse on every reading", () => {
+  const { s, shot } = arranged();
+  const before = s.checkpoint();
+  const count = March.links(s.map, s.towers).length;
+  // Deliberately favor the least productive position. The visible
+  // readings still rule out a strictly dominated recommendation.
+  const preferLess = (x) => [x[40], 0, 0, 0, 0, 0, 0, 0];
+  const board = Scout.scan(s, shot, (p) => p, preferLess);
+  const result = Garrison.compare(s, shot, board.rows, preferLess);
+  const best = result.best;
+  assert.equal(best.outclassed, false);
+  assert.ok(result.rows.some((p) => p.outclassed));
+  for (const p of result.rows) {
+    if (p.outclassed) assert.equal(p.light, 0);
+    assert.ok(p.stats.some((v, i) => v < best.stats[i]) || p.stats.every((v, i) => v === best.stats[i]));
+  }
+  const group = board.company;
+  assert.equal(group.team(board.origin).chains, count);
+  for (const p of [group.best, board.origin, board.rows.find((o) => !group.light.has(o))]) {
+    assert.ok(board.select(p));
+    const team = group.team(p);
+    const values = Garrison.features(board.view);
+    assert.equal(team.damage, 4 * 52 * values[40]);
+    assert.equal(team.reach, 100 * values[70]);
+    assert.equal(team.lanes, 100 * values[56]);
+    assert.equal(team.catches, 3 * values[81]);
+    assert.strictEqual(team, group.team(p));
+  }
+  assert.equal(s.checkpoint(), before);
+});

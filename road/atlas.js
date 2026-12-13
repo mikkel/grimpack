@@ -733,19 +733,23 @@ window.BellAtlas = function (controls) {
     $("both-early").setAttribute("aria-pressed", String(early));
     $("both-early").querySelector("span").textContent = early ? "Undo early bell" : "Ring early";
     $("road-ask").hidden = !(settings.hints && RoadFates.ready);
-    $("road-ask").setAttribute("aria-expanded", String(!answer.hidden));
+    showAdvice(!answer.hidden);
   }
   function openPair() {
     compare();
     pair.children[selected]?.focus({ preventScroll: true });
     details.scrollTop = 0;
   }
+  function showAdvice(show) {
+    $("road-ask-label").textContent = show ? "Hide advice" : "Ask the Double";
+    $("road-ask").setAttribute("aria-expanded", String(show));
+    answer.hidden = !show;
+  }
   function consult() {
     const ask = $("road-ask");
     if (twins.hidden || ask.hidden) return;
     if (!answer.hidden) {
-      answer.hidden = true;
-      ask.setAttribute("aria-expanded", "false");
+      showAdvice(false);
       return;
     }
     const result = RoadFates.compare(s, plans);
@@ -775,8 +779,7 @@ window.BellAtlas = function (controls) {
     const note = document.createElement("small");
     note.textContent = "The Double guesses before the draft. Select a forecast to inspect it.";
     answer.append(note);
-    ask.setAttribute("aria-expanded", "true");
-    answer.hidden = false;
+    showAdvice(true);
     answer.scrollIntoView({ block: "nearest" });
   }
   $("weigh").onclick = $("also-weigh").onclick = openPair;

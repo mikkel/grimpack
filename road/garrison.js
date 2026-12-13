@@ -128,7 +128,7 @@
       opening / mass,
     ];
   }
-  function positions(s) {
+  function positions(s, summary) {
     const { map, forecast: f, towers } = s;
     const fire = f.watch,
       chains = March.links(map, towers),
@@ -147,6 +147,20 @@
     const mean = lanes[0].axes.map((_, i) => total(lanes, (l) => l.axes[i] * l.door.total) / Math.max(1, weight));
     const target = screen(map, fire?.path || roads[(f.busy.find((d) => d.boss) || f.busy[0]).side], posts);
     const open = chains.filter((o) => March.intercept(o, fire));
+    // Use the same sightlines and chain intersections for the forecast,
+    // the two gauges and the decision about which alternatives to show.
+    if (summary)
+      Object.assign(summary, {
+        // Include the underlying rate too. The pitch estimate can
+        // flatten or fall when a new Font accelerates a nearby tower.
+        firepower: total(posts, (o) => o.rate),
+        damage: 52 * total(posts, (o) => o.read.production),
+        lanes: 100 * mean[0],
+        reach: 100 * target[0],
+        chains: chains.length,
+        catches: open.length,
+        healing: total(fonts, (o) => o.st.heal),
+      });
     const covered = ({ t, st }, point) => March.covers(map, t, st, point.x, point.y);
     const overlap = (point) => total(posts, (o) => (covered(o, point) ? o.rate : 0));
     const front = fire ? { x: fire.door.x, y: fire.door.y } : map.circle;
@@ -197,6 +211,23 @@
     ];
   }
   const features = (s) => [...context(s), ...positions(s)];
+  // Discard a suggestion only if a second legal post is at least as
+  // good on every visible measure and better on one. Rounded units agree
+  // with the player’s display. The model still chooses among tradeoffs.
+  function measures(v) {
+    return [
+      Math.round(v.damage * 10),
+      Math.round(v.lanes),
+      Math.round(v.reach),
+      v.chains,
+      v.catches,
+      Math.round(v.healing * 10),
+      Math.round(v.firepower * 10),
+    ];
+  }
+  function dominates(a, b) {
+    return a.every((v, i) => v >= b[i]) && a.some((v, i) => v > b[i]);
+  }
   const network = models.garrison && Nets.routed(models.garrison);
   // Rank a small set of real posts. The second read estimates how much
   // of tonight's harm depends on the formation, with the draft fixed.
@@ -212,14 +243,16 @@
     const rows = sites.map((site) => {
       moving.x = site.x;
       moving.y = site.y;
-      const x = same.concat(positions(view));
+      const summary = {};
+      const x = same.concat(positions(view, summary));
       const y = infer(x);
-      return { site, value: y[0] + 0.5 * y[7], guard: x[82] > 0 };
+      return { site, value: y[0] + 0.5 * y[7], guard: x[82] > 0, summary, stats: measures(summary) };
     });
-    const sorted = rows.slice().sort((a, b) => a.value - b.value);
+    for (const row of rows) row.outclassed = rows.some((o) => dominates(o.stats, row.stats));
+    const sorted = rows.filter((p) => !p.outclassed).sort((a, b) => a.value - b.value);
     const best = sorted[0];
     const span = Math.max(0.01, sorted.at(-1).value - best.value);
-    for (const row of rows) row.light = 1 - (row.value - best.value) / span;
+    for (const row of rows) row.light = row.outclassed ? 0 : 1 - (row.value - best.value) / span;
     return { rows, best };
   }
 

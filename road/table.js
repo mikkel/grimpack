@@ -48,9 +48,10 @@ window.RoadTable = function (dialog, controls, refresh) {
       g.moveTo(link.x, link.y);
       g.lineTo(link.tip.x, link.tip.y);
       g.stroke();
-      g.lineWidth = 3;
+      const catches = M.intercept(link, view.forecast.watch);
+      g.lineWidth = catches ? 5 : 3;
       g.setLineDash([4, 5]);
-      g.strokeStyle = "#efcc99";
+      g.strokeStyle = catches ? "#ffbd38" : "#efcc99";
       g.stroke();
       g.setLineDash([]);
     }
@@ -124,16 +125,27 @@ window.RoadTable = function (dialog, controls, refresh) {
             : "more expected damage";
     const phrase = goal === 2 ? "Brighter marks balance both goals." : "Brighter marks favor " + purpose + ".";
     $("field-help").textContent = phrase + " Tap clear ground to try another spot.";
-    if (goal === 3) {
-      $("field-name").textContent = "Team · " + board.company.light.size + " posts";
-      $("field-help").textContent =
-        "The Double favors posts that may save a fire or spare a wound with this defense.";
+    const group = goal === 3 ? board.company : null;
+    function readings(site) {
+      if (!group) return site.values;
+      const team = group.team(site);
+      return [team.damage, team.reach];
     }
+    if (group) {
+      $("field-name").textContent = "Team · " + group.light.size + " posts";
+      $("first-goal").textContent = "Est. team dmg/s";
+      $("second-goal").textContent = route + " in reach";
+      $("field-help").textContent =
+        "White paths are in reach of at least one tower. Brighter violet marks are the Double’s picks.";
+    }
+    const maxima = group ? [group.top, 100] : board.maxima;
+    const values = readings(data),
+      previous = origin && readings(origin);
     for (const [i, key] of ["first", "second"].entries()) {
-      const v = data.values[i],
-        prev = origin?.values[i];
-      const unit = font || !i ? "" : "%";
-      const digits = font ? i : 1 - i;
+      const v = values[i],
+        prev = previous?.[i];
+      const unit = (!group && font) || !i ? "" : "%";
+      const digits = !group && font ? i : 1 - i;
       $(key + "-number").textContent = v.toFixed(digits) + unit;
       const shift = origin ? Number((v - prev).toFixed(digits)) : 0;
       const el = $(key + "-shift");
@@ -144,7 +156,7 @@ window.RoadTable = function (dialog, controls, refresh) {
           : (shift > 0 ? "+" : "") + shift + (unit ? " pts" : "");
       el.className = shift > 0 ? "better" : shift < 0 ? "worse" : "";
       const bar = el.nextElementSibling;
-      const top = Math.max(v, board.maxima[i], 0.001);
+      const top = Math.max(v, prev || 0, maxima[i], 0.001);
       bar.style.setProperty("--here", Math.min(1, v / top) * 100 + "%");
       if (origin) bar.style.setProperty("--was", Math.min(0.99, prev / top) * 100 + "%");
     }
@@ -225,6 +237,12 @@ window.RoadTable = function (dialog, controls, refresh) {
     g.lineWidth = 2;
     g.fill();
     g.stroke();
+    const group = board.live && goal === 3;
+    const allies = group
+      ? view.towers.filter((o) => o !== t && o.type !== "font").map((o) => ({ t: o, st: C.towerLive(view, o) }))
+      : [];
+    const inReach = (p) =>
+      (t.type !== "font" && canSee(p)) || allies.some((o) => M.covers(view.map, o.t, o.st, p.x, p.y));
     const path = (points) => {
       g.beginPath();
       for (let j = 1; j < points.length; j++) {
@@ -233,7 +251,7 @@ window.RoadTable = function (dialog, controls, refresh) {
           n = Math.ceil(gap(a, b) / 10);
         const at = (k) => ({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n });
         for (let k = 0; k < n; k++)
-          if (canSee(at(k + 0.5))) {
+          if (inReach(at(k + 0.5))) {
             const p = at(k),
               q = at(k + 1);
             g.moveTo(p.x, p.y);
@@ -245,7 +263,7 @@ window.RoadTable = function (dialog, controls, refresh) {
       g.stroke();
     };
     const paths = view.map.approaches();
-    if (t.type !== "font") {
+    if (group || t.type !== "font") {
       for (const door of view.forecast.busy) {
         if (door.total > (door.types.thief || 0) + (door.types.wraith || 0)) path(paths[door.side]);
         else if (door.types.wraith) path([door, view.map.circle]);
@@ -325,6 +343,13 @@ window.RoadTable = function (dialog, controls, refresh) {
           : stats.lanes.length
             ? "Covers " + stats.lanes.map((d) => d.abbr).join(" · ")
             : "No outer lanes in reach";
+      if (goal === 3) {
+        const team = board.company.team(board.measure(t));
+        const chains = team.chains === 1 ? "1 chain" : team.chains + " chains";
+        if (t.type === "font") $("post-site").textContent = C.towerLabel(t, st) + " · " + stats.haste + " boosted";
+        const line = team.catches ? " · " + team.catches + " on gold" : "";
+        $("post-sight").textContent = Math.round(team.lanes) + "% lane coverage · " + chains + line;
+      }
       $("post-ideas").hidden = true;
       $("post-use").textContent =
         board.origin && gap(t, board.origin) < 0.01 ? "Keep here" : board.origin ? "Move here" : "Place here";

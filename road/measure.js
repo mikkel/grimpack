@@ -118,7 +118,20 @@
       if (sites.length > 1) {
         const reading = Garrison.compare(view, tower, sites, infer);
         const light = new Map(reading.rows.map((q) => [q.site, q.light]));
-        company = { light, best: reading.best.site };
+        const records = new Map(reading.rows.map(({ site, summary }) => [site, summary]));
+        // The player may tap any other legal post. Extend the geometric
+        // comparison without adding that post to the original shortlist.
+        function team(site) {
+          if (!records.has(site)) {
+            const group = view.towers.map((t) => (t === tower ? { ...t, ...point(site) } : t));
+            const summary = {};
+            Garrison.positions({ ...view, towers: group }, summary);
+            records.set(site, summary);
+          }
+          return records.get(site);
+        }
+        const top = Math.max(...reading.rows.map((q) => q.summary.damage));
+        company = { light, best: reading.best.site, team, top };
         const first = ranks.ratio;
         ranks.ratio = (p, k) => (k === 3 ? light.get(p) || 0 : first(p, k));
         ranks.best.push(company.best);

@@ -309,7 +309,7 @@
     <div id="compare-floors"></div>
     <div id="compare-actions">
       <button id="both-early" aria-pressed="false" aria-keyshortcuts="B"><svg><use href="#i-bell"/></svg><span></span><kbd>B</kbd></button>
-      <button id="road-ask" aria-expanded="false" aria-controls="road-counsel" aria-keyshortcuts="H" hidden><svg><use href="#i-moon"/></svg>Ask the Double <kbd>H</kbd></button>
+      <button id="road-ask" aria-expanded="false" aria-controls="road-counsel" aria-keyshortcuts="H" hidden><svg><use href="#i-moon"/></svg><span id="road-ask-label">Ask the Double</span><kbd>H</kbd></button>
     </div>
     <div id="road-counsel" hidden aria-live="polite"></div>
   </div>
@@ -481,7 +481,7 @@
     <div id="pack-cards" hidden tabindex="-1" role="group" aria-labelledby="pack-heading"></div>
     <div class="pack-caption">
       <p id="pack-prompt" aria-live="polite" aria-atomic="true"></p>
-      <button id="pack-ask" type="button" class="text-btn" aria-pressed="false" aria-controls="pack-prompt pack-cards" hidden>Ask the Double <kbd>H</kbd></button>
+      <button id="pack-ask" type="button" class="text-btn" aria-pressed="false" aria-controls="pack-prompt pack-cards" aria-keyshortcuts="H" hidden><span id="pack-ask-label">Ask the Double</span> <kbd>H</kbd></button>
       <button id="pack-book" class="text-btn"><svg><use href="#i-book"/></svg>Grimoire <kbd>G</kbd></button>
       <button id="quick-reveal" class="text-btn">Reveal now <kbd>Space</kbd></button>
     </div>

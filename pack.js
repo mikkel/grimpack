@@ -295,6 +295,7 @@ window.GrimPack = function (settings, sound, onTake) {
     const reading = ask.getAttribute("aria-pressed") === "true" ? null : RoadEmbers.compare(run);
     const prompt = $("pack-prompt");
     ask.setAttribute("aria-pressed", String(!!reading));
+    $("pack-ask-label").textContent = reading ? "Hide advice" : "Ask the Double";
     for (const [i, card] of Array.from(tray.children).entries()) {
       const marked = reading?.index === i;
       card.classList.toggle("favored", marked);
@@ -372,6 +373,7 @@ window.GrimPack = function (settings, sound, onTake) {
     clear(); run = s; revealed = ready = chosen = false;
     ask.hidden = true;
     ask.setAttribute("aria-pressed", "false");
+    $("pack-ask-label").textContent = "Ask the Double";
     tray.hidden = true; wrapper.hidden = false;
     // The draft is fixed as soon as the pack opens. Fetch the
     // illustrations under the wrapper so the tear gives them a head start.

@@ -500,6 +500,52 @@ pack. This is a simple decision rule that can see only prices and the
 inventory. Once the seal is broken, the learned policies can read the
 actual cards. You always decide how to spend your own ash.
 
+#### Why the sealed decision stays simple
+
+We also [trained a nineteenth network](../tools/road/fit_purse.py) to
+compare a sealed pack with each affordable tower level. The input
+includes prices, the visible formation and the coming attack. For
+each [decision](../tools/road/purse.js) we returned to the same dawn,
+made one purchase, then let the original controller resume. Every
+branch played through the next boss or defeat. The cost averages the
+harm tonight and the harm through the boss, both on a zero to one
+scale. It includes wounds, stolen fires, unfinished nights and losses.
+
+Of 432 unseen campaigns, 429 reached a qualifying purchase. Together
+they gave [1,033 decisions](run-reports/v24-purse.json) and 3,433
+alternatives to the pack.
+
+| Rule for this purchase | Packs bought | Mean cost | Defeats by the boss |
+| --- | ---: | ---: | ---: |
+| Buy the pack | 1,033 | 0.1324 | 96 |
+| Original price rule | 584 | 0.1355 | 96 |
+| E22 purchase forecast | 653 | 0.1400 | 108 |
+| Best in hindsight | 384 | 0.0920 | 44 |
+
+With the trained forecast, average cost rose by 0.0076 relative to the
+pack (95% interval 0.0030 to 0.0122, clustered by campaign). The change
+in the chance of defeat by the boss was +1.16 percentage points
+(+0.28 to +2.05). There was no clear cost difference between the original
+rule and buying the pack. Some upgrades paid off handsomely, but a good
+rule has to choose before the seal breaks. The shopping network stays
+out of the game.
+
+These branches use the [collector’s original game and
+policies](https://github.com/mikkel/grimpack/tree/34f26aa1ac62dd603a759d659783bf3439f5dfc8), including its card choices. They
+measure one decision at a time. The release also compares the current
+Double and **Old shop** over complete campaigns. After setting up the
+training environment below, reproduce this separate experiment with
+
+```sh
+python tools/road/reproduce.py collect "$work/data" --only purse --jobs 4
+python tools/road/reproduce.py train "$work/data" --only purse
+node tools/road/check-purse.js "$work/data/purse"
+```
+
+The last command runs the JavaScript forward on the held-out offers.
+It checks the digests of the training data, exported parameters and
+every purchase against the trainer.
+
 ### A stake in the ground
 
 In **Barricade** mode try **Scout**. The red lanes move on the preview

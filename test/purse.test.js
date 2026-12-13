@@ -126,3 +126,24 @@ test("Only the Double prefers a pack at a close budget, without looking through 
   assert.equal(moves[1], "takeCard");
   assert.equal(s.phase, "wave");
 });
+
+test("the rejected purchase policy stays outside the bundle and is compared with buying a sealed pack", () => {
+  const r = require("../docs/run-reports/v24-purse.json");
+  assert.ok(!("purse" in require("../road/trained.js")));
+  assert.deepEqual(r.seedIntervals.test, [[3800848, 3801280]]);
+  assert.equal(r.test.all.choices, 1033);
+  assert.equal(r.test.all.seeds, 429);
+  assert.equal(r.rows.test, 3433);
+  assert.equal(r.test.pack.packs, 1033);
+  assert.equal(r.test.model.packs, 653);
+  assert.match(r.test.pickSHA256, /^[a-f0-9]{64}$/);
+  const paired = r.test.all.modelMinusPack;
+  for (const [metric, key] of [
+    ["harm", "harm"],
+    ["defeatByBoss", "lostChapter"],
+  ]) {
+    const value = (arm) => (key === "harm" ? arm.harm : arm.outcomes[key]);
+    assert.ok(Math.abs(paired[metric].difference - value(r.test.model) + value(r.test.pack)) < 1e-6);
+    assert.ok(paired[metric].normal95[0] > 0);
+  }
+});

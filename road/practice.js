@@ -21,6 +21,7 @@ window.RoadPractice = function (options) {
   const rescue = $("echo-rescue");
   const choices = [unit, slider, ...modal.querySelectorAll("button:not(#echo-close)")];
   let link,
+    book,
     source,
     change,
     memory,
@@ -360,11 +361,17 @@ window.RoadPractice = function (options) {
       ? change.missed + (change.missed === 1 ? " later stake no longer fit." : " later stakes no longer fit.")
       : note;
   }
-  function open(recording, origin) {
-    if (recording !== source) link = origin;
+  function open(recording, origin, shelf) {
+    if (recording !== source) {
+      link = origin;
+      book = shelf;
+    }
     source = recording;
     const name = link ? "Double" : "Your run";
-    $("echo-close").setAttribute("aria-label", link ? "Main menu" : "Back to results");
+    $("echo-close").setAttribute(
+      "aria-label",
+      link ? "Main menu" : book ? "Back to Grimoire" : "Back to results",
+    );
     change = changes.get(source);
     memory = change?.recording || source;
     scene = memory.scene();
@@ -452,11 +459,13 @@ window.RoadPractice = function (options) {
   }
   function close(playing = false) {
     if (!playing) link?.clean();
-    link = null;
+    const shelf = book;
+    link = book = null;
     busy = null;
     paint.release();
     source = change = memory = scene = wounds = reads = null;
     modal.close();
+    if (!playing) shelf?.exit();
   }
   // This is a causal comparison of one legal pre-battle decision.
   // The same input can land elsewhere after a tower has moved. A
@@ -600,9 +609,10 @@ window.RoadPractice = function (options) {
         failed(error);
         return;
       }
+      const shelf = book;
       const retry = link?.retry;
       close(true);
-      enter(attempt, from, retry);
+      enter(attempt, from, retry || shelf?.leave(), false, !!shelf);
     }
     requestAnimationFrame(advance);
   }

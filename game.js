@@ -17,6 +17,7 @@
   const pilgrimage = $("pilgrimage");
   let run = null, startingSeed = initialSeed, journal = [], keys = new Set();
   let echo = null, practice = null, review = null, returns = null;
+  const memories = new Map();
   const ui = { mouse: { x: 480, y: 240, inside: false }, selected: null, barrier: false, fps: 0 };
   const controls = { x: 0, y: 0, aim: null, dash: false, knell: false };
   // A press in the last eight frames of recovery gets the next dodge.
@@ -271,7 +272,7 @@
     if (end.open) end.close();
     if (menu.open) menu.close();
     if (dawn.open) dawn.close();
-    arena.reset(); journal = []; formations = []; echo = null; clearInput();
+    arena.reset(); journal = []; formations = []; echo = null; memories.clear(); clearInput();
     returns ||= RoadReturns(arena.scenery, enterPractice, emit);
     returns.clear();
     ui.selected = null; ui.barrier = false; ui.chainPreview=null; ui.mouse.inside = false;
@@ -297,7 +298,7 @@
   }
   function mainMenu() {
     atlas.close();
-    run = null; echo = null; returns?.clear(); clearInput(); music();
+    run = null; echo = null; memories.clear(); returns?.clear(); clearInput(); music();
     if (end.open) end.close();
     if (menu.open) menu.close();
     $("app").hidden = true; $("title-screen").hidden = false;
@@ -367,7 +368,7 @@
         (run.road && canSave && !practice ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
         '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button>' +
         (practice ? '<button class="text-btn" id="end-practice">' +
-          (["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
+          (!practice.fromBook && ["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
           '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' :
         '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
   }
@@ -472,7 +473,7 @@
     if (formations.length) {
       html += '<section class="defense-report"><label>Defenses<select id="report-night">' +
         formations.map((f,i) => '<option value="' + i + '">' + "Night " + f.night + '</option>').reverse().join("") +
-        '</select></label><div id="report-detail" aria-live="polite">' + defenseReport(formations.length-1) + '</div></section>';
+        '</select></label><button id="report-echo" class="text-btn" hidden></button><div id="report-detail" aria-live="polite">' + defenseReport(formations.length-1) + '</div></section>';
     }
     if(run.road)html+=RoadBook.approach();
     if(run.phase==="road")html+=RoadBook.passage(run);
@@ -509,6 +510,46 @@
     if (journal.length) html += '<h3>Chronicle</h3><div class="journal">' + journal.map(j => '<p>' + j.msg + '</p>').join("") + '</div>';
     return html;
   }
+  // An input log belongs only to this visit. Never write it into a
+  // campaign checkpoint or turn a practice night into a new campaign.
+  function bindMemories() {
+    const choose=$("report-night"), button=$("report-echo");
+    const selectedTape=()=>memories.get(formations[Number(choose.value)].night);
+    function selected() {
+      const record=selectedTape();
+      button.hidden=!record?.first || !!practice || dawn.open ||
+          !["build","road","win","over"].includes(run.phase);
+      if(!button.hidden)text("report-echo","Practice night "+record.night+
+        (record.first.lost && record.first.won ? " · Fire stolen" : ""));
+    }
+    choose.onchange=()=>{ $("report-detail").innerHTML=defenseReport(Number(choose.value)); selected(); };
+    selected();
+    button.onclick=()=>{
+      const tape=selectedTape();
+      if(button.hidden||!tape?.first||practice)return;
+      const value=choose.value, top=menu.scrollTop;
+      const onMap=pilgrimage.open, side=$("road-side");
+      const shelf={
+        exit() {
+          showMenu("book");
+          const index=$("report-night");
+          index.value=value;index.onchange();
+          $("report-echo").focus({preventScroll:true});
+          menu.scrollTop=top;
+        },
+        leave() {
+          const y=side.scrollTop;
+          if(onMap)pilgrimage.close();
+          return ()=>{
+            if(onMap){ pilgrimage.showModal(); side.scrollTop=y; }
+            inspectNight().open(tape,null,shelf);
+          };
+        },
+      };
+      menu.close();
+      inspectNight().open(tape,null,shelf);
+    };
+  }
   function showMenu(page = "settings") {
     if (coda) { endCoda(); return; }
     const parent = dawn.open ? "dawn" : end.open ? "results" : run?.phase === "pack" ? "the pack" : "";
@@ -533,10 +574,7 @@
         menu.close(); ui.selected = null; select(t);
       });
     }
-    if (page === "book" && formations.length) {
-      const choose = $("report-night");
-      choose.onchange = () => { $("report-detail").innerHTML = defenseReport(Number(choose.value)); };
-    }
+    if (page === "book" && formations.length) bindMemories();
     if (page === "settings") {
       if ($("end-practice")) $("end-practice").onclick = leavePractice;
       if ($("rest-here")) $("rest-here").onclick = () => { saveRoad(); mainMenu(); };
@@ -862,6 +900,7 @@
     const sealed = run.road && run.checkpoint();
     if (!run.begin()) return;
     echo = sealed ? RoadEcho.remember(sealed,run) : null;
+    if(echo) memories.set(echo.night,echo);
     rememberDefenses();
     enterWave();
   }
@@ -1162,9 +1201,9 @@
   }
   $("end-echo").onclick = openPractice;
   $("end-roads").onclick = () => returns.open();
-  function enterPractice(attempt,from,back=openPractice,first=false) {
+  function enterPractice(attempt,from,back=openPractice,first=false,fromBook=false) {
     if (end.open) end.close();
-    practice = {attempt,source:run,journal,formations,back,waiting:first || from>0,
+    practice = {attempt,source:run,journal,formations,back,fromBook,waiting:first || from>0,
       selection:ui.selected,barrier:ui.barrier};
     run = attempt.game;
     // A late-night link or a shade can bypass the first build screen.
@@ -1306,7 +1345,7 @@
     controls.aim = finger = null; stickId = aimId = null;
     $("knob").style.transform = "";
   }
-  function inGame() { return run && !coda && !menu.open && !pilgrimage.open && !$("road-inspect").open && !dawn.open && !end.open && !["road", "pack", "win", "over"].includes(run.phase); }
+  function inGame() { return run && !coda && !menu.open && !pilgrimage.open && !$("rehearsal").open && !$("road-inspect").open && !dawn.open && !end.open && !["road", "pack", "win", "over"].includes(run.phase); }
   function queueDash() {
     if (practice && inGame()) takeControl();
     if (inGame() && run.phase === "wave" && run.player.dashCd <= dashBuffer) controls.dash = true;

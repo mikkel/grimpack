@@ -66,6 +66,10 @@ cards and wounds you carried there. Send the Double down all four roads
 through the next boss. Take over to fight one of those nights yourself.
 Practice leaves your record alone.
 
+Between battles, press **G** and choose an earlier night under **Defenses**
+to practice it. You return to the fork or build you left. Recordings of
+your moves last until you leave the journey or reload.
+
 If the knight falls, open **Practice** and **Test a new post**. Move one
 tower. Your knight repeats the same steps, shots and dashes against enemies
 free to change their minds. Would that post have bought you another second?
@@ -259,6 +263,7 @@ npm run test:witness
 npm run test:floors
 npm run test:echo
 npm run test:rescue
+npm run test:memories
 npm run test:shade
 npm run test:bells
 npm run test:browser

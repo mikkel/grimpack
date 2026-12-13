@@ -1,4 +1,7 @@
 /* The Ashen Double */
+#report-echo {display:block;text-align:center;margin:2px auto 9px;padding:6px 10px;line-height:1.2;min-height:36px;
+  font-weight:700;color:#a7e4fc;border:1px solid #a7e4fc55;background:#172228}
+#report-echo:hover {border-color:#acf2ff}
 #end-echo {color:var(--gold);font-weight:700}
 #rehearsal {width:min(915px,96vw);--pad:clamp(16px,2.4vw,28px);background:
   linear-gradient(140deg,#301d14a8 0%,#0f0e10e8 40%,#151418eb),

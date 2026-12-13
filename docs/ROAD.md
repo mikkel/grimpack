@@ -24,7 +24,10 @@ Those counts describe choices in a complete run. They say nothing about
 how many are wise. A tower draft, a dark fire and a different choice of
 ground all change the value of leaving the same elite for the boss.
 
-**Practice** keeps a single night’s inputs in memory. Move one tower on
+**Practice** keeps the inputs for each night played this visit in memory.
+At a fork, in a build or after the run, open the Grimoire and choose a
+night under **Defenses**. Reloading restores the campaign and the defense
+summaries. Only newly recorded nights will be playable. Move one tower on
 the original dawn and repeat exactly those commands, including every
 attempt to raise a stake. The new tower may block one. Practice counts
 those misses. The same aim or movement can produce a different result as

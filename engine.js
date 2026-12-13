@@ -1176,6 +1176,7 @@
           // Only the first chain can crack a thief's lantern. A second
           // still catches and slows it, without stacking the large hit.
           const crack=e===s.thief && e.crossed.size===1;
+          if (rules.snare) rules.snare(line,e,crack);
           const bonus=crack ? Math.round(e.maxHp*TERRAIN.chainTheft) : 0;
           hurt(e, March.damage(s.wave,line.source)+bonus, "Bell chain", {silent:true,vector:line});
           if (crack) floating(e,"CRACK  −"+bonus,"#ffd976",56);

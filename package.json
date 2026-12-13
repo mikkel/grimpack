@@ -10,6 +10,7 @@
     "test:inference": "node tools/check-inference.js",
     "test:echo": "node tools/check-echo.js",
     "test:witness": "node tools/check-witness.js",
+    "test:floors": "node tools/check-floors.js",
     "balance:road": "node tools/road/study.js",
     "test:browser": "node tools/play-browser.js",
     "test:trailer": "node tools/watch-trailer.js",

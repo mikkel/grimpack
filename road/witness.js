@@ -153,11 +153,11 @@
   // Run an intervention in isolation. The player might not reach the
   // next fork or the next boss. Keep that outcome, including early loss.
   const harm = (s) => Object.values(s.stats.received).reduce((v, k) => v + k, 0);
-  function* trial(checkpoint, input, key, index) {
+  function* trial(checkpoint, input, key, index, single = false) {
     const s = E.create({ checkpoint });
     const start = s.wave + 1;
     const o = change(input, start, key, index);
-    const stop = start <= 5 ? 5 : 10;
+    const stop = single ? start : start <= 5 ? 5 : 10;
     const damage = harm(s),
       fires = s.stats.stolen,
       kills = s.kills;
@@ -169,7 +169,15 @@
       const turn = open(s, o);
       plan ||= turn.plan;
       picked ??= turn.pick;
-      yield { night: s.wave, tick: 0 };
+      const opening = single
+        ? {
+            towers: s.towers.map(({ type, x, y, level }) => ({ type, x, y, level })),
+            walls: s.map.barriers.map(({ c, r }) => ({ c, r })),
+            paths: s.map.approaches().map((line) => line.map(({ x, y }) => ({ x, y }))),
+            cards: turn.draft.map((c) => c.id),
+          }
+        : undefined;
+      yield { night: s.wave, tick: 0, opening };
       while (s.phase === "wave" || s.phase === "dying") {
         step(s, turn);
         if (++ticks % 36 === 0) yield { night: s.wave, tick: s.tick };
@@ -180,6 +188,7 @@
           loss: s.stats.stolen - fires,
           cleared: s.phase !== "over",
           ticks: s.tick,
+          ...(opening && { opening }),
         };
         yield { night: s.wave, tick: s.tick, first };
       }
@@ -205,8 +214,8 @@
   }
   // Interleave trials through the first night for quick feedback, then
   // finish each branch in turn. No simulation can observe another.
-  function* batch({ dawn, options, key, indices }) {
-    const pending = indices.map((index) => ({ index, steps: trial(dawn, options, key, index) }));
+  function* batch({ dawn, options, key, indices, single }) {
+    const pending = indices.map((index) => ({ index, steps: trial(dawn, options, key, index, single) }));
     while (pending.length) {
       const active = pending[0];
       const { value, done } = active.steps.next();

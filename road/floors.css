@@ -1,0 +1,95 @@
+/* A sheet of real proposals in the spectator. The playable atlas never
+   offers a reroll. The active border follows the inspected drawing. */
+#lenses {grid-template-columns:.87fr .76fr 1.17fr}
+#show-floors span{font-size:16px;color:#deba86}
+#floors{width:min(1110px,96vw);--room:clamp(16px,2vw,28px);padding:var(--room);overscroll-behavior:contain;
+ background:linear-gradient(138deg,#2f1b13ec 3%,#100d0df2 43%,#0d0d10f8 72%),url(../assets/road/abbey.webp) 50% 30%/cover}
+#floors[open]{animation:unroll .22s ease-out}
+@keyframes unroll{from{opacity:.2;transform:translateY(9px)}}
+#floors .close{z-index:3;min-width:39px;height:39px;color:#dfc29a}
+#floors h2{margin:4px 45px 18px 0;font-size:clamp(22px,2.42vw,33px)}
+#sheets{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(325px,1fr);gap:var(--room)}
+#sheets canvas{width:100%;display:block;height:auto}
+.stone-face{border:1px solid #b08048;background:#0b090a;box-shadow:0 6px 18px #080506a1;position:relative}
+#plan-lanes{text-align:center;color:#efc990;white-space:pre-wrap;padding:8px 3px;
+ background:linear-gradient(90deg,#14100f,#291b16,#14100f);font:600 15px/1.14 var(--body);border-top:1px solid #855136}
+#eight{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#eight button{display:block;position:relative;isolation:isolate;padding:0;overflow:hidden;border:1px solid #544437;line-height:1}
+#eight button.rough canvas{filter:grayscale(.6);opacity:.66}
+#eight button:is(:hover,:focus-visible,[aria-pressed=true]) canvas{opacity:1;filter:none}
+#eight .built{border-color:#d09243}
+#eight .shortlist{border-color:#719ca9}
+#eight [aria-pressed=true]{box-shadow:0 0 0 1px #140e0b,0 0 0 3px #ffcc70;border-color:#ffe4a7}
+#eight span,#eight b{background:#080607eb;color:#ead7ba;padding:4px 7px;position:absolute;bottom:0;left:0;
+ min-width:20px;font-size:15px;font-weight:700;text-align:center}
+#eight b{font-size:13px;color:#bbe8f7;left:auto;right:0;min-height:23px;line-height:15px}
+#eight .built b{color:#ffde98}
+#plate-data{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;text-transform:uppercase;
+ letter-spacing:.083em;color:#dfaf75;font-size:13px;font-weight:700;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+#plan-atom{color:#e0cfc0}
+#plan-rank{font-size:clamp(19px,1.9vw,26px)}
+#sheets p{font-size:16px;margin:8px 0 0}
+.stage-title{display:block;margin-top:14px;color:#e8c99b;font-size:14px}
+#plan-stages{display:flex;gap:11px;margin:6px 0 20px}
+#plan-stages button{position:relative;display:flex;flex-flow:column;flex:1;min-width:0;gap:4px;background:#1c1514a6;
+ padding:7px 2px;color:#d5bd9f;border-color:#ac906447}
+#plan-stages button+button:before{content:"";position:absolute;left:-12px;top:50%;width:11px;height:1px;background:#b48453b0}
+#plan-stages button:hover{background:#4d2818}
+#plan-stages button[aria-pressed=true]{background:#4821156b;border-color:#dc8a48;color:#ffcf86}
+#plan-stages small{font-size:14px;line-height:1.1}
+#plan-stages b{font:700 22px/1 var(--display);color:inherit}
+#plan-battle{padding-top:16px;border-top:1px solid var(--line)}
+#play-plan-trial{width:100%;min-height:49px;background:linear-gradient(97deg,#35150d,#702e1b,#2b1411);
+ border:1px solid #c18245;color:#ffe0ae;font:700 17px/1.15 var(--display);gap:.7em}
+#play-plan-trial:hover{filter:brightness(1.32)}
+#play-plan-trial span{font-size:24px}
+#plan-results{display:grid;gap:5px}
+#plan-results button{display:grid;grid-template-columns:1.55fr .65fr .95fr;width:100%;font-size:15px;text-align:left;
+ min-height:39px;padding:7px 8px;line-height:1.18;background:#1a1613ab;color:#ecddcf;border-color:#75503469}
+#plan-results button:not(:disabled):hover{background:#261b15}
+#plan-results button[aria-pressed=true]{background:#23313578;border-color:#8ebcce}
+#plan-results small{font-size:14px;text-align:center;color:#d7cbbb}
+#plan-results b{text-align:right;font-size:14px;line-height:1.2;color:#f3be71}
+#plan-results .fatal b{color:#ef967a}
+#plan-results button:disabled{opacity:.64}
+#sheets #plan-outcome,#plan-loadout{font:500 15px/1.3 var(--body);color:#d8c2a6;margin-top:10px}
+#plan-loadout:not(:empty){display:block;color:#b8ddea}
+#plan-help{margin-top:18px;color:var(--gold);border-top:1px solid var(--line);padding:13px 0 0}
+#plan-help summary{font-weight:700}
+#sheets #plan-help p{font-size:15px}
+@media(min-width:761px) and (max-height:790px) {
+ #floors{width:min(970px,96vw);--room:18px}
+ #sheets{grid-template-columns:minmax(0,1.39fr) minmax(332px,1fr)}
+ #plan-stages{margin:12px 0 16px} #eight{gap:7px}
+}
+@media(max-width:760px){
+ #floors{--room:15px;width:min(510px,96vw)}
+ #floors .close{top:8px;right:8px;width:36px;height:36px;min-width:36px}
+ #sheets{display:block}
+ #floors h2{margin-bottom:11px}
+ #floors #plan-heading{font-size:10.5px;letter-spacing:.12em}
+ #eight{margin-top:9px;gap:7px}
+ #eight span,#eight b{font-size:12px;padding:3px 4px;min-width:15px;min-height:17px;line-height:1}
+ #eight span{top:0;bottom:auto}
+ #plan-lanes{font-size:13px;white-space:normal;word-spacing:.08em;padding:6px 2px}
+ #plate-data{font-size:12px;margin:16px 0 9px;padding-bottom:7px;letter-spacing:.05em}
+ .stage-title{margin-top:8px;font-size:13px}
+ #plan-stages{margin:5px 0 10px}
+ #plan-stages button{padding:4px 2px;gap:3px}
+ #plan-stages b{font-size:18px}
+ #plan-battle{padding-top:10px}
+ #sheets p{margin-top:5px;font-size:15px}
+ #play-plan-trial{min-height:44px;font-size:16px}
+ #plan-results button{font-size:14px}
+ #plan-results small,#plan-results b{font-size:13px}
+}
+@media(max-width:385px),(min-width:761px) and (max-width:945px) {
+ #lenses button{font-size:14px;gap:3px}
+ #lenses svg{width:16px}
+}
+@media(max-width:359px){
+ #lenses svg,#show-floors span{display:none}
+ #plan-results button{font-size:13px;padding:6px 4px}
+ #plan-results small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#floors[open]{animation:none}}

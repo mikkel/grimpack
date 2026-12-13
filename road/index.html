@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://mikkel.github.io/grimpack/assets/road/cover.webp">
 <link rel="icon" href="assets/pack.jpg">
 <link rel="stylesheet" href="road/watch.css?v=24.0.0">
+<link rel="stylesheet" href="road/floors.css?v=24.0.0">
 <link rel="stylesheet" href="road/timetable.css?v=24.0.0">
 <script defer src="hunt/math.js?v=24.0.0"></script>
 <script defer src="balance.js?v=24.0.0"></script>
@@ -64,6 +65,8 @@
 <script defer src="road/witness.js?v=24.0.0"></script>
 <script defer src="road/comparison.js?v=24.0.0"></script>
 <script defer src="road/signals.js?v=24.0.0"></script>
+<script defer src="road/plans.js?v=24.0.0"></script>
+<script defer src="road/floors.js?v=24.0.0"></script>
 <script defer src="road/watch.js?v=24.0.0"></script>
 </head>
 <body>
@@ -134,6 +137,7 @@
     <div id="nights" role="group" aria-label="Replay any night"></div>
     <div id="lenses" role="group" aria-label="Choose side panel">
       <button id="play-plan" aria-pressed="true" aria-controls="strategy timeline">Decisions</button>
+      <button id="show-floors" aria-haspopup="dialog" aria-keyshortcuts="F" title="Inspect the eight floor plans (F)">Floors <span aria-hidden="true">↗</span></button>
       <button id="live-particles" aria-pressed="false" aria-controls="signals" aria-keyshortcuts="I"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h4l3-7 4 14 4-12 3 5h4"/></svg>ParticleGAN</button>
     </div>
     <section id="signals" hidden aria-label="Live ParticleGAN readings">
@@ -213,6 +217,43 @@
   <div class="footnote">Each run uses the same dawn, pack stream and knight. Future choices follow this link where set. The knight makes the remaining decisions. Damage is counted before healing. These are simulated outcomes for this seed.</div>
   <button id="return">Back to the fight</button>
 </dialog>
+<dialog id="floors" aria-labelledby="floor-heading">
+  <button class="close" aria-label="Close">×</button>
+  <span class="eyebrow" id="plan-heading">Unbuilt floors</span>
+  <h2 id="floor-heading"></h2>
+  <p id="plan-busy" role="status">Unrolling the floor plans…</p>
+  <div id="sheets" hidden>
+    <section aria-label="Floor plans">
+      <div class="stone-face">
+        <canvas id="plan-large" width="960" height="640" role="img"></canvas>
+        <div id="plan-lanes"></div>
+      </div>
+      <div id="eight" role="group" aria-label="Eight floor plans, ordered by first survey"></div>
+    </section>
+    <section class="floor-read">
+      <div id="plate-data">
+        <span id="draw-number"></span><span id="plan-atom"></span>
+      </div>
+      <h3 id="plan-rank"></h3>
+      <p id="plan-why"></p>
+      <small class="stage-title">Leading plan at each step</small>
+      <div id="plan-stages" role="group" aria-label="See which plan led at each stage"></div>
+      <div id="plan-battle">
+        <button id="play-plan-trial">Test four defenses <span aria-hidden="true">→</span></button>
+        <div id="plan-results" hidden role="group" aria-label="Show tower positions"></div>
+        <p id="plan-outcome" aria-live="polite"></p>
+        <small id="plan-loadout"></small>
+      </div>
+      <details id="plan-help">
+        <summary>How the mason chooses</summary>
+        <p>ParticleGAN draws eight plans for this place. Each uses a row from its V17 table. Those numbers guide the builder as it sets walls, gates, perches and fires.</p>
+        <p>The survey weighs the lanes and the likely fight. Only three plans go forward. On a company night, the pack chooses a thief order for each of the three.</p>
+        <p>The tower forecast favors a fight you can turn by moving your defenses. It can pass over a difficult floor with no good answer. At a fork, nearly tied plans can trade places to give the two roads different threats.</p>
+        <p>These trials start from the same dawn, before the first pack opens. They change where the Double tries to put towers. The Double can still respond to the floor, and each fight ends at victory or death. None of these outcomes went into the map choice.</p>
+      </details>
+    </section>
+  </div>
+</dialog>
 <dialog id="guide" aria-labelledby="help-heading">
   <button class="close" aria-label="Close">×</button>
   <span class="eyebrow">How to watch</span>
@@ -221,6 +262,7 @@
   <p><b>At a fork</b> the chosen road grants a blessing. The other company joins the next boss as elites. Ring early to fight both now and give up the blessing. Open the comparison to play four choices through the next bell.</p>
   <p><b>From a finished game</b> the knight follows the same turns you took. Its cards, defenses and enemy orders can differ. If it falls early, try a different turn.</p>
   <p>Tap the fight or use Space to pause. The arrows jump two seconds. Press the period key to advance a tick. M turns on sound at normal speed. The link button copies this instant.</p>
+  <p>Press F or choose Floors to see all eight plans for this place. Pick any finalist to test four tower defenses. Tap a result to see the posts it used.</p>
   <p>Press I or choose ParticleGAN to see the latest readings. Pick a network to inspect. Its name travels with the link.</p>
   <p>All fights run here in your browser. Watching never changes your saved journey.</p>
 </dialog>

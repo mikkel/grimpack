@@ -357,7 +357,8 @@
     const lists = sites.map((offer) => {
       // Exclude weak static layouts first, before the thief responds.
       const list = choices(s, offer, settings).sort((a, b) => b.score - a.score);
-      const three = anticipate || settings.landscape || (offer.site.company && settings.raids !== false);
+      const three =
+        anticipate || settings.landscape || settings.plans || (offer.site.company && settings.raids !== false);
       const candidates = list.slice(0, three ? 3 : 1).map((o) => {
         const reply = Strategy.choose(s, o, mix, settings);
         if (reply === o) return o;
@@ -367,11 +368,14 @@
       });
       candidates.sort((a, b) => b.score - a.score);
       if (!anticipate || candidates.length !== 3) {
+        settings.plans?.(list, candidates);
         const plan = settings.landscape?.(s, candidates) ?? candidates[0];
         return [{ plan: lock(plan), score: 0 }];
       }
       const menu = candidates.map((plan) => Grounds.offer(s, plan));
-      const { index, scores } = Grounds.choose(menu);
+      const decision = Grounds.choose(menu);
+      settings.plans?.(list, candidates, decision);
+      const { index, scores } = decision;
       if (!together) return [{ plan: lock(candidates[index]), score: scores[index] }];
       // Retain just the maps that can win a comparison across the fork.
       return candidates

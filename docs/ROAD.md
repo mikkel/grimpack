@@ -82,6 +82,31 @@ with `posts`. It never includes your local save.
    mortal. No reroll of walls or thief. Moving a tower, reading a forecast
    or asking the Double cannot change the offered routes.
 
+### Inspect the floors the mason passed over
+
+Open [Unbuilt floors](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&plans=built)
+or press **F** while watching. The plan numbers give the order of the
+eight draws. The thumbnails are sorted by the first survey. A row number
+identifies the V17 particle, starting at one. The same particle can occur
+twice. The site, draw and construction seed also affect what gets built.
+
+Select a stage to inspect its leader. The first cut leaves three floors.
+On a company night each of the three gets its own attack. The five rough
+drawings show provisional lanes. Selecting a finalist lets you [try four
+defenses](../road/plans.js). The game reconstructs the dawn in isolation,
+forces the indicated finalist, travels and offers the pack in that order.
+A bell you rang early stays rung. Changing floors can change the Double’s
+picks. Within a floor the only intervention is which priority guides
+placement. A defense can change the rest of the fight.
+
+Each trial ends with this night. The damage is total damage received,
+including any the knight later healed. Compare the opening posts and
+red approach lines by selecting a finished row. The simulation draws
+its routes with the starting barricades in place. None of these trials
+are available to the selector. Close the drawings to resume the original
+fight. A shared link can point to a specific draw with `plans=1` through
+`plans=8`. No player can reroll a floor in the game.
+
 ### Why a difficult map might still be a bad one
 
 At each [sampled dawn](../tools/road/plots.js), try all three floors.

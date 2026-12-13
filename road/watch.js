@@ -66,6 +66,10 @@
     }
   };
   const arena = GrimArena($("battle"), prefs, fix, null, ready);
+  const floors = RoadFloors(arena.scenery, () => link());
+  const initialFloor = params.get("plans");
+  let pendingFloor =
+    initialFloor === "built" ? -1 : /^[1-8]$/.test(initialFloor) ? Number(initialFloor) - 1 : null;
   function notify(message) {
     text("notice", message);
     $("notice").hidden = false;
@@ -95,6 +99,7 @@
     if (o.way) params.set("way", o.way);
     if (o.posts) params.set("posts", o.posts);
     if (signals.active()) params.set("net", signals.active());
+    if (floors.selected()) params.set("plans", floors.selected());
     const n = seeking ? seeking.night : game().wave;
     if (n > 1) params.set("night", n);
     const tick = seeking ? seeking.tick : game().tick;
@@ -489,7 +494,7 @@
       $("fires").setAttribute("aria-label", s.lights.filter(Boolean).length + " fires left");
       activeFire = flames;
     }
-    for (const id of ["left", "right", "ring", "posts", "compare", "seek", "step", "back", "copy"])
+    for (const id of ["left", "right", "ring", "posts", "compare", "show-floors", "seek", "step", "back", "copy"])
       $(id).disabled = !!seeking;
     curtain(s);
     if (seeking) return;
@@ -774,6 +779,12 @@
       console.error(err);
     });
   }
+  function showFloors(id) {
+    if (seeking || cover()) return;
+    open("floors");
+    floors.inspect(movie, id);
+  }
+  $("show-floors").onclick = () => showFloors();
   $("compare").onclick = () => {
     open("experiment");
     compare(movie.view.plans.length === 1 ? "posts" : "way");
@@ -821,6 +832,8 @@
       ArrowRight: () => move(120),
       m: mute,
       M: mute,
+      f: () => showFloors(),
+      F: () => showFloors(),
       i: signals.toggle,
       I: signals.toggle,
     }[e.key];
@@ -921,7 +934,10 @@
         dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       if (seeking) seek();
-      else if (!paused && !scrubbing && !movie.ended()) simulate(dt);
+      else if (pendingFloor != null) {
+        showFloors(pendingFloor);
+        pendingFloor = null;
+      } else if (!paused && !scrubbing && !movie.ended()) simulate(dt);
       if (draw) {
         if (!seeking) render();
         if (now >= update) {

@@ -28,7 +28,23 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
     [439, 821, 388, 425],
     [858, 815, 372, 427],
   ];
-  let peek;
+  // A comparison can have two previews or a sheet of eight. Redraw
+  // all connected previews together as their shared plates arrive.
+  // A canvas may still be detached when its first survey is drawn.
+  const previews = new Map();
+  let frame, repaint = false;
+  function refresh(dirty) {
+    repaint ||= dirty;
+    if (frame != null) return;
+    frame = requestAnimationFrame(() => {
+      for (const [canvas, args] of previews) {
+        if (!canvas.isConnected) previews.delete(canvas);
+        else if (repaint) survey(canvas, ...args);
+      }
+      frame = null;
+      repaint = false;
+    });
+  }
   function request(name, priority = "auto") {
     if (photos.has(name)) return photos.get(name);
     const img = new Image();
@@ -49,7 +65,7 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
         }
       }
       invalidate?.();
-      if (peek?.canvas.isConnected) survey(peek.canvas, peek.s, peek.plan, peek.layer);
+      if (previews.size) refresh(true);
     };
     img.src = name === "rubble" ? "assets/spr/spr-rubble.webp" : "assets/road/" + name + ".webp";
     return img;
@@ -704,8 +720,9 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
   // A small, skimmable drawing of the offered floor. Use the real wall
   // tiles, fired gates, walking routes and curved thief path. No labels
   // inside the picture, so the same drawing works in the small preview.
-  function survey(canvas, s, plan, layer) {
-    peek = { canvas, s, plan, layer };
+  function survey(canvas, s, plan, layer, approaches) {
+    if (!previews.has(canvas)) refresh(false);
+    previews.set(canvas, [s, plan, layer, approaches]);
     const { map, forecast } = plan;
     const g = canvas.getContext("2d");
     g.save();
@@ -768,7 +785,7 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
     g.lineJoin = "round";
     for (const d of forecast.busy) {
       if (d.total > (d.types.thief || 0) + (d.types.wraith || 0))
-        lane(map.approaches()[d.side], "#ea5748df", d.total > 25 ? 10 : 6);
+        lane((approaches || map.approaches())[d.side], "#ea5748df", d.total > 25 ? 10 : 6);
       else if (d.types.wraith) lane([d, map.circle], "#9fd8ff", 6);
       ring(g, d, d.boss ? 37 : 25, "#ffab81", 5, 1, "#bd2b0d");
     }
@@ -824,7 +841,7 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
     advice,
     survey,
     release() {
-      peek = null;
+      previews.clear();
     },
   };
 };

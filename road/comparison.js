@@ -39,7 +39,7 @@ window.RoadComparison = function (job, receive, fail) {
         try {
           const t = performance.now();
           do {
-            const next = steps.next();
+            const next = RoadNets.withObserver(null, () => steps.next());
             if (next.done) return;
             accept(next.value);
             if (disposed) return;

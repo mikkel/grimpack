@@ -69,6 +69,11 @@ marks their guess. The white diamond shows your actual position one
 second after they spotted you. Use the arrows to jump between orders.
 Start playing at a call to see if you can slip past it.
 
+[Inspect eight floor plans](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&plans=built).
+Select a finalist and **Test four defenses**. Tap a result to see the
+Double’s towers, where its barricade turned the red lanes and which
+cards it took. Press **F** in the spectator to inspect another night.
+
 [Watch a live reading](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&net=pursuit).
 Pause, press **I** and choose a ParticleGAN network. Step forward with
 **.** to see how a new sighting, formation or shot changes a prediction.
@@ -215,6 +220,7 @@ npx playwright install chromium
 npm run test:road
 npm run test:inference
 npm run test:witness
+npm run test:floors
 npm run test:echo
 npm run test:browser
 npm run test:audio

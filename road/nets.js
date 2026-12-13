@@ -44,6 +44,17 @@
   function observe(handler) {
     listener = handler;
   }
+  // A synchronous inspection of an isolated engine must not replace
+  // the live spectator's last reading, even if a branch is discarded.
+  function withObserver(temporary, action) {
+    const previous = listener;
+    listener = temporary;
+    try {
+      return action();
+    } finally {
+      listener = previous;
+    }
+  }
   function routed(model, silent = false) {
     if (model.format !== "f32le") throw Error("Unknown ParticleGAN export");
     const { encode, query, decode } = model;
@@ -139,5 +150,5 @@
       return value;
     };
   }
-  return { routed, generator, draw, observe };
+  return { routed, generator, draw, observe, withObserver };
 });

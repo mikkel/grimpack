@@ -537,7 +537,11 @@ test("the Bell Road viewer and background comparisons run the same campaign as t
     assert.ok(main.includes(file));
     assert.ok(!view.includes(file));
   }
-  for(const file of ["road/witness.js","road/signals.js","road/watch.js"]){
+  for(const file of ["road/witness.js","road/comparison.js"]){
+    assert.ok(main.includes(file));
+    assert.ok(view.includes(file));
+  }
+  for(const file of ["road/plans.js","road/floors.js","road/signals.js","road/watch.js"]){
     assert.ok(view.includes(file));
     assert.ok(!main.includes(file));
   }
@@ -546,6 +550,6 @@ test("the Bell Road viewer and background comparisons run the same campaign as t
     return file;
   });
   assert.deepEqual(loaded,[...engine,...knight,"road/witness.js"]);
-  assert.ok(read("road/watch.js").includes("road/run-trials.js"+tag));
+  assert.ok(read("road/comparison.js").includes("road/run-trials.js"+tag));
   assert.ok(game.includes("road/index.html"+tag));
 });

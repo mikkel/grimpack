@@ -14,6 +14,7 @@ window.BellAtlas = function (controls) {
     details = $("road-inspect");
   const survey = $("floor-preview").querySelector("canvas");
   const desk = RoadTable(details, controls, readout);
+  const memorial = RoadMemorial(controls);
   const fork = $("fork"),
     ring = $("summon"),
     go = $("road-travel"),
@@ -382,6 +383,7 @@ window.BellAtlas = function (controls) {
           (tag ? '<span class="site-label">' + tag + "</span>" : "") +
           (tomorrow ? '<span class="signpost">' + watch + "</span>" : "") +
           (route?.goal === site ? '<span class="pennant">' + flag + "</span>" : "");
+        memorial.adorn(pin, site);
         if (label) pin.querySelector(".glyph").dataset.number = pos + 1;
         pin.onclick = () => (label && !guard ? choose(pos) : markScout(site));
         pins.push(pin);
@@ -843,6 +845,9 @@ window.BellAtlas = function (controls) {
                 : "") +
           "</span>"
         : "<b>Four fires. Ten nights.</b><span>Defeat the Abbot, then Vesper.</span>";
+    if (!review && controls.shades.released === here.id) {
+      $("road-last").querySelector("b").textContent = "Night " + s.wave + " · Shade laid to rest";
+    }
     if (!review && s.phase === "road" && RoadBook.held.has(here.id)) {
       const b = $("road-last").querySelector("b");
       const leaf = document.createElement("button");
@@ -869,6 +874,16 @@ window.BellAtlas = function (controls) {
       el.onclick = () => choose(i);
       fork.appendChild(el);
     }
+    memorial.attach(s, paint, (site, change) => {
+      if (change) {
+        if (s.road.mark === site.id) delete s.road.mark;
+        else s.road.mark = site.id;
+        controls.remember();
+        markers();
+      }
+      markScout(null);
+      center(site);
+    });
     box.showModal();
     readout();
     $("road-side").scrollTop = 0;
@@ -1011,6 +1026,7 @@ window.BellAtlas = function (controls) {
   };
   $("road-ask").onclick = consult;
   function key(e) {
+    if (memorial.showing) return true;
     if (!box.open) return details.open;
     const k = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey || e.altKey) return true;
@@ -1034,11 +1050,12 @@ window.BellAtlas = function (controls) {
       }
       return true;
     }
-    if (e.repeat && [" ", "enter", "b", "f", "g", "r", "p", "c"].includes(k)) {
+    if (e.repeat && [" ", "enter", "b", "f", "g", "r", "p", "c", "s"].includes(k)) {
       e.preventDefault();
       return true;
     }
-    if (k === "g") book();
+    if (k === "s") memorial.open();
+    else if (k === "g") book();
     else if (k === "p") options();
     else if (k === "r" && review) commit();
     else if (k === "c") openPair();

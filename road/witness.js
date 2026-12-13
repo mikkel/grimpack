@@ -257,18 +257,27 @@
   // dawn, with exactly the same draft and opening as the worker trial.
   // A human may take the reins at any tick without touching the old run.
   function rehearse(dawn, index, emit) {
-    let watching = true,
-      live = false;
+    return practice(dawn, true, emit, (s) => open(s, change({}, s.wave + 1, "way", index)));
+  }
+  // A shade already has its cards, towers and walls. A knight trying
+  // the fight must face the floor that killed you with that exact build.
+  function revisit(build, watching, emit) {
+    return practice(build, watching, emit, (s) => {
+      if (s.phase !== "build" || !s.begin()) throw Error("Missing battlefield");
+      return { plan: s.road.current, control: pilot(0), cmd: null };
+    });
+  }
+  function practice(dawn, watching, emit, prepare) {
+    let live = false;
     const game = E.create({
       checkpoint: dawn,
       emit: (...args) => {
         if (live && emit) emit(...args);
       },
     });
-    const o = change({}, game.wave + 1, "way", index);
     const damage = harm(game),
       stolen = game.stats.stolen;
-    const play = open(game, o);
+    const play = prepare(game);
     live = true;
     return {
       game,
@@ -297,5 +306,5 @@
       },
     };
   }
-  return { settings, orders, change, create, trial, batch, remember, rehearse };
+  return { settings, orders, change, create, trial, batch, remember, rehearse, revisit };
 });

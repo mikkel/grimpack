@@ -32,6 +32,20 @@ the enemies react. Comparison stops at the first new ending or at the
 end of the old recording. If the knight is still standing, take control
 to find out how the rest of the night will go. Only practice changes.
 
+**Your shade** marks your last defeat on the next journey. It stores
+one [opening formation](../road/shade.js) per difficulty, including
+the cards, levels, walls, attack and condition of the knight before
+the fight. The pale trail is a short list of positions over the final
+six seconds. The keys and pointer commands used by Practice are kept
+in memory only and disappear when you leave that run.
+
+Use **Mark the route** to plan a return. If the fork says you will leave
+the shade behind, choose the other road to stay on course. The shade
+follows the name of the place across seeds. Defeating the night on this
+journey releases it. Practice restores the *old* plan under separate
+controls. You or the Double can fight it without changing a choice,
+a record or the current save. A later defeat replaces the shade.
+
 **Pack sight** remembers the exact forecasts used in combat. If the pack
 sees you at tick 100, it gets the reading at 110 on Torment or 120 on
 Vigil. Both point at 160. The white diamond marks the actual position at

@@ -315,6 +315,7 @@
       step,
       raise,
       scene,
+      opening: saved,
       get first() {
         return log.result;
       },

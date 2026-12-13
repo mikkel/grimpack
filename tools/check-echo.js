@@ -264,7 +264,8 @@ async function check(p, touch) {
   assert.ok(await p.locator("#title-screen").isVisible());
   await p.close();
 }
-(async () => {
+module.exports = { makePage, storage, shot, errors };
+if (require.main === module) (async () => {
   const b = await pw[browser].launch();
   try {
     for (const touch of [false, true]) await check(await makePage(b, touch), touch);

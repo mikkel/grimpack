@@ -134,8 +134,9 @@
     if (ui.selected) cv.focus({ preventScroll: true });
   });
 
+  const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
-    settings, icon, book: () => showMenu("book"), options: () => showMenu(),
+    shades, fmt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
     remember: () => saveRoad(),
     cue: data => soundtrack.cue(data),
     travel(plan,review) {
@@ -276,6 +277,7 @@
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
     run = loaded || Engine.create({ seed, difficulty, horde, emit, campaign:onRoad });
+    shades.arrive(run);
     if (loaded) {
       formations = loaded.history;
       ui.selected = run.hand[0] || null;
@@ -362,7 +364,8 @@
         (run.road && !pilgrimage.open && run.phase==="build" ? '<button class="text-btn" id="see-atlas">View road</button>' : '') +
         (run.road && canSave ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
         '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button>' +
-        (practice ? '<button class="text-btn" id="end-practice">Back to practice</button>' :
+        (practice ? '<button class="text-btn" id="end-practice">' +
+          (["build","road"].includes(practice.source.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
           '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' :
         '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
   }
@@ -1116,7 +1119,9 @@
       run.stats.flames + ' golden flames<br>' + battleStats() + '</p><div class="leaders"><small>Top damage sources</small>' +
       top.map(([key, v]) => '<span>' + key + '<b>' + pct(v / total) + '</b></span>').join("") + '</div>';
     if(run.road) {
-      const note = run.phase==="win" ? RoadBook.fragment("10.0") : "The road ends at "+run.map.name+".";
+      const note = run.phase==="win"
+        ? (shades.released==="10.0" ? "Your shade is at rest. " : "") + RoadBook.fragment("10.0")
+        : (shades.shade?.id===run.road.current.site.id ? "Your shade waits at " : "The road ends at ")+run.map.name+".";
       $("end-stats").innerHTML += '<p class="inscription">'+note+'</p>';
     }
     text("btn-again", "New " + run.diff.name.toLowerCase() + " run");
@@ -1144,9 +1149,13 @@
   $("end-echo").onclick = openPractice;
   $("end-roads").onclick = () => returns.open();
   function enterPractice(attempt,from,back=openPractice) {
-    end.close();
-    practice = {attempt,source:run,journal,back,waiting:from>0};
+    if (end.open) end.close();
+    practice = {attempt,source:run,journal,formations,back,waiting:from>0,
+      selection:ui.selected,barrier:ui.barrier};
     run = attempt.game;
+    // Don't show the original journey's towers in a different fight.
+    formations = [];
+    if (!from) rememberDefenses();
     text("location",run.map.name+"  ·  "+run.seed);
     journal = [];
     arena.reset();
@@ -1182,6 +1191,8 @@
     run = practice.source;
     text("location",run.map.name+"  ·  "+run.seed);
     journal = practice.journal;
+    formations = practice.formations;
+    const source = practice;
     practice = null;
     delete $("app").dataset.practice;
     $("app").dataset.phase = run.phase;
@@ -1189,8 +1200,17 @@
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     text("mode-name",run.diff.name);
     clearInput(); resetClock(); ui.barrier = false;
-    arena.reset(); arena.render(run,ui);
-    music(); updateHUD(); showEnd(); back();
+    arena.reset();
+    const onMap = run.phase === "build" || run.phase === "road";
+    if (onMap) {
+      ui.selected = source.selection; ui.barrier = source.barrier;
+      ui.mouse.inside = false;
+      if (run.phase === "build") buildPanel();
+    }
+    arena.render(run,ui);
+    updateHUD();
+    if (!onMap) showEnd();
+    back(); music();
   }
   function endCoda() {
     coda = 0;
@@ -1205,7 +1225,11 @@
   function transition() {
     clearInput(); ui.selected = null; ui.barrier = false;
     clearTimeout(bannerTimer); $("wave-banner").classList.remove("show");
-    if (run.road && ["road","win"].includes(run.phase)) RoadBook.record(run);
+    if (run.road && ["road","win"].includes(run.phase)) {
+      RoadBook.record(run);
+      shades.clear(run);
+    }
+    if (run.road && run.phase === "dying") shades.fall(run,echo);
     if (run.phase === "road") saveRoad();
     if (["dying","over","win"].includes(run.phase)) saveRoad(true);
     if (run.phase === "over" || run.phase === "win") recordRun();

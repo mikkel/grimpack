@@ -64,6 +64,12 @@ tower. Your knight repeats the same steps, shots and dashes against enemies
 free to change their minds. Would that post have bought you another second?
 If you’re still standing when the old run ends, take over right there.
 
+On your next journey, look for a cold blue flame. Select **Your shade**
+or press **S** on the map. The knight still walks your last six seconds.
+You can practice on the old floor with the same cards and towers.
+Mark a route to the place where you fell. Clear it on a real journey
+to lay your shade to rest. The new floor can be different.
+
 In Practice, tap **Pack sight** to look through their eyes. The red eye
 marks their guess. The white diamond shows your actual position one
 second after they spotted you. Use the arrows to jump between orders.
@@ -149,6 +155,7 @@ Break sight behind a pillar or in grave fog to throw off their prediction.
 | Ring the Knell | E or right-click the arena | Knell button |
 | Open pack | F, then drag the corner, click or press Space | Tap the pack and tear or tap the seal |
 | Choose a road | 1 or 2, B to ring early, F to travel | Tap a site, optionally ring early, then travel |
+| Visit your last defeat | S on the map | Your shade |
 | Compare the fork | C, then 1 or 2 to inspect | Compare, then tap a map |
 | Take a card | Number key or click | Tap a choice |
 | Ask the Double | H in a comparison or open pack | Ask the Double |
@@ -171,7 +178,8 @@ still work when muted. Leaving the tab pauses a fight. Settings and records
 stay in the browser. The Bell Road saves a journey per difficulty on
 this device when storage is available. **Continue** returns to the fork or
 preparations before a fight. Use **Save & leave** to rest. Abandoning a run
-erases its save.
+erases its save. Each difficulty remembers one shade on this device.
+Another defeat replaces it. No key presses or pointer inputs are saved.
 
 Use **Records** to enter a seed, or **Copy seed link** after a run. The link
 sets the seed and mode. Following the same route can still give different
@@ -232,6 +240,7 @@ npm run test:inference
 npm run test:witness
 npm run test:floors
 npm run test:echo
+npm run test:shade
 npm run test:browser
 npm run test:audio
 ```

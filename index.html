@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="road/table.css?v=24.0.0">
 <link rel="stylesheet" href="road/forge.css?v=24.0.0">
 <link rel="stylesheet" href="road/echo.css?v=24.0.0">
+<link rel="stylesheet" href="road/shade.css?v=24.0.0">
 <link rel="stylesheet" href="road/returns.css?v=24.0.0">
 <link rel="icon" href="assets/pack.jpg">
 <!-- Share the original spectator's finite-angle arithmetic with the
@@ -73,6 +74,8 @@
 <script defer src="road/measure.js?v=24.0.0"></script>
 <script defer src="road/chain-table.js?v=24.0.0"></script>
 <script defer src="road/table.js?v=24.0.0"></script>
+<script defer src="road/shade.js?v=24.0.0"></script>
+<script defer src="road/memorial.js?v=24.0.0"></script>
 <script defer src="road/atlas.js?v=24.0.0"></script>
 <script defer src="tools/bot.js?v=24.0.0"></script>
 <script defer src="tools/tactician.js?v=24.0.0"></script>
@@ -255,7 +258,9 @@
     </div>
     <div class="road-vignette"></div>
     <div class="territory">
-      <div><span class="eyebrow">The Bell Road</span><h2><button id="province" title="Look across the bridge"></button></h2></div>
+      <div><span class="eyebrow">The Bell Road</span>
+        <button id="find-shade" aria-haspopup="dialog" aria-controls="shade" aria-keyshortcuts="S" title="Visit your shade (S)" hidden><svg><use href="#i-flame"/></svg>Your shade</button>
+        <h2><button id="province" title="Look across the bridge"></button></h2></div>
       <div class="road-tools">
         <button id="road-book" class="icon-btn" title="Grimoire (G)" aria-label="Grimoire"><svg><use href="#i-book"/></svg></button>
         <button id="road-audio" class="icon-btn sound-toggle" aria-label="Mute"><svg><use href="#i-audio"/></svg></button>
@@ -301,6 +306,32 @@
       </div>
     </div>
   </div>
+</dialog>
+<dialog id="shade" class="sheet" aria-labelledby="shade-site">
+  <button id="shade-close" class="icon-btn" aria-label="Back to the road" autofocus><svg><use href="#i-close"/></svg></button>
+  <div class="shade-story">
+    <div class="eyebrow" id="shade-when"></div>
+    <h2 id="shade-site"></h2>
+    <p id="shade-voice">The knight carries a cold flame. It walks your last steps, over and over.</p>
+    <p id="shade-here"></p>
+    <button id="shade-route" class="text-btn"></button>
+  </div>
+  <section>
+    <h3 id="shade-last"></h3>
+    <figure>
+      <div class="shade-trace">
+        <canvas id="shade-field" width="960" height="640" aria-label="Your last steps in blue on the old battlefield"></canvas>
+        <i id="shade-light" aria-hidden="true" hidden></i>
+      </div>
+      <figcaption id="shade-legend"></figcaption>
+    </figure>
+    <div class="shade-practice">
+      <button id="shade-fight" class="action">Practice</button>
+      <button id="shade-watch" class="action">Watch the Double</button>
+    </div>
+    <p id="shade-result" role="status"></p>
+    <small>Replay the old night with your old build. Practice leaves your journey untouched.</small>
+  </section>
 </dialog>
 <dialog id="road-inspect" class="sheet" aria-labelledby="inspection">
   <button class="icon-btn" id="fold-map" aria-label="Close preview"><svg><use href="#i-close"/></svg></button>

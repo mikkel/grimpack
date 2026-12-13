@@ -41,6 +41,17 @@ with fewer stolen fires or less damage?
 
 ### Beat the Double
 
+[Seven heartbeats](https://mikkel.github.io/grimpack/?escape=bridge) gives
+you seven health and less than a second to get away from the Abbot.
+In [The drowning fire](https://mikkel.github.io/grimpack/?escape=parish)
+a thief has almost reached the southwest brazier. Move to begin. Play
+either moment again or watch the Double get out of it.
+
+If you're killed or robbed on your own road, open **Practice** for
+that night. Ask the Double to find a way out. If it can finish the
+fight, try its first step yourself. You keep the result of the real
+fight, whatever happens in Practice.
+
 [Race the Double from Cinder Gate](https://mikkel.github.io/grimpack/?race=1&mode=vigil&seed=6910011).
 You draw the same road. It picks its own turns, packs and posts. Follow
 the silver flag on the map. Tap the score to see where your paths parted
@@ -298,6 +309,21 @@ and read the [original monster study](docs/HUNT.md).
 
 </details>
 
+## ParticleGAN in the fight
+
+The Bell Road runs [eighteen ParticleGAN networks](docs/ROAD.md#what-actually-runs)
+locally. The map generator samples the learned V17 prior. Seventeen
+routed E22 models read the situation, from a tower considering a target
+to the pack predicting where you’ll be in one second. The JavaScript
+[forward passes](road/nets.js) use the original float32 parameters
+exported from [ParticleGAN](https://github.com/HyperGAN/ParticleGAN/tree/0ee34a042146c8cfda9e0200783870b6b33eee83).
+Training takes place offline. Your play stays on your device.
+
+[Check the live predictions against PyTorch](docs/ROAD.md#check-the-live-path)
+or [see what changed in play](docs/ROAD_BALANCE.md#what-the-particles-change).
+The campaign graph, movement rules, legal placements and damage remain
+part of the game engine.
+
 ## Local play and development
 
 Open `index.html` directly or serve this folder. No build step, account,
@@ -318,8 +344,11 @@ node tools/road/study.js --count=2 --start=100 --diff=vigil --profiles=double --
 ```
 
 See [the simulation notes](docs/ROAD.md) to reproduce a training cohort,
-rebuild the served models and check live browser inference. Earlier
-single-floor studies have separate commands.
+rebuild the served models and check live browser inference.
+[The balance study](docs/ROAD_BALANCE.md) follows the same roads with
+fourteen different players. It also tests what would have happened
+with a different bell, tower, defense or first move. Earlier single-floor
+studies have separate commands.
 
 ```sh
 node tools/playsim.js 1 torment particleAnalog 100
@@ -343,6 +372,8 @@ GAME_URL=http://127.0.0.1:8000/ npm run test:race
 npm run test:floors
 npm run test:echo
 npm run test:rescue
+npm run test:escape
+npm run test:last
 npm run test:memories
 npm run test:odds
 npm run test:steps

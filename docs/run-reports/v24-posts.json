@@ -1,0 +1,1419 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "protocol": "0d10fd50b708649e8d126fbe56cdf1c17691e28521983df430927e6c58498580",
+  "sortedJsonlSha256": "5216a2d943d7a595100fe26e57aa12e7b107f7770553c9c2831ce0d48b426f0f",
+  "diff": "torment",
+  "firstSeed": 7825000,
+  "lastSeed": 7825179,
+  "campaigns": 180,
+  "won": 164,
+  "trials": 7148,
+  "comparisonFights": 9866,
+  "replicates": 2000,
+  "all": {
+    "dawns": 1787,
+    "sameDraft": 1787,
+    "sameGear": 1787,
+    "sameWalls": 109,
+    "matched": 109,
+    "changed": 1749,
+    "life": 59,
+    "light": 647,
+    "trade": 289,
+    "better": 259,
+    "worse": 23,
+    "guardPays": 476,
+    "crowdPays": 4,
+    "rates": {
+      "variedLife": 0.03302,
+      "variedClean": 0.36206,
+      "priceOfFire": 0.16172,
+      "readMinusHoldClear": 0.01063,
+      "readMinusHoldClean": 0.13206,
+      "readMinusHoldStolen": -0.12311,
+      "guardMinusHuntClean": 0.26413
+    },
+    "orders": {
+      "Read the field": {
+        "clear": 0.99105,
+        "clean": 0.95076,
+        "stolen": 0.04029,
+        "hurtWhenCleared": 25.43648
+      },
+      "Hold position": {
+        "clear": 0.98041,
+        "clean": 0.81869,
+        "stolen": 0.1634,
+        "hurtWhenCleared": 30.72774
+      },
+      "Hunt the crowd": {
+        "clear": 0.98713,
+        "clean": 0.70229,
+        "stolen": 0.28651,
+        "hurtWhenCleared": 31.39626
+      },
+      "Guard the fire": {
+        "clear": 0.98713,
+        "clean": 0.96642,
+        "stolen": 0.02126,
+        "hurtWhenCleared": 28.22846
+      }
+    },
+    "bootstrap95": {
+      "variedLife": [
+        0.02513,
+        0.04199
+      ],
+      "variedClean": [
+        0.34022,
+        0.3826
+      ],
+      "priceOfFire": [
+        0.14622,
+        0.17775
+      ],
+      "readMinusHoldClear": [
+        0.00392,
+        0.01839
+      ],
+      "readMinusHoldClean": [
+        0.11502,
+        0.14759
+      ],
+      "readMinusHoldStolen": [
+        -0.13809,
+        -0.1072
+      ],
+      "guardMinusHuntClean": [
+        0.24338,
+        0.28452
+      ]
+    }
+  },
+  "sameInventory": {
+    "dawns": 109,
+    "sameDraft": 109,
+    "sameGear": 109,
+    "sameWalls": 109,
+    "matched": 109,
+    "changed": 71,
+    "life": 3,
+    "light": 5,
+    "trade": 1,
+    "better": 2,
+    "worse": 1,
+    "guardPays": 1,
+    "crowdPays": 0,
+    "rates": {
+      "variedLife": 0.02752,
+      "variedClean": 0.04587,
+      "priceOfFire": 0.00917,
+      "readMinusHoldClear": 0,
+      "readMinusHoldClean": 0.00917,
+      "readMinusHoldStolen": -0.00917,
+      "guardMinusHuntClean": 0.00917
+    },
+    "orders": {
+      "Read the field": {
+        "clear": 0.99083,
+        "clean": 0.98165,
+        "stolen": 0.00917,
+        "hurtWhenCleared": 22.25
+      },
+      "Hold position": {
+        "clear": 0.99083,
+        "clean": 0.97248,
+        "stolen": 0.01835,
+        "hurtWhenCleared": 24.84259
+      },
+      "Hunt the crowd": {
+        "clear": 0.99083,
+        "clean": 0.9633,
+        "stolen": 0.02752,
+        "hurtWhenCleared": 28.10185
+      },
+      "Guard the fire": {
+        "clear": 0.99083,
+        "clean": 0.97248,
+        "stolen": 0.01835,
+        "hurtWhenCleared": 27.53704
+      }
+    },
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0.0614
+      ],
+      "variedClean": [
+        0.00943,
+        0.08889
+      ],
+      "priceOfFire": [
+        0,
+        0.0303
+      ],
+      "readMinusHoldClear": [
+        -0.02459,
+        0.02679
+      ],
+      "readMinusHoldClean": [
+        -0.01869,
+        0.04098
+      ],
+      "readMinusHoldStolen": [
+        -0.03,
+        0
+      ],
+      "guardMinusHuntClean": [
+        0,
+        0.03093
+      ]
+    }
+  },
+  "singleTower": {
+    "pairs": 1359,
+    "bothCleared": 1349,
+    "skullOnly": 35,
+    "flameOnly": 160,
+    "skullClean": 0.84621,
+    "flameClean": 0.93819,
+    "companyFlame": 0.55776,
+    "variedLife": 0.00589,
+    "variedLight": 0.14349,
+    "trade": 0.03458,
+    "flameMinusSkullClean": 0.09198,
+    "flameMinusSkullClear": -0.00147,
+    "flameMinusSkullStolen": -0.09492,
+    "companyMinusSkullClean": 0.09051,
+    "companyMinusFlameClean": -0.00147,
+    "whenBothCleared": {
+      "health": 0.4937,
+      "ash": 4.39733,
+      "seconds": 0.33809,
+      "injury": -0.53373,
+      "richerCrowd": 0.08377,
+      "richerFire": 0.23944,
+      "saferCrowd": 0.27724,
+      "saferFire": 0.30689,
+      "bootstrap95": {
+        "health": [
+          -0.69231,
+          1.59985
+        ],
+        "ash": [
+          3.6575,
+          5.2161
+        ],
+        "seconds": [
+          0.2631,
+          0.41395
+        ],
+        "injury": [
+          -1.88631,
+          0.86377
+        ],
+        "richerCrowd": [
+          0.07047,
+          0.09825
+        ],
+        "richerFire": [
+          0.21606,
+          0.26312
+        ],
+        "saferCrowd": [
+          0.25165,
+          0.30348
+        ],
+        "saferFire": [
+          0.28188,
+          0.33284
+        ]
+      }
+    },
+    "fights": 2718,
+    "bootstrap95": {
+      "variedLife": [
+        0.00221,
+        0.01032
+      ],
+      "variedLight": [
+        0.12582,
+        0.16182
+      ],
+      "trade": [
+        0.02502,
+        0.04502
+      ],
+      "flameMinusSkullClean": [
+        0.07265,
+        0.11038
+      ],
+      "flameMinusSkullClear": [
+        -0.00585,
+        0.00221
+      ],
+      "flameMinusSkullStolen": [
+        -0.11325,
+        -0.0764
+      ],
+      "companyMinusSkullClean": [
+        0.07424,
+        0.1068
+      ],
+      "companyMinusFlameClean": [
+        -0.01115,
+        0.00881
+      ]
+    },
+    "byNight": {
+      "1": {
+        "pairs": 138,
+        "bothCleared": 138,
+        "skullOnly": 0,
+        "flameOnly": 1,
+        "skullClean": 0.99275,
+        "flameClean": 1,
+        "companyFlame": 0.92754,
+        "variedLife": 0,
+        "variedLight": 0.00725,
+        "trade": 0,
+        "flameMinusSkullClean": 0.00725,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.00725,
+        "companyMinusSkullClean": 0.00725,
+        "companyMinusFlameClean": 0
+      },
+      "2": {
+        "pairs": 163,
+        "bothCleared": 163,
+        "skullOnly": 2,
+        "flameOnly": 17,
+        "skullClean": 0.88957,
+        "flameClean": 0.9816,
+        "companyFlame": 0.71166,
+        "variedLife": 0,
+        "variedLight": 0.11656,
+        "trade": 0.03067,
+        "flameMinusSkullClean": 0.09202,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.09202,
+        "companyMinusSkullClean": 0.09202,
+        "companyMinusFlameClean": 0
+      },
+      "3": {
+        "pairs": 170,
+        "bothCleared": 170,
+        "skullOnly": 1,
+        "flameOnly": 14,
+        "skullClean": 0.9,
+        "flameClean": 0.97647,
+        "companyFlame": 0.58824,
+        "variedLife": 0,
+        "variedLight": 0.08824,
+        "trade": 0.01176,
+        "flameMinusSkullClean": 0.07647,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.07647,
+        "companyMinusSkullClean": 0.07059,
+        "companyMinusFlameClean": -0.00588
+      },
+      "4": {
+        "pairs": 176,
+        "bothCleared": 176,
+        "skullOnly": 2,
+        "flameOnly": 25,
+        "skullClean": 0.84659,
+        "flameClean": 0.97727,
+        "companyFlame": 0.5,
+        "variedLife": 0,
+        "variedLight": 0.15341,
+        "trade": 0.02841,
+        "flameMinusSkullClean": 0.13068,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.13068,
+        "companyMinusSkullClean": 0.10795,
+        "companyMinusFlameClean": -0.02273
+      },
+      "6": {
+        "pairs": 179,
+        "bothCleared": 178,
+        "skullOnly": 5,
+        "flameOnly": 17,
+        "skullClean": 0.90503,
+        "flameClean": 0.97207,
+        "companyFlame": 0.55307,
+        "variedLife": 0.00559,
+        "variedLight": 0.12291,
+        "trade": 0.03352,
+        "flameMinusSkullClean": 0.06704,
+        "flameMinusSkullClear": -0.00559,
+        "flameMinusSkullStolen": -0.07263,
+        "companyMinusSkullClean": 0.06704,
+        "companyMinusFlameClean": 0
+      },
+      "7": {
+        "pairs": 178,
+        "bothCleared": 176,
+        "skullOnly": 9,
+        "flameOnly": 24,
+        "skullClean": 0.82022,
+        "flameClean": 0.90449,
+        "companyFlame": 0.35955,
+        "variedLife": 0.01124,
+        "variedLight": 0.18539,
+        "trade": 0.0618,
+        "flameMinusSkullClean": 0.08427,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.08427,
+        "companyMinusSkullClean": 0.08989,
+        "companyMinusFlameClean": 0.00562
+      },
+      "8": {
+        "pairs": 177,
+        "bothCleared": 177,
+        "skullOnly": 6,
+        "flameOnly": 20,
+        "skullClean": 0.82486,
+        "flameClean": 0.90395,
+        "companyFlame": 0.40678,
+        "variedLife": 0,
+        "variedLight": 0.14689,
+        "trade": 0.03955,
+        "flameMinusSkullClean": 0.0791,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.0791,
+        "companyMinusSkullClean": 0.0904,
+        "companyMinusFlameClean": 0.0113
+      },
+      "9": {
+        "pairs": 178,
+        "bothCleared": 171,
+        "skullOnly": 10,
+        "flameOnly": 42,
+        "skullClean": 0.62921,
+        "flameClean": 0.80899,
+        "companyFlame": 0.51124,
+        "variedLife": 0.02809,
+        "variedLight": 0.29213,
+        "trade": 0.0618,
+        "flameMinusSkullClean": 0.17978,
+        "flameMinusSkullClear": -0.00562,
+        "flameMinusSkullStolen": -0.19663,
+        "companyMinusSkullClean": 0.17978,
+        "companyMinusFlameClean": 0
+      }
+    }
+  },
+  "differentPostsOnly": {
+    "dawns": 71,
+    "sameDraft": 71,
+    "sameGear": 71,
+    "sameWalls": 71,
+    "matched": 71,
+    "changed": 71,
+    "life": 3,
+    "light": 5,
+    "trade": 1,
+    "better": 2,
+    "worse": 1,
+    "guardPays": 1,
+    "crowdPays": 0,
+    "rates": {
+      "variedLife": 0.04225,
+      "variedClean": 0.07042,
+      "priceOfFire": 0.01408,
+      "readMinusHoldClear": 0,
+      "readMinusHoldClean": 0.01408,
+      "readMinusHoldStolen": -0.01408,
+      "guardMinusHuntClean": 0.01408
+    },
+    "orders": {
+      "Read the field": {
+        "clear": 0.98592,
+        "clean": 0.97183,
+        "stolen": 0.01408,
+        "hurtWhenCleared": 33.72857
+      },
+      "Hold position": {
+        "clear": 0.98592,
+        "clean": 0.95775,
+        "stolen": 0.02817,
+        "hurtWhenCleared": 37.72857
+      },
+      "Hunt the crowd": {
+        "clear": 0.98592,
+        "clean": 0.94366,
+        "stolen": 0.04225,
+        "hurtWhenCleared": 42.75714
+      },
+      "Guard the fire": {
+        "clear": 0.98592,
+        "clean": 0.95775,
+        "stolen": 0.02817,
+        "hurtWhenCleared": 41.88571
+      }
+    },
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0.09231
+      ],
+      "variedClean": [
+        0.01515,
+        0.13514
+      ],
+      "priceOfFire": [
+        0,
+        0.04615
+      ],
+      "readMinusHoldClear": [
+        -0.03659,
+        0.04
+      ],
+      "readMinusHoldClean": [
+        -0.02985,
+        0.06452
+      ],
+      "readMinusHoldStolen": [
+        -0.04598,
+        0
+      ],
+      "guardMinusHuntClean": [
+        0,
+        0.04878
+      ]
+    }
+  },
+  "byNight": {
+    "1": {
+      "dawns": 180,
+      "sameDraft": 180,
+      "sameGear": 180,
+      "sameWalls": 40,
+      "matched": 40,
+      "changed": 142,
+      "life": 0,
+      "light": 1,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0.00556,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 0.99444,
+          "stolen": 0.00556,
+          "hurtWhenCleared": 1.75
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 0.99444,
+          "stolen": 0.00556,
+          "hurtWhenCleared": 1.75
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 2.07222
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.68889
+        }
+      }
+    },
+    "2": {
+      "dawns": 180,
+      "sameDraft": 180,
+      "sameGear": 180,
+      "sameWalls": 16,
+      "matched": 16,
+      "changed": 180,
+      "life": 0,
+      "light": 30,
+      "trade": 12,
+      "better": 18,
+      "worse": 1,
+      "guardPays": 16,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0.16667,
+        "priceOfFire": 0.06667,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0.09444,
+        "readMinusHoldStolen": -0.09444,
+        "guardMinusHuntClean": 0.08889
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 0.97778,
+          "stolen": 0.02222,
+          "hurtWhenCleared": 5.11667
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 0.88333,
+          "stolen": 0.11667,
+          "hurtWhenCleared": 6.82778
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 0.9,
+          "stolen": 0.1,
+          "hurtWhenCleared": 5.98889
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 0.98889,
+          "stolen": 0.01111,
+          "hurtWhenCleared": 4.83333
+        }
+      }
+    },
+    "3": {
+      "dawns": 180,
+      "sameDraft": 180,
+      "sameGear": 180,
+      "sameWalls": 4,
+      "matched": 4,
+      "changed": 180,
+      "life": 0,
+      "light": 46,
+      "trade": 9,
+      "better": 23,
+      "worse": 1,
+      "guardPays": 32,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0.25556,
+        "priceOfFire": 0.05,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0.12222,
+        "readMinusHoldStolen": -0.12222,
+        "guardMinusHuntClean": 0.17778
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 0.98333,
+          "stolen": 0.01667,
+          "hurtWhenCleared": 7.55556
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 0.86111,
+          "stolen": 0.13889,
+          "hurtWhenCleared": 12.72222
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 0.81667,
+          "stolen": 0.18333,
+          "hurtWhenCleared": 13.50556
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 0.99444,
+          "stolen": 0.00556,
+          "hurtWhenCleared": 7.31667
+        }
+      }
+    },
+    "4": {
+      "dawns": 180,
+      "sameDraft": 180,
+      "sameGear": 180,
+      "sameWalls": 3,
+      "matched": 3,
+      "changed": 180,
+      "life": 1,
+      "light": 68,
+      "trade": 22,
+      "better": 18,
+      "worse": 2,
+      "guardPays": 55,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0.00556,
+        "variedClean": 0.37778,
+        "priceOfFire": 0.12222,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0.08889,
+        "readMinusHoldStolen": -0.08889,
+        "guardMinusHuntClean": 0.30556
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 0.96111,
+          "stolen": 0.03889,
+          "hurtWhenCleared": 11.66111
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 0.87222,
+          "stolen": 0.12778,
+          "hurtWhenCleared": 15.42778
+        },
+        "Hunt the crowd": {
+          "clear": 0.99444,
+          "clean": 0.68333,
+          "stolen": 0.31667,
+          "hurtWhenCleared": 17.75419
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 0.98889,
+          "stolen": 0.01111,
+          "hurtWhenCleared": 9.59444
+        }
+      }
+    },
+    "5": {
+      "dawns": 180,
+      "sameDraft": 180,
+      "sameGear": 180,
+      "sameWalls": 18,
+      "matched": 18,
+      "changed": 180,
+      "life": 2,
+      "light": 2,
+      "trade": 0,
+      "better": 1,
+      "worse": 1,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0.01111,
+        "variedClean": 0.01111,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 0.99444,
+          "clean": 0.99444,
+          "stolen": 0,
+          "hurtWhenCleared": 24.69832
+        },
+        "Hold position": {
+          "clear": 0.99444,
+          "clean": 0.99444,
+          "stolen": 0,
+          "hurtWhenCleared": 20.48603
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 24.19444
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 24.19444
+        }
+      }
+    },
+    "6": {
+      "dawns": 179,
+      "sameDraft": 179,
+      "sameGear": 179,
+      "sameWalls": 4,
+      "matched": 4,
+      "changed": 179,
+      "life": 1,
+      "light": 90,
+      "trade": 47,
+      "better": 40,
+      "worse": 0,
+      "guardPays": 67,
+      "crowdPays": 1,
+      "rates": {
+        "variedLife": 0.00559,
+        "variedClean": 0.50279,
+        "priceOfFire": 0.26257,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0.22346,
+        "readMinusHoldStolen": -0.22346,
+        "guardMinusHuntClean": 0.36872
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 0.99441,
+          "clean": 0.98324,
+          "stolen": 0.01117,
+          "hurtWhenCleared": 21.0618
+        },
+        "Hold position": {
+          "clear": 0.99441,
+          "clean": 0.75978,
+          "stolen": 0.23464,
+          "hurtWhenCleared": 30.3764
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 0.61453,
+          "stolen": 0.38547,
+          "hurtWhenCleared": 31.07263
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 0.98324,
+          "stolen": 0.01676,
+          "hurtWhenCleared": 25.03911
+        }
+      }
+    },
+    "7": {
+      "dawns": 178,
+      "sameDraft": 178,
+      "sameGear": 178,
+      "sameWalls": 1,
+      "matched": 1,
+      "changed": 178,
+      "life": 8,
+      "light": 121,
+      "trade": 56,
+      "better": 40,
+      "worse": 4,
+      "guardPays": 104,
+      "crowdPays": 1,
+      "rates": {
+        "variedLife": 0.04494,
+        "variedClean": 0.67978,
+        "priceOfFire": 0.31461,
+        "readMinusHoldClear": 0.02247,
+        "readMinusHoldClean": 0.20225,
+        "readMinusHoldStolen": -0.18539,
+        "guardMinusHuntClean": 0.57865
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 0.93258,
+          "stolen": 0.06742,
+          "hurtWhenCleared": 34.66854
+        },
+        "Hold position": {
+          "clear": 0.97753,
+          "clean": 0.73034,
+          "stolen": 0.25281,
+          "hurtWhenCleared": 44.24713
+        },
+        "Hunt the crowd": {
+          "clear": 0.98315,
+          "clean": 0.3764,
+          "stolen": 0.61236,
+          "hurtWhenCleared": 46.85143
+        },
+        "Guard the fire": {
+          "clear": 0.98876,
+          "clean": 0.95506,
+          "stolen": 0.03371,
+          "hurtWhenCleared": 35.02273
+        }
+      }
+    },
+    "8": {
+      "dawns": 178,
+      "sameDraft": 178,
+      "sameGear": 178,
+      "sameWalls": 5,
+      "matched": 5,
+      "changed": 178,
+      "life": 2,
+      "light": 114,
+      "trade": 62,
+      "better": 52,
+      "worse": 2,
+      "guardPays": 82,
+      "crowdPays": 1,
+      "rates": {
+        "variedLife": 0.01124,
+        "variedClean": 0.64045,
+        "priceOfFire": 0.34831,
+        "readMinusHoldClear": 0.00562,
+        "readMinusHoldClean": 0.2809,
+        "readMinusHoldStolen": -0.2809,
+        "guardMinusHuntClean": 0.45506
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 0.91011,
+          "stolen": 0.08989,
+          "hurtWhenCleared": 24.73034
+        },
+        "Hold position": {
+          "clear": 0.99438,
+          "clean": 0.62921,
+          "stolen": 0.37079,
+          "hurtWhenCleared": 34.70056
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 0.47753,
+          "stolen": 0.52247,
+          "hurtWhenCleared": 30.1236
+        },
+        "Guard the fire": {
+          "clear": 0.99438,
+          "clean": 0.93258,
+          "stolen": 0.0618,
+          "hurtWhenCleared": 32.74576
+        }
+      }
+    },
+    "9": {
+      "dawns": 178,
+      "sameDraft": 178,
+      "sameGear": 178,
+      "sameWalls": 1,
+      "matched": 1,
+      "changed": 178,
+      "life": 10,
+      "light": 140,
+      "trade": 81,
+      "better": 46,
+      "worse": 7,
+      "guardPays": 120,
+      "crowdPays": 1,
+      "rates": {
+        "variedLife": 0.05618,
+        "variedClean": 0.78652,
+        "priceOfFire": 0.45506,
+        "readMinusHoldClear": -0.01124,
+        "readMinusHoldClean": 0.2191,
+        "readMinusHoldStolen": -0.23596,
+        "guardMinusHuntClean": 0.66854
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 0.97753,
+          "clean": 0.82584,
+          "stolen": 0.15169,
+          "hurtWhenCleared": 37.9023
+        },
+        "Hold position": {
+          "clear": 0.98876,
+          "clean": 0.60674,
+          "stolen": 0.38764,
+          "hurtWhenCleared": 48.20455
+        },
+        "Hunt the crowd": {
+          "clear": 0.98315,
+          "clean": 0.24157,
+          "stolen": 0.74719,
+          "hurtWhenCleared": 47.91429
+        },
+        "Guard the fire": {
+          "clear": 0.97753,
+          "clean": 0.91011,
+          "stolen": 0.07303,
+          "hurtWhenCleared": 47.81609
+        }
+      }
+    },
+    "10": {
+      "dawns": 174,
+      "sameDraft": 174,
+      "sameGear": 174,
+      "sameWalls": 17,
+      "matched": 17,
+      "changed": 174,
+      "life": 35,
+      "light": 35,
+      "trade": 0,
+      "better": 21,
+      "worse": 5,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0.20115,
+        "variedClean": 0.20115,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0.09195,
+        "readMinusHoldClean": 0.09195,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 0.94253,
+          "clean": 0.94253,
+          "stolen": 0,
+          "hurtWhenCleared": 91.55488
+        },
+        "Hold position": {
+          "clear": 0.85057,
+          "clean": 0.85057,
+          "stolen": 0,
+          "hurtWhenCleared": 106.92568
+        },
+        "Hunt the crowd": {
+          "clear": 0.90805,
+          "clean": 0.90805,
+          "stolen": 0,
+          "hurtWhenCleared": 104.17722
+        },
+        "Guard the fire": {
+          "clear": 0.90805,
+          "clean": 0.90805,
+          "stolen": 0,
+          "hurtWhenCleared": 104.17722
+        }
+      }
+    }
+  },
+  "practice": {
+    "defeats": {
+      "eligible": 97,
+      "unavailable": 0,
+      "tests": 280,
+      "helped": 6,
+      "sameMovesCleared": 0,
+      "stillFighting": 6,
+      "missedStake": 0,
+      "byReason": {
+        "team": 3,
+        "trail": 2,
+        "ward": 1
+      },
+      "rate": 0.06186,
+      "bootstrap95": [
+        0.01802,
+        0.11111
+      ]
+    },
+    "theftsOnClears": {
+      "eligible": 907,
+      "unavailable": 0,
+      "tests": 2494,
+      "helped": 147,
+      "sameMovesCleared": 147,
+      "stillFighting": 0,
+      "missedStake": 0,
+      "byReason": {
+        "crowd": 1,
+        "team": 68,
+        "trail": 8,
+        "ward": 70
+      },
+      "rate": 0.16207,
+      "bootstrap95": [
+        0.13399,
+        0.19204
+      ]
+    },
+    "originalDefeats": {
+      "eligible": 16,
+      "unavailable": 0,
+      "tests": 48,
+      "helped": 0,
+      "sameMovesCleared": 0,
+      "stillFighting": 0,
+      "missedStake": 0,
+      "byReason": {},
+      "rate": 0,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    "originalTheftsOnClears": {
+      "eligible": 72,
+      "unavailable": 0,
+      "tests": 209,
+      "helped": 5,
+      "sameMovesCleared": 5,
+      "stillFighting": 0,
+      "missedStake": 0,
+      "byReason": {
+        "team": 4,
+        "trail": 1
+      },
+      "rate": 0.06944,
+      "bootstrap95": [
+        0.01471,
+        0.13636
+      ]
+    }
+  },
+  "examples": {
+    "miss": {
+      "seed": 7825125,
+      "mode": "torment",
+      "night": 1,
+      "site": "Cinder Gate",
+      "index": 0,
+      "url": "https://mikkel.github.io/grimpack/?seed=7825125&mode=torment&take=1&tick=747",
+      "ticks": 1107,
+      "hp": 100,
+      "loss": 1,
+      "attempts": 3
+    },
+    "flame": {
+      "seed": 7825146,
+      "mode": "torment",
+      "night": 1,
+      "site": "Cinder Gate",
+      "index": 0,
+      "level": 1,
+      "type": "bell",
+      "choice": "flame",
+      "skull": {
+        "x": 450,
+        "y": 413,
+        "cleared": true,
+        "hurt": 12,
+        "loss": 1,
+        "ticks": 1050,
+        "held": false,
+        "earned": 38,
+        "hp": 93
+      },
+      "flame": {
+        "x": 260,
+        "y": 380,
+        "cleared": true,
+        "hurt": 12,
+        "loss": 0,
+        "ticks": 990,
+        "held": false,
+        "earned": 45,
+        "hp": 93
+      }
+    },
+    "better": {
+      "seed": 7825006,
+      "mode": "torment",
+      "night": 8,
+      "site": "The Iron Vein",
+      "sameWalls": true,
+      "url": "https://mikkel.github.io/grimpack/road/?seed=7825006&mode=torment&night=8&tick=0&compare=towers",
+      "results": [
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 38
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 54
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 14
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 27
+        }
+      ]
+    },
+    "guardPays": {
+      "seed": 7825051,
+      "mode": "torment",
+      "night": 2,
+      "site": "The Bell Kiln",
+      "sameWalls": true,
+      "url": "https://mikkel.github.io/grimpack/road/?seed=7825051&mode=torment&night=2&tick=0&compare=towers",
+      "results": [
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 0
+        },
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 0
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 12
+        },
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 0
+        }
+      ]
+    },
+    "fire": {
+      "seed": 7825020,
+      "mode": "torment",
+      "night": 2,
+      "site": "Drowned Parish",
+      "index": 1,
+      "url": "https://mikkel.github.io/grimpack/?seed=7825020&mode=torment&posts=01&take=2&tick=879",
+      "ticks": 1239,
+      "hp": 86,
+      "loss": 1,
+      "attempts": 3,
+      "result": {
+        "key": "trail",
+        "index": 0,
+        "x": 395,
+        "y": 460,
+        "missed": 0,
+        "won": true,
+        "hp": 31,
+        "lost": 0,
+        "standing": false,
+        "ticks": 1231,
+        "success": true
+      }
+    },
+    "cost": {
+      "seed": 7825028,
+      "mode": "torment",
+      "night": 2,
+      "site": "The Bell Kiln",
+      "index": 0,
+      "level": 1,
+      "type": "pyre",
+      "choice": "flame",
+      "skull": {
+        "x": 550,
+        "y": 227,
+        "cleared": true,
+        "hurt": 12,
+        "loss": 1,
+        "ticks": 1096,
+        "held": false,
+        "earned": 61,
+        "hp": 122
+      },
+      "flame": {
+        "x": 260,
+        "y": 260,
+        "cleared": true,
+        "hurt": 23,
+        "loss": 0,
+        "ticks": 1140,
+        "held": true,
+        "earned": 69,
+        "hp": 110
+      }
+    },
+    "trade": {
+      "seed": 7825006,
+      "mode": "torment",
+      "night": 8,
+      "site": "The Iron Vein",
+      "sameWalls": true,
+      "url": "https://mikkel.github.io/grimpack/road/?seed=7825006&mode=torment&night=8&tick=0&compare=towers",
+      "results": [
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 38
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 54
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 14
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 27
+        }
+      ]
+    },
+    "skull": {
+      "seed": 7825078,
+      "mode": "torment",
+      "night": 2,
+      "site": "Drowned Parish",
+      "index": 0,
+      "level": 1,
+      "type": "bell",
+      "choice": "flame",
+      "skull": {
+        "x": 780,
+        "y": 380,
+        "cleared": true,
+        "hurt": 13,
+        "loss": 0,
+        "ticks": 1328,
+        "held": false,
+        "earned": 64,
+        "hp": 90
+      },
+      "flame": {
+        "x": 300,
+        "y": 220,
+        "cleared": true,
+        "hurt": 36,
+        "loss": 1,
+        "ticks": 1279,
+        "held": true,
+        "earned": 67,
+        "hp": 66
+      }
+    },
+    "worse": {
+      "seed": 7825103,
+      "mode": "torment",
+      "night": 10,
+      "site": "Vesper’s Belfry",
+      "sameWalls": true,
+      "url": "https://mikkel.github.io/grimpack/road/?seed=7825103&mode=torment&night=10&tick=0&compare=towers",
+      "results": [
+        {
+          "cleared": false,
+          "loss": 0,
+          "hurt": 171
+        },
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 105
+        },
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 141
+        },
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 141
+        }
+      ]
+    },
+    "life": {
+      "seed": 7825000,
+      "mode": "torment",
+      "night": 10,
+      "site": "Vesper’s Belfry",
+      "sameWalls": true,
+      "url": "https://mikkel.github.io/grimpack/road/?seed=7825000&mode=torment&night=10&tick=0&compare=towers",
+      "results": [
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 101
+        },
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 135
+        },
+        {
+          "cleared": false,
+          "loss": 0,
+          "hurt": 158
+        },
+        {
+          "cleared": false,
+          "loss": 0,
+          "hurt": 158
+        }
+      ]
+    },
+    "saved": {
+      "seed": 7825175,
+      "mode": "torment",
+      "night": 4,
+      "site": "Widow’s Ford",
+      "index": 2,
+      "url": "https://mikkel.github.io/grimpack/?seed=7825175&mode=torment&posts=0002&take=4&tick=918",
+      "ticks": 1278,
+      "hp": 0,
+      "loss": 1,
+      "attempts": 2,
+      "result": {
+        "key": "team",
+        "index": 1,
+        "x": 620,
+        "y": 420,
+        "missed": 0,
+        "won": false,
+        "hp": 64,
+        "lost": 0,
+        "standing": true,
+        "ticks": 1278,
+        "success": true
+      }
+    },
+    "fell": {
+      "seed": 7825118,
+      "mode": "torment",
+      "night": 5,
+      "site": "The Abbot’s Bridge",
+      "index": 1,
+      "url": "https://mikkel.github.io/grimpack/?seed=7825118&mode=torment&posts=00001&take=5&tick=1350",
+      "ticks": 1710,
+      "hp": 0,
+      "loss": 0,
+      "attempts": 3
+    },
+    "crowdPays": {
+      "seed": 7825044,
+      "mode": "torment",
+      "night": 6,
+      "site": "Red Quarry",
+      "sameWalls": false,
+      "url": "https://mikkel.github.io/grimpack/road/?seed=7825044&mode=torment&night=6&tick=0&compare=towers",
+      "results": [
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 0
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 0
+        },
+        {
+          "cleared": true,
+          "loss": 0,
+          "hurt": 0
+        },
+        {
+          "cleared": true,
+          "loss": 1,
+          "hurt": 0
+        }
+      ]
+    }
+  }
+}

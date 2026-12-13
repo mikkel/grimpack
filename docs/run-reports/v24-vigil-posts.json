@@ -1,0 +1,1044 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "protocol": "0d10fd50b708649e8d126fbe56cdf1c17691e28521983df430927e6c58498580",
+  "sortedJsonlSha256": "16e5d40fd249fa7578af58c84c1f4bfae0b29975ec652651ce868703ebcc3878",
+  "diff": "vigil",
+  "firstSeed": 7825300,
+  "lastSeed": 7825419,
+  "campaigns": 120,
+  "won": 120,
+  "trials": 4800,
+  "comparisonFights": 6622,
+  "replicates": 2000,
+  "all": {
+    "dawns": 1200,
+    "sameDraft": 1200,
+    "sameGear": 1200,
+    "sameWalls": 76,
+    "matched": 76,
+    "changed": 1185,
+    "life": 0,
+    "light": 0,
+    "trade": 0,
+    "better": 0,
+    "worse": 0,
+    "guardPays": 0,
+    "crowdPays": 0,
+    "rates": {
+      "variedLife": 0,
+      "variedClean": 0,
+      "priceOfFire": 0,
+      "readMinusHoldClear": 0,
+      "readMinusHoldClean": 0,
+      "readMinusHoldStolen": 0,
+      "guardMinusHuntClean": 0
+    },
+    "orders": {
+      "Read the field": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 3.0725
+      },
+      "Hold position": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 3.715
+      },
+      "Hunt the crowd": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 4.5875
+      },
+      "Guard the fire": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 3.97833
+      }
+    },
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0
+      ],
+      "variedClean": [
+        0,
+        0
+      ],
+      "priceOfFire": [
+        0,
+        0
+      ],
+      "readMinusHoldClear": [
+        0,
+        0
+      ],
+      "readMinusHoldClean": [
+        0,
+        0
+      ],
+      "readMinusHoldStolen": [
+        0,
+        0
+      ],
+      "guardMinusHuntClean": [
+        0,
+        0
+      ]
+    }
+  },
+  "sameInventory": {
+    "dawns": 76,
+    "sameDraft": 76,
+    "sameGear": 76,
+    "sameWalls": 76,
+    "matched": 76,
+    "changed": 61,
+    "life": 0,
+    "light": 0,
+    "trade": 0,
+    "better": 0,
+    "worse": 0,
+    "guardPays": 0,
+    "crowdPays": 0,
+    "rates": {
+      "variedLife": 0,
+      "variedClean": 0,
+      "priceOfFire": 0,
+      "readMinusHoldClear": 0,
+      "readMinusHoldClean": 0,
+      "readMinusHoldStolen": 0,
+      "guardMinusHuntClean": 0
+    },
+    "orders": {
+      "Read the field": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 5.10526
+      },
+      "Hold position": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 6.13158
+      },
+      "Hunt the crowd": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 7.23684
+      },
+      "Guard the fire": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 7.06579
+      }
+    },
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0
+      ],
+      "variedClean": [
+        0,
+        0
+      ],
+      "priceOfFire": [
+        0,
+        0
+      ],
+      "readMinusHoldClear": [
+        0,
+        0
+      ],
+      "readMinusHoldClean": [
+        0,
+        0
+      ],
+      "readMinusHoldStolen": [
+        0,
+        0
+      ],
+      "guardMinusHuntClean": [
+        0,
+        0
+      ]
+    }
+  },
+  "singleTower": {
+    "pairs": 911,
+    "bothCleared": 911,
+    "skullOnly": 0,
+    "flameOnly": 0,
+    "skullClean": 1,
+    "flameClean": 1,
+    "companyFlame": 0.48189,
+    "variedLife": 0,
+    "variedLight": 0,
+    "trade": 0,
+    "flameMinusSkullClean": 0,
+    "flameMinusSkullClear": 0,
+    "flameMinusSkullStolen": 0,
+    "companyMinusSkullClean": 0,
+    "companyMinusFlameClean": 0,
+    "whenBothCleared": {
+      "health": 0.07574,
+      "ash": 2.14599,
+      "seconds": 0.12556,
+      "injury": -0.30626,
+      "richerCrowd": 0.08562,
+      "richerFire": 0.16026,
+      "saferCrowd": 0.04501,
+      "saferFire": 0.06037,
+      "bootstrap95": {
+        "health": [
+          -0.02753,
+          0.18162
+        ],
+        "ash": [
+          1.34138,
+          2.98128
+        ],
+        "seconds": [
+          0.06628,
+          0.18392
+        ],
+        "injury": [
+          -0.68916,
+          0.06833
+        ],
+        "richerCrowd": [
+          0.06652,
+          0.10561
+        ],
+        "richerFire": [
+          0.13819,
+          0.18293
+        ],
+        "saferCrowd": [
+          0.03197,
+          0.05952
+        ],
+        "saferFire": [
+          0.04476,
+          0.07786
+        ]
+      }
+    },
+    "fights": 1822,
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0
+      ],
+      "variedLight": [
+        0,
+        0
+      ],
+      "trade": [
+        0,
+        0
+      ],
+      "flameMinusSkullClean": [
+        0,
+        0
+      ],
+      "flameMinusSkullClear": [
+        0,
+        0
+      ],
+      "flameMinusSkullStolen": [
+        0,
+        0
+      ],
+      "companyMinusSkullClean": [
+        0,
+        0
+      ],
+      "companyMinusFlameClean": [
+        0,
+        0
+      ]
+    },
+    "byNight": {
+      "1": {
+        "pairs": 100,
+        "bothCleared": 100,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.69,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      },
+      "2": {
+        "pairs": 106,
+        "bothCleared": 106,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.59434,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      },
+      "3": {
+        "pairs": 111,
+        "bothCleared": 111,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.45045,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      },
+      "4": {
+        "pairs": 118,
+        "bothCleared": 118,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.4661,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      },
+      "6": {
+        "pairs": 118,
+        "bothCleared": 118,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.42373,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      },
+      "7": {
+        "pairs": 120,
+        "bothCleared": 120,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.38333,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      },
+      "8": {
+        "pairs": 119,
+        "bothCleared": 119,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.42857,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      },
+      "9": {
+        "pairs": 119,
+        "bothCleared": 119,
+        "skullOnly": 0,
+        "flameOnly": 0,
+        "skullClean": 1,
+        "flameClean": 1,
+        "companyFlame": 0.46218,
+        "variedLife": 0,
+        "variedLight": 0,
+        "trade": 0,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0,
+        "companyMinusFlameClean": 0
+      }
+    }
+  },
+  "differentPostsOnly": {
+    "dawns": 61,
+    "sameDraft": 61,
+    "sameGear": 61,
+    "sameWalls": 61,
+    "matched": 61,
+    "changed": 61,
+    "life": 0,
+    "light": 0,
+    "trade": 0,
+    "better": 0,
+    "worse": 0,
+    "guardPays": 0,
+    "crowdPays": 0,
+    "rates": {
+      "variedLife": 0,
+      "variedClean": 0,
+      "priceOfFire": 0,
+      "readMinusHoldClear": 0,
+      "readMinusHoldClean": 0,
+      "readMinusHoldStolen": 0,
+      "guardMinusHuntClean": 0
+    },
+    "orders": {
+      "Read the field": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 5.98361
+      },
+      "Hold position": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 7.2623
+      },
+      "Hunt the crowd": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 8.63934
+      },
+      "Guard the fire": {
+        "clear": 1,
+        "clean": 1,
+        "stolen": 0,
+        "hurtWhenCleared": 8.42623
+      }
+    },
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0
+      ],
+      "variedClean": [
+        0,
+        0
+      ],
+      "priceOfFire": [
+        0,
+        0
+      ],
+      "readMinusHoldClear": [
+        0,
+        0
+      ],
+      "readMinusHoldClean": [
+        0,
+        0
+      ],
+      "readMinusHoldStolen": [
+        0,
+        0
+      ],
+      "guardMinusHuntClean": [
+        0,
+        0
+      ]
+    }
+  },
+  "byNight": {
+    "1": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 17,
+      "matched": 17,
+      "changed": 106,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 0.28333
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 0.28333
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 0.28333
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 0.2
+        }
+      }
+    },
+    "2": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 6,
+      "matched": 6,
+      "changed": 119,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.29167
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.44167
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.14167
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.38333
+        }
+      }
+    },
+    "3": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 3,
+      "matched": 3,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 0.8
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.85833
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.64167
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.125
+        }
+      }
+    },
+    "4": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 3,
+      "matched": 3,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.20833
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.61667
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 2.86667
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.2
+        }
+      }
+    },
+    "5": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 21,
+      "matched": 21,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.375
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.30833
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 5.26667
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 5.26667
+        }
+      }
+    },
+    "6": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 5,
+      "matched": 5,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.9
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.06667
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.58333
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.175
+        }
+      }
+    },
+    "7": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 0,
+      "matched": 0,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 2.075
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.35833
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 6.05
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.73333
+        }
+      }
+    },
+    "8": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 6,
+      "matched": 6,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 0.80833
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 2.45833
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.65
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.21667
+        }
+      }
+    },
+    "9": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 2,
+      "matched": 2,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 1.475
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 2.19167
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3.90833
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 3
+        }
+      }
+    },
+    "10": {
+      "dawns": 120,
+      "sameDraft": 120,
+      "sameGear": 120,
+      "sameWalls": 13,
+      "matched": 13,
+      "changed": 120,
+      "life": 0,
+      "light": 0,
+      "trade": 0,
+      "better": 0,
+      "worse": 0,
+      "guardPays": 0,
+      "crowdPays": 0,
+      "rates": {
+        "variedLife": 0,
+        "variedClean": 0,
+        "priceOfFire": 0,
+        "readMinusHoldClear": 0,
+        "readMinusHoldClean": 0,
+        "readMinusHoldStolen": 0,
+        "guardMinusHuntClean": 0
+      },
+      "orders": {
+        "Read the field": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 17.50833
+        },
+        "Hold position": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 17.56667
+        },
+        "Hunt the crowd": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 19.48333
+        },
+        "Guard the fire": {
+          "clear": 1,
+          "clean": 1,
+          "stolen": 0,
+          "hurtWhenCleared": 19.48333
+        }
+      }
+    }
+  },
+  "practice": {
+    "defeats": {
+      "eligible": 0,
+      "unavailable": 0,
+      "tests": 0,
+      "helped": 0,
+      "sameMovesCleared": 0,
+      "stillFighting": 0,
+      "missedStake": 0,
+      "byReason": {},
+      "rate": null,
+      "bootstrap95": null
+    },
+    "theftsOnClears": {
+      "eligible": 0,
+      "unavailable": 0,
+      "tests": 0,
+      "helped": 0,
+      "sameMovesCleared": 0,
+      "stillFighting": 0,
+      "missedStake": 0,
+      "byReason": {},
+      "rate": null,
+      "bootstrap95": null
+    },
+    "originalDefeats": {
+      "eligible": 0,
+      "unavailable": 0,
+      "tests": 0,
+      "helped": 0,
+      "sameMovesCleared": 0,
+      "stillFighting": 0,
+      "missedStake": 0,
+      "byReason": {},
+      "rate": null,
+      "bootstrap95": null
+    },
+    "originalTheftsOnClears": {
+      "eligible": 0,
+      "unavailable": 0,
+      "tests": 0,
+      "helped": 0,
+      "sameMovesCleared": 0,
+      "stillFighting": 0,
+      "missedStake": 0,
+      "byReason": {},
+      "rate": null,
+      "bootstrap95": null
+    }
+  },
+  "examples": {}
+}

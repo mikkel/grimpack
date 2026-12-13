@@ -839,3 +839,48 @@ learn which way you sidestep across an attack. The Grimoire counts
 their attempts to use it against you. Open **Settings** on the title
 screen for **Classic monsters**. The tower comparisons and trailer
 still launch the original encounters.
+
+## v24 (2026-12-13) — The Bell Road
+
+The knight leaves the cathedral. Four braziers come along. There are
+still ten nights and one free pack every dawn. Now you can stand at
+the fork, look through two very different doorways and decide which
+company you want to face again under the Abbot’s hammer.
+
+Two painted regions hold 21 places. The tower line travels with you.
+Build in the water at Drowned Parish, then see how well that same
+line works among the furnaces. Read the red lanes and the gold trail.
+Cut the cord when a company binds your best tower. Ring early and give
+up the blessing to fight both companies before the boss can raise them
+as elites. Seven bells, seven blessings and a mixture have different
+endings. Each place you clear gives up a line in the Book of the Living.
+
+The game's [eighteen ParticleGAN networks](docs/ROAD.md#what-actually-runs)
+use the original served weights in the browser. A V17 prior and
+generator draw candidate floors. Seventeen routed E22 models help
+select the ground, plan a raid, read a defense, choose a card, aim a
+shot and more. [Freeze a decision](https://mikkel.github.io/grimpack/road/?seed=7385029&mode=torment&net=opportunity&decision=1)
+and see why the Gallows Tree picked a Husk. The [live check](docs/run-reports/v24-live.json)
+compares the game in three browsers and Node with the ParticleGAN
+forwards in PyTorch.
+
+A simple question guided the [balance experiments](docs/ROAD_BALANCE.md).
+Could a different choice have saved this particular night? We played
+both sites with both timings from 986 forks. Sometimes the bell was
+the only way through on one road and fatal on the other. On 911 Vigil
+floors we tried changing one post, running to the fire ourselves or
+both. On 257 of them either one was enough.
+
+Try those choices yourself. Play a fork through the boss, race
+[the Ashen Double](https://mikkel.github.io/grimpack/?race=1&mode=vigil&seed=6910011),
+or watch two defenses [side by side](https://mikkel.github.io/grimpack/compare/).
+After a loss, move one tower and watch your past self fight again.
+Ask the Double to find an escape. If it can get to dawn, take control
+at the moment it turned. Try it with [seven health and a hammer coming
+down](https://mikkel.github.io/grimpack/?escape=bridge).
+
+The new [trailer](https://mikkel.github.io/grimpack/trailer/) follows
+one Torment run. Pause at any of the five chapters to step into that
+fight or choose the road yourself. The [single cathedral](https://mikkel.github.io/grimpack/?journey=0)
+and the [original hunt](https://mikkel.github.io/grimpack/hunt/) are
+still playable.

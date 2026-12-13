@@ -1,6 +1,6 @@
 # The Bell Road
 
-[Play](https://mikkel.github.io/grimpack/) · [Inspect a prediction](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&net=pursuit) · [Read the controls](../README.md#controls)
+[Play](https://mikkel.github.io/grimpack/) · [Inspect a prediction](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&net=pursuit) · [Read the controls](../README.md#controls) · [See the balance results](ROAD_BALANCE.md)
 
 The first thing to learn is the gold line. Follow it to the fire.
 The second is what it costs to guard that line. At the next fork, find
@@ -117,6 +117,37 @@ checks the outcomes through Vesper. [The browser test](../tools/check-pair.js)
 hands both knights to Practice and checks the live state against each
 point of departure.
 
+## Race the Double
+
+[The comeback](https://mikkel.github.io/grimpack/?race=1&mode=vigil&seed=6910011)
+starts on the same seed where the simulated Reader trailed 1–3 after
+five nights. [Try the longer climb](https://mikkel.github.io/grimpack/?race=1&mode=torment&seed=6910036)
+on Torment. Here the Double falls on Night 7. Your knight still has to
+silence Vesper. Turn on **Race the Double** in Settings to race on any
+seed, including a journey already in progress.
+
+On the map, a silver thread traces the road it took. Tap the score
+to choose a past night. The two panels compare places, blessings or
+early bells, fires stolen, damage taken and fight time. **Watch the
+Double** takes you to that night on its own route. Even with the race
+off, you can ask for the comparison at the end.
+
+- The [second engine](../road/run-race.js) receives only the seed,
+  difficulty and number of completed nights. It fights up to that point
+  locally, in a worker when available. Reloading reconstructs its run.
+- [Score](../road/race.js) each night in order. A survivor beats a fallen
+  knight. If both survive, first compare thefts, then damage before
+  healing, then duration to the nearest tenth of a second. Preparation,
+  pauses and time on the map never count. A tie earns neither a point.
+- Stop scoring on the first death. You win if you beat Vesper after the
+  Double fell or if you both survive and you have more points. Level
+  scores with two survivors give a draw.
+- The race reads the same fight summaries the journey already saves.
+  The silver trail has no effect on cards, attack decisions or endings.
+  [The browser test](../tools/check-race.js) compares ten nights across
+  a reload and checks a defeat with the race off. Use `FINALS=1` for
+  both examples above or `NO_WORKER=1` to check the local fallback.
+
 ## Decisions you can undo
 
 | Moment | Still open | Already committed |
@@ -161,6 +192,36 @@ is dead at tick 1,408. One move leaves the knight alive with 7 health.
 Take over there. In [the Bell Kiln](https://mikkel.github.io/grimpack/?seed=7825017&mode=torment&posts=01&take=2&tick=900),
 the Double clears with a fire stolen. **Save another fire** tests three
 placements without finding a better clear.
+
+### Can the Double escape?
+
+In **Practice**, keep the original posts and ask **Can the Double
+escape?** On a night you won with a theft, choose **Can the Double
+save the fire?** The [search](../road/escape.js) looks back 0.8, 2,
+4 and 8 seconds from the fatal tick or the theft. It rounds down to the
+last decision tick at or before each instant, once per distinct start.
+
+The game repeats your moves and stake orders up to the handoff. The
+Double takes over the actual fight there. It has to read the situation
+fresh, without your later controls or stake placements. It must clear
+the night. If you already survived, it must finish with fewer thefts.
+Nothing in your original journey changes.
+
+The first success gives a first move and up to two seconds of blue
+footsteps. **Watch escape** to see the rest or play from there to try
+it yourself. A failed search leaves all the controls available. There
+could be a solution outside those four attempts.
+
+Try [Seven heartbeats](https://mikkel.github.io/grimpack/?escape=bridge)
+on the Abbot’s Bridge. The original knight falls in 0.85 seconds.
+In [The drowning fire](https://mikkel.github.io/grimpack/?escape=parish),
+the Double had to act eight seconds before the theft. Starting with
+four seconds left was too late. Each link loads a [starting position](../road/last.js)
+for one night, plays it locally to recreate the original recording and
+hands you the knight. [Check the controls](../tools/check-last.js) or
+[see how often an escape worked](ROAD_BALANCE.md#last-steps).
+
+### The company roll
 
 Tap the next boss for the company roll and a tally of your
 [seven decisions](../road/bells.js). A round blue seal marks an early
@@ -821,10 +882,19 @@ python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.
 git clone https://github.com/HyperGAN/ParticleGAN.git "$work/pg"
 git -C "$work/pg" checkout --detach 0ee34a042146c8cfda9e0200783870b6b33eee83
 export PYTHONPATH="$work/pg"
+python tools/road/pg_source.py
 python tools/road/reproduce.py collect "$work/data" --jobs 4
 python tools/road/reproduce.py train "$work/data"
 python tools/road/reproduce.py check "$work/data"
 ```
+
+The [source check](../tools/road/pg_source.py) fingerprints every Python
+file under `particlegan/` in the imported package. The reference digest
+comes from all 230 files in the pinned Git archive. In path order, hash
+the UTF-8 path from the repository root, a zero byte and the raw
+32-byte SHA-256 digest of the file, normalizing CRLF to LF. Training
+through the reproduction script and verifying a release both check the
+tree.
 
 Allow hours for the complete sweep. Pass the same `--only` names to the
 last three commands to limit it to e.g. `--only stride opportunity`.
@@ -915,10 +985,14 @@ model, with no adjustment for testing multiple models.
 
 ### Run the campaign comparisons
 
-Use a clean checkout of the revision in the report's `source` field,
-with its original [served weights](../road/trained.js). These commands
-use Node only. Keep each raw result in its own file. All four runners
-support `--resume`. The workers [fingerprint](../tools/road/revision.js)
+Use a clean checkout of this release, including its analysis scripts.
+The `source` field in the final campaign reports identifies the simulation
+commit (`d491ef5`). The release adds analyses and play controls while
+retaining that simulation and its [served weights](../road/trained.js).
+The [release test](../test/road-release.test.js) compares these digests
+and checks the pairings. Set `ref` to that full commit if reproducing its
+exact labels. These commands use Node only. Keep each set of raw results
+in its own file. The runners support `--resume`. The workers [fingerprint](../tools/road/revision.js)
 the simulation, its imports and the actual in-memory model bundle. The
 runner rejects a changed setup, repeated seeds or mixed revisions. A
 truncated final line from a stopped run is discarded before continuing.
@@ -933,6 +1007,15 @@ node "$r/study.js" --matrix="$r/players.json" --trace --start=6910010 \
   --count=160 --jobs=4 --output="$work/players.jsonl" --resume
 node "$r/report.js" "$work/players.jsonl" --matrix="$r/players.json" \
   --source="$ref" --out="$work/players.json"
+
+# Pair each completed route with the Double on that seed.
+node "$r/race-report.js" "$work/players.jsonl" --source="$ref" --out="$work/race.json"
+
+# Replay two of those players from just before a theft or death.
+node "$r/escapes.js" --jobs=4 --output="$work/escapes.jsonl" --resume
+node "$r/escapes-report.js" "$work/escapes.jsonl" "$work/players.jsonl" \
+  --source="$ref" --out="$work/escapes.json"
+node "$r/last.js" --check
 
 # Give a single skilled player different policies and rule changes.
 node "$r/study.js" --matrix="$r/comparisons.json" --diff=torment \
@@ -960,6 +1043,15 @@ node "$r/challenge-report.js" "$work/challenge.jsonl" --source="$ref" --out="$wo
 node "$r/posts.js" --start=7825000 --count=180 --jobs=5 --diff=torment \
   --output="$work/posts.jsonl" --resume
 node "$r/posts-report.js" "$work/posts.jsonl" --source="$ref" --out="$work/posts.json"
+
+# Keep the same posts on Vigil and change only who moves to the fire.
+node "$r/posts.js" --start=7825300 --count=120 --jobs=4 --diff=vigil \
+  --output="$work/vigil-posts.jsonl" --resume
+node "$r/posts-report.js" "$work/vigil-posts.jsonl" --source="$ref" --out="$work/vigil-posts.json"
+node "$r/watch-fire.js" --start=7825300 --count=120 --jobs=4 \
+  --output="$work/watch.jsonl" --resume
+node "$r/watch-report.js" "$work/watch.jsonl" "$work/vigil-posts.jsonl" \
+  --source="$ref" --out="$work/watch.json"
 ```
 
 The [Double comparisons](../tools/road/policies.json) keep the Double’s

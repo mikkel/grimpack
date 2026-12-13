@@ -1,0 +1,4534 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "sortedJsonlSha256": "b220c838062223797535d99de2fc74577d8e01f6c37b4908c9dee3c445bfa083",
+  "campaigns": 2560,
+  "replicates": 2000,
+  "base": "reader",
+  "policies": [
+    {
+      "id": "reader",
+      "profile": "reader"
+    },
+    {
+      "id": "left",
+      "profile": "reader",
+      "route": "left"
+    },
+    {
+      "id": "right",
+      "profile": "reader",
+      "route": "right"
+    },
+    {
+      "id": "random",
+      "profile": "reader",
+      "route": "random"
+    },
+    {
+      "id": "greed",
+      "profile": "reader",
+      "route": "greed"
+    },
+    {
+      "id": "early",
+      "profile": "reader",
+      "route": "early"
+    },
+    {
+      "id": "careful",
+      "profile": "reader",
+      "route": "careful"
+    },
+    {
+      "id": "counsel",
+      "profile": "reader",
+      "route": "counsel"
+    },
+    {
+      "id": "uniformStone",
+      "profile": "reader",
+      "rules": {
+        "uniform": true
+      }
+    },
+    {
+      "id": "noDirector",
+      "profile": "reader",
+      "rules": {
+        "director": false
+      }
+    },
+    {
+      "id": "noRehearsal",
+      "profile": "reader",
+      "rules": {
+        "grounds": false
+      }
+    },
+    {
+      "id": "noPairing",
+      "profile": "reader",
+      "rules": {
+        "pairs": false
+      }
+    },
+    {
+      "id": "forget",
+      "profile": "reader",
+      "rules": {
+        "habits": false
+      }
+    },
+    {
+      "id": "firstOrder",
+      "profile": "reader",
+      "rules": {
+        "order": 0
+      }
+    },
+    {
+      "id": "noCalls",
+      "profile": "reader",
+      "rules": {
+        "calls": false
+      }
+    },
+    {
+      "id": "noPursuit",
+      "profile": "reader",
+      "rules": {
+        "pursuit": false
+      }
+    },
+    {
+      "id": "noLead",
+      "profile": "reader",
+      "rules": {
+        "bolts": false
+      }
+    },
+    {
+      "id": "noTargeting",
+      "profile": "reader",
+      "rules": {
+        "towers": false
+      }
+    },
+    {
+      "id": "noVolley",
+      "profile": "reader",
+      "rules": {
+        "bolts": false,
+        "towers": false
+      }
+    },
+    {
+      "id": "noBindings",
+      "profile": "reader",
+      "rules": {
+        "cords": false
+      }
+    }
+  ],
+  "difficulty": {
+    "torment": {
+      "firstSeed": 7110300,
+      "lastSeed": 7110427,
+      "arms": {
+        "careful": {
+          "profile": "reader",
+          "route": "careful",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 96,
+          "unrobbedWins": 50,
+          "winRate": 0.75,
+          "done": 9.42969,
+          "hits": 23.76563,
+          "hurt": 360.35156,
+          "lost": 0.63281,
+          "kills": 1022.55469,
+          "time": 293.21094,
+          "byCause": {
+            "Bell toll": 4,
+            "Brute": 7,
+            "Elite’s echo": 3,
+            "Funeral wave": 1,
+            "Husk": 3,
+            "Plague bearer": 1,
+            "Plague blast": 3,
+            "The Abbot · slam": 1,
+            "Vesper, Mother of Bells · slam": 7,
+            "Wraith": 2
+          },
+          "lightsAtWin": {
+            "2": 10,
+            "3": 36,
+            "4": 50
+          },
+          "endings": {
+            "choir": 48,
+            "hand": 48
+          },
+          "reached": 1239,
+          "forks": 871,
+          "early": 79,
+          "bosses": 240,
+          "unreinforced": 0,
+          "raids": {
+            "n": 871,
+            "counts": {
+              "Decoy": 167,
+              "Diversion": 383,
+              "Escort": 138,
+              "Pincer": 183
+            },
+            "changedByHistory": 29,
+            "tells": 25,
+            "belief": [
+              0.49019,
+              0.19174,
+              0.15196,
+              0.16612
+            ],
+            "estimates": {
+              "expected": 0.37007,
+              "answer": 0.2572,
+              "change": 0.00028,
+              "saddle": 0.27846,
+              "spread": 0.31069
+            }
+          },
+          "rope": {
+            "predictions": 5200,
+            "cast": 1691,
+            "cut": 1387,
+            "beforeBind": 1047,
+            "bound": 644,
+            "seconds": 3571.64
+          },
+          "bolts": {
+            "launched": 252731,
+            "hitAtLeastOnce": 212322,
+            "contacts": 299864,
+            "landedRate": 0.84011,
+            "reads": 405878,
+            "swaps": 43116,
+            "booked": 1295,
+            "leads": 230488,
+            "turns": 111458,
+            "waited": 539,
+            "byKind": {
+              "frost": {
+                "fired": 13232,
+                "landed": 12627,
+                "contacts": 12627,
+                "landedRate": 0.95428
+              },
+              "gallows": {
+                "fired": 16878,
+                "landed": 16463,
+                "contacts": 16463,
+                "landedRate": 0.97541
+              },
+              "knight": {
+                "fired": 178987,
+                "landed": 142250,
+                "contacts": 173432,
+                "landedRate": 0.79475
+              },
+              "pyre": {
+                "fired": 16635,
+                "landed": 15649,
+                "contacts": 50640,
+                "landedRate": 0.94073
+              },
+              "return": {
+                "fired": 5365,
+                "landed": 4430,
+                "contacts": 4430,
+                "landedRate": 0.82572
+              },
+              "spire": {
+                "fired": 21634,
+                "landed": 20903,
+                "contacts": 42272,
+                "landedRate": 0.96621
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1144,
+            "gain": 0.45145,
+            "distinctRoutes": 56,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72155,
+          "quiet": 2.51154,
+          "near": 0.59816,
+          "peak": 20.86844,
+          "crowd": 0.1451,
+          "perches": 2.06295,
+          "wires": 0.99758,
+          "flawlessNights": 328,
+          "reasonToReact": 1239
+        },
+        "counsel": {
+          "profile": "reader",
+          "route": "counsel",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 94,
+          "unrobbedWins": 49,
+          "winRate": 0.73438,
+          "done": 9.51563,
+          "hits": 23.58594,
+          "hurt": 356.02344,
+          "lost": 0.64844,
+          "kills": 1039.03906,
+          "time": 296.875,
+          "byCause": {
+            "Bell toll": 4,
+            "Brute": 8,
+            "Cultist hex": 1,
+            "Elite’s echo": 2,
+            "Funeral wave": 3,
+            "Husk": 3,
+            "Plague bearer": 1,
+            "Plague blast": 1,
+            "Vesper, Mother of Bells · slam": 7,
+            "Wraith": 4
+          },
+          "lightsAtWin": {
+            "1": 2,
+            "2": 12,
+            "3": 31,
+            "4": 49
+          },
+          "endings": {
+            "choir": 18,
+            "hand": 76
+          },
+          "reached": 1252,
+          "forks": 880,
+          "early": 143,
+          "bosses": 244,
+          "unreinforced": 2,
+          "raids": {
+            "n": 880,
+            "counts": {
+              "Decoy": 170,
+              "Diversion": 387,
+              "Escort": 141,
+              "Pincer": 182
+            },
+            "changedByHistory": 20,
+            "tells": 16,
+            "belief": [
+              0.493,
+              0.18904,
+              0.15795,
+              0.16001
+            ],
+            "estimates": {
+              "expected": 0.36147,
+              "answer": 0.24909,
+              "change": 0.00034,
+              "saddle": 0.27112,
+              "spread": 0.30605
+            }
+          },
+          "rope": {
+            "predictions": 5353,
+            "cast": 1713,
+            "cut": 1361,
+            "beforeBind": 1049,
+            "bound": 663,
+            "seconds": 3868.67
+          },
+          "bolts": {
+            "launched": 259026,
+            "hitAtLeastOnce": 216127,
+            "contacts": 303044,
+            "landedRate": 0.83438,
+            "reads": 423597,
+            "swaps": 45149,
+            "booked": 1477,
+            "leads": 236979,
+            "turns": 118494,
+            "waited": 576,
+            "byKind": {
+              "frost": {
+                "fired": 15558,
+                "landed": 14853,
+                "contacts": 14853,
+                "landedRate": 0.95469
+              },
+              "gallows": {
+                "fired": 16955,
+                "landed": 16561,
+                "contacts": 16561,
+                "landedRate": 0.97676
+              },
+              "knight": {
+                "fired": 182161,
+                "landed": 143037,
+                "contacts": 173908,
+                "landedRate": 0.78522
+              },
+              "pyre": {
+                "fired": 16712,
+                "landed": 15657,
+                "contacts": 49562,
+                "landedRate": 0.93687
+              },
+              "return": {
+                "fired": 5092,
+                "landed": 4177,
+                "contacts": 4177,
+                "landedRate": 0.82031
+              },
+              "spire": {
+                "fired": 22548,
+                "landed": 21842,
+                "contacts": 43983,
+                "landedRate": 0.96869
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1166,
+            "gain": 0.44883,
+            "distinctRoutes": 65,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72156,
+          "quiet": 2.52987,
+          "near": 0.59716,
+          "peak": 20.81789,
+          "crowd": 0.14078,
+          "perches": 2.10304,
+          "wires": 0.9984,
+          "flawlessNights": 330,
+          "reasonToReact": 1252
+        },
+        "early": {
+          "profile": "reader",
+          "route": "early",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 53,
+          "unrobbedWins": 14,
+          "winRate": 0.41406,
+          "done": 8.0625,
+          "hits": 22.39844,
+          "hurt": 321.11719,
+          "lost": 0.89063,
+          "kills": 834.71094,
+          "time": 244.57031,
+          "byCause": {
+            "Bell toll": 2,
+            "Brute": 20,
+            "Cultist": 1,
+            "Elite’s echo": 5,
+            "Husk": 7,
+            "Plague bearer": 3,
+            "Plague blast": 12,
+            "The Grasp": 2,
+            "Wraith": 23
+          },
+          "lightsAtWin": {
+            "1": 1,
+            "2": 17,
+            "3": 21,
+            "4": 14
+          },
+          "endings": {
+            "silence": 53
+          },
+          "reached": 1107,
+          "forks": 799,
+          "early": 799,
+          "bosses": 180,
+          "unreinforced": 180,
+          "raids": {
+            "n": 799,
+            "counts": {
+              "Decoy": 139,
+              "Diversion": 359,
+              "Escort": 149,
+              "Pincer": 152
+            },
+            "changedByHistory": 25,
+            "tells": 19,
+            "belief": [
+              0.48239,
+              0.19254,
+              0.15811,
+              0.16696
+            ],
+            "estimates": {
+              "expected": 0.36677,
+              "answer": 0.25457,
+              "change": 0.00035,
+              "saddle": 0.27721,
+              "spread": 0.30703
+            }
+          },
+          "rope": {
+            "predictions": 4172,
+            "cast": 1562,
+            "cut": 1074,
+            "beforeBind": 518,
+            "bound": 1041,
+            "seconds": 5980.59
+          },
+          "bolts": {
+            "launched": 184238,
+            "hitAtLeastOnce": 158310,
+            "contacts": 211417,
+            "landedRate": 0.85927,
+            "reads": 314013,
+            "swaps": 31340,
+            "booked": 928,
+            "leads": 166940,
+            "turns": 84779,
+            "waited": 442,
+            "byKind": {
+              "frost": {
+                "fired": 11121,
+                "landed": 10704,
+                "contacts": 10704,
+                "landedRate": 0.9625
+              },
+              "gallows": {
+                "fired": 13460,
+                "landed": 13177,
+                "contacts": 13177,
+                "landedRate": 0.97897
+              },
+              "knight": {
+                "fired": 130165,
+                "landed": 106734,
+                "contacts": 124099,
+                "landedRate": 0.81999
+              },
+              "pyre": {
+                "fired": 11945,
+                "landed": 11284,
+                "contacts": 35591,
+                "landedRate": 0.94466
+              },
+              "return": {
+                "fired": 3838,
+                "landed": 3141,
+                "contacts": 3141,
+                "landedRate": 0.81839
+              },
+              "spire": {
+                "fired": 13709,
+                "landed": 13270,
+                "contacts": 24705,
+                "landedRate": 0.96798
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1025,
+            "gain": 0.44898,
+            "distinctRoutes": 41,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.73358,
+          "quiet": 2.46847,
+          "near": 0.61968,
+          "peak": 22.20867,
+          "crowd": 0.17328,
+          "perches": 2.07227,
+          "wires": 0.9991,
+          "flawlessNights": 256,
+          "reasonToReact": 1107
+        },
+        "firstOrder": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 101,
+          "unrobbedWins": 61,
+          "winRate": 0.78906,
+          "done": 9.50781,
+          "hits": 23.44531,
+          "hurt": 351.85156,
+          "lost": 0.48438,
+          "kills": 1032.26563,
+          "time": 296.45313,
+          "byCause": {
+            "Bell toll": 3,
+            "Brute": 2,
+            "Elite’s echo": 4,
+            "Funeral wave": 2,
+            "Husk": 1,
+            "Plague bearer": 2,
+            "Plague blast": 1,
+            "The Abbot · slam": 2,
+            "The Grasp": 2,
+            "Vesper, Mother of Bells · slam": 4,
+            "Wraith": 4
+          },
+          "lightsAtWin": {
+            "1": 1,
+            "2": 5,
+            "3": 34,
+            "4": 61
+          },
+          "endings": {
+            "choir": 101
+          },
+          "reached": 1244,
+          "forks": 873,
+          "early": 0,
+          "bosses": 243,
+          "unreinforced": 0,
+          "raids": {
+            "n": 0,
+            "counts": {},
+            "changedByHistory": 0,
+            "tells": 0,
+            "belief": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "estimates": {
+              "expected": null,
+              "answer": null,
+              "change": null,
+              "saddle": null,
+              "spread": null
+            }
+          },
+          "rope": {
+            "predictions": 5288,
+            "cast": 1712,
+            "cut": 1332,
+            "beforeBind": 1055,
+            "bound": 654,
+            "seconds": 3984.66
+          },
+          "bolts": {
+            "launched": 255497,
+            "hitAtLeastOnce": 214118,
+            "contacts": 302822,
+            "landedRate": 0.83805,
+            "reads": 408325,
+            "swaps": 43433,
+            "booked": 1359,
+            "leads": 232824,
+            "turns": 114129,
+            "waited": 523,
+            "byKind": {
+              "frost": {
+                "fired": 13246,
+                "landed": 12690,
+                "contacts": 12690,
+                "landedRate": 0.95803
+              },
+              "gallows": {
+                "fired": 17231,
+                "landed": 16792,
+                "contacts": 16792,
+                "landedRate": 0.97452
+              },
+              "knight": {
+                "fired": 181318,
+                "landed": 143698,
+                "contacts": 176485,
+                "landedRate": 0.79252
+              },
+              "pyre": {
+                "fired": 16401,
+                "landed": 15308,
+                "contacts": 49181,
+                "landedRate": 0.93336
+              },
+              "return": {
+                "fired": 5442,
+                "landed": 4473,
+                "contacts": 4473,
+                "landedRate": 0.82194
+              },
+              "spire": {
+                "fired": 21859,
+                "landed": 21157,
+                "contacts": 43201,
+                "landedRate": 0.96789
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1168,
+            "gain": 0.44971,
+            "distinctRoutes": 65,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.71883,
+          "quiet": 2.53055,
+          "near": 0.59267,
+          "peak": 20.90675,
+          "crowd": 0.14216,
+          "perches": 2.01367,
+          "wires": 0.99839,
+          "flawlessNights": 367,
+          "reasonToReact": 1244
+        },
+        "forget": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 94,
+          "unrobbedWins": 51,
+          "winRate": 0.73438,
+          "done": 9.39844,
+          "hits": 23.32031,
+          "hurt": 354.89063,
+          "lost": 0.66406,
+          "kills": 1018.88281,
+          "time": 292.77344,
+          "byCause": {
+            "Bell toll": 4,
+            "Brute": 7,
+            "Cultist": 2,
+            "Funeral wave": 1,
+            "Husk": 2,
+            "Last light": 1,
+            "Plague blast": 5,
+            "The Abbot · slam": 1,
+            "Vesper, Mother of Bells · slam": 6,
+            "Wraith": 5
+          },
+          "lightsAtWin": {
+            "1": 1,
+            "2": 14,
+            "3": 28,
+            "4": 51
+          },
+          "endings": {
+            "choir": 94
+          },
+          "reached": 1237,
+          "forks": 868,
+          "early": 0,
+          "bosses": 241,
+          "unreinforced": 0,
+          "raids": {
+            "n": 868,
+            "counts": {
+              "Decoy": 175,
+              "Diversion": 382,
+              "Escort": 135,
+              "Pincer": 176
+            },
+            "changedByHistory": 0,
+            "tells": 0,
+            "belief": [
+              0.45,
+              0.2,
+              0.2,
+              0.15
+            ],
+            "estimates": {
+              "expected": 0.38355,
+              "answer": 0.25584,
+              "change": 0.00027,
+              "saddle": 0.27743,
+              "spread": 0.3114
+            }
+          },
+          "rope": {
+            "predictions": 5211,
+            "cast": 1687,
+            "cut": 1392,
+            "beforeBind": 1078,
+            "bound": 608,
+            "seconds": 3322.19
+          },
+          "bolts": {
+            "launched": 249805,
+            "hitAtLeastOnce": 209536,
+            "contacts": 293695,
+            "landedRate": 0.8388,
+            "reads": 398029,
+            "swaps": 42624,
+            "booked": 1277,
+            "leads": 227639,
+            "turns": 112353,
+            "waited": 564,
+            "byKind": {
+              "frost": {
+                "fired": 13985,
+                "landed": 13385,
+                "contacts": 13385,
+                "landedRate": 0.9571
+              },
+              "gallows": {
+                "fired": 16726,
+                "landed": 16331,
+                "contacts": 16331,
+                "landedRate": 0.97638
+              },
+              "knight": {
+                "fired": 176673,
+                "landed": 140073,
+                "contacts": 170293,
+                "landedRate": 0.79284
+              },
+              "pyre": {
+                "fired": 16315,
+                "landed": 15294,
+                "contacts": 49249,
+                "landedRate": 0.93742
+              },
+              "return": {
+                "fired": 5440,
+                "landed": 4476,
+                "contacts": 4476,
+                "landedRate": 0.82279
+              },
+              "spire": {
+                "fired": 20666,
+                "landed": 19977,
+                "contacts": 39961,
+                "landedRate": 0.96666
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1151,
+            "gain": 0.45094,
+            "distinctRoutes": 65,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.71937,
+          "quiet": 2.53549,
+          "near": 0.59376,
+          "peak": 20.58286,
+          "crowd": 0.1428,
+          "perches": 2.04608,
+          "wires": 0.99757,
+          "flawlessNights": 340,
+          "reasonToReact": 1237
+        },
+        "greed": {
+          "profile": "reader",
+          "route": "greed",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 98,
+          "unrobbedWins": 52,
+          "winRate": 0.76563,
+          "done": 9.47656,
+          "hits": 23.55469,
+          "hurt": 359.78906,
+          "lost": 0.59375,
+          "kills": 1028.90625,
+          "time": 294.49219,
+          "byCause": {
+            "Bell toll": 1,
+            "Brute": 6,
+            "Elite’s echo": 4,
+            "Funeral wave": 2,
+            "Husk": 1,
+            "Plague bearer": 1,
+            "Plague blast": 3,
+            "The Abbot · slam": 1,
+            "Vesper, Mother of Bells · slam": 8,
+            "Wraith": 3
+          },
+          "lightsAtWin": {
+            "1": 2,
+            "2": 5,
+            "3": 39,
+            "4": 52
+          },
+          "endings": {
+            "choir": 98
+          },
+          "reached": 1243,
+          "forks": 871,
+          "early": 0,
+          "bosses": 244,
+          "unreinforced": 0,
+          "raids": {
+            "n": 871,
+            "counts": {
+              "Decoy": 167,
+              "Diversion": 371,
+              "Escort": 157,
+              "Pincer": 176
+            },
+            "changedByHistory": 23,
+            "tells": 19,
+            "belief": [
+              0.49571,
+              0.18901,
+              0.15324,
+              0.16204
+            ],
+            "estimates": {
+              "expected": 0.36995,
+              "answer": 0.25645,
+              "change": 0.00024,
+              "saddle": 0.27725,
+              "spread": 0.31112
+            }
+          },
+          "rope": {
+            "predictions": 5433,
+            "cast": 1708,
+            "cut": 1398,
+            "beforeBind": 1112,
+            "bound": 596,
+            "seconds": 3425.7
+          },
+          "bolts": {
+            "launched": 252827,
+            "hitAtLeastOnce": 211366,
+            "contacts": 297650,
+            "landedRate": 0.83601,
+            "reads": 406956,
+            "swaps": 44420,
+            "booked": 1365,
+            "leads": 230646,
+            "turns": 116007,
+            "waited": 612,
+            "byKind": {
+              "frost": {
+                "fired": 14843,
+                "landed": 14184,
+                "contacts": 14184,
+                "landedRate": 0.9556
+              },
+              "gallows": {
+                "fired": 16913,
+                "landed": 16472,
+                "contacts": 16472,
+                "landedRate": 0.97393
+              },
+              "knight": {
+                "fired": 177032,
+                "landed": 139474,
+                "contacts": 170783,
+                "landedRate": 0.78785
+              },
+              "pyre": {
+                "fired": 16244,
+                "landed": 15187,
+                "contacts": 48309,
+                "landedRate": 0.93493
+              },
+              "return": {
+                "fired": 5268,
+                "landed": 4290,
+                "contacts": 4290,
+                "landedRate": 0.81435
+              },
+              "spire": {
+                "fired": 22527,
+                "landed": 21759,
+                "contacts": 43612,
+                "landedRate": 0.96591
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1160,
+            "gain": 0.45143,
+            "distinctRoutes": 59,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.71804,
+          "quiet": 2.54537,
+          "near": 0.59056,
+          "peak": 20.53017,
+          "crowd": 0.14175,
+          "perches": 2.06838,
+          "wires": 0.99759,
+          "flawlessNights": 360,
+          "reasonToReact": 1243
+        },
+        "left": {
+          "profile": "reader",
+          "route": "left",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 81,
+          "unrobbedWins": 39,
+          "winRate": 0.63281,
+          "done": 8.99219,
+          "hits": 22.49219,
+          "hurt": 338.78906,
+          "lost": 0.60938,
+          "kills": 970.27344,
+          "time": 281.25,
+          "byCause": {
+            "Bell toll": 4,
+            "Brute": 8,
+            "Cultist hex": 1,
+            "Elite’s echo": 2,
+            "Funeral wave": 2,
+            "Husk": 7,
+            "Plague bearer": 1,
+            "Plague blast": 5,
+            "The Abbot · slam": 3,
+            "The Grasp": 1,
+            "Vesper, Mother of Bells · slam": 7,
+            "Wraith": 6
+          },
+          "lightsAtWin": {
+            "2": 12,
+            "3": 30,
+            "4": 39
+          },
+          "endings": {
+            "choir": 81
+          },
+          "reached": 1198,
+          "forks": 839,
+          "early": 0,
+          "bosses": 231,
+          "unreinforced": 0,
+          "raids": {
+            "n": 839,
+            "counts": {
+              "Decoy": 153,
+              "Diversion": 352,
+              "Escort": 158,
+              "Pincer": 176
+            },
+            "changedByHistory": 24,
+            "tells": 19,
+            "belief": [
+              0.49086,
+              0.19028,
+              0.15529,
+              0.16358
+            ],
+            "estimates": {
+              "expected": 0.36343,
+              "answer": 0.25155,
+              "change": 0.00016,
+              "saddle": 0.27166,
+              "spread": 0.30519
+            }
+          },
+          "rope": {
+            "predictions": 5056,
+            "cast": 1623,
+            "cut": 1292,
+            "beforeBind": 1007,
+            "bound": 616,
+            "seconds": 3587.96
+          },
+          "bolts": {
+            "launched": 233628,
+            "hitAtLeastOnce": 198600,
+            "contacts": 279332,
+            "landedRate": 0.85007,
+            "reads": 400511,
+            "swaps": 42259,
+            "booked": 1209,
+            "leads": 212461,
+            "turns": 106773,
+            "waited": 474,
+            "byKind": {
+              "frost": {
+                "fired": 13451,
+                "landed": 12899,
+                "contacts": 12899,
+                "landedRate": 0.95896
+              },
+              "gallows": {
+                "fired": 16142,
+                "landed": 15752,
+                "contacts": 15752,
+                "landedRate": 0.97584
+              },
+              "knight": {
+                "fired": 162659,
+                "landed": 131024,
+                "contacts": 158528,
+                "landedRate": 0.80551
+              },
+              "pyre": {
+                "fired": 15627,
+                "landed": 14718,
+                "contacts": 47852,
+                "landedRate": 0.94183
+              },
+              "return": {
+                "fired": 5025,
+                "landed": 4150,
+                "contacts": 4150,
+                "landedRate": 0.82587
+              },
+              "spire": {
+                "fired": 20724,
+                "landed": 20057,
+                "contacts": 40151,
+                "landedRate": 0.96782
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1119,
+            "gain": 0.4483,
+            "distinctRoutes": 1,
+            "reachedLandmarks": 10
+          },
+          "hot": 0.71748,
+          "quiet": 2.55083,
+          "near": 0.59476,
+          "peak": 20.91486,
+          "crowd": 0.14988,
+          "perches": 2.06427,
+          "wires": 0.99833,
+          "flawlessNights": 342,
+          "reasonToReact": 1198
+        },
+        "noBindings": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 102,
+          "unrobbedWins": 51,
+          "winRate": 0.79688,
+          "done": 9.53125,
+          "hits": 22.26563,
+          "hurt": 333.03906,
+          "lost": 0.63281,
+          "kills": 1030.3125,
+          "time": 294.9375,
+          "byCause": {
+            "Bell toll": 1,
+            "Brute": 5,
+            "Cultist hex": 2,
+            "Husk": 2,
+            "Last light": 1,
+            "Plague bearer": 2,
+            "Plague blast": 2,
+            "The Grasp": 1,
+            "Vesper, Mother of Bells · slam": 6,
+            "Wraith": 4
+          },
+          "lightsAtWin": {
+            "1": 3,
+            "2": 6,
+            "3": 42,
+            "4": 51
+          },
+          "endings": {
+            "choir": 102
+          },
+          "reached": 1246,
+          "forks": 878,
+          "early": 0,
+          "bosses": 240,
+          "unreinforced": 0,
+          "raids": {
+            "n": 878,
+            "counts": {
+              "Decoy": 177,
+              "Diversion": 369,
+              "Escort": 143,
+              "Pincer": 189
+            },
+            "changedByHistory": 36,
+            "tells": 31,
+            "belief": [
+              0.48525,
+              0.19447,
+              0.15246,
+              0.16782
+            ],
+            "estimates": {
+              "expected": 0.36904,
+              "answer": 0.25632,
+              "change": 0.00025,
+              "saddle": 0.27814,
+              "spread": 0.30875
+            }
+          },
+          "rope": {
+            "predictions": 0,
+            "cast": 0,
+            "cut": 0,
+            "beforeBind": 0,
+            "bound": 0,
+            "seconds": 0
+          },
+          "bolts": {
+            "launched": 256292,
+            "hitAtLeastOnce": 214504,
+            "contacts": 302466,
+            "landedRate": 0.83695,
+            "reads": 408117,
+            "swaps": 44054,
+            "booked": 1323,
+            "leads": 233955,
+            "turns": 113297,
+            "waited": 528,
+            "byKind": {
+              "frost": {
+                "fired": 13531,
+                "landed": 12955,
+                "contacts": 12955,
+                "landedRate": 0.95743
+              },
+              "gallows": {
+                "fired": 17090,
+                "landed": 16669,
+                "contacts": 16669,
+                "landedRate": 0.97537
+              },
+              "knight": {
+                "fired": 181923,
+                "landed": 143844,
+                "contacts": 174661,
+                "landedRate": 0.79069
+              },
+              "pyre": {
+                "fired": 17269,
+                "landed": 16217,
+                "contacts": 52839,
+                "landedRate": 0.93908
+              },
+              "return": {
+                "fired": 5247,
+                "landed": 4302,
+                "contacts": 4302,
+                "landedRate": 0.8199
+              },
+              "spire": {
+                "fired": 21232,
+                "landed": 20517,
+                "contacts": 41040,
+                "landedRate": 0.96632
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1172,
+            "gain": 0.45089,
+            "distinctRoutes": 66,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.71662,
+          "quiet": 2.54976,
+          "near": 0.58907,
+          "peak": 20.24478,
+          "crowd": 0.13332,
+          "perches": 2.04334,
+          "wires": 0.99759,
+          "flawlessNights": 377,
+          "reasonToReact": 1246
+        },
+        "noCalls": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 96,
+          "unrobbedWins": 53,
+          "winRate": 0.75,
+          "done": 9.41406,
+          "hits": 24.13281,
+          "hurt": 364.85156,
+          "lost": 0.625,
+          "kills": 1023.08594,
+          "time": 294.07031,
+          "byCause": {
+            "Bell toll": 1,
+            "Brute": 7,
+            "Elite’s echo": 2,
+            "Funeral wave": 2,
+            "Husk": 2,
+            "Plague blast": 1,
+            "The Abbot · slam": 3,
+            "The Grasp": 2,
+            "Vesper, Mother of Bells · slam": 8,
+            "Wraith": 4
+          },
+          "lightsAtWin": {
+            "1": 2,
+            "2": 13,
+            "3": 28,
+            "4": 53
+          },
+          "endings": {
+            "choir": 96
+          },
+          "reached": 1237,
+          "forks": 867,
+          "early": 0,
+          "bosses": 242,
+          "unreinforced": 0,
+          "raids": {
+            "n": 867,
+            "counts": {
+              "Decoy": 175,
+              "Diversion": 372,
+              "Escort": 148,
+              "Pincer": 172
+            },
+            "changedByHistory": 34,
+            "tells": 30,
+            "belief": [
+              0.48703,
+              0.1917,
+              0.15156,
+              0.1697
+            ],
+            "estimates": {
+              "expected": 0.36681,
+              "answer": 0.25556,
+              "change": 0.00025,
+              "saddle": 0.27761,
+              "spread": 0.30968
+            }
+          },
+          "rope": {
+            "predictions": 5247,
+            "cast": 1698,
+            "cut": 1387,
+            "beforeBind": 1105,
+            "bound": 590,
+            "seconds": 3353.25
+          },
+          "bolts": {
+            "launched": 256279,
+            "hitAtLeastOnce": 214748,
+            "contacts": 302523,
+            "landedRate": 0.83795,
+            "reads": 405826,
+            "swaps": 43388,
+            "booked": 1353,
+            "leads": 233818,
+            "turns": 113046,
+            "waited": 493,
+            "byKind": {
+              "frost": {
+                "fired": 13507,
+                "landed": 12946,
+                "contacts": 12946,
+                "landedRate": 0.95847
+              },
+              "gallows": {
+                "fired": 17042,
+                "landed": 16667,
+                "contacts": 16667,
+                "landedRate": 0.978
+              },
+              "knight": {
+                "fired": 182410,
+                "landed": 144506,
+                "contacts": 176799,
+                "landedRate": 0.7922
+              },
+              "pyre": {
+                "fired": 16208,
+                "landed": 15180,
+                "contacts": 49781,
+                "landedRate": 0.93657
+              },
+              "return": {
+                "fired": 5419,
+                "landed": 4478,
+                "contacts": 4478,
+                "landedRate": 0.82635
+              },
+              "spire": {
+                "fired": 21693,
+                "landed": 20971,
+                "contacts": 41852,
+                "landedRate": 0.96672
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1157,
+            "gain": 0.45014,
+            "distinctRoutes": 58,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72215,
+          "quiet": 2.52369,
+          "near": 0.59658,
+          "peak": 20.49151,
+          "crowd": 0.14195,
+          "perches": 2.04123,
+          "wires": 0.99757,
+          "flawlessNights": 338,
+          "reasonToReact": 1237
+        },
+        "noDirector": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 97,
+          "unrobbedWins": 47,
+          "winRate": 0.75781,
+          "done": 9.44531,
+          "hits": 23.23438,
+          "hurt": 349.71875,
+          "lost": 0.64844,
+          "kills": 1024.00781,
+          "time": 292.66406,
+          "byCause": {
+            "Bell toll": 2,
+            "Bell volley": 1,
+            "Brute": 8,
+            "Elite’s echo": 2,
+            "Husk": 3,
+            "Plague bearer": 2,
+            "Plague blast": 2,
+            "The Grasp": 2,
+            "Vesper, Mother of Bells · slam": 4,
+            "Wraith": 5
+          },
+          "lightsAtWin": {
+            "1": 1,
+            "2": 7,
+            "3": 42,
+            "4": 47
+          },
+          "endings": {
+            "choir": 97
+          },
+          "reached": 1240,
+          "forks": 872,
+          "early": 0,
+          "bosses": 240,
+          "unreinforced": 0,
+          "raids": {
+            "n": 872,
+            "counts": {
+              "Decoy": 175,
+              "Diversion": 363,
+              "Escort": 147,
+              "Pincer": 187
+            },
+            "changedByHistory": 33,
+            "tells": 27,
+            "belief": [
+              0.49629,
+              0.19028,
+              0.15256,
+              0.16087
+            ],
+            "estimates": {
+              "expected": 0.37068,
+              "answer": 0.25666,
+              "change": 0.00026,
+              "saddle": 0.27811,
+              "spread": 0.3111
+            }
+          },
+          "rope": {
+            "predictions": 5252,
+            "cast": 1695,
+            "cut": 1392,
+            "beforeBind": 1122,
+            "bound": 571,
+            "seconds": 3298.67
+          },
+          "bolts": {
+            "launched": 254290,
+            "hitAtLeastOnce": 212687,
+            "contacts": 299946,
+            "landedRate": 0.8364,
+            "reads": 408992,
+            "swaps": 44091,
+            "booked": 1378,
+            "leads": 232004,
+            "turns": 111587,
+            "waited": 633,
+            "byKind": {
+              "frost": {
+                "fired": 13622,
+                "landed": 13044,
+                "contacts": 13044,
+                "landedRate": 0.95757
+              },
+              "gallows": {
+                "fired": 16927,
+                "landed": 16491,
+                "contacts": 16491,
+                "landedRate": 0.97424
+              },
+              "knight": {
+                "fired": 180049,
+                "landed": 142261,
+                "contacts": 174478,
+                "landedRate": 0.79012
+              },
+              "pyre": {
+                "fired": 16234,
+                "landed": 15169,
+                "contacts": 48455,
+                "landedRate": 0.9344
+              },
+              "return": {
+                "fired": 5359,
+                "landed": 4395,
+                "contacts": 4395,
+                "landedRate": 0.82012
+              },
+              "spire": {
+                "fired": 22099,
+                "landed": 21327,
+                "contacts": 43083,
+                "landedRate": 0.96507
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1172,
+            "gain": 0.45179,
+            "distinctRoutes": 67,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72363,
+          "quiet": 2.50823,
+          "near": 0.59773,
+          "peak": 20.60484,
+          "crowd": 0.14504,
+          "perches": 2.02097,
+          "wires": 0.99839,
+          "flawlessNights": 358,
+          "reasonToReact": 1240
+        },
+        "noLead": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 88,
+          "unrobbedWins": 47,
+          "winRate": 0.6875,
+          "done": 9.35156,
+          "hits": 24.0625,
+          "hurt": 359.67188,
+          "lost": 0.64844,
+          "kills": 1021.07813,
+          "time": 292.96875,
+          "byCause": {
+            "Bell toll": 4,
+            "Brute": 8,
+            "Elite’s echo": 4,
+            "Funeral wave": 2,
+            "Husk": 2,
+            "Plague bearer": 3,
+            "Plague blast": 3,
+            "The Abbot · slam": 2,
+            "The Grasp": 2,
+            "Vesper, Mother of Bells · slam": 7,
+            "Wraith": 3
+          },
+          "lightsAtWin": {
+            "1": 3,
+            "2": 10,
+            "3": 28,
+            "4": 47
+          },
+          "endings": {
+            "choir": 88
+          },
+          "reached": 1237,
+          "forks": 868,
+          "early": 0,
+          "bosses": 241,
+          "unreinforced": 0,
+          "raids": {
+            "n": 868,
+            "counts": {
+              "Decoy": 189,
+              "Diversion": 347,
+              "Escort": 155,
+              "Pincer": 177
+            },
+            "changedByHistory": 29,
+            "tells": 24,
+            "belief": [
+              0.48996,
+              0.18646,
+              0.154,
+              0.16958
+            ],
+            "estimates": {
+              "expected": 0.3672,
+              "answer": 0.25483,
+              "change": 0.00026,
+              "saddle": 0.27703,
+              "spread": 0.30786
+            }
+          },
+          "rope": {
+            "predictions": 5258,
+            "cast": 1699,
+            "cut": 1396,
+            "beforeBind": 1105,
+            "bound": 586,
+            "seconds": 3301.64
+          },
+          "bolts": {
+            "launched": 252589,
+            "hitAtLeastOnce": 211361,
+            "contacts": 296647,
+            "landedRate": 0.83678,
+            "reads": 411078,
+            "swaps": 43408,
+            "booked": 1356,
+            "leads": 0,
+            "turns": 0,
+            "waited": 607,
+            "byKind": {
+              "frost": {
+                "fired": 13489,
+                "landed": 12856,
+                "contacts": 12856,
+                "landedRate": 0.95307
+              },
+              "gallows": {
+                "fired": 16796,
+                "landed": 16386,
+                "contacts": 16386,
+                "landedRate": 0.97559
+              },
+              "knight": {
+                "fired": 179681,
+                "landed": 142260,
+                "contacts": 173012,
+                "landedRate": 0.79174
+              },
+              "pyre": {
+                "fired": 16825,
+                "landed": 15788,
+                "contacts": 49357,
+                "landedRate": 0.93837
+              },
+              "return": {
+                "fired": 5308,
+                "landed": 4350,
+                "contacts": 4350,
+                "landedRate": 0.81952
+              },
+              "spire": {
+                "fired": 20490,
+                "landed": 19721,
+                "contacts": 40686,
+                "landedRate": 0.96247
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1158,
+            "gain": 0.45048,
+            "distinctRoutes": 60,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72676,
+          "quiet": 2.50914,
+          "near": 0.60338,
+          "peak": 20.68553,
+          "crowd": 0.1483,
+          "perches": 2.0477,
+          "wires": 0.99757,
+          "flawlessNights": 354,
+          "reasonToReact": 1237
+        },
+        "noPairing": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 95,
+          "unrobbedWins": 53,
+          "winRate": 0.74219,
+          "done": 9.46875,
+          "hits": 23.5625,
+          "hurt": 355.00781,
+          "lost": 0.64063,
+          "kills": 1029.58594,
+          "time": 295.05469,
+          "byCause": {
+            "Bell toll": 4,
+            "Brute": 6,
+            "Elite’s echo": 3,
+            "Funeral wave": 2,
+            "Husk": 2,
+            "Plague blast": 7,
+            "The Abbot · slam": 1,
+            "Vesper, Mother of Bells · slam": 6,
+            "Wraith": 2
+          },
+          "lightsAtWin": {
+            "1": 2,
+            "2": 9,
+            "3": 31,
+            "4": 53
+          },
+          "endings": {
+            "choir": 95
+          },
+          "reached": 1245,
+          "forks": 874,
+          "early": 0,
+          "bosses": 243,
+          "unreinforced": 0,
+          "raids": {
+            "n": 874,
+            "counts": {
+              "Decoy": 161,
+              "Diversion": 395,
+              "Escort": 142,
+              "Pincer": 176
+            },
+            "changedByHistory": 28,
+            "tells": 24,
+            "belief": [
+              0.48328,
+              0.19362,
+              0.1525,
+              0.1706
+            ],
+            "estimates": {
+              "expected": 0.37115,
+              "answer": 0.25806,
+              "change": 0.00028,
+              "saddle": 0.27898,
+              "spread": 0.31066
+            }
+          },
+          "rope": {
+            "predictions": 5278,
+            "cast": 1702,
+            "cut": 1417,
+            "beforeBind": 1129,
+            "bound": 571,
+            "seconds": 3166.13
+          },
+          "bolts": {
+            "launched": 253745,
+            "hitAtLeastOnce": 212702,
+            "contacts": 299743,
+            "landedRate": 0.83825,
+            "reads": 406510,
+            "swaps": 43652,
+            "booked": 1331,
+            "leads": 231438,
+            "turns": 114170,
+            "waited": 551,
+            "byKind": {
+              "frost": {
+                "fired": 14029,
+                "landed": 13423,
+                "contacts": 13423,
+                "landedRate": 0.9568
+              },
+              "gallows": {
+                "fired": 16880,
+                "landed": 16455,
+                "contacts": 16455,
+                "landedRate": 0.97482
+              },
+              "knight": {
+                "fired": 179225,
+                "landed": 141925,
+                "contacts": 173292,
+                "landedRate": 0.79188
+              },
+              "pyre": {
+                "fired": 16666,
+                "landed": 15631,
+                "contacts": 50076,
+                "landedRate": 0.9379
+              },
+              "return": {
+                "fired": 5427,
+                "landed": 4503,
+                "contacts": 4503,
+                "landedRate": 0.82974
+              },
+              "spire": {
+                "fired": 21518,
+                "landed": 20765,
+                "contacts": 41994,
+                "landedRate": 0.96501
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1163,
+            "gain": 0.45171,
+            "distinctRoutes": 62,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.7187,
+          "quiet": 2.5351,
+          "near": 0.59317,
+          "peak": 20.4988,
+          "crowd": 0.14155,
+          "perches": 2.0506,
+          "wires": 0.99759,
+          "flawlessNights": 342,
+          "reasonToReact": 1245
+        },
+        "noPursuit": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 88,
+          "unrobbedWins": 43,
+          "winRate": 0.6875,
+          "done": 9.42969,
+          "hits": 24.46094,
+          "hurt": 367.46875,
+          "lost": 0.75781,
+          "kills": 1031.10156,
+          "time": 295.41406,
+          "byCause": {
+            "Bell toll": 4,
+            "Brute": 3,
+            "Elite’s echo": 5,
+            "Funeral wave": 4,
+            "Husk": 5,
+            "Plague bearer": 3,
+            "Plague blast": 3,
+            "The Abbot · slam": 1,
+            "Vesper, Mother of Bells · slam": 8,
+            "Wraith": 4
+          },
+          "lightsAtWin": {
+            "1": 3,
+            "2": 13,
+            "3": 29,
+            "4": 43
+          },
+          "endings": {
+            "choir": 88
+          },
+          "reached": 1247,
+          "forks": 876,
+          "early": 0,
+          "bosses": 243,
+          "unreinforced": 0,
+          "raids": {
+            "n": 876,
+            "counts": {
+              "Decoy": 170,
+              "Diversion": 368,
+              "Escort": 150,
+              "Pincer": 188
+            },
+            "changedByHistory": 28,
+            "tells": 25,
+            "belief": [
+              0.48772,
+              0.19315,
+              0.14678,
+              0.17235
+            ],
+            "estimates": {
+              "expected": 0.36965,
+              "answer": 0.25878,
+              "change": 0.00026,
+              "saddle": 0.28106,
+              "spread": 0.30873
+            }
+          },
+          "rope": {
+            "predictions": 5231,
+            "cast": 1705,
+            "cut": 1389,
+            "beforeBind": 1079,
+            "bound": 624,
+            "seconds": 3380.53
+          },
+          "bolts": {
+            "launched": 256285,
+            "hitAtLeastOnce": 214968,
+            "contacts": 301748,
+            "landedRate": 0.83878,
+            "reads": 409342,
+            "swaps": 43504,
+            "booked": 1270,
+            "leads": 233873,
+            "turns": 113018,
+            "waited": 504,
+            "byKind": {
+              "frost": {
+                "fired": 12998,
+                "landed": 12482,
+                "contacts": 12482,
+                "landedRate": 0.9603
+              },
+              "gallows": {
+                "fired": 17143,
+                "landed": 16735,
+                "contacts": 16735,
+                "landedRate": 0.9762
+              },
+              "knight": {
+                "fired": 183098,
+                "landed": 145296,
+                "contacts": 175730,
+                "landedRate": 0.79354
+              },
+              "pyre": {
+                "fired": 16625,
+                "landed": 15589,
+                "contacts": 50751,
+                "landedRate": 0.93768
+              },
+              "return": {
+                "fired": 5269,
+                "landed": 4431,
+                "contacts": 4431,
+                "landedRate": 0.84096
+              },
+              "spire": {
+                "fired": 21152,
+                "landed": 20435,
+                "contacts": 41619,
+                "landedRate": 0.9661
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1160,
+            "gain": 0.45056,
+            "distinctRoutes": 61,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72347,
+          "quiet": 2.53184,
+          "near": 0.60059,
+          "peak": 20.80192,
+          "crowd": 0.14694,
+          "perches": 2.01925,
+          "wires": 0.99759,
+          "flawlessNights": 330,
+          "reasonToReact": 1247
+        },
+        "noRehearsal": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 98,
+          "unrobbedWins": 52,
+          "winRate": 0.76563,
+          "done": 9.50781,
+          "hits": 23.9375,
+          "hurt": 359.9375,
+          "lost": 0.64063,
+          "kills": 1032.1875,
+          "time": 296.94531,
+          "byCause": {
+            "Bell toll": 2,
+            "Brute": 6,
+            "Cultist hex": 2,
+            "Elite’s echo": 2,
+            "Husk": 3,
+            "Plague bearer": 2,
+            "Plague blast": 3,
+            "The Abbot · slam": 1,
+            "The Grasp": 1,
+            "Vesper, Mother of Bells · slam": 2,
+            "Wraith": 6
+          },
+          "lightsAtWin": {
+            "1": 3,
+            "2": 8,
+            "3": 35,
+            "4": 52
+          },
+          "endings": {
+            "choir": 98
+          },
+          "reached": 1247,
+          "forks": 879,
+          "early": 0,
+          "bosses": 240,
+          "unreinforced": 0,
+          "raids": {
+            "n": 879,
+            "counts": {
+              "Decoy": 156,
+              "Diversion": 364,
+              "Escort": 171,
+              "Pincer": 188
+            },
+            "changedByHistory": 45,
+            "tells": 38,
+            "belief": [
+              0.49118,
+              0.19931,
+              0.1477,
+              0.1618
+            ],
+            "estimates": {
+              "expected": 0.3678,
+              "answer": 0.26217,
+              "change": 0.00022,
+              "saddle": 0.28049,
+              "spread": 0.29322
+            }
+          },
+          "rope": {
+            "predictions": 5257,
+            "cast": 1706,
+            "cut": 1374,
+            "beforeBind": 1060,
+            "bound": 644,
+            "seconds": 3614.85
+          },
+          "bolts": {
+            "launched": 254844,
+            "hitAtLeastOnce": 214060,
+            "contacts": 297064,
+            "landedRate": 0.83996,
+            "reads": 418783,
+            "swaps": 44221,
+            "booked": 1310,
+            "leads": 232456,
+            "turns": 114163,
+            "waited": 533,
+            "byKind": {
+              "frost": {
+                "fired": 14493,
+                "landed": 13893,
+                "contacts": 13893,
+                "landedRate": 0.9586
+              },
+              "gallows": {
+                "fired": 16957,
+                "landed": 16580,
+                "contacts": 16580,
+                "landedRate": 0.97777
+              },
+              "knight": {
+                "fired": 179810,
+                "landed": 142764,
+                "contacts": 170182,
+                "landedRate": 0.79397
+              },
+              "pyre": {
+                "fired": 16654,
+                "landed": 15633,
+                "contacts": 50514,
+                "landedRate": 0.93869
+              },
+              "return": {
+                "fired": 5431,
+                "landed": 4437,
+                "contacts": 4437,
+                "landedRate": 0.81698
+              },
+              "spire": {
+                "fired": 21499,
+                "landed": 20753,
+                "contacts": 41458,
+                "landedRate": 0.9653
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1162,
+            "gain": 0.45019,
+            "distinctRoutes": 60,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72315,
+          "quiet": 2.51059,
+          "near": 0.59865,
+          "peak": 20.8757,
+          "crowd": 0.14547,
+          "perches": 2.07217,
+          "wires": 0.99759,
+          "flawlessNights": 347,
+          "reasonToReact": 1247
+        },
+        "noTargeting": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 90,
+          "unrobbedWins": 42,
+          "winRate": 0.70313,
+          "done": 9.35938,
+          "hits": 24.48438,
+          "hurt": 369.84375,
+          "lost": 0.74219,
+          "kills": 1017.95313,
+          "time": 291.17969,
+          "byCause": {
+            "Bell toll": 4,
+            "Bell volley": 1,
+            "Brute": 5,
+            "Cultist": 1,
+            "Elite’s echo": 4,
+            "Husk": 7,
+            "Last light": 1,
+            "Plague bearer": 2,
+            "The Grasp": 3,
+            "Vesper, Mother of Bells · slam": 5,
+            "Wraith": 5
+          },
+          "lightsAtWin": {
+            "1": 2,
+            "2": 11,
+            "3": 35,
+            "4": 42
+          },
+          "endings": {
+            "choir": 90
+          },
+          "reached": 1236,
+          "forks": 870,
+          "early": 0,
+          "bosses": 238,
+          "unreinforced": 0,
+          "raids": {
+            "n": 870,
+            "counts": {
+              "Decoy": 163,
+              "Diversion": 361,
+              "Escort": 144,
+              "Pincer": 202
+            },
+            "changedByHistory": 28,
+            "tells": 25,
+            "belief": [
+              0.48364,
+              0.18782,
+              0.1559,
+              0.17263
+            ],
+            "estimates": {
+              "expected": 0.37271,
+              "answer": 0.25899,
+              "change": 0.00033,
+              "saddle": 0.28034,
+              "spread": 0.31115
+            }
+          },
+          "rope": {
+            "predictions": 5195,
+            "cast": 1682,
+            "cut": 1368,
+            "beforeBind": 1075,
+            "bound": 607,
+            "seconds": 3425.67
+          },
+          "bolts": {
+            "launched": 250173,
+            "hitAtLeastOnce": 209665,
+            "contacts": 287483,
+            "landedRate": 0.83808,
+            "reads": 0,
+            "swaps": 0,
+            "booked": 0,
+            "leads": 227944,
+            "turns": 97338,
+            "waited": 0,
+            "byKind": {
+              "frost": {
+                "fired": 13115,
+                "landed": 12299,
+                "contacts": 12299,
+                "landedRate": 0.93778
+              },
+              "gallows": {
+                "fired": 16877,
+                "landed": 16487,
+                "contacts": 16487,
+                "landedRate": 0.97689
+              },
+              "knight": {
+                "fired": 178140,
+                "landed": 142043,
+                "contacts": 174758,
+                "landedRate": 0.79737
+              },
+              "pyre": {
+                "fired": 16485,
+                "landed": 15258,
+                "contacts": 49247,
+                "landedRate": 0.92557
+              },
+              "return": {
+                "fired": 5352,
+                "landed": 4389,
+                "contacts": 4389,
+                "landedRate": 0.82007
+              },
+              "spire": {
+                "fired": 20204,
+                "landed": 19189,
+                "contacts": 30303,
+                "landedRate": 0.94976
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1157,
+            "gain": 0.45027,
+            "distinctRoutes": 57,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72885,
+          "quiet": 2.51044,
+          "near": 0.60754,
+          "peak": 21.1335,
+          "crowd": 0.15654,
+          "perches": 2.02832,
+          "wires": 0.99757,
+          "flawlessNights": 347,
+          "reasonToReact": 1236
+        },
+        "noVolley": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 84,
+          "unrobbedWins": 44,
+          "winRate": 0.65625,
+          "done": 9.28906,
+          "hits": 25.14844,
+          "hurt": 379.67188,
+          "lost": 0.71875,
+          "kills": 1010.51563,
+          "time": 291.82031,
+          "byCause": {
+            "Bell toll": 5,
+            "Brute": 8,
+            "Cultist hex": 1,
+            "Elite’s echo": 6,
+            "Funeral wave": 2,
+            "Husk": 4,
+            "Plague bearer": 1,
+            "Plague blast": 4,
+            "The Abbot · slam": 2,
+            "Vesper, Mother of Bells · slam": 7,
+            "Wraith": 4
+          },
+          "lightsAtWin": {
+            "1": 3,
+            "2": 6,
+            "3": 31,
+            "4": 44
+          },
+          "endings": {
+            "choir": 84
+          },
+          "reached": 1233,
+          "forks": 870,
+          "early": 0,
+          "bosses": 235,
+          "unreinforced": 0,
+          "raids": {
+            "n": 870,
+            "counts": {
+              "Decoy": 178,
+              "Diversion": 370,
+              "Escort": 149,
+              "Pincer": 173
+            },
+            "changedByHistory": 31,
+            "tells": 25,
+            "belief": [
+              0.49431,
+              0.18639,
+              0.15348,
+              0.16583
+            ],
+            "estimates": {
+              "expected": 0.36968,
+              "answer": 0.25737,
+              "change": 0.00025,
+              "saddle": 0.27971,
+              "spread": 0.30925
+            }
+          },
+          "rope": {
+            "predictions": 5080,
+            "cast": 1667,
+            "cut": 1340,
+            "beforeBind": 1047,
+            "bound": 620,
+            "seconds": 3588.08
+          },
+          "bolts": {
+            "launched": 251068,
+            "hitAtLeastOnce": 210299,
+            "contacts": 287323,
+            "landedRate": 0.83762,
+            "reads": 0,
+            "swaps": 0,
+            "booked": 0,
+            "leads": 0,
+            "turns": 0,
+            "waited": 0,
+            "byKind": {
+              "frost": {
+                "fired": 13517,
+                "landed": 12688,
+                "contacts": 12688,
+                "landedRate": 0.93867
+              },
+              "gallows": {
+                "fired": 16619,
+                "landed": 16242,
+                "contacts": 16242,
+                "landedRate": 0.97732
+              },
+              "knight": {
+                "fired": 178920,
+                "landed": 142556,
+                "contacts": 175516,
+                "landedRate": 0.79676
+              },
+              "pyre": {
+                "fired": 16189,
+                "landed": 15040,
+                "contacts": 47818,
+                "landedRate": 0.92903
+              },
+              "return": {
+                "fired": 5459,
+                "landed": 4486,
+                "contacts": 4486,
+                "landedRate": 0.82176
+              },
+              "spire": {
+                "fired": 20364,
+                "landed": 19287,
+                "contacts": 30573,
+                "landedRate": 0.94711
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1144,
+            "gain": 0.45016,
+            "distinctRoutes": 57,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.72848,
+          "quiet": 2.53439,
+          "near": 0.60867,
+          "peak": 21.24088,
+          "crowd": 0.15902,
+          "perches": 2.06894,
+          "wires": 0.99757,
+          "flawlessNights": 347,
+          "reasonToReact": 1233
+        },
+        "random": {
+          "profile": "reader",
+          "route": "random",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 90,
+          "unrobbedWins": 38,
+          "winRate": 0.70313,
+          "done": 9.25,
+          "hits": 23.32813,
+          "hurt": 350.07813,
+          "lost": 0.71094,
+          "kills": 998.66406,
+          "time": 287.26563,
+          "byCause": {
+            "Bell toll": 5,
+            "Bell volley": 1,
+            "Brute": 9,
+            "Cultist": 1,
+            "Elite’s echo": 4,
+            "Husk": 1,
+            "Plague bearer": 1,
+            "The Abbot · slam": 3,
+            "The Grasp": 2,
+            "Vesper, Mother of Bells · slam": 5,
+            "Wraith": 6
+          },
+          "lightsAtWin": {
+            "1": 1,
+            "2": 12,
+            "3": 39,
+            "4": 38
+          },
+          "endings": {
+            "choir": 90
+          },
+          "reached": 1222,
+          "forks": 858,
+          "early": 0,
+          "bosses": 236,
+          "unreinforced": 0,
+          "raids": {
+            "n": 858,
+            "counts": {
+              "Decoy": 153,
+              "Diversion": 375,
+              "Escort": 144,
+              "Pincer": 186
+            },
+            "changedByHistory": 28,
+            "tells": 23,
+            "belief": [
+              0.49033,
+              0.1894,
+              0.15565,
+              0.16462
+            ],
+            "estimates": {
+              "expected": 0.37153,
+              "answer": 0.25731,
+              "change": 0.00028,
+              "saddle": 0.27825,
+              "spread": 0.31197
+            }
+          },
+          "rope": {
+            "predictions": 5140,
+            "cast": 1666,
+            "cut": 1362,
+            "beforeBind": 1096,
+            "bound": 568,
+            "seconds": 3301.9
+          },
+          "bolts": {
+            "launched": 245423,
+            "hitAtLeastOnce": 206492,
+            "contacts": 291003,
+            "landedRate": 0.84137,
+            "reads": 398975,
+            "swaps": 42881,
+            "booked": 1350,
+            "leads": 223355,
+            "turns": 109053,
+            "waited": 529,
+            "byKind": {
+              "frost": {
+                "fired": 12940,
+                "landed": 12441,
+                "contacts": 12441,
+                "landedRate": 0.96144
+              },
+              "gallows": {
+                "fired": 16714,
+                "landed": 16325,
+                "contacts": 16325,
+                "landedRate": 0.97673
+              },
+              "knight": {
+                "fired": 172973,
+                "landed": 137626,
+                "contacts": 167004,
+                "landedRate": 0.79565
+              },
+              "pyre": {
+                "fired": 16007,
+                "landed": 15026,
+                "contacts": 48930,
+                "landedRate": 0.93871
+              },
+              "return": {
+                "fired": 5354,
+                "landed": 4354,
+                "contacts": 4354,
+                "landedRate": 0.81322
+              },
+              "spire": {
+                "fired": 21435,
+                "landed": 20720,
+                "contacts": 41949,
+                "landedRate": 0.96664
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1146,
+            "gain": 0.45069,
+            "distinctRoutes": 64,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.7202,
+          "quiet": 2.52561,
+          "near": 0.59729,
+          "peak": 20.5311,
+          "crowd": 0.14701,
+          "perches": 2.00491,
+          "wires": 0.99673,
+          "flawlessNights": 331,
+          "reasonToReact": 1222
+        },
+        "reader": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 91,
+          "unrobbedWins": 52,
+          "winRate": 0.71094,
+          "done": 9.39063,
+          "hits": 23.45313,
+          "hurt": 354.5,
+          "lost": 0.60938,
+          "kills": 1021.24219,
+          "time": 292.96094,
+          "byCause": {
+            "Bell toll": 3,
+            "Brute": 6,
+            "Elite’s echo": 4,
+            "Funeral wave": 2,
+            "Husk": 3,
+            "Plague bearer": 1,
+            "Plague blast": 6,
+            "The Abbot · slam": 1,
+            "Vesper, Mother of Bells · slam": 7,
+            "Wraith": 4
+          },
+          "lightsAtWin": {
+            "1": 1,
+            "2": 7,
+            "3": 31,
+            "4": 52
+          },
+          "endings": {
+            "choir": 91
+          },
+          "reached": 1239,
+          "forks": 870,
+          "early": 0,
+          "bosses": 241,
+          "unreinforced": 0,
+          "raids": {
+            "n": 870,
+            "counts": {
+              "Decoy": 161,
+              "Diversion": 392,
+              "Escort": 143,
+              "Pincer": 174
+            },
+            "changedByHistory": 27,
+            "tells": 23,
+            "belief": [
+              0.4812,
+              0.19688,
+              0.1521,
+              0.16982
+            ],
+            "estimates": {
+              "expected": 0.37048,
+              "answer": 0.25727,
+              "change": 0.00028,
+              "saddle": 0.27812,
+              "spread": 0.3105
+            }
+          },
+          "rope": {
+            "predictions": 5240,
+            "cast": 1687,
+            "cut": 1392,
+            "beforeBind": 1098,
+            "bound": 588,
+            "seconds": 3256.9
+          },
+          "bolts": {
+            "launched": 250604,
+            "hitAtLeastOnce": 210429,
+            "contacts": 296654,
+            "landedRate": 0.83969,
+            "reads": 404932,
+            "swaps": 43428,
+            "booked": 1309,
+            "leads": 228441,
+            "turns": 113245,
+            "waited": 545,
+            "byKind": {
+              "frost": {
+                "fired": 14151,
+                "landed": 13520,
+                "contacts": 13520,
+                "landedRate": 0.95541
+              },
+              "gallows": {
+                "fired": 16763,
+                "landed": 16358,
+                "contacts": 16358,
+                "landedRate": 0.97584
+              },
+              "knight": {
+                "fired": 176555,
+                "landed": 140129,
+                "contacts": 171245,
+                "landedRate": 0.79368
+              },
+              "pyre": {
+                "fired": 16435,
+                "landed": 15400,
+                "contacts": 49637,
+                "landedRate": 0.93702
+              },
+              "return": {
+                "fired": 5400,
+                "landed": 4464,
+                "contacts": 4464,
+                "landedRate": 0.82667
+              },
+              "spire": {
+                "fired": 21300,
+                "landed": 20558,
+                "contacts": 41430,
+                "landedRate": 0.96516
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1160,
+            "gain": 0.4518,
+            "distinctRoutes": 59,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.71829,
+          "quiet": 2.53826,
+          "near": 0.59354,
+          "peak": 20.60856,
+          "crowd": 0.14305,
+          "perches": 2.04762,
+          "wires": 0.99758,
+          "flawlessNights": 343,
+          "reasonToReact": 1239,
+          "byNight": {
+            "1": {
+              "reached": 128,
+              "cleared": 128,
+              "flawless": 89,
+              "wounded": 39,
+              "low": 0,
+              "raids": 128,
+              "robbed": 0,
+              "defended": 128,
+              "ring": 0,
+              "sec": 17.77969,
+              "tail": 1.54766,
+              "hp": 100,
+              "min": 96.50781,
+              "loss": 3.49219,
+              "hits": 0.33594,
+              "hot": 0.50611,
+              "near": 0.36045,
+              "crowd": 0.03501,
+              "quiet": 3.24766,
+              "peak": 9.25781,
+              "count": 35,
+              "moving": 0.61606,
+              "towers": 1,
+              "perches": 0.83594,
+              "wires": 0.99219,
+              "spells": 0,
+              "cuts": 0,
+              "binds": 0,
+              "silent": 0,
+              "shots": 5173,
+              "landRate": 0.93369
+            },
+            "2": {
+              "reached": 128,
+              "cleared": 128,
+              "flawless": 86,
+              "wounded": 41,
+              "low": 0,
+              "raids": 128,
+              "robbed": 3,
+              "defended": 125,
+              "ring": 0,
+              "sec": 19.47734,
+              "tail": 1.4857,
+              "hp": 100.92188,
+              "min": 96.85938,
+              "loss": 4.29688,
+              "hits": 0.38281,
+              "hot": 0.63867,
+              "near": 0.47471,
+              "crowd": 0.0617,
+              "quiet": 2.44453,
+              "peak": 15.64063,
+              "count": 54.58594,
+              "moving": 0.57305,
+              "towers": 1.71875,
+              "perches": 1.375,
+              "wires": 1,
+              "spells": 1,
+              "cuts": 0.75,
+              "binds": 0.39844,
+              "silent": 2.58023,
+              "shots": 7648,
+              "landRate": 0.86166
+            },
+            "3": {
+              "reached": 128,
+              "cleared": 128,
+              "flawless": 58,
+              "wounded": 70,
+              "low": 1,
+              "raids": 128,
+              "robbed": 4,
+              "defended": 124,
+              "ring": 0,
+              "sec": 22.55547,
+              "tail": 1.42805,
+              "hp": 102.07031,
+              "min": 92.00781,
+              "loss": 10.85156,
+              "hits": 1.07031,
+              "hot": 0.62272,
+              "near": 0.45763,
+              "crowd": 0.08891,
+              "quiet": 2.76094,
+              "peak": 15.16406,
+              "count": 67.67188,
+              "moving": 0.60599,
+              "towers": 2.29688,
+              "perches": 1.78125,
+              "wires": 0.98438,
+              "spells": 1,
+              "cuts": 0.77344,
+              "binds": 0.34375,
+              "silent": 2.15656,
+              "shots": 10283,
+              "landRate": 0.8269
+            },
+            "4": {
+              "reached": 128,
+              "cleared": 128,
+              "flawless": 47,
+              "wounded": 80,
+              "low": 2,
+              "raids": 128,
+              "robbed": 7,
+              "defended": 121,
+              "ring": 0,
+              "sec": 25.10078,
+              "tail": 1.38547,
+              "hp": 100.17188,
+              "min": 86.25,
+              "loss": 16.1875,
+              "hits": 1.24219,
+              "hot": 0.63909,
+              "near": 0.51705,
+              "crowd": 0.09742,
+              "quiet": 2.91562,
+              "peak": 18.89844,
+              "count": 84.55469,
+              "moving": 0.59272,
+              "towers": 2.99219,
+              "perches": 2.09375,
+              "wires": 1,
+              "spells": 1,
+              "cuts": 0.76563,
+              "binds": 0.32813,
+              "silent": 2.19406,
+              "shots": 14166,
+              "landRate": 0.81336
+            },
+            "5": {
+              "reached": 128,
+              "cleared": 125,
+              "flawless": 8,
+              "wounded": 120,
+              "low": 27,
+              "raids": 0,
+              "robbed": 0,
+              "defended": 0,
+              "ring": 0,
+              "sec": 33.65313,
+              "tail": 0.34469,
+              "hp": 98.875,
+              "min": 63.16406,
+              "loss": 47.83594,
+              "hits": 2.99219,
+              "hot": 0.7831,
+              "near": 0.69144,
+              "crowd": 0.17291,
+              "quiet": 2.54297,
+              "peak": 18.8125,
+              "count": 81.70313,
+              "moving": 0.74825,
+              "towers": 3.39844,
+              "perches": 2.10156,
+              "wires": 1,
+              "spells": 2.96875,
+              "cuts": 2.78906,
+              "binds": 1,
+              "silent": 4.4368,
+              "shots": 25120,
+              "landRate": 0.89172
+            },
+            "6": {
+              "reached": 125,
+              "cleared": 125,
+              "flawless": 24,
+              "wounded": 100,
+              "low": 10,
+              "raids": 125,
+              "robbed": 2,
+              "defended": 123,
+              "ring": 0,
+              "sec": 30.7032,
+              "tail": 1.6636,
+              "hp": 90.168,
+              "min": 70.448,
+              "loss": 28.4,
+              "hits": 1.984,
+              "hot": 0.76676,
+              "near": 0.6322,
+              "crowd": 0.14719,
+              "quiet": 2.4184,
+              "peak": 21.92,
+              "count": 103.88,
+              "moving": 0.62921,
+              "towers": 3.944,
+              "perches": 2.52,
+              "wires": 1,
+              "spells": 1,
+              "cuts": 0.688,
+              "binds": 0.456,
+              "silent": 3.0868,
+              "shots": 25066,
+              "landRate": 0.83368
+            },
+            "7": {
+              "reached": 125,
+              "cleared": 119,
+              "flawless": 4,
+              "wounded": 121,
+              "low": 39,
+              "raids": 125,
+              "robbed": 24,
+              "defended": 99,
+              "ring": 0,
+              "sec": 30.9056,
+              "tail": 0.69416,
+              "hp": 95.312,
+              "min": 56.264,
+              "loss": 52.328,
+              "hits": 3.68,
+              "hot": 0.77802,
+              "near": 0.67711,
+              "crowd": 0.20768,
+              "quiet": 2.3808,
+              "peak": 28.872,
+              "count": 162.376,
+              "moving": 0.66527,
+              "towers": 4.2,
+              "perches": 2.536,
+              "wires": 1,
+              "spells": 1,
+              "cuts": 0.656,
+              "binds": 0.408,
+              "silent": 2.88288,
+              "shots": 28641,
+              "landRate": 0.80584
+            },
+            "8": {
+              "reached": 119,
+              "cleared": 117,
+              "flawless": 19,
+              "wounded": 99,
+              "low": 20,
+              "raids": 119,
+              "robbed": 14,
+              "defended": 105,
+              "ring": 0,
+              "sec": 33.65042,
+              "tail": 1.13571,
+              "hp": 91.03361,
+              "min": 67.84034,
+              "loss": 37.05882,
+              "hits": 2.79832,
+              "hot": 0.79344,
+              "near": 0.66215,
+              "crowd": 0.16059,
+              "quiet": 1.93613,
+              "peak": 22.7479,
+              "count": 143.9916,
+              "moving": 0.66968,
+              "towers": 4.42017,
+              "perches": 2.80672,
+              "wires": 1,
+              "spells": 1,
+              "cuts": 0.65546,
+              "binds": 0.42017,
+              "silent": 2.90084,
+              "shots": 31724,
+              "landRate": 0.7889
+            },
+            "9": {
+              "reached": 117,
+              "cleared": 113,
+              "flawless": 7,
+              "wounded": 109,
+              "low": 27,
+              "raids": 117,
+              "robbed": 24,
+              "defended": 91,
+              "ring": 0,
+              "sec": 38.37692,
+              "tail": 2.05385,
+              "hp": 101.44444,
+              "min": 64.89744,
+              "loss": 58.57265,
+              "hits": 3.7094,
+              "hot": 0.83827,
+              "near": 0.74741,
+              "crowd": 0.25448,
+              "quiet": 2.31709,
+              "peak": 29.54701,
+              "count": 166.50427,
+              "moving": 0.65756,
+              "towers": 4.71795,
+              "perches": 2.70085,
+              "wires": 1,
+              "spells": 1,
+              "cuts": 0.70085,
+              "binds": 0.39316,
+              "silent": 2.53667,
+              "shots": 40367,
+              "landRate": 0.84475
+            },
+            "10": {
+              "reached": 113,
+              "cleared": 91,
+              "flawless": 1,
+              "wounded": 112,
+              "low": 53,
+              "raids": 0,
+              "robbed": 0,
+              "defended": 0,
+              "ring": 0,
+              "sec": 54.13717,
+              "tail": 0.2131,
+              "hp": 104.50442,
+              "min": 44.00885,
+              "loss": 118.9469,
+              "hits": 6.69027,
+              "hot": 0.85031,
+              "near": 0.75509,
+              "crowd": 0.22684,
+              "quiet": 2.32566,
+              "peak": 27.13274,
+              "count": 173.41593,
+              "moving": 0.74212,
+              "towers": 4.89381,
+              "perches": 1.83186,
+              "wires": 1,
+              "spells": 3.86726,
+              "cuts": 3.66372,
+              "binds": 1.0531,
+              "silent": 3.66053,
+              "shots": 62416,
+              "landRate": 0.85683
+            }
+          },
+          "byPlace": {
+            "Ash Chapel": {
+              "reached": 47,
+              "cleared": 47,
+              "robbed": 4,
+              "loss": 16.25532,
+              "quiet": 2.95319,
+              "hot": 0.62229,
+              "peak": 18.06383,
+              "gates": 3.93617,
+              "coverage": 0.45538
+            },
+            "Cinder Gate": {
+              "reached": 128,
+              "cleared": 128,
+              "robbed": 0,
+              "loss": 3.49219,
+              "quiet": 3.24766,
+              "hot": 0.50611,
+              "peak": 9.25781,
+              "gates": 3.98438,
+              "coverage": 0.46503
+            },
+            "Drowned Parish": {
+              "reached": 60,
+              "cleared": 60,
+              "robbed": 2,
+              "loss": 4.45,
+              "quiet": 2.47667,
+              "hot": 0.62931,
+              "peak": 16.15,
+              "gates": 3.91667,
+              "coverage": 0.44858
+            },
+            "Frost Reliquary": {
+              "reached": 24,
+              "cleared": 24,
+              "robbed": 3,
+              "loss": 28.08333,
+              "quiet": 1.6875,
+              "hot": 0.80281,
+              "peak": 22.25,
+              "gates": 3.91667,
+              "coverage": 0.44946
+            },
+            "Gallows Hill": {
+              "reached": 18,
+              "cleared": 17,
+              "robbed": 4,
+              "loss": 50.72222,
+              "quiet": 2.3,
+              "hot": 0.78666,
+              "peak": 28.27778,
+              "gates": 3.94444,
+              "coverage": 0.455
+            },
+            "Hanger’s Wood": {
+              "reached": 56,
+              "cleared": 56,
+              "robbed": 4,
+              "loss": 9.78571,
+              "quiet": 2.83393,
+              "hot": 0.6243,
+              "peak": 14.75,
+              "gates": 3.91071,
+              "coverage": 0.44432
+            },
+            "Lake of Glass": {
+              "reached": 36,
+              "cleared": 36,
+              "robbed": 1,
+              "loss": 37.13889,
+              "quiet": 2.05833,
+              "hot": 0.78676,
+              "peak": 23.58333,
+              "gates": 3.94444,
+              "coverage": 0.44683
+            },
+            "Last Sepulchre": {
+              "reached": 74,
+              "cleared": 70,
+              "robbed": 17,
+              "loss": 66.32432,
+              "quiet": 2.27568,
+              "hot": 0.84488,
+              "peak": 29.5,
+              "gates": 3.94595,
+              "coverage": 0.4528
+            },
+            "Ossuary of Snow": {
+              "reached": 38,
+              "cleared": 35,
+              "robbed": 7,
+              "loss": 50.86842,
+              "quiet": 2.49211,
+              "hot": 0.77058,
+              "peak": 29.28947,
+              "gates": 3.92105,
+              "coverage": 0.41432
+            },
+            "Red Quarry": {
+              "reached": 30,
+              "cleared": 30,
+              "robbed": 1,
+              "loss": 30.43333,
+              "quiet": 2.25,
+              "hot": 0.78731,
+              "peak": 21.96667,
+              "gates": 3.93333,
+              "coverage": 0.44983
+            },
+            "The Abbot’s Bridge": {
+              "reached": 128,
+              "cleared": 125,
+              "robbed": 0,
+              "loss": 47.83594,
+              "quiet": 2.54297,
+              "hot": 0.7831,
+              "peak": 18.8125,
+              "gates": 3.98438,
+              "coverage": 0.46561
+            },
+            "The Bell Kiln": {
+              "reached": 68,
+              "cleared": 68,
+              "robbed": 1,
+              "loss": 4.16176,
+              "quiet": 2.41618,
+              "hot": 0.64693,
+              "peak": 15.19118,
+              "gates": 3.97059,
+              "coverage": 0.46097
+            },
+            "The Blind Choir": {
+              "reached": 69,
+              "cleared": 67,
+              "robbed": 13,
+              "loss": 53.55072,
+              "quiet": 2.34058,
+              "hot": 0.77986,
+              "peak": 28.7971,
+              "gates": 3.91304,
+              "coverage": 0.44235
+            },
+            "The Bone Quay": {
+              "reached": 38,
+              "cleared": 38,
+              "robbed": 0,
+              "loss": 10.28947,
+              "quiet": 2.7,
+              "hot": 0.62274,
+              "peak": 15.60526,
+              "gates": 3.97368,
+              "coverage": 0.42734
+            },
+            "The Charnel": {
+              "reached": 34,
+              "cleared": 34,
+              "robbed": 0,
+              "loss": 13.23529,
+              "quiet": 2.70882,
+              "hot": 0.62009,
+              "peak": 15.35294,
+              "gates": 3.91176,
+              "coverage": 0.43788
+            },
+            "The Empty Choir": {
+              "reached": 43,
+              "cleared": 43,
+              "robbed": 7,
+              "loss": 45.23256,
+              "quiet": 2.38837,
+              "hot": 0.82689,
+              "peak": 29.62791,
+              "gates": 3.97674,
+              "coverage": 0.45919
+            },
+            "The Iron Vein": {
+              "reached": 56,
+              "cleared": 54,
+              "robbed": 10,
+              "loss": 40.35714,
+              "quiet": 1.96607,
+              "hot": 0.7926,
+              "peak": 22.41071,
+              "gates": 3.92857,
+              "coverage": 0.45336
+            },
+            "The Scorched Font": {
+              "reached": 3,
+              "cleared": 3,
+              "robbed": 0,
+              "loss": 46.33333,
+              "quiet": 1.9,
+              "hot": 0.81437,
+              "peak": 23,
+              "gates": 4,
+              "coverage": 0.451
+            },
+            "The White Stair": {
+              "reached": 95,
+              "cleared": 95,
+              "robbed": 1,
+              "loss": 27.75789,
+              "quiet": 2.47158,
+              "hot": 0.76028,
+              "peak": 21.90526,
+              "gates": 3.82105,
+              "coverage": 0.45154
+            },
+            "Vesper’s Belfry": {
+              "reached": 113,
+              "cleared": 91,
+              "robbed": 0,
+              "loss": 118.9469,
+              "quiet": 2.32566,
+              "hot": 0.85031,
+              "peak": 27.13274,
+              "gates": 3.93805,
+              "coverage": 0.44612
+            },
+            "Widow’s Ford": {
+              "reached": 81,
+              "cleared": 81,
+              "robbed": 3,
+              "loss": 16.14815,
+              "quiet": 2.89383,
+              "hot": 0.64884,
+              "peak": 19.38272,
+              "gates": 3.88889,
+              "coverage": 0.4551
+            }
+          },
+          "blessings": {
+            "coin": 55,
+            "forge": 134,
+            "guard": 144,
+            "hush": 47,
+            "power": 65,
+            "rampart": 127,
+            "relic": 126,
+            "steel": 140,
+            "storm": 32
+          },
+          "hunt": {
+            "cuts": 12160,
+            "pincer": 26849,
+            "seals": 24864,
+            "screens": 3123,
+            "volley": 8293,
+            "delayed": 1774,
+            "reads": 4195,
+            "bends": 456,
+            "ambushes": 7481,
+            "held": 7300,
+            "escapes": 9573,
+            "forecasts": 176398,
+            "echoes": 9964,
+            "grasps": 414,
+            "dodges": 664,
+            "lunges": 24819,
+            "pursuit": 13760,
+            "rushes": 3385,
+            "feints": 1228,
+            "flanks": 298
+          }
+        },
+        "right": {
+          "profile": "reader",
+          "route": "right",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 78,
+          "unrobbedWins": 38,
+          "winRate": 0.60938,
+          "done": 8.99219,
+          "hits": 22.96094,
+          "hurt": 343.02344,
+          "lost": 0.67188,
+          "kills": 965.64844,
+          "time": 279.10938,
+          "byCause": {
+            "Bell volley": 1,
+            "Brute": 8,
+            "Elite’s echo": 11,
+            "Funeral wave": 4,
+            "Husk": 7,
+            "Plague bearer": 2,
+            "Plague blast": 2,
+            "The Abbot · slam": 1,
+            "The Grasp": 4,
+            "Vesper, Mother of Bells · slam": 3,
+            "Wraith": 7
+          },
+          "lightsAtWin": {
+            "1": 3,
+            "2": 10,
+            "3": 27,
+            "4": 38
+          },
+          "endings": {
+            "choir": 78
+          },
+          "reached": 1201,
+          "forks": 852,
+          "early": 0,
+          "bosses": 221,
+          "unreinforced": 0,
+          "raids": {
+            "n": 852,
+            "counts": {
+              "Decoy": 142,
+              "Diversion": 377,
+              "Escort": 157,
+              "Pincer": 176
+            },
+            "changedByHistory": 31,
+            "tells": 27,
+            "belief": [
+              0.49568,
+              0.18412,
+              0.14965,
+              0.17055
+            ],
+            "estimates": {
+              "expected": 0.37159,
+              "answer": 0.25739,
+              "change": 0.00032,
+              "saddle": 0.27848,
+              "spread": 0.31595
+            }
+          },
+          "rope": {
+            "predictions": 4855,
+            "cast": 1603,
+            "cut": 1303,
+            "beforeBind": 1028,
+            "bound": 574,
+            "seconds": 3385.93
+          },
+          "bolts": {
+            "launched": 230802,
+            "hitAtLeastOnce": 194209,
+            "contacts": 268652,
+            "landedRate": 0.84145,
+            "reads": 369168,
+            "swaps": 39102,
+            "booked": 1154,
+            "leads": 209898,
+            "turns": 102997,
+            "waited": 548,
+            "byKind": {
+              "frost": {
+                "fired": 13179,
+                "landed": 12573,
+                "contacts": 12573,
+                "landedRate": 0.95402
+              },
+              "gallows": {
+                "fired": 15938,
+                "landed": 15574,
+                "contacts": 15574,
+                "landedRate": 0.97716
+              },
+              "knight": {
+                "fired": 164257,
+                "landed": 131106,
+                "contacts": 157559,
+                "landedRate": 0.79818
+              },
+              "pyre": {
+                "fired": 15141,
+                "landed": 14194,
+                "contacts": 45748,
+                "landedRate": 0.93745
+              },
+              "return": {
+                "fired": 4966,
+                "landed": 4055,
+                "contacts": 4055,
+                "landedRate": 0.81655
+              },
+              "spire": {
+                "fired": 17321,
+                "landed": 16707,
+                "contacts": 33143,
+                "landedRate": 0.96455
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1129,
+            "gain": 0.44879,
+            "distinctRoutes": 1,
+            "reachedLandmarks": 10
+          },
+          "hot": 0.71961,
+          "quiet": 2.52881,
+          "near": 0.5965,
+          "peak": 20.54205,
+          "crowd": 0.14988,
+          "perches": 2.01998,
+          "wires": 0.99667,
+          "flawlessNights": 346,
+          "reasonToReact": 1201
+        },
+        "uniformStone": {
+          "profile": "reader",
+          "route": "read",
+          "horde": "hunt",
+          "played": 128,
+          "wins": 92,
+          "unrobbedWins": 45,
+          "winRate": 0.71875,
+          "done": 9.44531,
+          "hits": 23.65625,
+          "hurt": 351.3125,
+          "lost": 0.6875,
+          "kills": 1027.82031,
+          "time": 294.34375,
+          "byCause": {
+            "Bell toll": 1,
+            "Brute": 7,
+            "Elite’s echo": 5,
+            "Funeral wave": 3,
+            "Husk": 2,
+            "Last light": 1,
+            "Plague bearer": 2,
+            "The Abbot · slam": 1,
+            "The Grasp": 2,
+            "Vesper, Mother of Bells · slam": 4,
+            "Wraith": 8
+          },
+          "lightsAtWin": {
+            "1": 2,
+            "2": 6,
+            "3": 39,
+            "4": 45
+          },
+          "endings": {
+            "choir": 92
+          },
+          "reached": 1245,
+          "forks": 876,
+          "early": 0,
+          "bosses": 241,
+          "unreinforced": 0,
+          "raids": {
+            "n": 876,
+            "counts": {
+              "Decoy": 168,
+              "Diversion": 359,
+              "Escort": 160,
+              "Pincer": 189
+            },
+            "changedByHistory": 34,
+            "tells": 28,
+            "belief": [
+              0.52019,
+              0.1676,
+              0.15317,
+              0.15903
+            ],
+            "estimates": {
+              "expected": 0.37222,
+              "answer": 0.26214,
+              "change": 0.00022,
+              "saddle": 0.28453,
+              "spread": 0.30987
+            }
+          },
+          "rope": {
+            "predictions": 5341,
+            "cast": 1704,
+            "cut": 1407,
+            "beforeBind": 1107,
+            "bound": 596,
+            "seconds": 3225.75
+          },
+          "bolts": {
+            "launched": 250815,
+            "hitAtLeastOnce": 211087,
+            "contacts": 298475,
+            "landedRate": 0.8416,
+            "reads": 410700,
+            "swaps": 44177,
+            "booked": 1394,
+            "leads": 228608,
+            "turns": 113151,
+            "waited": 600,
+            "byKind": {
+              "frost": {
+                "fired": 13168,
+                "landed": 12592,
+                "contacts": 12592,
+                "landedRate": 0.95626
+              },
+              "gallows": {
+                "fired": 17041,
+                "landed": 16642,
+                "contacts": 16642,
+                "landedRate": 0.97659
+              },
+              "knight": {
+                "fired": 176048,
+                "landed": 140069,
+                "contacts": 169714,
+                "landedRate": 0.79563
+              },
+              "pyre": {
+                "fired": 17204,
+                "landed": 16116,
+                "contacts": 51971,
+                "landedRate": 0.93676
+              },
+              "return": {
+                "fired": 5166,
+                "landed": 4212,
+                "contacts": 4212,
+                "landedRate": 0.81533
+              },
+              "spire": {
+                "fired": 22188,
+                "landed": 21456,
+                "contacts": 43344,
+                "landedRate": 0.96701
+              }
+            }
+          },
+          "layout": {
+            "fourDistinctReplies": 1020,
+            "gain": 0.42864,
+            "distinctRoutes": 64,
+            "reachedLandmarks": 21
+          },
+          "hot": 0.71807,
+          "quiet": 2.55325,
+          "near": 0.59454,
+          "peak": 20.75984,
+          "crowd": 0.14373,
+          "perches": 2.00562,
+          "wires": 0.99679,
+          "flawlessNights": 327,
+          "reasonToReact": 1245
+        }
+      },
+      "pairedMinusBaseline": {
+        "careful": {
+          "pairs": 128,
+          "onlyVariant": 10,
+          "onlyBaseline": 5,
+          "change": {
+            "wins": 0.03906,
+            "unrobbedWins": -0.01563,
+            "done": 0.03906,
+            "lost": 0.02344,
+            "loss": 0.6655,
+            "pressure": 0.00339,
+            "quiet": -0.03032,
+            "cut": -0.00623,
+            "landed": 0.00131
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.01563,
+              0.10156
+            ],
+            "unrobbedWins": [
+              -0.07813,
+              0.04688
+            ],
+            "done": [
+              -0.14844,
+              0.23438
+            ],
+            "lost": [
+              -0.0625,
+              0.10938
+            ],
+            "loss": [
+              -1.01156,
+              2.29456
+            ],
+            "pressure": [
+              0.00102,
+              0.00581
+            ],
+            "quiet": [
+              -0.05673,
+              -0.00245
+            ],
+            "cut": [
+              -0.02753,
+              0.01494
+            ],
+            "landed": [
+              -0.0021,
+              0.00449
+            ]
+          }
+        },
+        "counsel": {
+          "pairs": 128,
+          "onlyVariant": 24,
+          "onlyBaseline": 21,
+          "change": {
+            "wins": 0.02344,
+            "unrobbedWins": -0.02344,
+            "done": 0.125,
+            "lost": 0.03906,
+            "loss": -0.08733,
+            "pressure": 0.00382,
+            "quiet": -0.00954,
+            "cut": -0.03806,
+            "landed": -0.00428
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.07813,
+              0.125
+            ],
+            "unrobbedWins": [
+              -0.14063,
+              0.09375
+            ],
+            "done": [
+              -0.19531,
+              0.4375
+            ],
+            "lost": [
+              -0.13281,
+              0.20313
+            ],
+            "loss": [
+              -2.6271,
+              2.37463
+            ],
+            "pressure": [
+              -0.00294,
+              0.011
+            ],
+            "quiet": [
+              -0.06842,
+              0.04767
+            ],
+            "cut": [
+              -0.07861,
+              0.00295
+            ],
+            "landed": [
+              -0.01322,
+              0.00498
+            ]
+          }
+        },
+        "early": {
+          "pairs": 128,
+          "onlyVariant": 7,
+          "onlyBaseline": 45,
+          "change": {
+            "wins": -0.29688,
+            "unrobbedWins": -0.29688,
+            "done": -1.32813,
+            "lost": 0.28125,
+            "loss": 0.22792,
+            "pressure": 0.01312,
+            "quiet": -0.07411,
+            "cut": -0.15512,
+            "landed": 0.02393
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.39063,
+              -0.20313
+            ],
+            "unrobbedWins": [
+              -0.39063,
+              -0.20313
+            ],
+            "done": [
+              -1.71875,
+              -0.95313
+            ],
+            "lost": [
+              0.11719,
+              0.45313
+            ],
+            "loss": [
+              -1.96898,
+              2.44279
+            ],
+            "pressure": [
+              0.00534,
+              0.02085
+            ],
+            "quiet": [
+              -0.12562,
+              -0.02265
+            ],
+            "cut": [
+              -0.19541,
+              -0.11353
+            ],
+            "landed": [
+              0.01459,
+              0.0341
+            ]
+          }
+        },
+        "firstOrder": {
+          "pairs": 128,
+          "onlyVariant": 23,
+          "onlyBaseline": 13,
+          "change": {
+            "wins": 0.07813,
+            "unrobbedWins": 0.07031,
+            "done": 0.11719,
+            "lost": -0.125,
+            "loss": -0.28662,
+            "pressure": 0.00021,
+            "quiet": -0.00752,
+            "cut": -0.05982,
+            "landed": -0.00139
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.00781,
+              0.16406
+            ],
+            "unrobbedWins": [
+              -0.03906,
+              0.1875
+            ],
+            "done": [
+              -0.14844,
+              0.38281
+            ],
+            "lost": [
+              -0.27344,
+              0.01563
+            ],
+            "loss": [
+              -2.42744,
+              1.85727
+            ],
+            "pressure": [
+              -0.00614,
+              0.00596
+            ],
+            "quiet": [
+              -0.05665,
+              0.04588
+            ],
+            "cut": [
+              -0.1036,
+              -0.01722
+            ],
+            "landed": [
+              -0.00701,
+              0.0041
+            ]
+          }
+        },
+        "forget": {
+          "pairs": 128,
+          "onlyVariant": 6,
+          "onlyBaseline": 3,
+          "change": {
+            "wins": 0.02344,
+            "unrobbedWins": -0.00781,
+            "done": 0.00781,
+            "lost": 0.05469,
+            "loss": 0.11861,
+            "pressure": 0.00072,
+            "quiet": 0.00104,
+            "cut": 0.00194,
+            "landed": -0.00078
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.01563,
+              0.07031
+            ],
+            "unrobbedWins": [
+              -0.0625,
+              0.03906
+            ],
+            "done": [
+              -0.10938,
+              0.11719
+            ],
+            "lost": [
+              -0.03125,
+              0.14844
+            ],
+            "loss": [
+              -1.04344,
+              1.24013
+            ],
+            "pressure": [
+              -0.00201,
+              0.00323
+            ],
+            "quiet": [
+              -0.0209,
+              0.02422
+            ],
+            "cut": [
+              -0.01428,
+              0.01952
+            ],
+            "landed": [
+              -0.00361,
+              0.00228
+            ]
+          }
+        },
+        "greed": {
+          "pairs": 128,
+          "onlyVariant": 16,
+          "onlyBaseline": 9,
+          "change": {
+            "wins": 0.05469,
+            "unrobbedWins": 0,
+            "done": 0.08594,
+            "lost": -0.01563,
+            "loss": 0.39456,
+            "pressure": -0.00075,
+            "quiet": 0.0127,
+            "cut": 0.00269,
+            "landed": -0.00224
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.02344,
+              0.13281
+            ],
+            "unrobbedWins": [
+              -0.10156,
+              0.09375
+            ],
+            "done": [
+              -0.14844,
+              0.3125
+            ],
+            "lost": [
+              -0.13281,
+              0.10156
+            ],
+            "loss": [
+              -1.28167,
+              2.05775
+            ],
+            "pressure": [
+              -0.0046,
+              0.0029
+            ],
+            "quiet": [
+              -0.02136,
+              0.04514
+            ],
+            "cut": [
+              -0.02364,
+              0.03021
+            ],
+            "landed": [
+              -0.00793,
+              0.00369
+            ]
+          }
+        },
+        "left": {
+          "pairs": 128,
+          "onlyVariant": 18,
+          "onlyBaseline": 28,
+          "change": {
+            "wins": -0.07813,
+            "unrobbedWins": -0.10156,
+            "done": -0.39844,
+            "lost": 0,
+            "loss": -0.61735,
+            "pressure": -0.00425,
+            "quiet": 0.01914,
+            "cut": -0.05701,
+            "landed": 0.00867
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.17188,
+              0.02344
+            ],
+            "unrobbedWins": [
+              -0.21094,
+              0.00781
+            ],
+            "done": [
+              -0.75,
+              -0.03125
+            ],
+            "lost": [
+              -0.17969,
+              0.17969
+            ],
+            "loss": [
+              -3.25893,
+              1.97488
+            ],
+            "pressure": [
+              -0.01114,
+              0.00258
+            ],
+            "quiet": [
+              -0.02661,
+              0.06519
+            ],
+            "cut": [
+              -0.09651,
+              -0.01739
+            ],
+            "landed": [
+              0.00082,
+              0.01733
+            ]
+          }
+        },
+        "noBindings": {
+          "pairs": 128,
+          "onlyVariant": 21,
+          "onlyBaseline": 10,
+          "change": {
+            "wins": 0.08594,
+            "unrobbedWins": -0.00781,
+            "done": 0.14063,
+            "lost": 0.02344,
+            "loss": -2.30488,
+            "pressure": -0.0013,
+            "quiet": 0.01444,
+            "cut": -1.11957,
+            "landed": -0.00251
+          },
+          "bootstrap95": {
+            "wins": [
+              0.00781,
+              0.17188
+            ],
+            "unrobbedWins": [
+              -0.11719,
+              0.09375
+            ],
+            "done": [
+              -0.10938,
+              0.39844
+            ],
+            "lost": [
+              -0.11719,
+              0.15625
+            ],
+            "loss": [
+              -4.44269,
+              -0.17146
+            ],
+            "pressure": [
+              -0.00619,
+              0.00362
+            ],
+            "quiet": [
+              -0.02818,
+              0.06106
+            ],
+            "cut": [
+              -1.15039,
+              -1.08877
+            ],
+            "landed": [
+              -0.00739,
+              0.00226
+            ]
+          }
+        },
+        "noCalls": {
+          "pairs": 128,
+          "onlyVariant": 24,
+          "onlyBaseline": 19,
+          "change": {
+            "wins": 0.03906,
+            "unrobbedWins": 0.00781,
+            "done": 0.02344,
+            "lost": 0.01563,
+            "loss": 0.99456,
+            "pressure": 0.0029,
+            "quiet": -0.00845,
+            "cut": -0.00463,
+            "landed": -0.00334
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.05469,
+              0.14063
+            ],
+            "unrobbedWins": [
+              -0.08594,
+              0.10938
+            ],
+            "done": [
+              -0.28125,
+              0.32813
+            ],
+            "lost": [
+              -0.125,
+              0.16406
+            ],
+            "loss": [
+              -1.33665,
+              3.23619
+            ],
+            "pressure": [
+              -0.00248,
+              0.00825
+            ],
+            "quiet": [
+              -0.05112,
+              0.03548
+            ],
+            "cut": [
+              -0.04135,
+              0.03482
+            ],
+            "landed": [
+              -0.00845,
+              0.00197
+            ]
+          }
+        },
+        "noDirector": {
+          "pairs": 128,
+          "onlyVariant": 20,
+          "onlyBaseline": 14,
+          "change": {
+            "wins": 0.04688,
+            "unrobbedWins": -0.03906,
+            "done": 0.05469,
+            "lost": 0.03906,
+            "loss": -0.42502,
+            "pressure": 0.005,
+            "quiet": -0.02385,
+            "cut": -0.00442,
+            "landed": -0.00271
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.03906,
+              0.14063
+            ],
+            "unrobbedWins": [
+              -0.14844,
+              0.07031
+            ],
+            "done": [
+              -0.21094,
+              0.32031
+            ],
+            "lost": [
+              -0.11719,
+              0.19531
+            ],
+            "loss": [
+              -2.53885,
+              1.73336
+            ],
+            "pressure": [
+              -0.00014,
+              0.00985
+            ],
+            "quiet": [
+              -0.06214,
+              0.01274
+            ],
+            "cut": [
+              -0.04175,
+              0.03331
+            ],
+            "landed": [
+              -0.0076,
+              0.00215
+            ]
+          }
+        },
+        "noLead": {
+          "pairs": 128,
+          "onlyVariant": 19,
+          "onlyBaseline": 22,
+          "change": {
+            "wins": -0.02344,
+            "unrobbedWins": -0.03906,
+            "done": -0.03906,
+            "lost": 0.03906,
+            "loss": 0.61221,
+            "pressure": 0.00784,
+            "quiet": -0.01987,
+            "cut": -0.00003,
+            "landed": -0.00129
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.11719,
+              0.07813
+            ],
+            "unrobbedWins": [
+              -0.13281,
+              0.0625
+            ],
+            "done": [
+              -0.34375,
+              0.26563
+            ],
+            "lost": [
+              -0.10938,
+              0.19531
+            ],
+            "loss": [
+              -1.59697,
+              2.83038
+            ],
+            "pressure": [
+              0.00159,
+              0.01369
+            ],
+            "quiet": [
+              -0.06373,
+              0.02409
+            ],
+            "cut": [
+              -0.03712,
+              0.03735
+            ],
+            "landed": [
+              -0.00643,
+              0.00359
+            ]
+          }
+        },
+        "noPairing": {
+          "pairs": 128,
+          "onlyVariant": 4,
+          "onlyBaseline": 0,
+          "change": {
+            "wins": 0.03125,
+            "unrobbedWins": 0.00781,
+            "done": 0.07813,
+            "lost": 0.03125,
+            "loss": -0.09705,
+            "pressure": 0.00059,
+            "quiet": -0.00378,
+            "cut": 0.01432,
+            "landed": -0.00149
+          },
+          "bootstrap95": {
+            "wins": [
+              0.00781,
+              0.0625
+            ],
+            "unrobbedWins": [
+              -0.03125,
+              0.04688
+            ],
+            "done": [
+              0.01563,
+              0.17188
+            ],
+            "lost": [
+              -0.02344,
+              0.09375
+            ],
+            "loss": [
+              -0.77578,
+              0.57248
+            ],
+            "pressure": [
+              -0.00122,
+              0.00249
+            ],
+            "quiet": [
+              -0.02136,
+              0.01387
+            ],
+            "cut": [
+              0.00078,
+              0.02891
+            ],
+            "landed": [
+              -0.00345,
+              0.00015
+            ]
+          }
+        },
+        "noPursuit": {
+          "pairs": 128,
+          "onlyVariant": 18,
+          "onlyBaseline": 21,
+          "change": {
+            "wins": -0.02344,
+            "unrobbedWins": -0.07031,
+            "done": 0.03906,
+            "lost": 0.14844,
+            "loss": 1.14805,
+            "pressure": 0.00574,
+            "quiet": -0.00603,
+            "cut": -0.01359,
+            "landed": -0.00195
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.11719,
+              0.07813
+            ],
+            "unrobbedWins": [
+              -0.17188,
+              0.03906
+            ],
+            "done": [
+              -0.19531,
+              0.28125
+            ],
+            "lost": [
+              0,
+              0.28906
+            ],
+            "loss": [
+              -1.00821,
+              3.48128
+            ],
+            "pressure": [
+              0.00094,
+              0.01068
+            ],
+            "quiet": [
+              -0.04516,
+              0.03576
+            ],
+            "cut": [
+              -0.04938,
+              0.02575
+            ],
+            "landed": [
+              -0.00686,
+              0.00306
+            ]
+          }
+        },
+        "noRehearsal": {
+          "pairs": 128,
+          "onlyVariant": 24,
+          "onlyBaseline": 17,
+          "change": {
+            "wins": 0.05469,
+            "unrobbedWins": 0,
+            "done": 0.11719,
+            "lost": 0.03125,
+            "loss": 0.48714,
+            "pressure": 0.00545,
+            "quiet": -0.03037,
+            "cut": -0.02383,
+            "landed": 0.00173
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.03906,
+              0.14844
+            ],
+            "unrobbedWins": [
+              -0.10938,
+              0.10156
+            ],
+            "done": [
+              -0.15625,
+              0.40625
+            ],
+            "lost": [
+              -0.13281,
+              0.19531
+            ],
+            "loss": [
+              -2.15021,
+              2.90866
+            ],
+            "pressure": [
+              0.00055,
+              0.0103
+            ],
+            "quiet": [
+              -0.07746,
+              0.01667
+            ],
+            "cut": [
+              -0.06378,
+              0.0172
+            ],
+            "landed": [
+              -0.0039,
+              0.00752
+            ]
+          }
+        },
+        "noTargeting": {
+          "pairs": 128,
+          "onlyVariant": 20,
+          "onlyBaseline": 21,
+          "change": {
+            "wins": -0.00781,
+            "unrobbedWins": -0.07813,
+            "done": -0.03125,
+            "lost": 0.13281,
+            "loss": 1.69515,
+            "pressure": 0.01013,
+            "quiet": -0.02074,
+            "cut": -0.01977,
+            "landed": -0.00005
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.10156,
+              0.09375
+            ],
+            "unrobbedWins": [
+              -0.17969,
+              0.02344
+            ],
+            "done": [
+              -0.29688,
+              0.23438
+            ],
+            "lost": [
+              -0.01563,
+              0.28125
+            ],
+            "loss": [
+              -0.25651,
+              3.68736
+            ],
+            "pressure": [
+              0.00467,
+              0.01553
+            ],
+            "quiet": [
+              -0.06105,
+              0.0212
+            ],
+            "cut": [
+              -0.06156,
+              0.02288
+            ],
+            "landed": [
+              -0.00503,
+              0.00487
+            ]
+          }
+        },
+        "noVolley": {
+          "pairs": 128,
+          "onlyVariant": 16,
+          "onlyBaseline": 23,
+          "change": {
+            "wins": -0.05469,
+            "unrobbedWins": -0.0625,
+            "done": -0.10156,
+            "lost": 0.10938,
+            "loss": 2.8439,
+            "pressure": 0.01055,
+            "quiet": -0.00749,
+            "cut": -0.0404,
+            "landed": -0.00004
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.14844,
+              0.04688
+            ],
+            "unrobbedWins": [
+              -0.16406,
+              0.04688
+            ],
+            "done": [
+              -0.41406,
+              0.21875
+            ],
+            "lost": [
+              -0.03906,
+              0.25781
+            ],
+            "loss": [
+              0.32565,
+              5.36224
+            ],
+            "pressure": [
+              0.00499,
+              0.01636
+            ],
+            "quiet": [
+              -0.05354,
+              0.03866
+            ],
+            "cut": [
+              -0.08001,
+              0.00025
+            ],
+            "landed": [
+              -0.00635,
+              0.00695
+            ]
+          }
+        },
+        "random": {
+          "pairs": 128,
+          "onlyVariant": 22,
+          "onlyBaseline": 23,
+          "change": {
+            "wins": -0.00781,
+            "unrobbedWins": -0.10938,
+            "done": -0.14063,
+            "lost": 0.10156,
+            "loss": -0.01563,
+            "pressure": 0.00141,
+            "quiet": -0.0127,
+            "cut": -0.01763,
+            "landed": 0.00218
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.10938,
+              0.09375
+            ],
+            "unrobbedWins": [
+              -0.21875,
+              -0.00781
+            ],
+            "done": [
+              -0.48438,
+              0.19531
+            ],
+            "lost": [
+              -0.07813,
+              0.27344
+            ],
+            "loss": [
+              -2.2795,
+              2.31211
+            ],
+            "pressure": [
+              -0.00482,
+              0.00773
+            ],
+            "quiet": [
+              -0.05929,
+              0.034
+            ],
+            "cut": [
+              -0.05953,
+              0.02464
+            ],
+            "landed": [
+              -0.00669,
+              0.01144
+            ]
+          }
+        },
+        "right": {
+          "pairs": 128,
+          "onlyVariant": 18,
+          "onlyBaseline": 31,
+          "change": {
+            "wins": -0.10156,
+            "unrobbedWins": -0.10938,
+            "done": -0.39844,
+            "lost": 0.0625,
+            "loss": 0.06064,
+            "pressure": 0.00041,
+            "quiet": -0.00726,
+            "cut": -0.05219,
+            "landed": 0.0037
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.20313,
+              0.00781
+            ],
+            "unrobbedWins": [
+              -0.21875,
+              0
+            ],
+            "done": [
+              -0.75,
+              -0.0625
+            ],
+            "lost": [
+              -0.10156,
+              0.21875
+            ],
+            "loss": [
+              -2.09596,
+              2.34771
+            ],
+            "pressure": [
+              -0.00565,
+              0.0068
+            ],
+            "quiet": [
+              -0.05449,
+              0.03934
+            ],
+            "cut": [
+              -0.09835,
+              -0.00679
+            ],
+            "landed": [
+              -0.00476,
+              0.01235
+            ]
+          }
+        },
+        "uniformStone": {
+          "pairs": 128,
+          "onlyVariant": 19,
+          "onlyBaseline": 18,
+          "change": {
+            "wins": 0.00781,
+            "unrobbedWins": -0.05469,
+            "done": 0.05469,
+            "lost": 0.07813,
+            "loss": -0.39278,
+            "pressure": 0.00026,
+            "quiet": 0.01839,
+            "cut": 0.00552,
+            "landed": 0.00388
+          },
+          "bootstrap95": {
+            "wins": [
+              -0.07813,
+              0.10156
+            ],
+            "unrobbedWins": [
+              -0.16406,
+              0.05469
+            ],
+            "done": [
+              -0.22656,
+              0.34375
+            ],
+            "lost": [
+              -0.08594,
+              0.25
+            ],
+            "loss": [
+              -2.59729,
+              1.9385
+            ],
+            "pressure": [
+              -0.00623,
+              0.00722
+            ],
+            "quiet": [
+              -0.03816,
+              0.07262
+            ],
+            "cut": [
+              -0.0349,
+              0.04524
+            ],
+            "landed": [
+              -0.00246,
+              0.01022
+            ]
+          }
+        }
+      }
+    }
+  }
+}

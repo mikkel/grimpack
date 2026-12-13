@@ -1,0 +1,858 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "protocolSha256": "73e54c6ae681aa8e37bdca03ef295d261f34c7a215142b908d9601bff5280722",
+  "sortedJsonlSha256": "9cc0939a6290203ca465e138f4b99460cc7038031133930ec90e12117e5b2d79",
+  "postsJsonlSha256": "16e5d40fd249fa7578af58c84c1f4bfae0b29975ec652651ce868703ebcc3878",
+  "firstSeed": 7825300,
+  "lastSeed": 7825419,
+  "campaigns": 120,
+  "diff": "vigil",
+  "openings": 1200,
+  "trials": 3644,
+  "test": "Replay the two posts of the earlier Vigil experiment with the walker. Keep route, prior health, cards, inventory, level, other towers and walls fixed. Use the public gold warning for movement only in watch. React every 17 ticks. Change no tower aiming rules.",
+  "outcomes": "Clear means finish the night. Clean also requires no theft during it. Positive substitute means the benefit of walking to the fire falls when a tower covers it. Either enough requires clean only when one or both precautions are taken.",
+  "limits": "Pointwise 95% intervals use 2,000 bootstrap draws by seed. Results are conditional on the Double reaching a build with both marks. These are single fights and scripted controllers.",
+  "all": {
+    "pairs": 911,
+    "cells": {
+      "skull-watch": {
+        "clear": 1,
+        "clean": 0.93853,
+        "lost": 0.06147,
+        "hurtOnClear": 25.74533
+      },
+      "skull-ignore": {
+        "clear": 1,
+        "clean": 0.53019,
+        "lost": 0.46981,
+        "hurtOnClear": 21.82108
+      },
+      "flame-watch": {
+        "clear": 0.9978,
+        "clean": 0.98353,
+        "lost": 0.01427,
+        "hurtOnClear": 27.82508
+      },
+      "flame-ignore": {
+        "clear": 1,
+        "clean": 0.82766,
+        "lost": 0.17234,
+        "hurtOnClear": 29.20088
+      }
+    },
+    "clear": {
+      "effects": {
+        "watchAtSkull": 0,
+        "watchAtFlame": -0.0022,
+        "flameWithWatch": -0.0022,
+        "flameWhenIgnored": 0,
+        "substitute": 0.0022
+      },
+      "bootstrap95": {
+        "watchAtSkull": [
+          0,
+          0
+        ],
+        "watchAtFlame": [
+          -0.00553,
+          0
+        ],
+        "flameWithWatch": [
+          -0.00553,
+          0
+        ],
+        "flameWhenIgnored": [
+          0,
+          0
+        ],
+        "substitute": [
+          0,
+          0.00553
+        ]
+      },
+      "counts": {
+        "watchOnly": 0,
+        "flameOnly": 0,
+        "bothNeeded": 0,
+        "eitherEnough": 0,
+        "strictReversal": 0,
+        "changed": 2
+      }
+    },
+    "clean": {
+      "effects": {
+        "watchAtSkull": 0.40834,
+        "watchAtFlame": 0.15587,
+        "flameWithWatch": 0.04501,
+        "flameWhenIgnored": 0.29748,
+        "substitute": 0.25247
+      },
+      "bootstrap95": {
+        "watchAtSkull": [
+          0.37445,
+          0.44309
+        ],
+        "watchAtFlame": [
+          0.13149,
+          0.18092
+        ],
+        "flameWithWatch": [
+          0.0282,
+          0.06374
+        ],
+        "flameWhenIgnored": [
+          0.26515,
+          0.32958
+        ],
+        "substitute": [
+          0.21705,
+          0.28804
+        ]
+      },
+      "counts": {
+        "watchOnly": 6,
+        "flameOnly": 1,
+        "bothNeeded": 12,
+        "eitherEnough": 257,
+        "strictReversal": 3,
+        "changed": 446
+      }
+    }
+  },
+  "byNight": {
+    "1": {
+      "n": 100,
+      "changed": 39,
+      "eitherEnough": 33,
+      "bothNeeded": 0,
+      "strictReversal": 0
+    },
+    "2": {
+      "n": 106,
+      "changed": 59,
+      "eitherEnough": 26,
+      "bothNeeded": 2,
+      "strictReversal": 0
+    },
+    "3": {
+      "n": 111,
+      "changed": 50,
+      "eitherEnough": 27,
+      "bothNeeded": 1,
+      "strictReversal": 0
+    },
+    "4": {
+      "n": 118,
+      "changed": 55,
+      "eitherEnough": 35,
+      "bothNeeded": 1,
+      "strictReversal": 0
+    },
+    "6": {
+      "n": 118,
+      "changed": 48,
+      "eitherEnough": 33,
+      "bothNeeded": 2,
+      "strictReversal": 0
+    },
+    "7": {
+      "n": 120,
+      "changed": 63,
+      "eitherEnough": 31,
+      "bothNeeded": 2,
+      "strictReversal": 1
+    },
+    "8": {
+      "n": 119,
+      "changed": 49,
+      "eitherEnough": 33,
+      "bothNeeded": 1,
+      "strictReversal": 0
+    },
+    "9": {
+      "n": 119,
+      "changed": 83,
+      "eitherEnough": 39,
+      "bothNeeded": 3,
+      "strictReversal": 2
+    }
+  },
+  "watch": {
+    "pairs": 911,
+    "bothCleared": 909,
+    "skullOnly": 8,
+    "flameOnly": 49,
+    "skullClean": 0.93853,
+    "flameClean": 0.98353,
+    "companyFlame": 0.48189,
+    "variedLife": 0.0022,
+    "variedLight": 0.06257,
+    "trade": 0.02086,
+    "flameMinusSkullClean": 0.04501,
+    "flameMinusSkullClear": -0.0022,
+    "flameMinusSkullStolen": -0.0472,
+    "companyMinusSkullClean": 0.02964,
+    "companyMinusFlameClean": -0.01537,
+    "whenBothCleared": {
+      "health": -1.51265,
+      "ash": 2.54235,
+      "seconds": 0.32142,
+      "injury": 2.13311,
+      "richerCrowd": 0.12541,
+      "richerFire": 0.22112,
+      "saferCrowd": 0.35094,
+      "saferFire": 0.29483,
+      "bootstrap95": {
+        "health": [
+          -2.7238,
+          -0.23933
+        ],
+        "ash": [
+          1.56508,
+          3.55255
+        ],
+        "seconds": [
+          0.22583,
+          0.42388
+        ],
+        "injury": [
+          0.54831,
+          3.66957
+        ],
+        "richerCrowd": [
+          0.10364,
+          0.14912
+        ],
+        "richerFire": [
+          0.1952,
+          0.24918
+        ],
+        "saferCrowd": [
+          0.32147,
+          0.38184
+        ],
+        "saferFire": [
+          0.26689,
+          0.32379
+        ]
+      }
+    },
+    "fights": 1822,
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0.00553
+      ],
+      "variedLight": [
+        0.04565,
+        0.08132
+      ],
+      "trade": [
+        0.01205,
+        0.03017
+      ],
+      "flameMinusSkullClean": [
+        0.0282,
+        0.06374
+      ],
+      "flameMinusSkullClear": [
+        -0.00553,
+        0
+      ],
+      "flameMinusSkullStolen": [
+        -0.06565,
+        -0.02964
+      ],
+      "companyMinusSkullClean": [
+        0.01743,
+        0.0429
+      ],
+      "companyMinusFlameClean": [
+        -0.02729,
+        -0.00543
+      ]
+    },
+    "byNight": {
+      "1": {
+        "pairs": 100,
+        "bothCleared": 100,
+        "skullOnly": 0,
+        "flameOnly": 6,
+        "skullClean": 0.94,
+        "flameClean": 1,
+        "companyFlame": 0.69,
+        "variedLife": 0,
+        "variedLight": 0.06,
+        "trade": 0.03,
+        "flameMinusSkullClean": 0.06,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.06,
+        "companyMinusSkullClean": 0.02,
+        "companyMinusFlameClean": -0.04
+      },
+      "2": {
+        "pairs": 106,
+        "bothCleared": 106,
+        "skullOnly": 0,
+        "flameOnly": 9,
+        "skullClean": 0.90566,
+        "flameClean": 0.99057,
+        "companyFlame": 0.59434,
+        "variedLife": 0,
+        "variedLight": 0.08491,
+        "trade": 0.0283,
+        "flameMinusSkullClean": 0.08491,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.08491,
+        "companyMinusSkullClean": 0.06604,
+        "companyMinusFlameClean": -0.01887
+      },
+      "3": {
+        "pairs": 111,
+        "bothCleared": 111,
+        "skullOnly": 0,
+        "flameOnly": 9,
+        "skullClean": 0.9009,
+        "flameClean": 0.98198,
+        "companyFlame": 0.45045,
+        "variedLife": 0,
+        "variedLight": 0.08108,
+        "trade": 0.00901,
+        "flameMinusSkullClean": 0.08108,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.08108,
+        "companyMinusSkullClean": 0.06306,
+        "companyMinusFlameClean": -0.01802
+      },
+      "4": {
+        "pairs": 118,
+        "bothCleared": 118,
+        "skullOnly": 0,
+        "flameOnly": 5,
+        "skullClean": 0.95763,
+        "flameClean": 1,
+        "companyFlame": 0.4661,
+        "variedLife": 0,
+        "variedLight": 0.04237,
+        "trade": 0.00847,
+        "flameMinusSkullClean": 0.04237,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.04237,
+        "companyMinusSkullClean": 0.02542,
+        "companyMinusFlameClean": -0.01695
+      },
+      "6": {
+        "pairs": 118,
+        "bothCleared": 117,
+        "skullOnly": 0,
+        "flameOnly": 5,
+        "skullClean": 0.9322,
+        "flameClean": 0.97458,
+        "companyFlame": 0.42373,
+        "variedLife": 0.00847,
+        "variedLight": 0.04237,
+        "trade": 0.01695,
+        "flameMinusSkullClean": 0.04237,
+        "flameMinusSkullClear": -0.00847,
+        "flameMinusSkullStolen": -0.05085,
+        "companyMinusSkullClean": 0.01695,
+        "companyMinusFlameClean": -0.02542
+      },
+      "7": {
+        "pairs": 120,
+        "bothCleared": 119,
+        "skullOnly": 3,
+        "flameOnly": 4,
+        "skullClean": 0.96667,
+        "flameClean": 0.975,
+        "companyFlame": 0.38333,
+        "variedLife": 0.00833,
+        "variedLight": 0.05833,
+        "trade": 0,
+        "flameMinusSkullClean": 0.00833,
+        "flameMinusSkullClear": -0.00833,
+        "flameMinusSkullStolen": -0.01667,
+        "companyMinusSkullClean": 0.01667,
+        "companyMinusFlameClean": 0.00833
+      },
+      "8": {
+        "pairs": 119,
+        "bothCleared": 119,
+        "skullOnly": 1,
+        "flameOnly": 1,
+        "skullClean": 0.98319,
+        "flameClean": 0.98319,
+        "companyFlame": 0.42857,
+        "variedLife": 0,
+        "variedLight": 0.01681,
+        "trade": 0.0084,
+        "flameMinusSkullClean": 0,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": 0,
+        "companyMinusSkullClean": 0.0084,
+        "companyMinusFlameClean": 0.0084
+      },
+      "9": {
+        "pairs": 119,
+        "bothCleared": 119,
+        "skullOnly": 4,
+        "flameOnly": 10,
+        "skullClean": 0.91597,
+        "flameClean": 0.96639,
+        "companyFlame": 0.46218,
+        "variedLife": 0,
+        "variedLight": 0.11765,
+        "trade": 0.06723,
+        "flameMinusSkullClean": 0.05042,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.05042,
+        "companyMinusSkullClean": 0.02521,
+        "companyMinusFlameClean": -0.02521
+      }
+    }
+  },
+  "ignore": {
+    "pairs": 911,
+    "bothCleared": 911,
+    "skullOnly": 14,
+    "flameOnly": 285,
+    "skullClean": 0.53019,
+    "flameClean": 0.82766,
+    "companyFlame": 0.48189,
+    "variedLife": 0,
+    "variedLight": 0.32821,
+    "trade": 0.11855,
+    "flameMinusSkullClean": 0.29748,
+    "flameMinusSkullClear": 0,
+    "flameMinusSkullStolen": -0.29748,
+    "companyMinusSkullClean": 0.20746,
+    "companyMinusFlameClean": -0.09001,
+    "whenBothCleared": {
+      "health": -4.85071,
+      "ash": 3.92206,
+      "seconds": 0.42552,
+      "injury": 7.3798,
+      "richerCrowd": 0.07355,
+      "richerFire": 0.20746,
+      "saferCrowd": 0.41164,
+      "saferFire": 0.20637,
+      "bootstrap95": {
+        "health": [
+          -6.04405,
+          -3.68197
+        ],
+        "ash": [
+          3.17127,
+          4.74615
+        ],
+        "seconds": [
+          0.32566,
+          0.53331
+        ],
+        "injury": [
+          5.68421,
+          9.20153
+        ],
+        "richerCrowd": [
+          0.05714,
+          0.09041
+        ],
+        "richerFire": [
+          0.18361,
+          0.23395
+        ],
+        "saferCrowd": [
+          0.38031,
+          0.44359
+        ],
+        "saferFire": [
+          0.17943,
+          0.23102
+        ]
+      }
+    },
+    "fights": 1822,
+    "bootstrap95": {
+      "variedLife": [
+        0,
+        0
+      ],
+      "variedLight": [
+        0.2978,
+        0.36084
+      ],
+      "trade": [
+        0.09688,
+        0.13904
+      ],
+      "flameMinusSkullClean": [
+        0.26515,
+        0.32958
+      ],
+      "flameMinusSkullClear": [
+        0,
+        0
+      ],
+      "flameMinusSkullStolen": [
+        -0.32932,
+        -0.26513
+      ],
+      "companyMinusSkullClean": [
+        0.17826,
+        0.2381
+      ],
+      "companyMinusFlameClean": [
+        -0.11351,
+        -0.06836
+      ]
+    },
+    "byNight": {
+      "1": {
+        "pairs": 100,
+        "bothCleared": 100,
+        "skullOnly": 0,
+        "flameOnly": 35,
+        "skullClean": 0.65,
+        "flameClean": 1,
+        "companyFlame": 0.69,
+        "variedLife": 0,
+        "variedLight": 0.35,
+        "trade": 0.13,
+        "flameMinusSkullClean": 0.35,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.35,
+        "companyMinusSkullClean": 0.27,
+        "companyMinusFlameClean": -0.08
+      },
+      "2": {
+        "pairs": 106,
+        "bothCleared": 106,
+        "skullOnly": 1,
+        "flameOnly": 33,
+        "skullClean": 0.4434,
+        "flameClean": 0.74528,
+        "companyFlame": 0.59434,
+        "variedLife": 0,
+        "variedLight": 0.32075,
+        "trade": 0.11321,
+        "flameMinusSkullClean": 0.30189,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.30189,
+        "companyMinusSkullClean": 0.21698,
+        "companyMinusFlameClean": -0.08491
+      },
+      "3": {
+        "pairs": 111,
+        "bothCleared": 111,
+        "skullOnly": 0,
+        "flameOnly": 32,
+        "skullClean": 0.55856,
+        "flameClean": 0.84685,
+        "companyFlame": 0.45045,
+        "variedLife": 0,
+        "variedLight": 0.28829,
+        "trade": 0.05405,
+        "flameMinusSkullClean": 0.28829,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.28829,
+        "companyMinusSkullClean": 0.22523,
+        "companyMinusFlameClean": -0.06306
+      },
+      "4": {
+        "pairs": 118,
+        "bothCleared": 118,
+        "skullOnly": 2,
+        "flameOnly": 38,
+        "skullClean": 0.55932,
+        "flameClean": 0.86441,
+        "companyFlame": 0.4661,
+        "variedLife": 0,
+        "variedLight": 0.33898,
+        "trade": 0.13559,
+        "flameMinusSkullClean": 0.30508,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.30508,
+        "companyMinusSkullClean": 0.21186,
+        "companyMinusFlameClean": -0.09322
+      },
+      "6": {
+        "pairs": 118,
+        "bothCleared": 118,
+        "skullOnly": 0,
+        "flameOnly": 37,
+        "skullClean": 0.57627,
+        "flameClean": 0.88983,
+        "companyFlame": 0.42373,
+        "variedLife": 0,
+        "variedLight": 0.31356,
+        "trade": 0.13559,
+        "flameMinusSkullClean": 0.31356,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.31356,
+        "companyMinusSkullClean": 0.19492,
+        "companyMinusFlameClean": -0.11864
+      },
+      "7": {
+        "pairs": 120,
+        "bothCleared": 120,
+        "skullOnly": 2,
+        "flameOnly": 33,
+        "skullClean": 0.50833,
+        "flameClean": 0.76667,
+        "companyFlame": 0.38333,
+        "variedLife": 0,
+        "variedLight": 0.29167,
+        "trade": 0.125,
+        "flameMinusSkullClean": 0.25833,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.25833,
+        "companyMinusSkullClean": 0.15833,
+        "companyMinusFlameClean": -0.1
+      },
+      "8": {
+        "pairs": 119,
+        "bothCleared": 119,
+        "skullOnly": 4,
+        "flameOnly": 33,
+        "skullClean": 0.61345,
+        "flameClean": 0.85714,
+        "companyFlame": 0.42857,
+        "variedLife": 0,
+        "variedLight": 0.31092,
+        "trade": 0.11765,
+        "flameMinusSkullClean": 0.2437,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.2437,
+        "companyMinusSkullClean": 0.19328,
+        "companyMinusFlameClean": -0.05042
+      },
+      "9": {
+        "pairs": 119,
+        "bothCleared": 119,
+        "skullOnly": 5,
+        "flameOnly": 44,
+        "skullClean": 0.34454,
+        "flameClean": 0.67227,
+        "companyFlame": 0.46218,
+        "variedLife": 0,
+        "variedLight": 0.41176,
+        "trade": 0.13445,
+        "flameMinusSkullClean": 0.32773,
+        "flameMinusSkullClear": 0,
+        "flameMinusSkullStolen": -0.32773,
+        "companyMinusSkullClean": 0.20168,
+        "companyMinusFlameClean": -0.12605
+      }
+    }
+  },
+  "examples": {
+    "bothNeeded": {
+      "seed": 7825318,
+      "night": 3,
+      "site": "The Charnel",
+      "choice": "flame",
+      "index": 0,
+      "level": 2,
+      "type": "pyre",
+      "skull": {
+        "x": 540,
+        "y": 420,
+        "held": false,
+        "watch": {
+          "cleared": true,
+          "hurt": 16,
+          "loss": 1,
+          "ticks": 1337,
+          "hp": 115,
+          "earned": 62
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 20,
+          "loss": 1,
+          "ticks": 1352,
+          "hp": 110,
+          "earned": 58
+        }
+      },
+      "flame": {
+        "x": 660,
+        "y": 380,
+        "held": false,
+        "watch": {
+          "cleared": true,
+          "hurt": 32,
+          "loss": 0,
+          "ticks": 1268,
+          "hp": 99,
+          "earned": 75
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 0,
+          "loss": 1,
+          "ticks": 1335,
+          "hp": 118,
+          "earned": 66
+        }
+      }
+    },
+    "eitherEnough": {
+      "seed": 7825300,
+      "night": 1,
+      "site": "Cinder Gate",
+      "choice": "flame",
+      "index": 0,
+      "level": 1,
+      "type": "gallows",
+      "skull": {
+        "x": 559,
+        "y": 378,
+        "held": false,
+        "watch": {
+          "cleared": true,
+          "hurt": 0,
+          "loss": 0,
+          "ticks": 1087,
+          "hp": 100,
+          "earned": 45
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 10,
+          "loss": 1,
+          "ticks": 1110,
+          "hp": 100,
+          "earned": 26
+        }
+      },
+      "flame": {
+        "x": 340,
+        "y": 180,
+        "held": true,
+        "watch": {
+          "cleared": true,
+          "hurt": 8,
+          "loss": 0,
+          "ticks": 1124,
+          "hp": 100,
+          "earned": 38
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 26,
+          "loss": 0,
+          "ticks": 1143,
+          "hp": 84,
+          "earned": 29
+        }
+      }
+    },
+    "strictReversal": {
+      "seed": 7825353,
+      "night": 9,
+      "site": "Last Sepulchre",
+      "choice": "skull",
+      "index": 0,
+      "level": 4,
+      "type": "gallows",
+      "skull": {
+        "x": 559,
+        "y": 378,
+        "held": false,
+        "watch": {
+          "cleared": true,
+          "hurt": 51,
+          "loss": 1,
+          "ticks": 2548,
+          "hp": 133,
+          "earned": 245
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 95,
+          "loss": 0,
+          "ticks": 2607,
+          "hp": 89,
+          "earned": 213
+        }
+      },
+      "flame": {
+        "x": 340,
+        "y": 460,
+        "held": true,
+        "watch": {
+          "cleared": true,
+          "hurt": 96,
+          "loss": 0,
+          "ticks": 2384,
+          "hp": 98,
+          "earned": 237
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 60,
+          "loss": 1,
+          "ticks": 2393,
+          "hp": 120,
+          "earned": 231
+        }
+      }
+    },
+    "changed": {
+      "seed": 7825300,
+      "night": 1,
+      "site": "Cinder Gate",
+      "choice": "flame",
+      "index": 0,
+      "level": 1,
+      "type": "gallows",
+      "skull": {
+        "x": 559,
+        "y": 378,
+        "held": false,
+        "watch": {
+          "cleared": true,
+          "hurt": 0,
+          "loss": 0,
+          "ticks": 1087,
+          "hp": 100,
+          "earned": 45
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 10,
+          "loss": 1,
+          "ticks": 1110,
+          "hp": 100,
+          "earned": 26
+        }
+      },
+      "flame": {
+        "x": 340,
+        "y": 180,
+        "held": true,
+        "watch": {
+          "cleared": true,
+          "hurt": 8,
+          "loss": 0,
+          "ticks": 1124,
+          "hp": 100,
+          "earned": 38
+        },
+        "ignore": {
+          "cleared": true,
+          "hurt": 26,
+          "loss": 0,
+          "ticks": 1143,
+          "hp": 84,
+          "earned": 29
+        }
+      }
+    }
+  }
+}

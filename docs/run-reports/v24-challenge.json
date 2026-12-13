@@ -1,0 +1,885 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "sortedJsonlSha256": "2563c45de964b556ac54517113ed4dfe6e67e89f92f5193ee2e55f6022de5b94",
+  "firstSeed": 7490020,
+  "lastSeed": 7490199,
+  "profile": "double",
+  "diff": "torment",
+  "route": "counsel",
+  "campaigns": 180,
+  "won": 159,
+  "trials": 5040,
+  "decisions": 1260,
+  "orders": {
+    "Decoy": 285,
+    "Diversion": 490,
+    "Escort": 226,
+    "Pincer": 259
+  },
+  "adjusted": 43,
+  "distinctDraft": 35,
+  "distinctPosts": 1257,
+  "distinctFire": 1258,
+  "failureChanged": 171,
+  "predictedPressureGain": 0.04965,
+  "actualPressureRange": 0.19539,
+  "announced": {
+    "pressure": 0.24007,
+    "theft": 0.06667,
+    "dead": 0.00397,
+    "failure": 0.06984,
+    "loss": 18.57222,
+    "tension": 0.3959,
+    "damage": 0.14201,
+    "danger": 0.44969,
+    "before": 0.00079
+  },
+  "uniform": {
+    "pressure": 0.21554,
+    "theft": 0.0379,
+    "dead": 0.00278,
+    "failure": 0.04028,
+    "loss": 17.1371,
+    "tension": 0.3533,
+    "damage": 0.1344,
+    "danger": 0.46653,
+    "before": 0.0006
+  },
+  "vsUniform": {
+    "pressure": 0.02454,
+    "theft": 0.02877,
+    "dead": 0.00119,
+    "failure": 0.02956,
+    "loss": 1.43512,
+    "tension": 0.0426,
+    "damage": 0.00762,
+    "danger": -0.01684,
+    "before": 0.0002
+  },
+  "vsOriginal": {
+    "pressure": 0.02282,
+    "theft": 0.03413,
+    "dead": 0.00159,
+    "failure": 0.03571,
+    "loss": 1.05952,
+    "tension": 0.03445,
+    "damage": 0.00198,
+    "danger": -0.0094,
+    "before": 0.00079
+  },
+  "vsPrior": {
+    "pressure": 0.00007,
+    "theft": 0,
+    "dead": 0,
+    "failure": 0,
+    "loss": 0.08492,
+    "tension": 0.00016,
+    "damage": -0.00032,
+    "danger": 0.00078,
+    "before": 0
+  },
+  "byNight": {
+    "2": {
+      "decisions": 180,
+      "orders": {
+        "Decoy": 32,
+        "Diversion": 54,
+        "Escort": 50,
+        "Pincer": 44
+      },
+      "adjusted": 8,
+      "distinctDraft": 8,
+      "distinctPosts": 180,
+      "distinctFire": 180,
+      "failureChanged": 12,
+      "predictedPressureGain": 0.02991,
+      "actualPressureRange": 0.14785,
+      "announced": {
+        "pressure": 0.16844,
+        "theft": 0.03889,
+        "dead": 0,
+        "failure": 0.03889,
+        "loss": 4.35556,
+        "tension": 0.32443,
+        "damage": 0.02641,
+        "danger": 0.33393,
+        "before": 0
+      },
+      "uniform": {
+        "pressure": 0.14657,
+        "theft": 0.01667,
+        "dead": 0,
+        "failure": 0.01667,
+        "loss": 4.63889,
+        "tension": 0.27445,
+        "damage": 0.03085,
+        "danger": 0.3565,
+        "before": 0
+      },
+      "vsUniform": {
+        "pressure": 0.02187,
+        "theft": 0.02222,
+        "dead": 0,
+        "failure": 0.02222,
+        "loss": -0.28333,
+        "tension": 0.04998,
+        "damage": -0.00444,
+        "danger": -0.02257,
+        "before": 0
+      },
+      "vsOriginal": {
+        "pressure": 0.02577,
+        "theft": 0.03333,
+        "dead": 0,
+        "failure": 0.03333,
+        "loss": -0.19444,
+        "tension": 0.04597,
+        "damage": -0.00145,
+        "danger": -0.01125,
+        "before": 0
+      },
+      "vsPrior": {
+        "pressure": 0.0001,
+        "theft": 0,
+        "dead": 0,
+        "failure": 0,
+        "loss": 0.07778,
+        "tension": 0.00083,
+        "damage": 0.00026,
+        "danger": -0.00251,
+        "before": 0
+      }
+    },
+    "3": {
+      "decisions": 180,
+      "orders": {
+        "Decoy": 42,
+        "Diversion": 70,
+        "Escort": 38,
+        "Pincer": 30
+      },
+      "adjusted": 7,
+      "distinctDraft": 4,
+      "distinctPosts": 180,
+      "distinctFire": 180,
+      "failureChanged": 2,
+      "predictedPressureGain": 0.04375,
+      "actualPressureRange": 0.14109,
+      "announced": {
+        "pressure": 0.16516,
+        "theft": 0.00556,
+        "dead": 0,
+        "failure": 0.00556,
+        "loss": 7.61667,
+        "tension": 0.32911,
+        "damage": 0.05906,
+        "danger": 0.31906,
+        "before": 0
+      },
+      "uniform": {
+        "pressure": 0.15578,
+        "theft": 0.00278,
+        "dead": 0,
+        "failure": 0.00278,
+        "loss": 6.62917,
+        "tension": 0.30635,
+        "damage": 0.05421,
+        "danger": 0.32683,
+        "before": 0
+      },
+      "vsUniform": {
+        "pressure": 0.00937,
+        "theft": 0.00278,
+        "dead": 0,
+        "failure": 0.00278,
+        "loss": 0.9875,
+        "tension": 0.02276,
+        "damage": 0.00485,
+        "danger": -0.00777,
+        "before": 0
+      },
+      "vsOriginal": {
+        "pressure": 0.00268,
+        "theft": 0.00556,
+        "dead": 0,
+        "failure": 0.00556,
+        "loss": 0.46667,
+        "tension": 0.00036,
+        "damage": -0.00034,
+        "danger": 0.00845,
+        "before": 0
+      },
+      "vsPrior": {
+        "pressure": 0.00149,
+        "theft": 0,
+        "dead": 0,
+        "failure": 0,
+        "loss": -0.13889,
+        "tension": 0.00327,
+        "damage": -0.00085,
+        "danger": 0.00505,
+        "before": 0
+      }
+    },
+    "4": {
+      "decisions": 180,
+      "orders": {
+        "Decoy": 45,
+        "Diversion": 92,
+        "Escort": 21,
+        "Pincer": 22
+      },
+      "adjusted": 6,
+      "distinctDraft": 4,
+      "distinctPosts": 180,
+      "distinctFire": 180,
+      "failureChanged": 12,
+      "predictedPressureGain": 0.04547,
+      "actualPressureRange": 0.15825,
+      "announced": {
+        "pressure": 0.2095,
+        "theft": 0.04444,
+        "dead": 0,
+        "failure": 0.04444,
+        "loss": 11.49444,
+        "tension": 0.38696,
+        "damage": 0.09017,
+        "danger": 0.36136,
+        "before": 0
+      },
+      "uniform": {
+        "pressure": 0.18413,
+        "theft": 0.01667,
+        "dead": 0,
+        "failure": 0.01667,
+        "loss": 9.15833,
+        "tension": 0.34887,
+        "damage": 0.06583,
+        "danger": 0.38716,
+        "before": 0
+      },
+      "vsUniform": {
+        "pressure": 0.02538,
+        "theft": 0.02778,
+        "dead": 0,
+        "failure": 0.02778,
+        "loss": 2.33611,
+        "tension": 0.03809,
+        "damage": 0.02434,
+        "danger": -0.0258,
+        "before": 0
+      },
+      "vsOriginal": {
+        "pressure": 0.02207,
+        "theft": 0.02778,
+        "dead": 0,
+        "failure": 0.02778,
+        "loss": 0.98333,
+        "tension": 0.02685,
+        "damage": 0.01701,
+        "danger": -0.00231,
+        "before": 0
+      },
+      "vsPrior": {
+        "pressure": 0.00293,
+        "theft": 0.00556,
+        "dead": 0,
+        "failure": 0.00556,
+        "loss": 0.08889,
+        "tension": 0.00261,
+        "damage": -0.00051,
+        "danger": 0.00324,
+        "before": 0
+      }
+    },
+    "6": {
+      "decisions": 180,
+      "orders": {
+        "Decoy": 43,
+        "Diversion": 67,
+        "Escort": 26,
+        "Pincer": 44
+      },
+      "adjusted": 6,
+      "distinctDraft": 5,
+      "distinctPosts": 179,
+      "distinctFire": 180,
+      "failureChanged": 10,
+      "predictedPressureGain": 0.05518,
+      "actualPressureRange": 0.16596,
+      "announced": {
+        "pressure": 0.20713,
+        "theft": 0.01111,
+        "dead": 0,
+        "failure": 0.01111,
+        "loss": 17.07222,
+        "tension": 0.3803,
+        "damage": 0.1006,
+        "danger": 0.4453,
+        "before": 0
+      },
+      "uniform": {
+        "pressure": 0.20307,
+        "theft": 0.01528,
+        "dead": 0,
+        "failure": 0.01528,
+        "loss": 16.94722,
+        "tension": 0.35178,
+        "damage": 0.11479,
+        "danger": 0.46284,
+        "before": 0
+      },
+      "vsUniform": {
+        "pressure": 0.00406,
+        "theft": -0.00417,
+        "dead": 0,
+        "failure": -0.00417,
+        "loss": 0.125,
+        "tension": 0.02853,
+        "damage": -0.01419,
+        "danger": -0.01754,
+        "before": 0
+      },
+      "vsOriginal": {
+        "pressure": 0.00751,
+        "theft": 0,
+        "dead": 0,
+        "failure": 0,
+        "loss": 0.83889,
+        "tension": 0.02734,
+        "damage": -0.00197,
+        "danger": -0.01895,
+        "before": 0
+      },
+      "vsPrior": {
+        "pressure": 0.00024,
+        "theft": 0,
+        "dead": 0,
+        "failure": 0,
+        "loss": 0.45,
+        "tension": 0.00101,
+        "damage": -0.00034,
+        "danger": -0.00045,
+        "before": 0
+      }
+    },
+    "7": {
+      "decisions": 180,
+      "orders": {
+        "Decoy": 36,
+        "Diversion": 85,
+        "Escort": 29,
+        "Pincer": 30
+      },
+      "adjusted": 7,
+      "distinctDraft": 8,
+      "distinctPosts": 180,
+      "distinctFire": 180,
+      "failureChanged": 38,
+      "predictedPressureGain": 0.06813,
+      "actualPressureRange": 0.25769,
+      "announced": {
+        "pressure": 0.32888,
+        "theft": 0.12778,
+        "dead": 0,
+        "failure": 0.12778,
+        "loss": 32.43889,
+        "tension": 0.45542,
+        "damage": 0.28214,
+        "danger": 0.61972,
+        "before": 0
+      },
+      "uniform": {
+        "pressure": 0.27273,
+        "theft": 0.06111,
+        "dead": 0,
+        "failure": 0.06111,
+        "loss": 28.5625,
+        "tension": 0.37784,
+        "damage": 0.24526,
+        "danger": 0.63196,
+        "before": 0
+      },
+      "vsUniform": {
+        "pressure": 0.05615,
+        "theft": 0.06667,
+        "dead": 0,
+        "failure": 0.06667,
+        "loss": 3.87639,
+        "tension": 0.07757,
+        "damage": 0.03688,
+        "danger": -0.01224,
+        "before": 0
+      },
+      "vsOriginal": {
+        "pressure": 0.03528,
+        "theft": 0.06111,
+        "dead": 0,
+        "failure": 0.06111,
+        "loss": -0.06111,
+        "tension": 0.0519,
+        "damage": -0.0106,
+        "danger": -0.00628,
+        "before": 0
+      },
+      "vsPrior": {
+        "pressure": -0.00129,
+        "theft": 0,
+        "dead": 0,
+        "failure": 0,
+        "loss": 0.02778,
+        "tension": -0.00199,
+        "damage": -0.00291,
+        "danger": 0.00063,
+        "before": 0
+      }
+    },
+    "8": {
+      "decisions": 180,
+      "orders": {
+        "Decoy": 39,
+        "Diversion": 74,
+        "Escort": 25,
+        "Pincer": 42
+      },
+      "adjusted": 3,
+      "distinctDraft": 2,
+      "distinctPosts": 179,
+      "distinctFire": 179,
+      "failureChanged": 34,
+      "predictedPressureGain": 0.05456,
+      "actualPressureRange": 0.21901,
+      "announced": {
+        "pressure": 0.26217,
+        "theft": 0.08889,
+        "dead": 0,
+        "failure": 0.08889,
+        "loss": 20.62222,
+        "tension": 0.41077,
+        "damage": 0.16624,
+        "danger": 0.49276,
+        "before": 0
+      },
+      "uniform": {
+        "pressure": 0.23395,
+        "theft": 0.04722,
+        "dead": 0.00417,
+        "failure": 0.05139,
+        "loss": 19.19306,
+        "tension": 0.37443,
+        "damage": 0.15791,
+        "danger": 0.49302,
+        "before": 0.00139
+      },
+      "vsUniform": {
+        "pressure": 0.02822,
+        "theft": 0.04167,
+        "dead": -0.00417,
+        "failure": 0.0375,
+        "loss": 1.42917,
+        "tension": 0.03633,
+        "damage": 0.00833,
+        "danger": -0.00026,
+        "before": -0.00139
+      },
+      "vsOriginal": {
+        "pressure": 0.03538,
+        "theft": 0.05,
+        "dead": 0,
+        "failure": 0.05,
+        "loss": 2.68889,
+        "tension": 0.03912,
+        "damage": 0.02009,
+        "danger": 0.00877,
+        "before": 0
+      },
+      "vsPrior": {
+        "pressure": -0.00402,
+        "theft": -0.00556,
+        "dead": 0,
+        "failure": -0.00556,
+        "loss": -0.20556,
+        "tension": -0.00353,
+        "damage": -0.00316,
+        "danger": -0.00276,
+        "before": 0
+      }
+    },
+    "9": {
+      "decisions": 180,
+      "orders": {
+        "Decoy": 48,
+        "Diversion": 48,
+        "Escort": 37,
+        "Pincer": 47
+      },
+      "adjusted": 6,
+      "distinctDraft": 4,
+      "distinctPosts": 179,
+      "distinctFire": 179,
+      "failureChanged": 63,
+      "predictedPressureGain": 0.05058,
+      "actualPressureRange": 0.2779,
+      "announced": {
+        "pressure": 0.33922,
+        "theft": 0.15,
+        "dead": 0.02778,
+        "failure": 0.17222,
+        "loss": 36.40556,
+        "tension": 0.48433,
+        "damage": 0.26949,
+        "danger": 0.57572,
+        "before": 0.00556
+      },
+      "uniform": {
+        "pressure": 0.31252,
+        "theft": 0.10556,
+        "dead": 0.01528,
+        "failure": 0.11806,
+        "loss": 34.83056,
+        "tension": 0.43937,
+        "damage": 0.27194,
+        "danger": 0.60738,
+        "before": 0.00278
+      },
+      "vsUniform": {
+        "pressure": 0.0267,
+        "theft": 0.04444,
+        "dead": 0.0125,
+        "failure": 0.05417,
+        "loss": 1.575,
+        "tension": 0.04496,
+        "damage": -0.00246,
+        "danger": -0.03166,
+        "before": 0.00278
+      },
+      "vsOriginal": {
+        "pressure": 0.03103,
+        "theft": 0.06111,
+        "dead": 0.01111,
+        "failure": 0.07222,
+        "loss": 2.69444,
+        "tension": 0.04961,
+        "damage": -0.00889,
+        "danger": -0.04426,
+        "before": 0.00556
+      },
+      "vsPrior": {
+        "pressure": 0.001,
+        "theft": 0,
+        "dead": 0,
+        "failure": 0,
+        "loss": 0.29444,
+        "tension": -0.00108,
+        "damage": 0.0053,
+        "danger": 0.00226,
+        "before": 0
+      }
+    }
+  },
+  "bell": {
+    "gift": {
+      "decisions": 1019,
+      "orders": {
+        "Decoy": 218,
+        "Diversion": 397,
+        "Escort": 189,
+        "Pincer": 215
+      },
+      "adjusted": 35,
+      "distinctDraft": 26,
+      "distinctPosts": 1017,
+      "distinctFire": 1017,
+      "failureChanged": 151,
+      "predictedPressureGain": 0.05109,
+      "actualPressureRange": 0.20066,
+      "announced": {
+        "pressure": 0.24775,
+        "theft": 0.07262,
+        "dead": 0.00491,
+        "failure": 0.07655,
+        "loss": 19.72228,
+        "tension": 0.40159,
+        "damage": 0.1543,
+        "danger": 0.45994,
+        "before": 0.00098
+      },
+      "uniform": {
+        "pressure": 0.22223,
+        "theft": 0.04195,
+        "dead": 0.00343,
+        "failure": 0.0449,
+        "loss": 18.05545,
+        "tension": 0.35868,
+        "damage": 0.14533,
+        "danger": 0.47707,
+        "before": 0.00074
+      },
+      "vsUniform": {
+        "pressure": 0.02552,
+        "theft": 0.03067,
+        "dead": 0.00147,
+        "failure": 0.03165,
+        "loss": 1.66683,
+        "tension": 0.0429,
+        "damage": 0.00897,
+        "danger": -0.01714,
+        "before": 0.00025
+      },
+      "vsOriginal": {
+        "pressure": 0.02204,
+        "theft": 0.03337,
+        "dead": 0.00196,
+        "failure": 0.03533,
+        "loss": 1.26791,
+        "tension": 0.03394,
+        "damage": 0.00136,
+        "danger": -0.01156,
+        "before": 0.00098
+      },
+      "vsPrior": {
+        "pressure": -0.00065,
+        "theft": -0.00098,
+        "dead": 0,
+        "failure": -0.00098,
+        "loss": 0.02453,
+        "tension": -0.00079,
+        "damage": -0.00091,
+        "danger": 0.00153,
+        "before": 0
+      }
+    },
+    "ring": {
+      "decisions": 241,
+      "orders": {
+        "Decoy": 67,
+        "Diversion": 93,
+        "Escort": 37,
+        "Pincer": 44
+      },
+      "adjusted": 8,
+      "distinctDraft": 9,
+      "distinctPosts": 240,
+      "distinctFire": 241,
+      "failureChanged": 20,
+      "predictedPressureGain": 0.04357,
+      "actualPressureRange": 0.17312,
+      "announced": {
+        "pressure": 0.2076,
+        "theft": 0.04149,
+        "dead": 0,
+        "failure": 0.04149,
+        "loss": 13.70954,
+        "tension": 0.37187,
+        "damage": 0.09007,
+        "danger": 0.40637,
+        "before": 0
+      },
+      "uniform": {
+        "pressure": 0.18722,
+        "theft": 0.02075,
+        "dead": 0,
+        "failure": 0.02075,
+        "loss": 13.25415,
+        "tension": 0.33053,
+        "damage": 0.08817,
+        "danger": 0.42193,
+        "before": 0
+      },
+      "vsUniform": {
+        "pressure": 0.02038,
+        "theft": 0.02075,
+        "dead": 0,
+        "failure": 0.02075,
+        "loss": 0.45539,
+        "tension": 0.04134,
+        "damage": 0.0019,
+        "danger": -0.01557,
+        "before": 0
+      },
+      "vsOriginal": {
+        "pressure": 0.02611,
+        "theft": 0.03734,
+        "dead": 0,
+        "failure": 0.03734,
+        "loss": 0.17842,
+        "tension": 0.03661,
+        "damage": 0.0046,
+        "danger": -0.0003,
+        "before": 0
+      },
+      "vsPrior": {
+        "pressure": 0.00307,
+        "theft": 0.00415,
+        "dead": 0,
+        "failure": 0.00415,
+        "loss": 0.34025,
+        "tension": 0.00419,
+        "damage": 0.00217,
+        "danger": -0.00241,
+        "before": 0
+      }
+    }
+  },
+  "strategies": {
+    "Decoy": {
+      "pressure": 0.21287,
+      "theft": 0.04127,
+      "dead": 0.00397,
+      "failure": 0.04524,
+      "loss": 17.15556,
+      "tension": 0.34413,
+      "damage": 0.13752,
+      "danger": 0.4552,
+      "before": 0.00079
+    },
+    "Diversion": {
+      "pressure": 0.21725,
+      "theft": 0.03254,
+      "dead": 0.00238,
+      "failure": 0.03413,
+      "loss": 17.5127,
+      "tension": 0.36145,
+      "damage": 0.14004,
+      "danger": 0.4591,
+      "before": 0
+    },
+    "Escort": {
+      "pressure": 0.22302,
+      "theft": 0.05238,
+      "dead": 0.00238,
+      "failure": 0.05397,
+      "loss": 16.88492,
+      "tension": 0.36443,
+      "damage": 0.12836,
+      "danger": 0.46825,
+      "before": 0
+    },
+    "Pincer": {
+      "pressure": 0.209,
+      "theft": 0.0254,
+      "dead": 0.00238,
+      "failure": 0.02778,
+      "loss": 16.99524,
+      "tension": 0.34319,
+      "damage": 0.13167,
+      "danger": 0.48356,
+      "before": 0.00159
+    }
+  },
+  "bootstrap95": {
+    "pressure-uniform": [
+      0.01883,
+      0.03047
+    ],
+    "theft-uniform": [
+      0.01845,
+      0.03948
+    ],
+    "dead-uniform": [
+      -0.0006,
+      0.00337
+    ],
+    "failure-uniform": [
+      0.01905,
+      0.04008
+    ],
+    "loss-uniform": [
+      0.52282,
+      2.30615
+    ],
+    "tension-uniform": [
+      0.03563,
+      0.05007
+    ],
+    "damage-uniform": [
+      -0.00153,
+      0.01683
+    ],
+    "danger-uniform": [
+      -0.02379,
+      -0.00911
+    ],
+    "before-uniform": [
+      -0.00079,
+      0.00159
+    ],
+    "pressure-base": [
+      0.01519,
+      0.03064
+    ],
+    "theft-base": [
+      0.02143,
+      0.04762
+    ],
+    "dead-base": [
+      -0.00159,
+      0.00476
+    ],
+    "failure-base": [
+      0.02302,
+      0.04921
+    ],
+    "loss-base": [
+      -0.02063,
+      2.11746
+    ],
+    "tension-base": [
+      0.02491,
+      0.04448
+    ],
+    "damage-base": [
+      -0.00941,
+      0.0135
+    ],
+    "danger-base": [
+      -0.01925,
+      0.00069
+    ],
+    "before-base": [
+      0,
+      0.00238
+    ],
+    "pressure-prior": [
+      -0.00167,
+      0.00181
+    ],
+    "theft-prior": [
+      -0.00238,
+      0.00238
+    ],
+    "dead-prior": [
+      0,
+      0
+    ],
+    "failure-prior": [
+      -0.00238,
+      0.00238
+    ],
+    "loss-prior": [
+      -0.18016,
+      0.42778
+    ],
+    "tension-prior": [
+      -0.00201,
+      0.00243
+    ],
+    "damage-prior": [
+      -0.00333,
+      0.00291
+    ],
+    "danger-prior": [
+      -0.00206,
+      0.00358
+    ],
+    "before-prior": [
+      0,
+      0
+    ]
+  },
+  "replicates": 2000
+}

@@ -49,6 +49,7 @@ COHORTS = [
     ("embers1", "8cec0545fd17442376cd943fca729c002b7bbd9c", "embers", 2735200, 648, "embers"),
     ("embers2", Q, "embers", 2735848, 1944, "embers"),
     ("calls", "f5fd33d80e80636d935c9763cd03447ba28527f5", "clashes", 2210058, 2160, "calls"),
+    ("double", "0798699e110ca5f29492514474d1ef879583d6dc", "clashes", 2264058, 1728, "calls"),
     ("steps", "bf7e4b71a5d9a9dea288397c23072363b832f364", "steps", 3821900, 1280, "steps"),
     ("defense", Q, "garrison", 1804300, 1600, "defense"),
 ]
@@ -116,6 +117,8 @@ def collect(row, work, jobs, sample):
         else:
             option = {"reading": "learn", "campaign": "collect"}.get(key, "work")
             cmd += [f"--{option}={folder}", f"--start={start}", f"--count={count}", f"--jobs={jobs}"]
+            if label == "double":
+                cmd.append("--double")
             if key != "defense":
                 cmd.append(f"--output={work/(label+'.jsonl')}")
             run(cmd, src)

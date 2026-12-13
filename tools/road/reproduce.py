@@ -80,6 +80,9 @@ MODELS = {
     "chains": ("chains", "fit_chains"),
     "purse": ("purse", "fit_purse"),
 }
+# Reproduce a candidate with --only purse. It is not part of the live bundle.
+EXPERIMENTS = {"purse": "v24-purse.json"}
+SERVED = [k for k in MODELS if k not in EXPERIMENTS]
 
 
 def run(argv, here=BASE):
@@ -156,7 +159,10 @@ def fit(name, work):
 def check(name, work):
     key, _ = MODELS[name]
     obs = json.loads((work/key/(name+"-report.json")).read_text())
-    expected = json.loads((REPORTS/"v24-models.json").read_text())[name]
+    if name in EXPERIMENTS:
+        expected = json.loads((REPORTS/EXPERIMENTS[name]).read_text())
+    else:
+        expected = json.loads((REPORTS/"v24-models.json").read_text())[name]
     for label in ["data", "sha256"]:
         if obs[label] != expected[label]:
             raise RuntimeError(f"{name} {label} mismatch. Expected {expected[label]}, got {obs[label]}")
@@ -175,7 +181,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--only", nargs="+", choices=MODELS)
     args = parser.parse_args()
-    names = args.only or list(MODELS)
+    names = args.only or SERVED
     keys = {MODELS[k][0] for k in names}
     if "garrison" in names:
         keys.add("plots")
@@ -197,7 +203,7 @@ def main():
             parser.error("A bundle needs all models")
         for name in names:
             check(name, work)
-        run(["node", TOOLS/"bundle.js", *[f"{k}={work/v[0]}" for k, v in MODELS.items()]])
+        run(["node", TOOLS/"bundle.js", *[f"{k}={work/MODELS[k][0]}" for k in SERVED]])
         return
     if args.action == "train":
         os.environ["PYTHONHASHSEED"] = "0"

@@ -70,6 +70,9 @@
   const initialFloor = params.get("plans");
   let pendingFloor =
     initialFloor === "built" ? -1 : /^[1-8]$/.test(initialFloor) ? Number(initialFloor) - 1 : null;
+  let pendingTrial =
+    pendingFloor == null && ["roads", "towers"].includes(params.get("compare")) ? params.get("compare") : null;
+  let comparing;
   function notify(message) {
     text("notice", message);
     $("notice").hidden = false;
@@ -100,6 +103,7 @@
     if (o.posts) params.set("posts", o.posts);
     if (signals.active()) params.set("net", signals.active());
     if (floors.selected()) params.set("plans", floors.selected());
+    if (comparing && $("experiment").open) params.set("compare", comparing);
     const n = seeking ? seeking.night : game().wave;
     if (n > 1) params.set("night", n);
     const tick = seeking ? seeking.tick : game().tick;
@@ -200,7 +204,9 @@
       " " +
       (v.moved.length === 1
         ? "One returning tower moved."
-        : v.moved.length ? v.moved.length + " returning towers moved." : "") +
+        : v.moved.length
+          ? v.moved.length + " returning towers moved."
+          : "") +
       "</p>";
     $("matrix").innerHTML = "";
     text(
@@ -213,7 +219,9 @@
     const difference =
       f.neutral === f.pick
         ? ""
-        : " On this floor, ignoring past placements would give " + RoadRaid.names[f.orders[f.neutral].form] + ".";
+        : " On this floor, ignoring past placements would give " +
+          RoadRaid.names[f.orders[f.neutral].form] +
+          ".";
     text(
       "scheme",
       "The thief chose the lit row before the draft. Higher scores mean more danger on a 0–100 scale, combining approach, theft, injury and nearby foes. The last line shows how often it expects each defense." +
@@ -282,7 +290,8 @@
         pressed(id, pick % 2 === i);
       }
       pressed("ring", pick >= 2);
-      $("ring").querySelector("small").textContent = pick >= 2 ? "Undo · Take blessing" : "Give up the blessing";
+      $("ring").querySelector("small").textContent =
+        pick >= 2 ? "Undo · Take blessing" : "Give up the blessing";
       $("ring").querySelector("b").textContent = pick >= 2 ? "Rang early" : "Ring early";
     }
     text("debt", burden(plan));
@@ -421,7 +430,10 @@
     if (s.volley.cut && s.tick % 450 < 145)
       return ["The cord is cut", "The freed tower can fire again immediately."];
     return ui.scout
-      ? ["The pack watches", "The eye marks where the dead expect the knight in one second. A dash can fool them."]
+      ? [
+          "The pack watches",
+          "The eye marks where the dead expect the knight in one second. A dash can fool them.",
+        ]
       : [v.plan.site.name, J.fields[s.map.field.kind].desc];
   }
   function curtain(s) {
@@ -496,7 +508,18 @@
       $("fires").setAttribute("aria-label", s.lights.filter(Boolean).length + " fires left");
       activeFire = flames;
     }
-    for (const id of ["left", "right", "ring", "posts", "compare", "show-floors", "seek", "step", "back", "copy"])
+    for (const id of [
+      "left",
+      "right",
+      "ring",
+      "posts",
+      "compare",
+      "show-floors",
+      "seek",
+      "step",
+      "back",
+      "copy",
+    ])
       $(id).disabled = !!seeking;
     curtain(s);
     if (seeking) return;
@@ -566,6 +589,7 @@
     if (cover()) return;
     if (seeking) {
       seeking = null;
+      pendingFloor = pendingTrial = null;
       paused = true;
       reset();
     } else if (movie.ended()) jump(1, 0, false);
@@ -668,6 +692,8 @@
       if (modal.id === "experiment") {
         token++;
         stopTrials();
+        comparing = null;
+        link();
       }
       last = 0;
       sync();
@@ -688,6 +714,9 @@
     const v = movie.view;
     if (sample?.view !== v) sample = { view: v, way: [], posts: [] };
     const records = sample[key];
+    comparing = ways ? "roads" : "towers";
+    text("copy-trial", "Copy comparison");
+    link(true);
     const label = (i) => {
       const p = v.plans[i];
       return ways ? [p.site.name, i < 2 ? J.gifts[p.gift].short : "Ring early"] : [W.orders[i].name, ""];
@@ -701,10 +730,10 @@
     text(
       "explain",
       ways
-        ? "Only the road and the early bell change at this fork. Play a row to watch it happen."
+        ? "Before the draft, the Double marked its picks for fewer wounds tonight and a safer climb to the bell."
         : "Same floor, cards and gates this night. Only the tower placement rule changes. Select a row to watch.",
     );
-    text("end-head", stop === 5 ? "The Abbot" : "Vesper");
+    text("end-head", stop === 5 ? "Through the Abbot" : "Through Vesper");
     $("results").replaceChildren();
     for (let i = 0; i < 4; i++) {
       const el = document.createElement("button");
@@ -712,6 +741,12 @@
       el.className = "choice-row" + (i === chosen ? " active" : "");
       el.innerHTML =
         "<span><b>" + title + "</b><small>" + second + "</small></span><span>Waiting</span><span>—</span>";
+      if (ways && v.tonight >= 0) {
+        if (i === v.tonight)
+          el.children[0].insertAdjacentHTML("beforeend", '<span class="omen">Fewer wounds</span>');
+        if (i === v.auto)
+          el.children[0].insertAdjacentHTML("beforeend", '<span class="omen climb">Safer climb</span>');
+      }
       el.disabled = true;
       el.onclick = () => {
         token++;
@@ -721,17 +756,19 @@
       rows.push(el);
       $("results").append(el);
     }
+    const fire = (n) => n + " fire" + (n === 1 ? "" : "s");
+    function thisNight(f) {
+      const duration = (f.ticks / 60).toFixed(1) + "s";
+      const loss = f.loss ? "<small>" + fire(f.loss) + " lost</small>" : "";
+      return f.hurt + " damage<small>" + duration + "</small>" + loss;
+    }
     function display(m) {
       const el = rows[m.index];
       el.disabled = false;
-      const fire = (n) => n + " fire" + (n === 1 ? "" : "s");
-      const harm = m.first.hurt + " damage";
-      el.children[1].innerHTML = harm + "<small>" + fire(m.first.loss) + " lost</small>";
-      el.children[2].innerHTML =
-        (m.cleared ? '<b class="held">Survived</b>' : '<b class="lost">Fell on ' + m.end + "</b>") +
-        "<small>" +
-        (m.cleared ? fire(m.fires) + " lit" : m.cause) +
-        "</small>";
+      el.children[1].innerHTML = thisNight(m.first);
+      el.children[2].innerHTML = m.cleared
+        ? '<b class="held">Survived</b><small>' + fire(m.fires) + " lit<br>" + m.hurt + " damage</small>"
+        : '<b class="lost">Fell on ' + m.end + "</b><small>" + m.cause + "</small>";
     }
     records.forEach(display);
     const dawn = movie.dawn,
@@ -746,6 +783,26 @@
       }
       stopTrials();
       const wins = records.filter((t) => t.cleared).length;
+      // The viewer orders the two gifts first, then both early calls.
+      // This is a strict crossover only if each site has a DIFFERENT
+      // winning time, with exactly one survivor on each side.
+      if (
+        ways &&
+        wins === 2 &&
+        records[0].cleared !== records[1].cleared &&
+        records[0].cleared !== records[2].cleared
+      ) {
+        const gift = records[0].cleared ? 0 : 1;
+        text(
+          "working",
+          "Timing reversed the result. The knight survived with the blessing at " +
+            v.plans[gift].site.name +
+            " or the early bell at " +
+            v.plans[1 - gift].site.name +
+            ".",
+        );
+        return;
+      }
       text(
         "working",
         wins === 4
@@ -764,9 +821,7 @@
       } else {
         const row = rows[index];
         if (progress.first) {
-          const f = progress.first;
-          row.children[1].innerHTML =
-            f.hurt + " damage<small>" + f.loss + " fire" + (f.loss === 1 ? "" : "s") + " lost</small>";
+          row.children[1].innerHTML = thisNight(progress.first);
         } else {
           const cell = row.children[progress.night === n ? 1 : 2];
           cell.textContent = "Night " + progress.night + " · " + clock(progress.tick);
@@ -787,10 +842,11 @@
     floors.inspect(movie, id);
   }
   $("show-floors").onclick = () => showFloors();
-  $("compare").onclick = () => {
+  function showTrials(mode) {
     open("experiment");
-    compare(movie.view.plans.length === 1 ? "posts" : "way");
-  };
+    compare(mode === "towers" || movie.view.plans.length === 1 ? "posts" : "way");
+  }
+  $("compare").onclick = () => showTrials();
   $("return").onclick = () => $("experiment").close();
   $("roads").onclick = () => compare("way");
   $("defenses").onclick = () => compare("posts");
@@ -813,11 +869,13 @@
     $("match").close();
     startMovie({ seed: +$("seed").value, mode: $("mode").value }, 1, 0, prefs.reduced);
   };
-  $("copy").onclick = async () => {
+  $("copy").onclick = $("copy-trial").onclick = async (event) => {
+    const sharedTrial = event.currentTarget.id === "copy-trial";
     const url = link(true);
     try {
       await navigator.clipboard.writeText(url);
-      notify("Link copied");
+      if (sharedTrial) text("copy-trial", "Link copied");
+      else notify("Link copied");
     } catch {
       $("address").value = url;
       open("share");
@@ -862,8 +920,10 @@
     if (!pending()) {
       const target = seeking.night;
       seeking = null;
-      if (game().wave < target)
+      if (game().wave < target) {
+        pendingTrial = pendingFloor = null;
         notify("The knight fell before Night " + target + ". Change a choice to try again.");
+      }
       reset();
     }
     draw = true;
@@ -939,6 +999,9 @@
       else if (pendingFloor != null) {
         showFloors(pendingFloor);
         pendingFloor = null;
+      } else if (pendingTrial) {
+        showTrials(pendingTrial);
+        pendingTrial = null;
       } else if (!paused && !scrubbing && !movie.ended()) simulate(dt);
       if (draw) {
         if (!seeking) render();

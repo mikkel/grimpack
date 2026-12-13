@@ -101,10 +101,12 @@ test("travellers see equipment, companies and the map, never the cards they migh
   const comparison = Fates.compare(s, s.road.offers, (x) => {
     see.push(x);
     scratch[0] = [0.3, 0.15, 0.48, 0.1][see.length - 1];
+    scratch[4] = [0.31, 0.13, 0, 0.2][see.length - 1];
     return scratch;
   });
   assert.equal(see.length, 4);
   assert.equal(comparison.best, menu[3]);
+  assert.equal(comparison.tonight, menu[2]);
   assert.ok(see.every((x) => x.length === 166 && x.every(Number.isFinite)));
   for (let j = 38; j < 166; j++) assert.ok(Math.abs(see.reduce((v, x) => v + x[j], 0)) < 1e-10);
   assert.ok(Math.abs(comparison.rows.reduce((v, r) => v + r.cost, 0)) < 1e-10);
@@ -163,6 +165,26 @@ test("paired analysis attributes either kind of choice and preserves ties", () =
   assert.equal(result.site.onlyOneClear, 0);
   assert.deepEqual(result.site.survivalPatterns, { "0110": 1, 1111: 1 });
   assert.equal(result.site.clearsWithTonightHealth, 0);
+  assert.equal(result.guidance, undefined);
+  const tracked = make(57, [false, true, true, false]);
+  tracked.profile = "double";
+  tracked.forks[0].advice = { tonight: 1, climb: 0 };
+  tracked.forks[0].cases.forEach((t, i) => Object.assign(t, { min: 20, hp: 30, stolen: i === 0 ? 1 : 0 }));
+  const g = report([tracked]).guidance;
+  assert.equal(g.different, 1);
+  assert.equal(g.tonightOnly, 1);
+  assert.equal(g.differences.damageVsUniform, -5);
+  assert.equal(g.differences.bossClearVsTonight, -1);
+  assert.equal(g.examples.crossover.tonight, 2);
+  assert.equal(g.examples.crossover.climb, 0);
+  assert.deepEqual(
+    g.examples.missed.rows.map((r) => r.damage),
+    [0, 20, 10, 30],
+  );
+  assert.deepEqual(
+    g.examples.crossover.rows.map((r) => r.early),
+    [false, false, true, true],
+  );
   const pivot = make(1, [true, true, false, false]);
   pivot.forks[0].cases.forEach((t, i) =>
     Object.assign(t, { firstOut: [70, 75, 45, 85][i], hp: [50, 60, 0, 0][i], fires: i % 2 }),

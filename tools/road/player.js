@@ -130,12 +130,15 @@
     blind: { layout: "core", noWalls: true, ignoreFire: true },
   };
   const { cost, reward, strength } = Fates;
-  function choose(s, style = "read") {
+  function choose(s, style = "read", observe) {
     const list = s.road.offers;
     if (list.length === 1) return list[0];
     if (style === "counsel") {
       const reading = Fates.compare(s);
-      if (reading) return reading.best;
+      if (reading) {
+        observe?.(reading);
+        return reading.best;
+      }
       style = "careful";
     }
     const at = { left: 0, right: 1, random: +(G.rng(s.seed ^ Math.imul(s.wave, 0x734e7b3))() >= 0.5) }[style];
@@ -159,7 +162,7 @@
       if (!Object.hasOwn(profiles, profile)) throw Error("Unknown controller " + profile);
       control = T.create({ weights, recover: true, ...profiles[profile], ...config });
     }
-    return { ...control, choose: (s) => choose(s, route) };
+    return { ...control, choose: (s, observe) => choose(s, route, observe) };
   }
   return { profiles, create, choose, cost, respond, commitment };
 });

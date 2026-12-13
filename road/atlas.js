@@ -976,7 +976,7 @@ window.BellAtlas = function (controls) {
     }
     const result = RoadFates.compare(s, plans);
     if (!result) return;
-    const tonight = result.rows.reduce((a, b) => (a.tonight <= b.tonight ? a : b)).plan;
+    const tonight = result.tonight;
     answer.replaceChildren();
     function tip(label, plan) {
       const b = document.createElement("button");

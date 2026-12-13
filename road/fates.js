@@ -276,7 +276,8 @@
       change,
     }));
     const best = rows.reduce((a, b) => (a.cost <= b.cost ? a : b));
-    return { rows, best: best.plan };
+    const tonight = rows.reduce((a, b) => (a.tonight <= b.tonight ? a : b));
+    return { rows, best: best.plan, tonight: tonight.plan };
   }
   return { features, prepare, compare, cost, reward, strength, weights, ready: !!forward };
 });

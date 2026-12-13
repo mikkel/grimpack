@@ -48,6 +48,17 @@ buy other cards, place its own towers and die earlier. Share a moment with
 the link button. The URL can encode a road with `way` and tower priorities
 with `posts`. It never includes your local save.
 
+Send a comparison with **Copy comparison** or add `compare=roads` or
+`compare=towers` to the link. The viewer reruns the same fork on the
+other device. It holds on to the Double’s two forecasts before drawing
+a card or applying a forced move. **Fewer wounds** is its pick for
+taking the least damage this night. **Safer climb** is its pick for
+reaching and beating the next boss in good shape, with the fires lit.
+A different move can win. The right column counts damage through that
+boss, including tonight. **Hold position** keeps each tower at its
+arrival post, after fitting it to the new floor. Only **Read the field**
+can adjust the defense again after laying the stakes.
+
 ## How the floor gets made
 
 1. [Place a site](../road/pilgrimage.js) on a hand-authored graph. Each
@@ -503,6 +514,13 @@ Double's advice. The other changes replace one part of the game at a time.
 A difference in ground or forecast can change later drafts and actions.
 The [fork](../tools/road/forks.js) and [thief](../tools/road/challenge.js)
 studies hold the starting position fixed to separate those questions.
+
+Replay the examples as a second check on the four outcomes and the
+two forecasts. This starts with the link alone, no saved position.
+
+```sh
+node tools/road/replay-examples.js "$work/forks.json"
+```
 
 ### Does a route have a single right answer?
 

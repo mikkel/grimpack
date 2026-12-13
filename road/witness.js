@@ -38,7 +38,14 @@
     };
   }
   function change(options, night, key, index) {
-    if (!Number.isInteger(night) || night < 1 || night > 10 || !Number.isInteger(index) || index < 0 || index > 3)
+    if (
+      !Number.isInteger(night) ||
+      night < 1 ||
+      night > 10 ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index > 3
+    )
       throw Error("Unknown campaign move");
     const o = settings(options);
     const i = key === "way" ? J.forks.indexOf(night) : key === "posts" ? night - 1 : -1;
@@ -60,7 +67,13 @@
     const post = Number(o.posts[night - 1] || 0);
     const control = pilot(post);
     const plans = ruling(s);
-    const auto = plans.length === 1 ? 0 : plans.indexOf(control.choose(s));
+    // Hold the pre-draft estimates beside the actual results. The four
+    // forecasts are made once, before the viewer forces a different path.
+    let tonight = -1;
+    const remember = (reading) => {
+      tonight = plans.indexOf(reading.tonight);
+    };
+    const auto = plans.length === 1 ? 0 : plans.indexOf(control.choose(s, remember));
     const forced = Number(o.way[J.forks.indexOf(night)]);
     const pick = plans.length === 1 ? 0 : Number.isInteger(forced) ? forced : auto;
     const plan = plans[pick];
@@ -81,7 +94,7 @@
     const moved = arrival
       .filter(({ tower, from }) => tower.x !== from.x || tower.y !== from.y)
       .map(({ tower: { type, x, y }, from }) => ({ type, x, y, from }));
-    return { plans, plan, post, control, pick, auto, draft, moved, night, cmd: null };
+    return { plans, plan, post, control, pick, auto, tonight, draft, moved, night, cmd: null };
   }
   function step(s, b) {
     if (s.phase === "dying") {

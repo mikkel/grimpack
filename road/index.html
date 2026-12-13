@@ -216,8 +216,13 @@
   <div class="choice-row key"><span>Watch a choice</span><span>This night</span><span id="end-head">At the bell</span></div>
   <div id="results"></div>
   <p id="working" role="status"></p>
-  <div class="footnote">Each run uses the same dawn, pack stream and knight. Future choices follow this link where set. The knight makes the remaining decisions. Damage is counted before healing. These are simulated outcomes for this seed.</div>
-  <button id="return">Back to the fight</button>
+  <details class="footnote"><summary>How the comparison works</summary>
+    <p>All four runs start at the same dawn with the same pack stream. The Double follows any later choices in the link and makes the rest itself. Damage is counted before healing, first for tonight and then through the boss. Select a row to watch it play out.</p>
+  </details>
+  <div class="trial-actions">
+    <button id="return">Back to the fight</button>
+    <button id="copy-trial" aria-live="polite">Copy comparison</button>
+  </div>
 </dialog>
 <dialog id="floors" aria-labelledby="floor-heading">
   <button class="close" aria-label="Close">×</button>

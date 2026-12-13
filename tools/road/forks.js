@@ -39,7 +39,10 @@ function trials(job, observe) {
   const original = play(job, (s, phase) => {
     if (phase !== "fork" || s.road.offers.length !== 2) return;
     const night = s.wave + 1;
-    const order = Player.choose(s, job.route);
+    let reading;
+    const order = Player.choose(s, job.route, (rows) => {
+      reading = rows;
+    });
     if (observe) observe(s, order);
     const menu = s.road.offers.flatMap((o, i) =>
       [o, o.early].map((m) => ({
@@ -60,6 +63,8 @@ function trials(job, observe) {
         road: m.site.name,
       })),
     );
+    const locate = (p) => menu.findIndex((q) => q.site.id === p.site.id && q.called === !!p.called);
+    const advice = reading && { tonight: locate(reading.tonight), climb: locate(reading.best) };
     starts.push({
       night,
       stop: night <= 4 ? 5 : 10,
@@ -69,7 +74,8 @@ function trials(job, observe) {
       debts: s.road.shadows.map((x) => x.code).join(""),
       towers: s.towers.map((t) => t.type + "-" + t.level),
       checkpoint: s.checkpoint(),
-      chosen: menu.findIndex((q) => q.site.id === order.site.id && q.called === !!order.called),
+      chosen: locate(order),
+      advice,
     });
   });
   const forks = starts.map(({ checkpoint, ...q }) => {

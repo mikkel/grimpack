@@ -32,6 +32,8 @@ function state(w) {
     fires: s.lights,
     post: w.view.post,
     choice: w.view.pick,
+    earlyAdvice: w.view.tonight,
+    longAdvice: w.view.auto,
     order: w.view.plan.raid?.form ?? null,
     towers: s.towers.map((t) => [t.type, t.x, t.y, t.level]),
     arrows: s.volley.launches,
@@ -70,7 +72,9 @@ async function fit(p) {
       const out = [...document.querySelectorAll("button,aside,header,select,footer a,canvas")]
         .filter((el) => {
           const rect = el.getBoundingClientRect();
-          return rect.width && (rect.left < -1 || rect.right > innerWidth + 1 || el.scrollWidth > rect.width + 2);
+          return (
+            rect.width && (rect.left < -1 || rect.right > innerWidth + 1 || el.scrollWidth > rect.width + 2)
+          );
         })
         .map((el) => el.id || el.tagName + el.innerText.slice(0, 30));
       return {
@@ -87,7 +91,11 @@ async function fit(p) {
   }
 }
 async function run(b) {
-  const p = await b.newPage({ viewport: { width: 1380, height: 900 }, hasTouch: true, reducedMotion: "reduce" });
+  const p = await b.newPage({
+    viewport: { width: 1380, height: 900 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
   p.setDefaultTimeout(60000);
   p.on("pageerror", (e) => {
     errors.push(e.stack);
@@ -175,7 +183,7 @@ async function run(b) {
   await p.selectOption("#policy", "pitch");
   const decision = await p.textContent("#actual");
   await p.reload();
-  await pause(2,121);
+  await pause(2, 121);
   await p.waitForSelector("#signals");
   assert.equal(await p.inputValue("#policy"), "pitch");
   assert.equal(await p.textContent("#actual"), decision);
@@ -211,6 +219,7 @@ async function run(b) {
   await p.tap("#compare");
   await p.waitForSelector("#experiment[open]");
   await p.tap("#defenses");
+  assert.equal(new URL(p.url()).searchParams.get("compare"), "towers");
   await p.tap("#return");
   await p.waitForSelector("#experiment[open]", { state: "detached" });
   assert.deepEqual(await p.evaluate(() => [witness.game.wave, witness.game.tick]), snap);
@@ -218,11 +227,19 @@ async function run(b) {
   // Force both turn and bell decisions. Verify the fourth night and
   // measure all outcomes with an independent Node run for one choice.
   const third = { ...opt, way: "120", posts: "0012" };
-  await p.goto(url({ ...third, night: 4, tick: 618 }));
+  await p.goto(url({ ...third, night: 4, tick: 618, compare: "roads" }));
   await pause(4, 618);
   const reference = replay(third, 4, 618);
   await verify(reference);
-  await p.tap("#compare");
+  await p.waitForSelector("#experiment[open]");
+  assert.equal(new URL(p.url()).searchParams.get("compare"), "roads");
+  for (const [cls, index] of [
+    [".omen:not(.climb)", reference.view.tonight],
+    [".omen.climb", reference.view.auto],
+  ]) {
+    assert.equal(await p.locator("#results " + cls).count(), 1);
+    assert.equal(await p.locator("#results button:nth-child(" + (index + 1) + ") " + cls).count(), 1);
+  }
   await p.waitForFunction(() => document.querySelectorAll("#results button:enabled").length === 4, null, {
     timeout: 190000,
   });
@@ -237,10 +254,21 @@ async function run(b) {
   if (root.protocol !== "file:") assert.ok(worker.some((u) => u.includes("/road/run-trials.js")));
   await p.setViewportSize({ width: 360, height: 740 });
   await shot(p, "choices");
+  assert.ok(
+    await p.evaluate(
+      () =>
+        document.getElementById("experiment").scrollWidth <=
+        document.getElementById("experiment").clientWidth + 1,
+    ),
+  );
   await p.tap("#results button:nth-child(2)");
   await pause(4, 0);
   await verify(replay(W.change(third, 4, "way", 1), 4, 0));
-  assert.equal(await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil")), "test spectator isolation");
+  assert.ok(!new URL(p.url()).searchParams.has("compare"));
+  assert.equal(
+    await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil")),
+    "test spectator isolation",
+  );
   // Test late simulation links, validation, seed zero and the return.
   if (!process.env.SMOKE) {
     await p.goto(url({ ...opt, night: 10, tick: 1899 }));

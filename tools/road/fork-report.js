@@ -48,6 +48,7 @@ function decision(row) {
   return {
     night,
     ...frontier(tests),
+    advice: row.advice,
     hp: row.hp,
     chosen,
     tests,
@@ -159,6 +160,91 @@ function resample(campaigns, n = 2000) {
     n,
   );
 }
+// Score the two marks actually shown to the player. Death can truncate
+// incoming damage, so report first-night survival alongside raw wounds.
+// The cost through the bell matches the objective in fit_fates.py.
+function guidance(campaigns) {
+  const rows = campaigns.flatMap((c) => c.forks);
+  if (!rows.some((r) => r.advice)) return;
+  const stakes = (t) =>
+    0.54 * Number(!t.cleared) +
+    0.16 * Math.min(1, t.fires / 2) +
+    0.13 * (1 - Math.min(1, t.hp / 100)) +
+    0.1 * (1 - Math.min(1, t.min / 100)) +
+    0.07 * Math.min(1, t.blows / 70);
+  const groups = campaigns.map((c) =>
+    c.forks
+      .filter((r) => r.advice)
+      .map((r) => {
+        const { tonight, climb } = r.advice;
+        assert.equal(climb, r.chosen);
+        const now = r.tests[tonight],
+          late = r.tests[climb];
+        assert.ok(now && late);
+        return { ...r, now, late };
+      }),
+  );
+  const advised = groups.flat();
+  const metrics = {
+    damageVsUniform: (r) => r.now.blows - mean(r.tests, (t) => t.blows),
+    tonightClearVsUniform: (r) => Number(r.now.first) - mean(r.tests, (t) => t.first),
+    chapterCostVsUniform: (r) => stakes(r.late) - total(r.tests, stakes) / 4,
+    bossClearVsUniform: (r) => Number(r.late.cleared) - r.random,
+    damageVsClimb: (r) => r.now.blows - r.late.blows,
+    bossClearVsTonight: (r) => Number(r.late.cleared) - Number(r.now.cleared),
+  };
+  // Use the first qualifying example in seed order, not the biggest
+  // swing. Only this profile and route match The Other Road exactly.
+  const replayable = advised.filter((r) => r.route === "counsel" && r.pilot === "double");
+  function replay(match) {
+    const r = replayable.find(match);
+    if (!r) return null;
+    // Reader order: two gifts, then the two calls. The study stores
+    // both timings of the left road before either timing of the right.
+    const indices = [0, 2, 1, 3];
+    const query = new URLSearchParams({
+      seed: r.seed,
+      mode: r.mode,
+      night: r.night,
+      tick: 0,
+      compare: "roads",
+    });
+    return {
+      seed: r.seed,
+      night: r.night,
+      mode: r.mode,
+      href: "road/?" + query,
+      tonight: indices.indexOf(r.advice.tonight),
+      climb: indices.indexOf(r.advice.climb),
+      rows: indices.map((i) => {
+        const t = r.tests[i];
+        return {
+          site: t.option.road,
+          early: t.option.called,
+          damage: t.blows,
+          fires: t.stolen,
+          cleared: t.cleared,
+        };
+      }),
+    };
+  }
+  return {
+    forks: advised.length,
+    seeds: groups.filter((g) => g.length).length,
+    different: advised.filter((r) => r.now !== r.late).length,
+    tonightOnly: advised.filter((r) => r.now.cleared && !r.late.cleared).length,
+    climbOnly: advised.filter((r) => r.late.cleared && !r.now.cleared).length,
+    differences: Object.fromEntries(Object.entries(metrics).map(([k, f]) => [k, mean(advised, f)])),
+    bootstrap95: intervals(groups, metrics, 2000),
+    examples: {
+      crossover: replay((r) => r.crossover),
+      oneSurvivor: replay((r) => r.clearCount === 1),
+      costlyClear: replay((r) => r.tonightCost >= 10),
+      horizon: replay((r) => r.now.blows < r.late.blows && r.late.cleared && !r.now.cleared),
+      missed: replay((r) => r.now.cleared && !r.late.cleared),
+    },
+  };
+}
 function report(data, source) {
   const ordered = data.slice().sort((a, b) => a.seed - b.seed);
   assert.ok(ordered.length);
@@ -191,6 +277,7 @@ function report(data, source) {
     actionOrder: ["left", "left + ring", "right", "right + ring"],
     won: total(ordered, (c) => c.won),
     ...combined(rows),
+    guidance: guidance(campaigns),
     bootstrap95: resample(campaigns),
     replicates: 2000,
     difficulty: by(rows, (r) => r.mode, combined),

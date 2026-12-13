@@ -116,5 +116,35 @@
   }
 
   const network = models.footwork && Nets.routed(models.footwork);
-  return { features, ready: !!network };
+  // Compare only legal moves already close on safety and purpose.
+  // A safe sidestep must not drag the knight away from a vital rescue.
+  function select(view, infer = network, weight = 5.8) {
+    const { choices, winner, scene, s, defend } = view;
+    if (
+      !infer ||
+      !weight ||
+      (!scene.enemies.length && !scene.shots.length && !scene.blasts.length && !scene.urgent)
+    )
+      return winner;
+    const shortlist = choices.slice().sort((a, b) => b.value - a.value);
+    const champion = shortlist[0];
+    const cap = defend ? 1.45 : 2.4;
+    if (!shortlist[1] || shortlist[1].value < champion.value - cap) return winner;
+    const caution = 0.88 + 0.36 * (1 - clip(s.player.hp / s.player.maxHp));
+    let best = -Infinity,
+      step = winner;
+    for (const c of shortlist.slice(0, 5)) {
+      if (c.value < champion.value - cap) break;
+      const [early, contact, late, harm, crowd] = infer(features(view, c));
+      const risk =
+        0.22 * clip(early) + 0.36 * clip(contact) + 0.16 * clip(late) + 0.21 * clip(harm) + 0.05 * clip(crowd);
+      const value = c.value - weight * caution * risk;
+      if (value > best) {
+        best = value;
+        step = c.input;
+      }
+    }
+    return step;
+  }
+  return { features, select, ready: !!network };
 });

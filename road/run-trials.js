@@ -39,6 +39,7 @@ importScripts(
   "../tools/bot.js?v=24.0.0",
   "../tools/tactician.js?v=24.0.0",
   "../hunt/knight.js?v=24.0.0",
+  "../road/footwork.js?v=24.0.0",
   "../tools/road/player.js?v=24.0.0",
   "../road/witness.js?v=24.0.0",
 );

@@ -29,9 +29,9 @@ COST = {
 CONTEXT = 55
 
 
-def groups(pack):
+def groups(pack, heads=8):
     x, y, m = pack
-    if (x.shape[1], y.shape[1], m.shape[1]) != (115, 8, 15):
+    if (x.shape[1], y.shape[1], m.shape[1]) != (115, heads, 15):
         raise ValueError("Wrong record type")
     starts = torch.where(m[:, 4] == 0)[0]
     sizes = m[starts, 3].long()
@@ -63,12 +63,12 @@ def prepare(pack):
     return inputs, labels, pack
 
 
-def scores(name, data, prediction):
+def scores(name, data, prediction, fields=LABELS, costs=COST):
     _, target, pack = data
-    group, starts, sizes = groups(pack)
+    group, starts, sizes = groups(pack, len(fields))
     prediction = center(prediction, group, sizes)
     report = evaluate(name, data, prediction)
-    report.update(labels=LABELS, costs=COST, packs=len(starts),
+    report.update(labels=fields, costs=costs, packs=len(starts),
                   flatRMSE=target.square().mean(0).sqrt().tolist(),
                   correlation=[coefficient(a, b) for a, b in zip(target.T, prediction.T)])
     x, y, m = [v.numpy() for v in pack]
@@ -80,7 +80,7 @@ def scores(name, data, prediction):
     report["paid"] = int(m[starts, 8].sum())
     report["original"] = np.bincount(m[starts, 7].astype(int), minlength=4).tolist()
     out = np.column_stack((y, m[:, 9:]))
-    labels = LABELS + ["hpOut", "rawDamage", "minHP", "seconds", "ash", "hits"]
+    labels = fields + ["hpOut", "rawDamage", "minHP", "seconds", "ash", "hits"]
 
     def reduce(a):
         return np.add.reduceat(a, starts, axis=0) / (sizes[:, None] if a.ndim == 2 else sizes)
@@ -94,7 +94,7 @@ def scores(name, data, prediction):
     baseline = starts + m[starts, 7].astype(int)
     rarity = best(-m[:, 6])
     match = {}
-    for role, weights in COST.items():
+    for role, weights in costs.items():
         truth = y @ weights
         guess = prediction.numpy() @ weights
         chosen = best(guess)

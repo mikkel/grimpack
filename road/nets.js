@@ -8,11 +8,16 @@
 })(globalThis, function () {
   "use strict";
   function unpack(value) {
-    const raw = atob(value);
-    if (!raw.length || raw.length % 4) throw Error("Invalid float data");
-    const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
-    const view = new DataView(bytes.buffer);
-    const out = new Float64Array(raw.length / 4);
+    let bytes;
+    if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(value);
+    else {
+      const raw = atob(value);
+      bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    }
+    if (!bytes.length || bytes.length % 4) throw Error("Invalid float data");
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const out = new Float64Array(bytes.length / 4);
     for (let i = 0; i < out.length; i++) out[i] = view.getFloat32(4 * i, true);
     if (!out.every(Number.isFinite)) throw Error("Non-finite model");
     return out;

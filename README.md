@@ -97,8 +97,11 @@ All inference runs in your browser.
    line. Each crossing hurts and slows an enemy and wears down the wood.
    Gold studs show where a chain can catch the thief. Move a tower
    if you need a better angle. A busy lane can break the wall before
-   the thief arrives. Tap a new barricade again in placement mode
-   to reclaim it before the fight.
+   the thief arrives. With **B** active, open **Scout** with **H**.
+   Try a crowd trap, watch the gold path or send a column on a detour.
+   Check how much of the wall the Double expects to be left when the
+   thief enters. Tap a new barricade again in placement mode to reclaim
+   it before the fight.
 4. **Keep moving.** Your crossbow fires automatically. Aim to pick a
    target, dash through a shot to reflect it, or bait a brute into stone.
    Ring the Knell to clear nearby shots. Three more strikes follow on
@@ -144,7 +147,7 @@ Break sight behind a pillar or in grave fog to throw off their prediction.
 | Take a card | Number key or click | Tap a choice |
 | Ask the Double | H in a comparison or open pack | Ask the Double |
 | Select and place a tower | 1–6, then arrows and Enter, or click | Tap its slot, slide on the ground and release |
-| Compare posts | H with a tower selected | Scout |
+| Compare tower posts or chains | H with a tower or barricade selected | Scout |
 | Review this road | R while building | Map |
 | Compare upgrades | U with no tower selected | Upgrades |
 | Overcharge a tower | Select it and press U, or double-click it | Select it and tap Overcharge |

@@ -337,7 +337,8 @@
         const pt = chooseWall(s, options);
         if (pt) {
           if (!free) bought++;
-          act("raise", pt.c, pt.r);
+          const wall = options.chain?.(s, pt) || pt;
+          act("raise", wall.c, wall.r);
           continue;
         }
       }

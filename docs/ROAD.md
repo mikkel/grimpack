@@ -191,6 +191,7 @@ play. The game does not upload your run.
 | [habit](../road/stratagem.js) | Examining past positions | Infer a mix of four styles of defense from the visible formation. |
 | [raid](../road/raid.js) | Committing a thief order | Compare four orders against the four styles. |
 | [pitch](../road/council.js) | Previewing tower posts | Estimate earned damage in this position, alongside geometric reach. |
+| [chains](../road/chains.js) | Trying a barricade | Estimate catches, wear and the chance of catching the thief on that chain. |
 | [garrison](../road/garrison.js) | Comparing a shortlist with the team in place | Read the whole defense, including overlapping fire and chains. |
 | [embers](../road/embers.js) | Asking about an opened pack | Estimate changes in the next fight from each visible card. |
 | [vow](../tools/road/fit_vow.py) | Reading a pack on Nights 1–9 | Compare the prospects of each choice all the way to Vesper. |
@@ -206,6 +207,32 @@ The Double’s policies also run in the spectator and simulation. They
 cannot drive a human player. **Scout** and **Ask the Double** are
 optional. A useful post depends on your objective. The marked thief
 path shows geometric reach. The tower still needs time to fire.
+
+### A stake in the ground
+
+In **Barricade** mode try **Scout**. The red lanes move on the preview
+as soon as you move the stake. The faded path shows what you changed.
+**Crowd** favors the most expected catches. **Thief** first requires a
+crossing of the gold line. It weighs the chances of catching the thief
+and cracking its lantern, along with how much wall is likely to remain.
+**Detour** counts the extra steps on the projected opening routes of
+the walking dead. It only appears when a chain can force a longer route.
+The dead can still abandon their opening march to hunt you.
+
+The game computes the routes and geometric crossings exactly. The
+[chain network](../tools/road/fit_chains.py) estimates the wear and the
+catches. A thief that dies before reaching a chain never trips it.
+The wall health reading is an expected fraction of the wood remaining
+at the thief’s scheduled entrance, or at 12 seconds on a boss night.
+The forecast of catches covers the entire night.
+
+To [test the difference](../tools/road/chains.js), restore the same
+build before paying for a wall. Put one stake down, hold the rest of
+the layout still and play to dawn or defeat. Repeat with up to four
+other legal posts. Record the wall’s wear, everything it catches, the
+first crack of a lantern and whether the fire survives. An early death
+can end the observation before the reading time. The study records that
+time and excludes those cases from the error on scheduled wall health.
 
 ### How far ahead to plan
 

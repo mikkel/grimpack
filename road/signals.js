@@ -88,6 +88,14 @@ window.RoadSignals = function (initial, changed) {
       (y) => (y[0] + 0.5 * y[7]).toFixed(3),
       "Lower favors this post. A tower can protect the fire, thin the crowd or keep a path open for the knight.",
     ],
+    chains: [
+      "Knight · Chain",
+      "With a barricade at this post, how many foes will trip its chain by dawn?",
+      "Foes caught",
+      "estimate",
+      (y) => (clip(y[0]) * RoadChains.limit).toFixed(1),
+      "The Double also weighs whether the wood will hold until the thief enters.",
+    ],
     footwork: [
       "Knight · Footwork",
       "The Double weighs the danger along a possible step.",

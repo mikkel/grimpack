@@ -141,10 +141,10 @@
     }
     return [lead, angle, length / 100];
   }
-  function features(board, line) {
+  function features(board, line, paths) {
     const { s, map, point, watch, before, context } = board;
     const { source, tip, length } = line;
-    const after = map.approaches(line.wall);
+    const after = paths || map.approaches(line.wall);
     const distance = (p) => M.distance(line, p);
     const center = mix(source, tip, 0.5);
     const points = [source, mix(source, tip, 0.25), center, mix(source, tip, 0.75), tip];
@@ -252,5 +252,147 @@
     while (list.length && taken.length < 5) add((q) => q.extent + q.hazard / 50);
     return taken.map((q) => q.line);
   }
-  return { world, traffic, features, options, passage, ready: !!predict };
+  const limit = Math.ceil(G.TERRAIN.barrierHp / G.TERRAIN.chainWear);
+  // One observation per wall. The two readings on the table use the
+  // same outputs as the Double. No future wall or pack can enter them.
+  function read(board, line, infer = predict, paths) {
+    const x = features(board, line, paths);
+    const out = infer(x);
+    const catches = limit * clamp(out[0]),
+      stock = clamp(out[3]),
+      standing = clamp(out[2]);
+    const intercept = !!x[33];
+    const guard = 0.4 * clamp(out[6]) + 0.35 * clamp(out[7]) + 0.1 * standing + 0.15 * stock;
+    return { ...line.tip, line, catches, stock, standing, intercept, guard };
+  }
+
+  function leader(list, score) {
+    let pick = null,
+      best = -Infinity;
+    for (const q of list) {
+      const v = score(q);
+      if (v > best) {
+        pick = q;
+        best = v;
+      }
+    }
+    return pick;
+  }
+  function choose(list, guard = false) {
+    return leader(list, (q) => (guard ? (q.intercept ? q.guard : -Infinity) : q.catches));
+  }
+  // Rank the same five candidates as in the paired study. The knight
+  // does not get a free wall or change its shopping budget.
+  function advise(s, usual, infer = predict) {
+    if (!infer || !s.road || s.phase !== "build" || !usual) return usual;
+    const board = world(s);
+    const lines = options(board, usual);
+    const rows = lines.map((line) => read(board, line, infer));
+    const protect = board.watch && !board.covered && choose(rows, true);
+    return (protect || choose(rows))?.line.wall || usual;
+  }
+  function change(board, paths) {
+    const turns = [];
+    let extra = 0;
+    for (const g of board.busy) {
+      const n = ground(g);
+      if (!n) continue;
+      const old = board.before[g.side],
+        next = paths[g.side];
+      if (old.length === next.length && old.every((p, i) => p.x === next[i].x && p.y === next[i].y)) continue;
+      turns.push(g.abbr);
+      extra += n * Math.max(0, next.length - old.length);
+    }
+    return { turns, extra };
+  }
+  // One cache per time the player enters barricade mode, invalidated
+  // by leaving the build or committing any change to the layout.
+  function preview(s, infer = predict) {
+    if (!infer || !s.road || s.phase !== "build") return null;
+    const board = world(s),
+      version = s.map.version,
+      cache = new Map();
+    return (c, r) => {
+      if (s.phase !== "build" || s.map !== board.map || s.map.version !== version || s.barrierError(c, r))
+        return null;
+      const key = r * G.COLS + c;
+      if (!cache.has(key)) {
+        const line = M.link(s.map, s.towers, { c, r });
+        cache.set(key, line ? read(board, line, infer) : null);
+      }
+      return cache.get(key);
+    };
+  }
+  // The full field is for an explicit request in the build phase.
+  // A custom route query cannot insert a real obstacle into the map.
+  function scan(s, infer = predict) {
+    if (!infer || !s.road || s.phase !== "build" || !s.towers.length) return null;
+    const board = world(s),
+      { map } = s,
+      version = map.version;
+    const grid = new Map(),
+      rows = [];
+    const key = (c, r) => r * G.COLS + c;
+    const at = (q) =>
+      q.x >= 0 && q.x < G.WORLD.w && q.y >= 0 && q.y < G.WORLD.h
+        ? grid.get(key(Math.floor(q.x / G.TILE), Math.floor(q.y / G.TILE)))
+        : undefined;
+    for (let r = 0; r < G.ROWS; r++)
+      for (let c = 0; c < G.COLS; c++) {
+        if (s.barrierError(c, r)) continue;
+        const line = M.link(map, s.towers, { c, r });
+        if (!line) continue;
+        const paths = map.approaches(line.wall);
+        const row = { ...read(board, line, infer, paths), paths, ...change(board, paths) };
+        rows.push(row);
+        grid.set(key(c, r), row);
+      }
+    if (!rows.length) return null;
+    const best = [choose(rows), choose(rows, true), leader(rows, (q) => (q.extra > 0 ? q.extra : -Infinity))];
+    const goal = +!!(!board.covered && best[1]);
+    const first = best[goal];
+    let current = first,
+      spent = false;
+    return {
+      live: true,
+      chains: true,
+      view: s,
+      rows,
+      at,
+      best,
+      goal,
+      first,
+      get current() {
+        return current;
+      },
+      select(q) {
+        if (at(q) !== q) return false;
+        current = q;
+        return true;
+      },
+      reset() {
+        current = first;
+      },
+      apply() {
+        if (spent || s.phase !== "build" || s.map !== map || map.version !== version) return false;
+        const { c, r } = current.line.wall;
+        if (s.barrierError(c, r) || !s.raise(c, r)) return false;
+        return (spent = true);
+      },
+    };
+  }
+  return {
+    world,
+    traffic,
+    features,
+    options,
+    passage,
+    read,
+    choose,
+    advise,
+    preview,
+    scan,
+    limit,
+    ready: !!predict,
+  };
 });

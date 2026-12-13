@@ -299,6 +299,58 @@ async function drive(p, n) {
   assert.equal(out[1], n);
   assert.equal(out[0], n === 10 ? "win" : "road");
 }
+async function inspectChain(p) {
+  const saved = await p.evaluate(() => live.checkpoint());
+  const wallState = () => p.evaluate(() => [live.map.barriers.length, live.freeBarriers, live.ashes]);
+  const stats = await wallState();
+  const start = Date.now();
+  await p.tap("#find-post");
+  await p.waitForSelector("#road-inspect.choosing[open]");
+  assert.match(await p.innerText("#inspection"), /Set a chain/);
+  assert.match(await p.innerText("#first-number"), /^\d+\.\d$/);
+  assert.match(await p.innerText("#second-number"), /^\d+%$/);
+  console.log(browser, "Chain table", Date.now() - start, "ms", await p.innerText("#field-name"));
+  const screen = p.locator("#road-inspect canvas");
+  const box = await screen.boundingBox();
+  await p.touchscreen.tap(box.x + 2, box.y + 2);
+  assert.ok(await p.isDisabled("#post-use"));
+  await p.tap("#post-clear");
+  await p.keyboard.press("1");
+  assert.ok(await p.isEnabled("#post-use"));
+  if (await p.isVisible("#field-choices button:nth-child(2)")) {
+    await p.keyboard.press("2");
+    assert.match(await p.innerText("#post-site"), /Crosses/);
+  }
+  await shot(p, "chain-scout");
+  if (await p.isVisible("#field-choices button:nth-child(3)")) {
+    await p.tap("#field-choices button:nth-child(3)");
+    assert.match(await p.innerText("#post-sight"), /Turns/);
+    await shot(p, "chain-detour");
+  }
+  assert.equal(await p.evaluate(() => live.checkpoint()), saved);
+  await p.keyboard.press("h");
+  await p.waitForSelector("#road-inspect[open]", { state: "detached" });
+  assert.equal(await p.evaluate(() => live.checkpoint()), saved);
+  await p.keyboard.press("h");
+  await p.waitForSelector("#road-inspect.choosing[open]");
+  await screen.focus();
+  await p.keyboard.press("ArrowRight");
+  assert.ok(await p.isDisabled("#post-use"));
+  await p.keyboard.press("Enter");
+  await p.tap("#post-clear");
+  await p.tap("#post-use");
+  await p.waitForFunction(() => live.map.barriers.length === 1);
+  assert.deepEqual(await wallState(), [1, stats[1] - 1, stats[2]]);
+  const stake = await p.evaluate(() => {
+    const [b] = live.map.barriers;
+    return Procession.foot(b.c, b.r);
+  });
+  await p.tap("#btn-barrier");
+  await point(p, stake, true);
+  await p.waitForFunction(() => live.map.barriers.length === 0);
+  assert.deepEqual(await wallState(), stats);
+  await p.tap("#btn-barrier");
+}
 async function mobile(b) {
   const p = await page(b, true);
   await p.tap("#btn-start");
@@ -347,6 +399,7 @@ async function mobile(b) {
   await p.tap("#post-use");
   assert.equal(await p.evaluate(() => live.checkpoint()), oldPost);
   await p.tap("#btn-barrier");
+  if (await p.evaluate(() => RoadChains.ready)) await inspectChain(p);
   const stake = await p.evaluate(
     () =>
       GrimCrossing.stakes(live)[0] ||

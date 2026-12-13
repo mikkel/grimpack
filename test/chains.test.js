@@ -104,3 +104,83 @@ test("The approach reading agrees with the farthest point a gold stud can mark",
     assert.ok(crossed + missed > 0 && missed > 0);
   }
 });
+
+const infer = (x) => [x[15], 0, 0.82, 0.52, 0.31, 1, x[39], x[39], 0, 0.55];
+test("A full survey reads a legal stake once, changes no routes, and spends only on confirmation", () => {
+  const s = prepare(3316110, "torment");
+  const before = s.checkpoint();
+  let reads = 0;
+  const board = Chains.scan(s, (x) => {
+    reads++;
+    return infer(x);
+  });
+  assert.equal(reads, board.rows.length);
+  assert.ok(reads > 4);
+  assert.equal(s.checkpoint(), before);
+  assert.ok(!board.at({ x: 960, y: 100 }));
+  for (const row of board.rows) assert.equal(board.at(row), row);
+  const t = board.best[0];
+  assert.equal(t.catches, Math.max(...board.rows.map((v) => v.catches)));
+  assert.equal(t.stock, 0.52);
+  assert.ok(board.select(t));
+  assert.equal(board.current, t);
+  assert.equal(board.select({ ...t }), false);
+  if (board.best[1]) {
+    assert.ok(board.best[1].intercept);
+    assert.equal(board.best[1].guard, Math.max(...board.rows.filter((r) => r.intercept).map((v) => v.guard)));
+  }
+  if (board.best[2]) assert.ok(board.best[2].turns.length && board.best[2].extra > 0);
+  board.reset();
+  assert.equal(board.current, board.first);
+  assert.equal(s.checkpoint(), before);
+  const cost = s.freeBarriers,
+    money = s.ashes;
+  assert.ok(board.apply());
+  assert.equal(s.freeBarriers, cost - 1);
+  assert.equal(s.ashes, money);
+  assert.equal(s.map.barriers.length, 1);
+  assert.equal(board.apply(), false);
+  assert.equal(reads, board.rows.length);
+});
+test("The Double gets the same choices as the simulation and can only pay for its own walls", () => {
+  const s = prepare(3316120),
+    usual = T.chooseWall(s),
+    w = Chains.world(s);
+  const before = s.checkpoint();
+  let reads = 0;
+  const pick = Chains.advise(s, usual, (x) => {
+    reads++;
+    return infer(x);
+  });
+  const list = Chains.options(w, usual);
+  assert.equal(reads, list.length);
+  assert.ok(list.some((v) => v.wall.c === pick.c && v.wall.r === pick.r));
+  if (list.some((o) => M.intercept(o, s.forecast.watch)))
+    assert.ok(M.intercept(M.link(s.map, s.towers, pick), s.forecast.watch));
+  assert.equal(Chains.advise(s, usual, null), usual);
+  assert.equal(s.checkpoint(), before);
+  const board = Chains.scan(s, infer);
+  assert.ok(s.raise(pick.c, pick.r));
+  assert.equal(board.apply(), false);
+  assert.equal(s.map.barriers.length, 1);
+});
+
+test("A hover, a drag and Scout use the same forecast without running a network on every frame", () => {
+  const s = prepare();
+  let reads = 0;
+  const at = Chains.preview(s, (x) => {
+    reads++;
+    return infer(x);
+  });
+  const best = Chains.scan(s, infer).first;
+  const { c, r } = best.line.wall;
+  for (let j = 0; j < 60; ++j) assert.equal(at(c, r).catches, best.catches);
+  assert.equal(reads, 1);
+  assert.equal(at(0, 0), null);
+  assert.equal(reads, 1);
+  assert.ok(s.raise(c, r));
+  assert.equal(at(c, r), null);
+  assert.ok(s.reclaim(c, r));
+  assert.equal(at(c, r), null);
+  assert.equal(Chains.preview(s, infer)(c, r).catches, best.catches);
+});

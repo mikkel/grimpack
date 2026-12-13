@@ -265,7 +265,7 @@
     arena.reset(); journal = []; formations = []; echo = null; clearInput();
     returns ||= RoadReturns(arena.scenery, enterPractice, emit);
     returns.clear();
-    ui.selected = null; ui.barrier = false; ui.mouse.inside = false;
+    ui.selected = null; ui.barrier = false; ui.chainPreview=null; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
     run = loaded || Engine.create({ seed, difficulty, horde, emit, campaign:onRoad });
@@ -346,7 +346,7 @@
       '<label>Mute all<input id="setting-mute" type="checkbox" ' + (settings.muted ? 'checked' : '') + '></label>' +
       ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
         '" type="range" min="0" max="1" step="0.05" value="' + Number(settings[k]) + '"></label>').join("") +
-      (onRoad ? '<label>Tower and card suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
+      (onRoad ? '<label>Tower, chain and card suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
       '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
@@ -646,6 +646,14 @@
   function inspectGround() {
     const {mouse:m,selected:t,barrier}=ui;
     let note="",lure=false;
+    if(m.inside && barrier && ui.chainPreview) {
+      const at=ui.chainPreview(Cathedral.col(m.x),Cathedral.row(m.y));
+      if (at) {
+        lure=at.intercept;
+        const when=run.forecast.watch?.arrive/60 || 12;
+        note="Est. "+at.catches.toFixed(1)+" catches  ·  "+Math.round(100*at.stock)+"% wall HP at "+when+"s";
+      }
+    }
     if(m.inside && !barrier) {
       const gate=run.forecast.busy.find(g=>Math.hypot(m.x-g.x,m.y-g.y)<56);
       if(gate) {
@@ -676,12 +684,13 @@
     ui.selected=run.hand[0] || null; ui.mouse.inside=false;
   }
   function findPost() {
-    if (!inGame() || !settings.hints || !run.road || run.phase!=="build" || !ui.selected) return;
+    if (!inGame() || !settings.hints || !run.road || run.phase!=="build" || !(ui.selected || ui.barrier)) return;
     const chosen=ui.selected;
     if(!atlas.find(run,chosen,arena.scenery,()=>{
+      if (ui.barrier) { toast("Chain set"); ui.barrier=false; }
       setPost(); saveRoad(); buildPanel(); updateHUD();
       cv.focus({preventScroll:true});
-    }))toast("No open post");
+    }))toast(ui.barrier ? "No open chain" : "No open post");
     else clearInput();
   }
   $("find-post").onclick=findPost;
@@ -754,7 +763,12 @@
       const el = document.createElement("span"); el.className = "slot empty"; el.innerHTML = icon("tower");
       hand.appendChild(el);
     }
-    $("find-post").hidden=!(run.road && settings.hints && ui.selected && !ui.barrier);
+    const chains=ui.barrier && RoadChains.ready && run.towers.length &&
+      run.map.barriers.length<G.TERRAIN.barrierMax && (run.freeBarriers || run.ashes>=G.TERRAIN.barrierCost);
+    ui.chainPreview=chains && run.road && settings.hints ? RoadChains.preview(run) : null;
+    $("find-post").hidden=!(run.road && settings.hints && (chains || (ui.selected && !ui.barrier)));
+    $("find-post").setAttribute("aria-label",ui.barrier?"Scout chains":"Scout tower positions");
+    $("find-post").querySelector("use").setAttribute("href",ui.barrier?"#i-wall":"#i-tower");
     ui.hints = run.road && settings.hints && ui.selected ? RoadCouncil.advise(run,ui.selected) : [];
     ui.stakes = ui.barrier ? GrimCrossing.stakes(run) : [];
     inspect();
@@ -1301,7 +1315,7 @@
     if (ev.repeat) return;
     if (k === "escape" && (ui.selected || ui.barrier)) cancelPlacement();
     else if (k === "p" || k === "escape") showMenu();
-    else if (k === "h" && run.phase==="build" && ui.selected) findPost();
+    else if (k === "h" && run.phase==="build" && !$("find-post").hidden) findPost();
     else if (k === "b") toggleBarrier();
     else if (k === "r" && run.road && run.phase==="build") showRoad(true);
     else if (k === "f") openPack();

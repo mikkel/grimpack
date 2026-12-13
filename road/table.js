@@ -165,6 +165,7 @@ window.RoadTable = function (dialog, controls, refresh) {
     if (!board?.live || choices[i].hidden) return;
     goal = i;
     board.select(board.best[goal]);
+    if (board.chains) selected = board.current;
     aim = null;
     cue({ name: "scout", x: selected.x });
     update();
@@ -173,24 +174,32 @@ window.RoadTable = function (dialog, controls, refresh) {
   function live(run, t, scenery, done) {
     if (dialog.open || !settings.hints) return false;
     if (board?.live) paint.release();
-    const b = RoadMeasure.scan(run, t, (p, hints) => GrimCrossing.snap(run, t, p, hints));
+    const b = t
+      ? RoadMeasure.scan(run, t, (p, hints) => GrimCrossing.snap(run, t, p, hints))
+      : RoadChains.scan(run);
     if (!b) return false;
     board = b;
     s = run;
     view = b.view;
     offer = { ...s.road.current, map: s.map, forecast: s.forecast };
     paint = scenery;
-    goal = b.maxima[0] > 0 ? 0 : 1;
+    goal = b.chains ? b.goal : b.maxima[0] > 0 ? 0 : 1;
     confirm = done;
     dialog.classList.add("choosing");
-    $("inspection").textContent = "Choose a post";
+    $("inspection").textContent = b.chains ? "Set a chain" : "Choose a post";
+    $("field-readings").setAttribute("aria-label", b.chains ? "Compare chains" : "Compare tower positions");
     $("field-readings").hidden = false;
     $("post-clear").textContent = b.origin ? "Old post" : "Reset";
     start.hidden = true;
     units.replaceChildren();
     edit(true);
     dialog.showModal();
-    choose(b.tower);
+    if (b.chains) {
+      selected = b.current;
+      tips = aim = null;
+      $("post-ideas").hidden = true;
+      update();
+    } else choose(b.tower);
     focus(selected);
     return true;
   }
@@ -316,9 +325,26 @@ window.RoadTable = function (dialog, controls, refresh) {
     g.restore();
   }
   function repaint() {
-    paint.survey(canvas, s, offer, board ? draw : null);
+    if (board?.chains) {
+      paint.survey(
+        canvas,
+        s,
+        offer,
+        (g, actors) => RoadChainTable.draw(g, actors, board, goal, aim, canvas.clientWidth < 500),
+        board.current.paths,
+      );
+    } else paint.survey(canvas, s, offer, board ? draw : null);
   }
   function update(message = "") {
+    if (board?.chains) {
+      selected = board.current;
+      $("post-use").disabled = false;
+      status.classList.remove("bad");
+      status.textContent = message;
+      RoadChainTable.describe(board, goal, choices);
+      repaint();
+      return;
+    }
     const t = selected;
     const st = C.towerLive(view, t);
     const priority = view.forecast.watch ? "Guard fire" : "Hunt boss";
@@ -395,6 +421,24 @@ window.RoadTable = function (dialog, controls, refresh) {
     update();
   }
   function place(point) {
+    if (board.chains) {
+      const row = board.at(point);
+      if (!row) {
+        const c = Cathedral.col(point.x),
+          r = Cathedral.row(point.y);
+        aim = M.foot(c, r);
+        $("post-use").disabled = true;
+        status.classList.add("bad");
+        status.textContent = view.barrierError(c, r) || "No clear line to a tower.";
+        repaint();
+        return;
+      }
+      board.select(row);
+      aim = null;
+      cue({ name: "scout", x: row.x });
+      update();
+      return;
+    }
     const t = selected;
     const p = GrimCrossing.snap(view, t, point, tips);
     const reason = view.towerError(t, p.x, p.y);
@@ -432,7 +476,9 @@ window.RoadTable = function (dialog, controls, refresh) {
     canvas.setAttribute(
       "aria-label",
       active
-        ? "Place selected tower. Arrows to move cursor. Enter to place."
+        ? board?.chains
+          ? "Try a barricade. Arrows to move cursor. Enter to preview."
+          : "Place selected tower. Arrows to move cursor. Enter to place."
         : "Approaches, perches and four fires",
     );
     dialog.scrollTop = 0;
@@ -508,12 +554,15 @@ window.RoadTable = function (dialog, controls, refresh) {
     if (!d) return;
     e.preventDefault();
     aim ||= { x: selected.x, y: selected.y };
-    const step = e.shiftKey ? 4 : 32;
+    const step = board.chains ? G.TILE : e.shiftKey ? 4 : 32;
     aim.x = clamp(Math.round(aim.x + d[0] * step), 20, 940);
     aim.y = clamp(Math.round(aim.y + d[1] * step), 20, 620);
-    const reason = view.towerError(selected, aim.x, aim.y);
+    const reason = board.chains
+      ? view.barrierError(Cathedral.col(aim.x), Cathedral.row(aim.y)) ||
+        (board.at(aim) ? "" : "No clear line to a tower.")
+      : view.towerError(selected, aim.x, aim.y);
     if (board.live) $("post-use").disabled = true;
-    status.textContent = reason || "Enter to move here.";
+    status.textContent = reason || (board.chains ? "Enter to try this post." : "Enter to move here.");
     status.classList.toggle("bad", !!reason);
     repaint();
   });
@@ -525,6 +574,7 @@ window.RoadTable = function (dialog, controls, refresh) {
   };
   $("post-clear").onclick = () => {
     board.reset();
+    if (board.chains) goal = board.goal;
     aim = null;
     update(board.live ? "" : "Restored the arriving formation.");
   };
@@ -548,6 +598,7 @@ window.RoadTable = function (dialog, controls, refresh) {
       if (board?.live) {
         paint.release();
         confirm = null;
+        choices[2].textContent = "Both";
         $("post-use").disabled = false;
         $("post-clear").textContent = "Reset";
         $("field-readings").hidden = true;

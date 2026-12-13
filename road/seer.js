@@ -46,29 +46,52 @@
       +s.active.has("thermal"),
     ];
   }
-  function corridors(map, route, t, st) {
-    let whole = 0,
-      seen = 0,
-      outside = 0,
-      aligned = 0;
+  // Every post sees the same path samples. Construct them once for the
+  // whole floor, then trace the line of sight from each new position.
+  function sections(map, route) {
+    let whole = 0;
+    const points = [];
     for (let i = 1; i < route.length; i++) {
       const a = route[i - 1],
         b = route[i],
+        dx = b.x - a.x,
+        dy = b.y - a.y,
         d = gap(a, b),
         k = Math.ceil(d / 36);
       whole += d;
       for (let j = 0; j < k; j++) {
         const f = (j + 0.5) / k,
-          x = a.x + (b.x - a.x) * f,
-          y = a.y + (b.y - a.y) * f;
-        if (!March.covers(map, t, st, x, y)) continue;
-        seen += d / k;
-        if (Math.hypot(x - map.circle.x, y - map.circle.y) > map.circle.r) outside += d / k;
-        const cross = Math.abs((x - t.x) * (b.y - a.y) - (y - t.y) * (b.x - a.x));
-        if (cross < d * 24) aligned += d / k;
+          x = a.x + dx * f,
+          y = a.y + dy * f;
+        const out = Math.hypot(x - map.circle.x, y - map.circle.y) > map.circle.r;
+        points.push({ x, y, dx, dy, w: d / k, width: d * 24, out });
       }
     }
-    return [seen / Math.max(whole, 1), outside / 320, aligned / 250];
+    return { whole: Math.max(whole, 1), points };
+  }
+  function corridors(map, route, t, st) {
+    let seen = 0,
+      outside = 0,
+      aligned = 0;
+    for (const p of route.points) {
+      if (!March.covers(map, t, st, p.x, p.y)) continue;
+      seen += p.w;
+      if (p.out) outside += p.w;
+      const cross = Math.abs((p.x - t.x) * p.dy - (p.y - t.y) * p.dx);
+      if (cross < p.width) aligned += p.w;
+    }
+    return [seen / route.whole, outside / 320, aligned / 250];
+  }
+  // Across raid alternatives the gates and walking routes stay fixed.
+  // The announcement, number of enemies and thief's path can all change.
+  const passages = new WeakMap();
+  function pathsFor(map, paths) {
+    let atlas = passages.get(paths);
+    if (!atlas) {
+      atlas = { gates: paths.map((p) => sections(map, p)), ghosts: [], towers: new Map() };
+      passages.set(paths, atlas);
+    }
+    return atlas;
   }
   // The approaches are replaced when a wall is placed or falls. Within
   // one unaltered floor and one announced order many towers try the same
@@ -79,14 +102,21 @@
     const paths = map.approaches();
     let page = sketches.get(forecast);
     if (page?.paths !== paths || page.fire !== forecast.watch) {
-      page = { paths, fire: forecast.watch, marks: new Map() };
+      const fire = forecast.watch;
+      page = { paths, fire, focus: fire && sections(map, fire.path), marks: new Map() };
       sketches.set(forecast, page);
     }
     const key = [t.x, t.y, st.range, +(st.high || t.type === "bell" || t.type === "font")].join("/");
     const old = page.marks.get(key);
     if (old) return old;
     const fire = forecast.watch;
-    const lanes = paths.map((path) => corridors(map, path, t, st));
+    const book = pathsFor(map, paths);
+    let lanes = book.towers.get(key);
+    if (!lanes) {
+      lanes = book.gates.map((path) => corridors(map, path, t, st));
+      if (book.towers.size >= 256) book.towers.clear();
+      book.towers.set(key, lanes);
+    }
     const [main, outer, line] = lanes[forecast.busy[0].side];
     const mix = [0, 0, 0],
       mass = forecast.tickets.length;
@@ -100,9 +130,12 @@
       max = Math.max(max, lane[0]);
       if (door.boss) boss = lane[0];
       gate += (door.total / mass) * unit(1 - gap(door, t) / st.range);
-      if (door.types.wraith) spirit += (door.types.wraith / 32) * corridors(map, [door, map.circle], t, st)[0];
+      if (door.types.wraith) {
+        const cut = (book.ghosts[door.side] ??= sections(map, [door, map.circle]));
+        spirit += (door.types.wraith / 32) * corridors(map, cut, t, st)[0];
+      }
     }
-    const focus = fire && corridors(map, fire.path, t, st);
+    const focus = fire && corridors(map, page.focus, t, st);
     const mark = { main, outer, line, mix, mass, max, boss, spirit, gate, focus };
     if (page.marks.size >= 256) page.marks.clear();
     page.marks.set(key, mark);

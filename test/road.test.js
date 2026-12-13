@@ -447,6 +447,33 @@ test("a company warns once, selects a free attack tower and can be cut before or
   assert.equal(s.cords.length, 0);
 });
 
+test("shared gate geometry does not mix up the fire, the busiest gate or the wraith count", () => {
+  const s = game();
+  const door = s.forecast.busy.at(-1);
+  const watch = s.forecast.watch;
+  const t = { type: "spire", x: door.x, y: door.y, level: 1, rarityIdx: 0 };
+  const live = Cards.towerLive(s, t);
+  const first = Seer.pitch(s, t);
+  const other = {
+    ...s.forecast,
+    busy: s.forecast.busy.slice().reverse().map((g) => ({ ...g, types: { ...g.types, wraith: 3 } })),
+    watch: { ...watch, path: [door, s.map.circle] },
+  };
+  const next = { ...s, forecast: other };
+  const reroute = Seer.pitch(next, t, {}, live);
+  const fresh = {
+    ...next,
+    map: { ...s.map, approaches: () => s.map.approaches().slice() },
+    forecast: { ...other },
+  };
+  assert.notDeepEqual(reroute, first);
+  assert.deepEqual(reroute, Seer.pitch(fresh, t, {}, live));
+  assert.deepEqual(Seer.pitch(s, t), first);
+  // Another order can also replace the fire on a shared forecast.
+  next.forecast.watch = watch;
+  assert.deepEqual(Seer.pitch(next, t), Seer.pitch({ ...fresh, forecast: { ...other } }, t));
+});
+
 test("Reusing a sightline never freezes nearby allies, the knight or the path through a new wall", () => {
   const s = game();
   const t = { type: "spire", x: s.map.circle.x - 55, y: s.map.circle.y, level: 1, rarityIdx: 0 };

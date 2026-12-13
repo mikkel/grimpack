@@ -467,6 +467,30 @@ A difference in ground or forecast can change later drafts and actions.
 The [fork](../tools/road/forks.js) and [thief](../tools/road/challenge.js)
 studies hold the starting position fixed to separate those questions.
 
+### Does a route have a single right answer?
+
+Each four-digit entry in `survivalPatterns` records whether a simulated
+player beat the next boss after taking the left blessing, ringing on the
+left, taking the right blessing and ringing on the right, in that order.
+A 1 means they beat the boss. In `1001`, the left side works only if you
+take its blessing. On the right, the same player needs to ring. The
+opposite pattern is `0110`. The study counts both as strict reversals.
+
+The [fork report](../tools/road/fork-report.js) also checks two trade-offs.
+
+- **Health tonight and a future victory.** Compare the most health you
+  could leave tonight with against the most you could leave with on a
+  route that beats the next boss.
+- **Health after the boss and keeping fires lit.** Among winning routes,
+  compare the most health left after the boss with the most left if you
+  require the fewest thefts between this fork and the end of that fight.
+
+Both counts require at least ten points of health at stake. Ties cost
+nothing. These are comparisons in hindsight, conditional on reaching
+the fork and having at least one winning choice. A loss in all four
+replays tells us what this pilot failed to solve. A different draft,
+placement or set of moves could still get through.
+
 ### Fight the same night with fixed particle weights
 
 [The combat trial](../tools/road/routing-trials.js) plays a live Torment

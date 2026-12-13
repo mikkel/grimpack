@@ -146,13 +146,35 @@ test("paired analysis attributes either kind of choice and preserves ties", () =
           gift: j % 2 ? null : "coin",
           called: !!(j % 2),
         })),
-        cases: win.map((cleared, i) => ({ cleared, first: true, boss: 10 - i, fires: +!cleared, blows: i * 10 })),
+        cases: win.map((cleared, i) => ({
+          cleared,
+          first: true,
+          boss: 10 - i,
+          fires: +!cleared,
+          blows: i * 10,
+        })),
       },
     ],
   });
   const result = report([make(1, [false, true, true, false]), make(2, [true, true, true, true])]);
   assert.equal(result.site.forks, 2);
   assert.equal(result.site.mix, 1);
+  assert.equal(result.site.strictReversals, 1);
+  assert.equal(result.site.onlyOneClear, 0);
+  assert.deepEqual(result.site.survivalPatterns, { "0110": 1, 1111: 1 });
+  assert.equal(result.site.clearsWithTonightHealth, 0);
+  const pivot = make(1, [true, true, false, false]);
+  pivot.forks[0].cases.forEach((t, i) =>
+    Object.assign(t, { firstOut: [70, 75, 45, 85][i], hp: [50, 60, 0, 0][i], fires: i % 2 }),
+  );
+  const market = report([pivot]).site;
+  assert.equal(market.clearCostsTenHealthTonight, 1);
+  assert.equal(market.fewestTheftsCostsTenHealth, 1);
+  pivot.forks[0].cases[0].hp = 60;
+  pivot.forks[0].cases[0].firstOut = 85;
+  const ties = report([pivot]).site;
+  assert.equal(ties.clearCostsTenHealthTonight, 0);
+  assert.equal(ties.fewestTheftsCostsTenHealth, 0);
   assert.equal(result.site.bellChanges, 1);
   assert.equal(result.site.siteChanges, 1);
   assert.equal(result.site.chosen, 1);

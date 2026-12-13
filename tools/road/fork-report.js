@@ -7,6 +7,25 @@ const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 const { parseArgs } = require("node:util");
 const { total, mean, by, bootstrap, intervals } = require("./statistics.js");
+// Ex post opportunity sets. Compare the best health attainable under
+// each restriction, so a tie or a single bad line cannot create a cost.
+function frontier(tests) {
+  const pattern = tests.map((v) => Number(v.cleared)).join("");
+  const clears = tests.filter((t) => t.cleared);
+  const alive = tests.filter((t) => t.first);
+  const best = (group, key) => Math.max(...group.map((t) => t[key]));
+  const available = (group, key) => !!clears.length && group.every((t) => Number.isFinite(t[key]));
+  const least = Math.min(...clears.map((t) => t.fires));
+  const careful = clears.filter((t) => t.fires === least);
+  return {
+    pattern,
+    // Both the best road and the best timing reverse when you change
+    // the other decision. Both sites have one win and one loss.
+    crossover: pattern === "0110" || pattern === "1001",
+    tonightCost: available(alive, "firstOut") ? best(alive, "firstOut") - best(clears, "firstOut") : null,
+    fireCost: available(clears, "hp") ? best(clears, "hp") - best(careful, "hp") : null,
+  };
+}
 function decision(row) {
   const { night, chosen, cases, menu } = row;
   assert.equal(menu.length, 4);
@@ -28,6 +47,7 @@ function decision(row) {
     ring = tests[chosen ^ 1];
   return {
     night,
+    ...frontier(tests),
     hp: row.hp,
     chosen,
     tests,
@@ -54,6 +74,17 @@ function branch(rows) {
     anySurvivor: total(rows, (x) => x.possible),
     allSurvive: total(rows, (x) => x.clearCount === 4),
     mix: total(rows, (x) => x.pivotal),
+    survivalPatterns: by(
+      rows,
+      (r) => r.pattern,
+      (group) => group.length,
+    ),
+    strictReversals: total(rows, (r) => r.crossover),
+    onlyOneClear: total(rows, (r) => r.clearCount === 1),
+    clearsWithTonightHealth: total(rows, (r) => r.tonightCost != null),
+    clearCostsTenHealthTonight: total(rows, (r) => r.tonightCost >= 10),
+    clearsWithFinalHealth: total(rows, (r) => r.fireCost != null),
+    fewestTheftsCostsTenHealth: total(rows, (r) => r.fireCost >= 10),
     siteChanges: total(rows, (x) => x.changedSite),
     bellChanges: total(rows, (x) => x.changedBell),
     differentFireLoss: total(rows, (x) => x.changedFire),
@@ -117,10 +148,16 @@ function resample(campaigns, n = 2000) {
       total(rows, (x) => x.pivotal),
       total(rows, (x) => x.selected - x.random),
       total(rows, (x) => x.miss),
+      total(rows, (x) => x.crossover),
+      total(rows, (x) => x.clearCount === 1),
       total(siblings, (x) => Number(x.ring.cleared) - Number(x.save.cleared)) / 2,
     ];
   });
-  return bootstrap(counter, ["pivotal", "chosenMinusUniform", "bestMinusChosen", "ringMinusGift"], n);
+  return bootstrap(
+    counter,
+    ["pivotal", "chosenMinusUniform", "bestMinusChosen", "strictReversals", "onlyOneClear", "ringMinusGift"],
+    n,
+  );
 }
 function report(data, source) {
   const ordered = data.slice().sort((a, b) => a.seed - b.seed);
@@ -131,7 +168,13 @@ function report(data, source) {
     .digest("hex");
   const campaigns = ordered.map((c) => ({
     ...c,
-    forks: c.forks.map((f) => ({ ...decision(f), seed: c.seed, pilot: c.profile, route: c.route, mode: c.diff })),
+    forks: c.forks.map((f) => ({
+      ...decision(f),
+      seed: c.seed,
+      pilot: c.profile,
+      route: c.route,
+      mode: c.diff,
+    })),
   }));
   const rows = campaigns.flatMap((c) => c.forks),
     paths = (items) => items.flatMap((r) => r.paths.map((p) => ({ ...p, seed: r.seed }))),

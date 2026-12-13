@@ -18,6 +18,7 @@ import particlegan
 
 import masonry
 import routed
+import pg_source
 
 
 def words(raw):
@@ -121,7 +122,7 @@ def verify(path=None, captured=None):
     if set(logs["data"]) != set(manifest):
         raise ValueError("Incomplete model set")
     report = {"runs": logs["runs"], "runtime": logs["runtime"], "torch": str(torch.__version__),
-              "particleGAN": getattr(particlegan, "__version__", None),
+              "particleGAN": pg_source.release(home),
               "upstream": {key: hashlib.sha256((home/key).read_bytes()).hexdigest()
                            for key in ("policy.py", "routing.py", "particle_prior.py")},
               "models": {}}

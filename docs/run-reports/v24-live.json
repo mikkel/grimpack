@@ -775,7 +775,11 @@
     }
   },
   "torch": "2.15.0+cpu",
-  "particleGAN": null,
+  "particleGAN": {
+    "commit": "0ee34a042146c8cfda9e0200783870b6b33eee83",
+    "pythonFiles": 230,
+    "sha256": "606fa31666307abc8e899560a0d9907b0f0abe72d93fcb7a7935f7372e259e34"
+  },
   "upstream": {
     "policy.py": "fbf889d59bbf6c986b9e7dbc277cc1a058b5878867b882a2a1e28b6b0ab9e6c7",
     "routing.py": "6f13c070446ce8a963f115d8aaeea85fb37491aebd8ad564c8155f7c775aa2c8",

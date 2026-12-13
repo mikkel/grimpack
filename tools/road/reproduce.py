@@ -209,6 +209,8 @@ def main():
         os.environ["PYTHONHASHSEED"] = "0"
         os.environ["OPENBLAS_NUM_THREADS"] = "1"
         os.environ["OMP_NUM_THREADS"] = "1"
+        import pg_source
+        print("ParticleGAN", pg_source.release(), flush=True)
         for name in names:
             fit(name, work)
         return

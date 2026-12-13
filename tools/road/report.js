@@ -276,6 +276,7 @@ function report(runs, base, source, policies) {
         lastSeed: control.at(-1).seed,
         arms: summaries,
         pairedMinusBaseline,
+        doubleMinusOldShop: arms.double && arms.oldShop ? paired(arms.oldShop, arms.double) : undefined,
         toll,
       };
     },

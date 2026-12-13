@@ -101,3 +101,28 @@ test("A short failed watch counts every remaining night missed", () => {
   assert.equal(boss[8], 0);
   assert.equal(boss[9], 0);
 });
+
+test("Only the Double prefers a pack at a close budget, without looking through the seal", () => {
+  const forge = require("../road/forge.js");
+  const s = ready();
+  const before = s.checkpoint();
+  const t = s.towers[0];
+  assert.equal(Player.profiles.reader.purchase, undefined);
+  assert.equal(Player.profiles.double.purchase(s, t), null);
+  assert.match(forge.show(s, true), /can’t afford both/);
+  assert.equal(s.checkpoint(), before);
+  for (const ashes of [s.packCost - 1, s.packCost + P.price(t)]) {
+    s.ashes = ashes;
+    assert.equal(Player.profiles.double.purchase(s, t), t);
+    assert.doesNotMatch(forge.show(s, true), /can’t afford both/);
+  }
+  s.ashes = s.packCost;
+  const moves = [];
+  Player.create("double", "counsel").build(s, (key, ...args) => {
+    moves.push(key);
+    assert.ok(s[key](...args));
+  });
+  assert.equal(moves[0], "openPack");
+  assert.equal(moves[1], "takeCard");
+  assert.equal(s.phase, "wave");
+});

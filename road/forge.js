@@ -166,7 +166,9 @@
       " ash</strong>" +
       price +
       "</div>" +
-      "<p>Levels travel with you. Moving a tower is free.</p>" +
+      (C.insteadOfPack(s)
+        ? "<p>Buy a pack or upgrade a tower. You can’t afford both.</p>"
+        : "<p>Levels travel with you. Moving a tower is free.</p>") +
       packOdds(s, odds) +
       '<ol class="forge-list">' +
       rows.join("") +

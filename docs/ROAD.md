@@ -405,6 +405,13 @@ no random draws, opens no cards and makes no assumption about which
 card you would keep. Revealing the chances also leaves the draft that
 the Double will see unchanged.
 
+**What the Double buys.** When the knight has used all free packs,
+placed the towers and could afford either a pack or a level but cannot
+afford the pack alongside *any* available level, the Double buys the
+pack. This is a simple decision rule that can see only prices and the
+inventory. Once the seal is broken, the learned policies can read the
+actual cards. You always decide how to spend your own ash.
+
 ### A stake in the ground
 
 In **Barricade** mode try **Scout**. The red lanes move on the preview
@@ -677,7 +684,8 @@ a person playing on a phone would have to estimate.
 | Policy | How it plays |
 | --- | --- |
 | Reader | Takes account of local terrain and cords. Reconsiders movement every 12 ticks. Weighs the next blessing and the onward route. |
-| Ashen Double | Also reads group orders, changes its footing, checks the whole defense, consults the draft forecasts and plans ahead to the next boss. |
+| Ashen Double | Also reads group orders, changes its footing, checks the whole defense, buys packs at a tight budget, consults the draft forecasts and plans ahead to the next boss. |
+| Old shop | Same Double with the original price rule. The paired comparison changes only the purchase policy. |
 | Silent Road, Full Choir | Same Double. At every fork compare just the two early calls or just the two blessings respectively. |
 | Touch | Reads terrain every 18 ticks and uses automatic aim. |
 | Walker | Uses simpler movement and keeps the trained builder. |

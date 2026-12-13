@@ -262,5 +262,15 @@
     return G.shuffle(pulls, rand);
   }
 
-  return { item, inside, high, reach, towerStats, towerLive, towerLabel, towerReach, knightLive, synergyHints, refreshSynergies, effect, apply, eligible, plan, draft };
+  // Offer the comparison only when an upgrade and a sealed pack are
+  // both affordable but either one would rule out the other.
+  function insteadOfPack(s) {
+    if (!s.road || s.phase !== "build" || s.choices.length || s.hand.length ||
+        s.freePacks || s.ashes < s.packCost) return null;
+    const price = t => PACK.upgradeCosts[t.level - 1];
+    const options = s.towers.filter(t => price(t) <= s.ashes);
+    return !options.length || options.some(t => price(t) + s.packCost <= s.ashes) ? null : options;
+  }
+
+  return { insteadOfPack, item, inside, high, reach, towerStats, towerLive, towerLabel, towerReach, knightLive, synergyHints, refreshSynergies, effect, apply, eligible, plan, draft };
 });

@@ -106,6 +106,7 @@
     reader: { terrain: readGround },
     double: {
       terrain: respond,
+      purchase: T.packFirst,
       prefer,
       footwork: Feet.ready ? Feet.select : null,
       reconsider: Garrison.ready ? Garrison.reconsider : null,

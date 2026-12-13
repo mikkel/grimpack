@@ -611,5 +611,8 @@
       interval: options.every || (options.motion ? Basic.interval(options.motion) : 12),
     };
   }
-  return { keys, defaults, create, chooseSite, chooseWall, pressure, parameters };
+  function packFirst(s, usual) {
+    return usual && C.insteadOfPack(s) ? null : usual;
+  }
+  return { keys, defaults, packFirst, create, chooseSite, chooseWall, pressure, parameters };
 });

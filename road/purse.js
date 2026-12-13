@@ -11,17 +11,8 @@
   const price = (t) => G.PACK.upgradeCosts[t.level - 1];
 
   function bids(s) {
-    if (
-      !s.road ||
-      s.phase !== "build" ||
-      s.choices.length ||
-      s.hand.length ||
-      s.freePacks ||
-      s.ashes < s.packCost
-    )
-      return null;
-    const towers = s.towers.filter((t) => price(t) <= s.ashes);
-    if (!towers.length || towers.some((t) => price(t) + s.packCost <= s.ashes)) return null;
+    const towers = C.insteadOfPack(s);
+    if (!towers) return null;
     return towers.sort((a, b) => kinds.indexOf(a.type) - kinds.indexOf(b.type));
   }
 

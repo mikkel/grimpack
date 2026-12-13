@@ -208,7 +208,8 @@ window.BellAtlas = function (controls) {
             ? "Either road"
             : "Only via " + branches[0].site.name;
       const gift = J.gifts[nearby?.gift || site.gift];
-      context = approach + " · " + company([site.company]) + "<br>" + gift.desc.replace("tonight", "at this stop");
+      context =
+        approach + " · " + company([site.company]) + "<br>" + gift.desc.replace("tonight", "at this stop");
     } else context = G.waveSpec(site.night).tip;
     if (RoadBook.held.has(site.id)) context += "<br><i>" + RoadBook.fragment(site.id) + "</i>";
     $("landmark").innerHTML =
@@ -343,7 +344,7 @@ window.BellAtlas = function (controls) {
             site.name +
             " · Night " +
             night +
-            (label && plans[pos].gift ? " · " + J.gifts[plans[pos].gift].short : tomorrow ? " · " + watch : "") +
+            (label ? offerLabel(plans[pos]) : tomorrow ? " · " + watch : "") +
             (route?.goal === site ? " · Marked" : ""),
         );
         pin.title = site.name + (site.gift && night > ink.night ? " · " + watch : "");
@@ -368,7 +369,11 @@ window.BellAtlas = function (controls) {
         const direction = current && ink.x < pt.x ? " west" : "";
         pin.innerHTML =
           '<span class="focus-beacon"></span><span class="glyph">' +
-          (pledged ? '<span class="debt-count">' + site.company.count + "</span>" : fire ? icon("bell") : glyph) +
+          (pledged
+            ? '<span class="debt-count">' + site.company.count + "</span>"
+            : fire
+              ? icon("bell")
+              : glyph) +
           "</span>" +
           (pledged && !settings.subdued
             ? '<img alt="" class="pale-guard" src="assets/spr/spr-' + site.company.type + '.webp">'
@@ -467,6 +472,44 @@ window.BellAtlas = function (controls) {
     stones.replaceChildren(...pins);
     if (focus) pins.find((p) => p.dataset.point === focus)?.focus({ preventScroll: true });
   }
+  // Only use the resources in hand at this fork. At a distant marker the
+  // knight's health, the next pack price and even the offered gift can change.
+  function terms(plan, decline = false) {
+    const gift = J.gifts[plan.gift];
+    if (!gift || s.phase !== "road") return gift?.desc || "";
+    if (plan.gift === "guard" || plan.gift === "coin") {
+      const preview = { ashes: s.ashes, player: { hp: s.player.hp, maxHp: s.player.maxHp } };
+      J.collect(preview, plan);
+      if (plan.gift === "guard") {
+        const hp = Math.ceil(s.player.hp),
+          after = Math.ceil(preview.player.hp);
+        return decline
+          ? "Enter with " + hp + " health instead of " + after + "."
+          : "Mend from " + hp + " to " + after + " health before you build.";
+      }
+      return decline
+        ? "Enter with " + s.ashes + " ash instead of " + preview.ashes + "."
+        : "Take " +
+            (preview.ashes - s.ashes) +
+            " ash for a total of " +
+            preview.ashes +
+            ". A pack costs " +
+            s.packCost +
+            ".";
+    }
+    if (!decline) return gift.desc;
+    if (gift.kind) return "No guaranteed Magic " + gift.kind + " in the pack.";
+    return {
+      forge: "Only your usual pack is free.",
+      hush: "Foes keep their normal speed.",
+      power: "Towers lose the extra damage in the ring.",
+      storm: "No extra damage for bolts and dashes.",
+    }[plan.gift];
+  }
+  function offerLabel(plan) {
+    const gift = J.gifts[plan.gift];
+    return gift ? " · " + (early ? "Ring early instead of " + gift.name : gift.short) : "";
+  }
   function readout() {
     const plan = inView(),
       site = plan.site;
@@ -488,8 +531,10 @@ window.BellAtlas = function (controls) {
     $("road-night").textContent = "Night " + site.night + " of 10";
     $("site-name").textContent = site.name;
     $("site-line").textContent = site.line;
-    for (let i = 0; i < fork.children.length; i++)
+    for (let i = 0; i < fork.children.length; i++) {
       fork.children[i].setAttribute("aria-pressed", String(selected === i));
+      fork.children[i].setAttribute("aria-label", plans[i].site.name + offerLabel(plans[i]));
+    }
     box.dataset.region = site.region;
     box.classList.toggle("dual", pair);
     box.classList.toggle("calling", early);
@@ -533,7 +578,7 @@ window.BellAtlas = function (controls) {
             ? "Returning as elites · " + company(plan.band)
             : "You called them all early. The boss fights with its own guard.",
           "rivals",
-        ) + display(giftIcons[plan.gift], gift.name, gift.desc, "blessing");
+        ) + display(giftIcons[plan.gift], gift.name, terms(plan), "blessing");
     } else if (early || plan.called) {
       words =
         display(
@@ -541,11 +586,18 @@ window.BellAtlas = function (controls) {
           "Fight both here",
           company(plan.band) + ". Neither group joins " + inspectGuard(boss) + ".",
           "rivals",
-        ) + display("moon", "Forgo the blessing", "You still get the free pack at dawn.");
+        ) +
+        display(
+          "moon",
+          "Forgo the blessing",
+          early
+            ? terms(available(), true) + (available().gift === "forge" ? "" : " Keep the free pack.")
+            : "You still get the free pack at dawn.",
+        );
     } else {
       const foe = plan.band[0];
       words =
-        display(giftIcons[plan.gift], gift.name, gift.desc, "blessing") +
+        display(giftIcons[plan.gift], gift.name, terms(plan), "blessing") +
         display(
           "skull",
           "Fight " + company([foe]) + " here",
@@ -870,7 +922,7 @@ window.BellAtlas = function (controls) {
       '<span class="future"><b>' +
       (early ? "No blessing" : gift.name) +
       "</b>" +
-      (early ? "Both companies fight here." : gift.desc) +
+      terms(plans[pos], early) +
       "</span>" +
       "<span><b>Tonight</b>" +
       company(plan.band) +

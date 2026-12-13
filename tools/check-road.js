@@ -111,7 +111,8 @@ async function windows(p, night) {
                 .slice(0, 14),
             }
           : {}),
-        texts: document.getElementById("road-side").scrollWidth - document.getElementById("road-side").clientWidth,
+        texts:
+          document.getElementById("road-side").scrollWidth - document.getElementById("road-side").clientWidth,
       };
     });
     const label = [browser, night, width, height, JSON.stringify(check)].join(" ");
@@ -174,7 +175,10 @@ async function consult(p, touch) {
       ),
       last,
     );
-    assert.deepEqual(await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx])), expected.hand);
+    assert.deepEqual(
+      await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx])),
+      expected.hand,
+    );
     assert.equal(await p.evaluate(() => live.ashes), expected.ashes);
     await shot(p, touch ? "touch-long" : "pack-long");
     if (touch) {
@@ -350,6 +354,45 @@ async function inspectChain(p) {
   await p.waitForFunction(() => live.map.barriers.length === 0);
   assert.deepEqual(await wallState(), stats);
   await p.tap("#btn-barrier");
+}
+// The same fork offers a heal and ash. Keep the real first night and
+// vary the wound to check rounding and both prices on a restored save.
+async function prices(b) {
+  const p = await page(b, true);
+  const { dawn } = require("./road/reel.js").retrieve(1, 2, "vigil")[1];
+  const s = require("../engine.js").create({ checkpoint: dawn });
+  s.player.hp = 41.2;
+  await p.evaluate((data) => localStorage.setItem("grimpack-road-v1-vigil", data), s.checkpoint(s.history));
+  await resume(p);
+  await p.waitForSelector("#pilgrimage[open]");
+  const before = await p.evaluate(() => live.checkpoint());
+  assert.match(await p.innerText("#road-price"), /Mend from 42 to 74 health/);
+  await p.tap("#fork button:nth-child(2)");
+  assert.ok(
+    (await p.innerText("#road-price")).includes(
+      "Take 28 ash for a total of " + (s.ashes + 28) + ". A pack costs " + s.packCost + ".",
+    ),
+  );
+  await p.tap("#summon");
+  const noCoin = "Enter with " + s.ashes + " ash instead of " + (s.ashes + 28) + ".";
+  const noHeal = "Enter with 42 health instead of 74.";
+  assert.ok((await p.innerText("#road-price")).includes(noCoin));
+  assert.match(await p.getAttribute("#fork button:first-child", "aria-label"), /Ring early instead of Pilgrim/);
+  await p.tap("#fork button:first-child");
+  assert.ok((await p.innerText("#road-price")).includes(noHeal));
+  await shot(p, "sacrifice");
+  await p.tap("#weigh");
+  await p.waitForSelector("#crossroads");
+  const cost = await p.locator("#compare-floors .future").allTextContents();
+  assert.ok(cost[0].includes(noHeal) && cost[1].includes(noCoin));
+  assert.equal(await p.evaluate(() => live.checkpoint()), before);
+  await p.keyboard.press("Escape");
+  await p.tap("#summon");
+  await p.tap("#road-travel");
+  await p.waitForSelector(".gcard:enabled");
+  const hp = await p.evaluate(() => live.player.hp);
+  assert.equal(Math.ceil(hp), 74);
+  await p.close();
 }
 async function mobile(b) {
   const p = await page(b, true);
@@ -718,7 +761,11 @@ async function climb(b) {
     assert.equal(await p.evaluate(() => live.map.site.id), chosen);
     if (n === 2) {
       assert.deepEqual(
-        await p.evaluate(() => [live.road.current.gift, live.road.shadows.length, live.road.current.band.length]),
+        await p.evaluate(() => [
+          live.road.current.gift,
+          live.road.shadows.length,
+          live.road.current.band.length,
+        ]),
         [null, 0, 2],
       );
     }
@@ -753,7 +800,10 @@ async function climb(b) {
 (async () => {
   const b = await pw[browser].launch();
   try {
-    if (!process.env.CLIMB) await mobile(b);
+    if (!process.env.CLIMB) {
+      await prices(b);
+      await mobile(b);
+    }
     await climb(b);
     assert.deepEqual(errors, []);
   } finally {

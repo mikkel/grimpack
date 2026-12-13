@@ -126,3 +126,85 @@ test("All three battlefields are measured before choosing a draft, and paired ad
     Object.assign(Grounds, saved);
   }
 });
+
+test("A wager on moving can only tip a close contest after the first deal", () => {
+  const m = menu(),
+    v = m.map(() => Array(19).fill(0));
+  v[1][10] = 0.15;
+  assert.equal(Grounds.rank(m, v, false).index, 0);
+  assert.equal(Grounds.rank(m, v, true).index, 1);
+  v[1][7] = 0.21;
+  assert.equal(Grounds.rank(m, v, true).index, 0);
+  v[1][14] = 0.22;
+  assert.equal(Grounds.rank(m, v, true).index, 1);
+  for (const q of m) q.x[0] = 0.1;
+  assert.equal(Grounds.rank(m, v, true).index, 0);
+  for (const q of m) q.x[0] = 0.2;
+  m[1].score = m[0].score - 0.5;
+  v[1][10] = 1;
+  assert.equal(Grounds.rank(m, v, true).index, 0);
+});
+
+test("The cost of staying counts unchanged proposals, even with no repeated fights", () => {
+  const { report } = require("../tools/road/redeployment-report.js");
+  const { record } = require("../tools/road/redeployment.js");
+  const job = { seed: 14, diff: "vigil", id: "redeployment", nights: [2, 6] };
+  const q = {
+    night: 2,
+    site: "2.0",
+    called: false,
+    reference: 0,
+    moving: 1,
+    ids: [4, 3, 7],
+    scores: [0.2, 0.1, 0.08],
+  };
+  const rows = [];
+  for (const [i, proposal] of q.ids.entries())
+    for (let j = 0; j < 4; j++) {
+      const x = Array(109).fill(0);
+      x[0] = 0.2;
+      const loss = i === 1 && j === 1 ? 44 : 0;
+      rows.push(
+        ...x,
+        loss / 88,
+        0,
+        0,
+        0,
+        0,
+        0,
+        job.seed,
+        2,
+        i,
+        j,
+        proposal,
+        q.scores[i],
+        0,
+        0.1,
+        loss,
+        25,
+        90,
+        3,
+        2,
+      );
+    }
+  const outcomes = record(job, q, q, rows);
+  const r = report([
+    {
+      ...job,
+      contests: [
+        { ...q, outcomes },
+        { ...q, night: 6, site: "6.0", moving: 0, outcomes: null },
+      ],
+    },
+    { ...job, seed: 15, contests: [] },
+  ]);
+  assert.equal(r.boards, 2);
+  assert.equal(r.reached, 1);
+  assert.equal(r.fights, 12);
+  assert.equal(r.movingMinusReference.switched, 1);
+  assert.equal(r.movingMinusReference.mean.costOfStaying, 0.105);
+  assert.deepEqual(r.movingMinusReference.bootstrap95.costOfStaying, [0.105, 0.105]);
+  rows[115]++;
+  assert.throws(() => record(job, q, q, rows));
+  assert.throws(() => report([{ ...job, contests: [{ ...q, outcomes: null }] }]));
+});

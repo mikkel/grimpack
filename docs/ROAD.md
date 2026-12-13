@@ -128,6 +128,43 @@ proposal more than 0.48 behind the best structural score is ineligible.
 The rest pay 0.085 per point of structural score given up. A floor
 cannot win just by being hard, or by making every post equally good.
 
+### Is it worth moving yesterday’s towers?
+
+The [second study](../tools/road/redeployment.js) asks a narrower
+question on a fresh block of 1,600 seeds. Is the difference between
+leaving yesterday’s line in place and making a good move larger on the
+floors we select? The first night is excluded. An empty hand has no
+formation to move.
+
+Both rules use exactly the same nineteen ParticleGAN outputs. The first
+uses predicted utility alone. The challenger adds 0.24 times the cost
+of staying and 0.12 times the chance that moving changes whether the
+knight *and* fire survive. It subtracts 0.20 times the harm suffered by
+the best of the four replies. All are predictions relative to the other
+two floors on the same shortlist. The structural penalty and cutoff stay
+fixed.
+
+A pilot plays the original campaign to choose a site, bell and inventory.
+We replay the shortlist before matching it against the other road. The
+primary comparison is the measured harm from standing still minus the
+lowest harm among the three alternatives. Also check survival, theft,
+whether any answer saves both and harm in the safest defense. Those
+checks distinguish an opportunity to improve from a map that simply
+hurts more.
+
+If both rules keep the structural leader, every paired difference is
+exactly zero. Keep those decisions in the denominator. Otherwise test
+all three proposals with all four defenses. The [report](../tools/road/redeployment-report.js)
+resamples whole campaigns. Reproduce it at its recorded source revision.
+
+```sh
+work=$(mktemp -d)
+node tools/road/redeployment.js --start=7626300 --count=1600 --jobs=5 \
+  --output="$work/positions.jsonl" --resume
+node tools/road/redeployment-report.js "$work/positions.jsonl" \
+  --source="$(git rev-parse HEAD)" --out="$work/positions.json"
+```
+
 ## The players move in order
 
 The thief has to announce an attack. A hidden simultaneous move would

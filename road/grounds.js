@@ -15,7 +15,10 @@
   const clip = (v) => Math.min(1, Math.max(0, v));
   const sum = (a, f) => a.reduce((n, t, i) => n + f(t, i), 0);
   const mean = (a, f) => sum(a, f) / Math.max(1, a.length);
-  const probes = Array.from({ length: 12 }, (_, j) => [Math.cos((j * Math.PI) / 6), Math.sin((j * Math.PI) / 6)]);
+  const probes = Array.from({ length: 12 }, (_, j) => [
+    Math.cos((j * Math.PI) / 6),
+    Math.sin((j * Math.PI) / 6),
+  ]);
   const goals = ["adapt", "carry", "volley", "guard"];
   function features(s, plan) {
     const { map, forecast: f, survey: q, council: c, strategy: r } = plan;
@@ -173,9 +176,16 @@
   function choose(menu, infer = forecast) {
     const y = comparison(menu, infer);
     if (!y) return { index: 0 };
+    return rank(menu, y, false);
+  }
+  function rank(menu, y, move) {
+    const carried = move && Math.round(menu[0].x[0] * 10) > 1;
     const scores = y.map((v, j) => {
       const cost = menu[0].score - menu[j].score;
-      const fit = v[13];
+      // The first deal has no carried formation. On later nights
+      // also test the cost of staying put, whether an answer saves
+      // both the fire and the knight, and harm in the best defense.
+      const fit = v[13] + (carried ? 0.24 * v[10] + 0.12 * v[14] - 0.2 * v[7] : 0);
       // Only trade a small structural advantage for a better battle.
       return cost > 0.48 ? -Infinity : fit - cost * 0.085;
     });
@@ -230,5 +240,16 @@
       }
     return win;
   }
-  return { features, offer, goals, choose, utility, comparison, tension, comparePairs, ready: !!forecast };
+  return {
+    features,
+    offer,
+    goals,
+    choose,
+    rank,
+    utility,
+    comparison,
+    tension,
+    comparePairs,
+    ready: !!forecast,
+  };
 });

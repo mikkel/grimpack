@@ -22,6 +22,17 @@ the turquoise edge, dash across and cut it off. If you're cornered, ring
 the Knell. The first blow clears space immediately. Three bells answer on
 the beat, and you can steer each strike.
 
+### Try one decision
+
+[Which perch saves the fire?](https://mikkel.github.io/grimpack/?guide=posts)
+Set a Bone Spire at A or B. See what happens if the knight holds still.
+Then take the same post into a real fight. Can you stay alive *and* keep
+all four fires?
+
+Open **How to play** on the title screen for four short fights. Slip
+out of the Grasp, break it with a toll, free a tower and time a dash.
+Each starts on your first move. Practice leaves your saved journey alone.
+
 ## Two roads and one bell
 
 At Cinder Gate, learn the shape of a fight. Place a tower near the red
@@ -279,6 +290,7 @@ npm run test:rescue
 npm run test:memories
 npm run test:odds
 npm run test:steps
+npm run test:lessons
 npm run test:shade
 npm run test:bells
 npm run test:browser

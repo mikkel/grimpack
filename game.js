@@ -356,7 +356,10 @@
       (location.protocol === "file:" ? "" : '<a class="trials-link" href="strategy/?mode=' + difficulty + '">Compare tower strategies →</a>');
   }
   function guide() {
-    return '<h2>Field guide</h2><p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>' +
+    return '<h2>Field guide</h2>' + (onRoad ?
+      '<div class="lesson-first"><p><b>Keep one fire lit for ten nights.</b> Open the free pack and place a tower. Red lanes show the horde. Gold shows the thief.</p>' +
+      '<p>Move with WASD, arrows or the stick. You fire automatically. At dawn, take a blessing or ring early to keep enemies away from the boss.</p></div>' :
+      '<p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>') +
       '<div class="tips">' + (onRoad?RoadBook.guide():"") +
       '<h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night. Spend ash for a level or save up for a pack. At level 4 each tower gains a new ability.' + (onRoad ? ' Open Upgrades to compare your towers and check Pack odds. Select a tower first to upgrade it directly.' : '') + '</p>' +
       '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Blue arrows mark a flying approach. Wraiths fly over stone.</p>' +
@@ -396,7 +399,7 @@
         (run.road && canSave && !practice ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
         '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button>' +
         (practice ? '<button class="text-btn" id="end-practice">' +
-          (!practice.fromBook && ["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
+          (practice.attempt.lesson ? "Leave lesson" : !practice.fromBook && ["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
           '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' :
         '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
   }
@@ -592,6 +595,7 @@
     body.innerHTML = contents[page]() + '<button class="primary" id="resume">' +
       (parent ? "Back to " + parent : page === "leave" ? "Keep playing" : run ? "Resume" : "Back") + '</button>';
     $("resume").onclick = () => menu.close();
+    if (onRoad && page === "guide") primer.guide(!run);
     if (page === "forge") {
       text("resume","Back to building");
       RoadForge.bind(body,run,t => {
@@ -1247,7 +1251,10 @@
       $("title-screen").hidden = true; $("app").hidden = false;
       if (!first) soundtrack.open();
     }
-    text("echo-ready", first ? "Take control · " + fmt(from/Engine.HZ) : "Move or tap to resume");
+    text("echo-ready", attempt.lesson ? (touch.matches ? attempt.lesson.touch : attempt.lesson.prompt) :
+      first ? "Take control · " + fmt(from/Engine.HZ) : "Move or tap to resume");
+    $("echo-ready").classList.toggle("lesson-go",!!attempt.lesson);
+    if(attempt.lesson) $("app").dataset.lesson=attempt.lesson.button;
     $("echo-ready").classList.toggle("above",run.player.y > G.WORLD.h * .68);
     // Don't show the original journey's towers in a different fight.
     formations = [];
@@ -1257,7 +1264,7 @@
     arena.reset();
     $("app").dataset.practice = attempt.watching ? "watch" : "play";
     $("echo-ready").hidden = !practice.waiting;
-    text("mode-name",attempt.watching ? "The double" : "Practice");
+    text("mode-name",attempt.lesson?.name || (attempt.watching ? "The double" : "Practice"));
     enterWave();
     arena.render(run,ui);
     if (!practice.waiting)
@@ -1268,6 +1275,7 @@
     if (practice.waiting) {
       if (!practice.source) soundtrack.open();
       practice.waiting = false;
+      delete $("app").dataset.lesson;
       $("echo-ready").hidden = true;
       resetClock(); music();
       cv.focus({preventScroll:true});
@@ -1291,6 +1299,7 @@
     const source = practice;
     practice = null; showSteps();
     delete $("app").dataset.practice;
+    delete $("app").dataset.lesson;
     $("touch-controls").hidden = $("echo-ready").hidden = true;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     clearInput(); resetClock(); ui.barrier = false;
@@ -1629,7 +1638,7 @@
         const input = keyInput();
         if (practice) {
           practice.attempt.step(input);
-          if (run.phase !== "wave") { leavePractice(); return; }
+          if (practice.attempt.finished || run.phase !== "wave") { leavePractice(); return; }
         } else if (echo && before === "wave") echo.step(input);
         else run.step(input);
         if (run.tick % G.BEAT === 0) nextHUD = 0;
@@ -1660,12 +1669,16 @@
     const e = document.createElement("i"); e.className = "watcher"; e.setAttribute("aria-hidden","true");
     e.style.animationDelay = -Math.random() * 4 + "s"; $("begin-wrap").appendChild(e);
   }
+  const primer = RoadPrimer({settings,stage:cv,enter:enterPractice,emit,
+    back:()=>showMenu("guide"),paint:()=>{preload(); arena.prepare(); return arena;}});
   selectDiff(difficulty); saveSettings();
   $("title-screen").removeAttribute("inert");
   if (onRoad && query.has("take")) {
     preload();
     arena.prepare();
     RoadEncounter(query,initialSeed,difficulty,emit,takeMoment);
+  } else if(onRoad && query.get("guide")==="posts") {
+    showMenu("guide"); primer.open(0);
   }
   requestAnimationFrame(frame);
 })();

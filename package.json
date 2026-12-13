@@ -10,6 +10,7 @@
     "test:road": "node tools/check-road.js",
     "test:pace": "node tools/check-pace.js",
     "test:inference": "node tools/check-inference.js",
+    "test:lessons": "node tools/check-lessons.js",
     "test:steps": "node tools/check-steps.js",
     "test:odds": "node tools/check-odds.js",
     "test:memories": "node tools/check-memories.js",

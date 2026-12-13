@@ -7,6 +7,32 @@ The second is what it costs to guard that line. At the next fork, find
 a position that catches the thief. Now switch to the crowd. If those
 two marks disagree, look at the other road before committing.
 
+## One tower, two perches
+
+[Try the opening lesson](https://mikkel.github.io/grimpack/?guide=posts)
+before reading the result. This is a real first pack on Vigil, seed 31.
+The knight places a Bone Spire on a perch with no barricade. The
+[lesson](../road/lessons.js) plays the usual engine with no player input.
+Only the tower’s position changes. Pressing **Skip to result** or turning
+on reduced motion skips the pictures. The simulation still runs.
+
+| Perch | Red lanes in reach | Thief in reach | Knight stands still | Mobile pilot takes over |
+| --- | ---: | --- | --- | --- |
+| A, east of the circle | 2 | No | Survives with three fires | Survives with four fires |
+| B, under the north gate | 1 | Yes | Falls after saving the fire | Survives with four fires |
+
+**Fight from A** or **Fight from B** restores the exact prepared defense
+before the first attack. Both outcomes are open again. A simple example
+of the value of leaving the circle is to take A and cover the gold path
+yourself. [The regression test](../test/lessons.test.js) also plays each
+post with the slower touch controller and automatic aim.
+
+The four other lessons follow the Double into actual fights on seed 100.
+The engine measures each escape, toll, broken cord and counter and can
+fail the attempt. [The browser test](../tools/check-lessons.js) includes
+a failed attempt and retry, checks the save and returns to a different
+knight’s unfinished journey.
+
 ## Decisions you can undo
 
 | Moment | Still open | Already committed |

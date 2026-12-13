@@ -140,3 +140,100 @@
 .setting-list label:has(#setting-steps) small {display:block;max-width:31em;line-height:1.32;font-size:14px;
   color:#cfc1ac;margin-top:3px}
 .setting-list #setting-steps {flex-shrink:0}
+
+/* Field guide, isolated teaching fights and the two-perch example. */
+.lesson-first {text-align:left;padding:2px 0 2px 16px;border-left:2px solid #a67947}
+.sheet .lesson-first p {margin:3px 0 8px;line-height:1.34}
+.lesson-first b,#lesson-note b {color:var(--gold)}
+.tips details {border-top:1px solid #57432f99}
+.tips details:last-child {border-bottom:1px solid #57432f99}
+.tips details summary {cursor:pointer;list-style:inside disclosure-closed;color:#f3d9ac;
+  font:700 16px/1.3 var(--body);padding:11px 4px}
+.tips details summary:hover,.tips details[open] summary {color:#fff4da;background:#ab6d331c}
+.tips details[open] summary {list-style-type:disclosure-open}
+.tips details p {margin:5px 12px 12px}
+#short-lessons p {margin:3px auto 12px;color:#bfae9c;font-size:14px}
+#short-lessons>div {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#short-lessons button {display:flex;align-items:center;text-align:left;color:#ffe9c4;
+  border:1px solid #685138;padding:10px 12px;gap:12px;
+  background:linear-gradient(110deg,#462915a6,#100e0ec4)}
+#short-lessons button:first-child {grid-column:1/-1;
+  background:linear-gradient(98deg,#1b1410fc,#22150eb0 68%,#09080aab),
+  url(../assets/road/gate.webp) center 59%/cover}
+#short-lessons button:hover,.lesson-picks button[aria-pressed=true] {border-color:#f9c177;background-color:#603018}
+#short-lessons button svg {width:26px;height:26px;color:var(--gold);flex:none}
+#short-lessons span {font-size:17px;line-height:1.15;font-weight:700}
+#short-lessons b {color:var(--gold);margin-left:auto;font:700 23px var(--body)}
+#short-lessons [aria-label=Completed] {font-size:18px;color:#acddf4}
+#short-lessons small,.lesson-picks small {display:block;color:#d5c3ab;font:500 14px/1.2 var(--body)}
+#menu[data-page=lesson] {width:min(660px,96vw)}
+#menu[data-page=lesson] .eyebrow {padding-inline:26px}
+#lesson-title {outline:none}
+#menu-content #lesson-title {margin-block:6px}
+#menu-content .lesson-task,#menu-content #lesson-note {max-width:34em;margin:9px auto 13px;line-height:1.3}
+.lesson-stage {position:relative;aspect-ratio:1.5;margin:auto;width:min(100%,max(330px,65vh));max-width:100%;
+  box-shadow:0 0 0 1px #a57846,0 0 0 3px #0c0908,0 0 0 4px #573c27;background:#130e0a}
+.lesson-stage canvas {width:100%;height:100%;display:block}
+.lesson-pin {position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;
+  font:700 19px var(--display);border:2px solid #a7eef9;color:#eee9d9;
+  background:#0d2d34;box-shadow:0 0 0 3px #060807,0 0 14px #a1eeff;border-radius:50%}
+.lesson-pin:hover,.lesson-pin[aria-pressed=true] {background:#632516;color:#fff8cd;border-color:#ffd391}
+#lesson-skip {position:absolute;right:8px;bottom:8px;min-height:38px;padding:6px 12px;
+  color:var(--gold);background:#140e0bee;border:1px solid #ba8760}
+.lesson-picks,.lesson-nav {display:flex;margin:14px auto 6px;justify-content:center;gap:10px;align-items:stretch}
+.lesson-nav button,.lesson-picks button {flex:1;min-height:46px;line-height:1.2}
+.lesson-picks button.action {display:block;max-width:16em;padding:7px}
+.lesson-nav .primary {padding-inline:12px;font-size:17px;margin:0}
+.lesson-nav .text-btn {min-height:30px;color:#d2bca0}
+.lesson-nav:has(.text-btn) {margin-top:8px}
+.lesson-picks button.action {border-color:#93673a;background:linear-gradient(100deg,#442716,#241713)}
+.lesson-picks button.action:hover,.lesson-picks button.action[aria-pressed=true] {border-color:#ebb772;background:#56301a}
+#lesson-back {padding:10px 14px;color:var(--gold)}
+.lesson-progress {color:#afe6ff}
+.lesson-result {margin:22px 0;border-block:1px solid #604127;padding:14px 12px;color:#f0e0ca}
+.lesson-result svg {width:48px;height:48px;color:var(--gold)}
+.lesson-result[data-won=true] svg {color:#aae7f7}
+.lesson-result h3 {margin:4px auto}
+.lesson-result p {margin:8px auto}
+#app[data-lesson=stick] #stick,#app[data-lesson=knell] :is(#btn-knell,#touch-knell),
+#app[data-lesson=dash] :is(#btn-dash,#touch-dash) {
+  outline:2px solid #ffcf84;outline-offset:3px;box-shadow:0 0 22px #ff9e43aa
+}
+#echo-ready.lesson-go {white-space:normal;max-width:92%;width:max-content;text-wrap:balance}
+@media(max-width:550px) {
+ #short-lessons>div {grid-template-columns:1fr}
+ #short-lessons button {padding:8px 10px}
+ #short-lessons button svg {width:23px;height:23px}
+ #short-lessons span {font-size:16px}
+ #menu[data-page=lesson] {padding:18px 12px 10px}
+ .lesson-nav .primary {font-size:15px;padding-inline:5px}
+ .lesson-picks,.lesson-nav {gap:6px}
+ .lesson-picks button.action {padding:7px 3px}
+}
+@media(max-height:580px) and (min-width:620px){
+ #menu[data-page=lesson]:has(.lesson-stage) {width:min(900px,97vw);padding:11px}
+ #menu[data-page=lesson]:has(.lesson-stage) #menu-content {display:grid;grid-template-columns:1.25fr 1fr;
+   column-gap:15px;align-items:center}
+ #menu-content .lesson-stage {grid-column:1;grid-row:1/8;width:98%}
+ #menu[data-page=lesson] .eyebrow {margin-right:28px;font-size:11px}
+ #menu-content #lesson-title {font-size:19px;margin-block:3px}
+ #menu-content .lesson-task,#menu-content #lesson-note {font-size:14px;margin:5px 0}
+ .lesson-nav,.lesson-picks {margin:4px 0;gap:5px;width:100%}
+ .lesson-picks button.action,.lesson-nav .action,.lesson-nav .primary {font-size:14px;padding:2px;min-height:37px}
+ .lesson-picks small {font-size:12px}
+ .lesson-nav .primary svg {display:none}
+}
+
+@media(max-width:365px), (max-height:665px) and (max-width:550px) {
+ #menu[data-page=lesson] {padding:12px 10px 5px;max-height:96dvh}
+ #menu[data-page=lesson] .eyebrow {font-size:10px}
+ #menu-content #lesson-title {font-size:20px;margin:3px 19px}
+ #menu-content .lesson-task,#menu-content #lesson-note {font-size:14px;margin:5px auto 8px}
+ .lesson-stage {width:min(100%,51vh)}
+ .lesson-picks,.lesson-nav {margin:8px 0 0}
+ .lesson-nav .primary svg {display:none}
+ .lesson-nav .primary,.lesson-nav .action {font-size:14px}
+ .lesson-nav button,.lesson-picks button.action {min-height:40px;padding:4px 1px}
+ #lesson-back {padding:6px 10px}
+ .lesson-pin {width:36px;height:36px;font-size:16px}
+}

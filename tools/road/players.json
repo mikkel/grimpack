@@ -1,0 +1,13 @@
+[
+  {"id": "reader", "profile": "reader"},
+  {"id": "double", "profile": "double", "route": "counsel"},
+  {"id": "touch", "profile": "touch"},
+  {"id": "walker", "profile": "walker"},
+  {"id": "easy", "profile": "easy"},
+  {"id": "pilgrim", "profile": "pilgrim"},
+  {"id": "keep", "profile": "keep"},
+  {"id": "skull", "profile": "skull"},
+  {"id": "flame", "profile": "flame"},
+  {"id": "mixed", "profile": "mixed"},
+  {"id": "blind", "profile": "blind"}
+]

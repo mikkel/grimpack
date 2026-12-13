@@ -1,0 +1,19 @@
+[
+  {"id": "reader", "profile": "reader"},
+  {"id": "left", "profile": "reader", "route": "left"},
+  {"id": "right", "profile": "reader", "route": "right"},
+  {"id": "random", "profile": "reader", "route": "random"},
+  {"id": "greed", "profile": "reader", "route": "greed"},
+  {"id": "early", "profile": "reader", "route": "early"},
+  {"id": "careful", "profile": "reader", "route": "careful"},
+  {"id": "counsel", "profile": "reader", "route": "counsel"},
+  {"id": "uniformStone", "profile": "reader", "rules": {"uniform": true}},
+  {"id": "noDirector", "profile": "reader", "rules": {"director": false}},
+  {"id": "noRehearsal", "profile": "reader", "rules": {"grounds": false}},
+  {"id": "noPairing", "profile": "reader", "rules": {"pairs": false}},
+  {"id": "forget", "profile": "reader", "rules": {"habits": false}},
+  {"id": "firstOrder", "profile": "reader", "rules": {"order": 0}},
+  {"id": "noCalls", "profile": "reader", "rules": {"calls": false}},
+  {"id": "noVolley", "profile": "reader", "rules": {"bolts": false, "towers": false}},
+  {"id": "noBindings", "profile": "reader", "rules": {"cords": false}}
+]

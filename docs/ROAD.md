@@ -404,6 +404,69 @@ That checks how much predictions depend on changing the mix. The reported
 error averages standardized prediction heads, including auxiliary targets.
 It cannot tell you by itself whether a player will win more often.
 
+### Run the campaign comparisons
+
+Use a clean checkout of the revision in the report's `source` field,
+with its original [served weights](../road/trained.js). These commands
+use Node only. Keep each raw result in its own file. All four runners
+support `--resume`. The workers [fingerprint](../tools/road/revision.js)
+the simulation, its imports and the actual in-memory model bundle. The
+runner rejects a changed setup, repeated seeds or mixed revisions. A
+truncated final line from a stopped run is discarded before continuing.
+
+```sh
+work=$(mktemp -d)
+ref=$(git rev-parse HEAD)
+r=tools/road
+
+# Cross the same seeds with every player and both modes.
+node "$r/study.js" --matrix="$r/players.json" --trace --start=6910010 \
+  --count=160 --jobs=4 --output="$work/players.jsonl" --resume
+node "$r/report.js" "$work/players.jsonl" --matrix="$r/players.json" \
+  --source="$ref" --out="$work/players.json"
+
+# Give a single skilled player different policies and rule changes.
+node "$r/study.js" --matrix="$r/comparisons.json" --diff=torment \
+  --trace --start=7110300 --count=128 --jobs=4 --output="$work/changes.jsonl" --resume
+node "$r/report.js" "$work/changes.jsonl" --matrix="$r/comparisons.json" \
+  --source="$ref" --out="$work/changes.json"
+
+# Replay every choice at every qualifying fork through the next boss.
+node "$r/forks.js" --start=7261000 --count=144 --jobs=4 --diff=torment \
+  --profiles=double,reader,touch --route=counsel --output="$work/forks.jsonl" --resume
+node "$r/fork-report.js" "$work/forks.jsonl" --source="$ref" --out="$work/forks.json"
+
+# Replay the four possible orders on the chosen ground against the Double.
+node "$r/challenge.js" --start=7490020 --count=180 --jobs=4 \
+  --output="$work/challenge.jsonl" --resume
+node "$r/challenge-report.js" "$work/challenge.jsonl" --source="$ref" --out="$work/challenge.json"
+```
+
+The [roster](../tools/road/players.json) includes the following simulated
+players. They all play through the engine’s normal input and placement rules. The results describe
+those policies. Even a slow controller may read precise distances that
+a person playing on a phone would have to estimate.
+
+| Policy | How it plays |
+| --- | --- |
+| Reader | Takes account of local terrain and cords. Reconsiders movement every 12 ticks. Weighs the next blessing and the onward route. |
+| Ashen Double | Also reads group orders, changes its footing, checks the whole defense, consults the draft forecasts and plans ahead to the next boss. |
+| Touch | Reads terrain every 18 ticks and uses automatic aim. |
+| Walker | Uses simpler movement and keeps the trained builder. |
+| Easy | Uses the same simple movement, builds around the circle and skips barricades. |
+| Pilgrim | Uses a simpler builder as well as simpler movement. |
+| Keep | Carries the towers in their old formation when possible. |
+| Skull, Flame and Mixed | Aim tower suggestions at the crowd, the thief, or split the work across the line. |
+| Blind | Can still dodge. Builds near the circle without barricades and ignores the fire warning. |
+
+The [second roster](../tools/road/comparisons.json) keeps the Reader.
+The first set of changes always takes the left or right path, flips a seeded coin, prioritizes
+the immediate reward, always rings, rings selectively or follows the
+Double's advice. The other changes replace one part of the game at a time.
+A difference in ground or forecast can change later drafts and actions.
+The [fork](../tools/road/forks.js) and [thief](../tools/road/challenge.js)
+studies hold the starting position fixed to separate those questions.
+
 ### Fight the same night with fixed particle weights
 
 [The combat trial](../tools/road/routing-trials.js) plays a live Torment

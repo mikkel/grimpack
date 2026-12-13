@@ -942,10 +942,65 @@ body.reduced *,body.reduced *::before,body.reduced *::after {transition:none!imp
   .pack-caption:has(#pack-ask:not([hidden])) #pack-prompt {flex-basis:100%;font-size:14px;line-height:1.2}
   #pack-ask {font-size:14px;padding:5px}
 }
+#pack-goals {position:relative;display:flex;z-index:1;padding:2px;background:#141014;border:1px solid #77604c}
+#pack-goals button {font:700 15px/1.2 var(--body);cursor:pointer;color:#dacdbd;background:none;padding:6px 10px;
+  min-height:32px;border:1px solid transparent}
+#pack-goals button:hover {color:#fff2d8;background:#392c24}
+#pack-now[aria-pressed=true] {color:#d5f7fb;background:#193137;border-color:#abe1dd}
+#pack-end[aria-pressed=true] {color:#ffe6b9;background:#3d2c19;border-color:#e2b779}
+#pack-cards[data-long] .gcard.favored .front {outline-color:#ffca75;box-shadow:0 12px 28px #000e,0 0 28px #dfa94465}
+#pack-cards[data-long] .gcard.favored .art kbd {background:#ffca75;color:#311809;border-color:#996333}
+@media (max-width:1050px) {
+  .pack-caption:has(#pack-goals:not([hidden])) {gap:3px 12px}
+  .pack-caption:has(#pack-goals:not([hidden])) #pack-prompt {flex-basis:100%}
+}
+@media (max-width:620px),(max-height:448px) {
+  .pack-caption:has(#pack-goals:not([hidden])) {gap:2px 7px}
+  .pack-caption:has(#pack-goals:not([hidden])) kbd {display:none}
+  #pack-goals {padding:1px}
+  #pack-goals button {padding:3px 7px;min-height:28px;font-size:14px}
+  #pack-goals:not([hidden]) ~ button {font-size:14px;padding-inline:3px}
+}
+@media (max-width:370px){
+  #pack-goals button,#pack-goals:not([hidden]) ~ button {font-size:13px;padding-inline:3px}
+  #pack-goals:not([hidden])~#pack-book svg {display:none}
+}
 #dawn-stats {color:var(--gold);font-weight:700;margin-top:3px}
 .leaders {flex-wrap:wrap;row-gap:6px}
 .leaders small {flex-basis:100%;font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#b1a693}
 #share-fallback {width:100%;padding:7px;border:1px solid var(--vein);background:var(--ink)}
+/* Leave both draft horizons in reach on a short screen. The full
+   description remains in the card, including range and combinations. */
+@media (orientation:landscape) and (max-height:465px) and (min-width:501px) {
+  .pack-stage:has(#pack-goals:not([hidden])) {padding-block:5px}
+  .pack-stage:has(#pack-goals:not([hidden])) #foil-note {display:none}
+  .pack-stage:has(#pack-goals:not([hidden])) #pack-heading {margin:1px 0 3px}
+  .pack-stage:has(#pack-goals:not([hidden])) .gcard {height:calc(100dvh - 107px)}
+  .pack-caption:has(#pack-goals:not([hidden])) #pack-prompt {font-size:14px;line-height:1.16}
+}
+@media (orientation:landscape) and (max-height:353px) and (min-width:501px) {
+  .pack-stage:has(#pack-ask:not([hidden])) {padding-block:4px}
+  .pack-stage:has(#pack-ask:not([hidden])) #pack-heading {display:none}
+  .pack-stage:has(#pack-ask:not([hidden])) #pack-cards .gcard {height:calc(100dvh - 69px);min-height:240px}
+  .pack-stage:has(#pack-ask:not([hidden])) .gcard .cbody {padding:0 6px 8px;gap:3px}
+}
+@media (orientation:portrait) and (max-height:705px) {
+  .pack-stage:has(#pack-ask:not([hidden])) {padding:6px 8px}
+  .pack-stage:has(#pack-ask:not([hidden])) #pack-heading {margin:3px 0}
+  .pack-stage:has(#pack-ask:not([hidden])) #pack-cards {gap:7px;margin:6px 0}
+  .pack-stage:has(#pack-ask:not([hidden])) .gcard {min-height:clamp(94px,calc((96dvh - 144px) / var(--count)),175px)}
+  .pack-stage:has(.gcard:nth-child(4)) .cbody {padding-block:7px;gap:2px}
+  .pack-stage:has(.gcard:nth-child(4)) .front {grid-template-columns:24% minmax(0,1fr)}
+}
+@media (orientation:portrait) and (max-height:655px) {
+  .pack-stage:has(.gcard:nth-child(4)):has(#pack-ask:not([hidden])) #pack-heading {display:none}
+}
+@media (orientation:portrait) and (max-height:605px) {
+  .pack-stage:has(.gcard:nth-child(4)) .cbody {line-height:1.1;padding:6px 8px 6px 3px}
+  .pack-stage:has(.gcard:nth-child(4)) .cstat {font-size:13px;padding-top:2px}
+  .pack-stage:has(.gcard:nth-child(4)) .cblurb,.pack-stage:has(.gcard:nth-child(4)) .pair {font-size:12px}
+}
+
 .gcard.foil .front::before,.gcard.burning .front::before {
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(116deg,transparent 32%,#81d6ff26 43%,#fff4c64d 48%,#ffbbff33 55%,transparent 68%);

@@ -162,7 +162,48 @@ async function consult(p, touch) {
   assert.match(await p.textContent("#pack-prompt"), /tonight/);
   assert.equal(await p.locator(".gcard.favored:enabled").count(), 1);
   await shot(p, touch ? "touch-advice" : "pack-advice");
+  const last = await p.evaluate(() => RoadEmbers.advice(live).late?.index ?? null);
+  if (last != null) {
+    await p.click("#pack-end");
+    assert.equal(await p.getAttribute("#pack-end", "aria-pressed"), "true");
+    assert.equal(await p.locator("#pack-cards[data-long] .gcard.favored:enabled").count(), 1);
+    assert.equal(
+      await p.evaluate(() =>
+        Array.from(document.querySelectorAll(".gcard")).findIndex((c) => c.classList.contains("favored")),
+      ),
+      last,
+    );
+    assert.deepEqual(await p.evaluate(() => live.pack.map(({ id, rarityIdx }) => [id, rarityIdx])), expected.hand);
+    assert.equal(await p.evaluate(() => live.ashes), expected.ashes);
+    await shot(p, touch ? "touch-long" : "pack-long");
+    if (touch) {
+      const viewport = p.viewportSize();
+      for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+        await p.setViewportSize({ width, height });
+        const outside = await p.evaluate(async () => {
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+          return Array.from(document.querySelectorAll("#pack-modal button"))
+            .filter((button) => {
+              const r = button.getBoundingClientRect();
+              return r.width && (r.x < 0 || r.y < 0 || r.right > innerWidth || r.bottom > innerHeight);
+            })
+            .map((button) => button.id || "card");
+        });
+        assert.deepEqual(outside, [], "Draft controls at " + width + " × " + height);
+      }
+      await p.setViewportSize(viewport);
+    }
+    await p.click("#pack-now");
+    assert.equal(await p.getAttribute("#pack-now", "aria-pressed"), "true");
+    assert.equal(
+      await p.evaluate(() =>
+        Array.from(document.querySelectorAll(".gcard")).findIndex((c) => c.classList.contains("favored")),
+      ),
+      expected.id,
+    );
+  } else assert.ok(await p.isHidden("#pack-goals"));
   await p.click("#pack-ask");
+  assert.ok(await p.isHidden("#pack-goals"));
   assert.equal(await p.locator(".gcard.favored").count(), 0);
   assert.equal(await p.getAttribute("#pack-ask", "aria-pressed"), "false");
 }

@@ -126,6 +126,7 @@ play. The game does not upload your run.
 | [pitch](../road/council.js) | Previewing tower posts | Estimate earned damage in this position, alongside geometric reach. |
 | [garrison](../road/garrison.js) | Comparing a shortlist with the team in place | Read the whole defense, including overlapping fire and chains. |
 | [embers](../road/embers.js) | Asking about an opened pack | Estimate changes in the next fight from each visible card. |
+| [vow](../tools/road/fit_vow.py) | Reading a pack on Nights 1–9 | Compare the prospects of each choice all the way to Vesper. |
 | [cord](../road/cords.js) | Choosing a tower to bind | Estimate the contribution a company can interrupt. |
 | [pursuit](../road/stalker.js) | Seeing the knight | Project displacement at half a second, one second and a second and a half. |
 | [calls](../road/calls.js) | Issuing a group order | Compare three formations against three immediate replies. |
@@ -136,9 +137,35 @@ play. The game does not upload your run.
 
 The Double’s policies also run in the spectator and simulation. They
 cannot drive a human player. **Scout** and **Ask the Double** are
-optional. A useful post depends on your objective. A pack reading covers
-a single night, so you may prefer a much later combination. The marked
-thief path shows geometric reach. The tower still needs time to fire.
+optional. A useful post depends on your objective. The marked thief
+path shows geometric reach. The tower still needs time to fire.
+
+### How far ahead to plan
+
+**Tonight** and **Last bell** use the same information in an open pack.
+For each card the model sees 55 measurements of the present situation
+and 60 of the card and its effects, expressed as differences from the
+other options in this hand. Nothing about the deck ahead is visible.
+
+[Start with a saved dawn](../tools/road/embers.js). For each of three
+or four cards, restore that exact state and play forward. Hold the
+knight’s decision rules and the random streams fixed at the fork. Let
+later choices, enemies and outcomes change. Keep every hand from one
+seed on the same side of each training and evaluation split.
+
+* The first study starts from 2,592 seeds. It measures harm, theft, time
+  and crowd pressure to the next dawn. The game marks one card in blue.
+* A second study starts from 1,920 different seeds and includes knights
+  steered by the learned movement model. It follows each choice until
+  victory or defeat. The model also learns the eight short targets,
+  but the gold mark uses only the long outcomes. Defeat carries 62% of
+  the cost. Unfinished nights, fires lost, final wounds and average
+  damage share the rest. On the tenth night only **Tonight** remains.
+
+These readings predict a difference between choices under the kinds of
+play in the study. They cannot promise a win or price an exact future
+combo. A small gap is labeled a close call. Advice never spends ash,
+redraws, changes rarity or commits the player to a choice.
 
 ### From a trainer to a browser
 

@@ -134,40 +134,69 @@
   // usually survive. Preserve the option of taking a risk for later.
   const costs = [0.32, 0.21, 0.07, 0.12, 0.1, 0.1, 0.05, 0.03];
   const forward = models.embers ? Nets.routed(models.embers) : null;
-  function compare(s, infer = forward) {
+  const lastBell = models.vow ? Nets.routed(models.vow) : null;
+  const future = [0, 0, 0, 0, 0, 0, 0, 0, 0.62, 0.08, 0.1, 0.12, 0.08, 0, 0, 0];
+  const tonight = [
+    "survive",
+    "hold the fire",
+    "take fewer blows",
+    "keep more health",
+    "stay out of danger",
+    "finish sooner",
+    "keep the dead back",
+    "thin the crowd",
+  ];
+  const later = [
+    ...tonight,
+    "survive the last bell",
+    "reach the belfry",
+    "keep more fires lit",
+    "keep health for Vesper",
+    "take fewer blows on the way",
+    "weather a bad night",
+    "evade the pack",
+    "escape a crowd",
+  ];
+  function deal(s) {
     const pack = s.pack;
-    if (!infer || !pack || !s.road || pack.length < 2) return null;
-    const shared = situation(s);
-    const effects = pack.map((pull) => effect(s, pull));
+    if (!pack || !s.road || pack.length < 2) return null;
+    return { context: situation(s), effects: pack.map((pull) => effect(s, pull)) };
+  }
+  // Only the observations in this open hand are shared. The two
+  // predictions come from different networks and different campaigns.
+  function read({ context, effects }, infer, weights, reason) {
     const mean = (rows) => rows[0].map((_, i) => rows.reduce((v, r) => v + r[i], 0) / rows.length);
     const avg = mean(effects);
-    const outputs = effects.map((e) => Array.from(infer(shared.concat(e.map((v, i) => 2 * (v - avg[i]))))));
+    const outputs = effects.map((e) => Array.from(infer(context.concat(e.map((v, i) => 2 * (v - avg[i]))))));
     const base = mean(outputs);
     const ranked = outputs
       .map((result, index) => {
         const change = result.map((v, i) => v - base[i]);
-        const loss = costs.reduce((v, w, i) => v + w * change[i], 0);
+        const loss = weights.reduce((v, w, i) => v + w * change[i], 0);
         return { index, loss, change };
       })
       .sort((a, b) => a.loss - b.loss || a.index - b.index);
-    const best = ranked[0],
-      next = ranked[1];
+    const [best, next] = ranked;
     const gap = next.loss - best.loss;
-    const impact = best.change.map((v, i) => costs[i] * (next.change[i] - v));
-    // The strongest gain over the runner-up. These are estimates of a
-    // single fight. The draft and all purchases still belong to the player.
-    const reason = [
-      "survive",
-      "hold the fire",
-      "take fewer blows",
-      "keep more health",
-      "stay out of danger",
-      "finish sooner",
-      "keep the dead back",
-      "thin the crowd",
-    ];
+    const impact = best.change.map((v, i) => weights[i] * (next.change[i] - v));
     const focus = impact.indexOf(Math.max(...impact));
     return { index: best.index, gap, focus, reason: reason[focus], ranked };
   }
-  return { situation, effect, compare, ready: !!forward, costs };
+  function compare(s, infer = forward) {
+    const hand = infer && deal(s);
+    return hand ? read(hand, infer, costs, tonight) : null;
+  }
+  function forecast(hand, night, near = forward, far = lastBell) {
+    if (!hand || !near) return null;
+    return {
+      now: read(hand, near, costs, tonight),
+      // The tenth night is already the last bell. It has no later
+      // reward to influence, and never occurs in the long trials.
+      late: far && night < 10 ? read(hand, far, future, later) : null,
+    };
+  }
+  function advice(s, near = forward, far = lastBell) {
+    return near ? forecast(deal(s), s.wave + 1, near, far) : null;
+  }
+  return { situation, effect, compare, advice, forecast, ready: !!forward, through: !!lastBell, costs, future };
 });

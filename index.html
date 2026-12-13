@@ -487,6 +487,10 @@
     <div id="pack-cards" hidden tabindex="-1" role="group" aria-labelledby="pack-heading"></div>
     <div class="pack-caption">
       <p id="pack-prompt" aria-live="polite" aria-atomic="true"></p>
+      <div id="pack-goals" role="group" aria-label="What should the Double plan for?" hidden>
+        <button id="pack-now" type="button" aria-pressed="true" aria-controls="pack-prompt pack-cards">Tonight</button>
+        <button id="pack-end" type="button" aria-pressed="false" aria-controls="pack-prompt pack-cards">Last bell</button>
+      </div>
       <button id="pack-ask" type="button" class="text-btn" aria-pressed="false" aria-controls="pack-prompt pack-cards" aria-keyshortcuts="H" hidden><span id="pack-ask-label">Ask the Double</span> <kbd>H</kbd></button>
       <button id="pack-book" class="text-btn"><svg><use href="#i-book"/></svg>Grimoire <kbd>G</kbd></button>
       <button id="quick-reveal" class="text-btn">Reveal now <kbd>Space</kbd></button>

@@ -42,6 +42,12 @@ before committing. Is there a long clear shot along the gold path? Can
 you reach your best tower in time to cut the red cord? The evening’s
 gates and thief are already set. The pack has to live with its choice too.
 
+Ask the Double with **H** in an open pack. **Tonight** favors getting
+through the next fight intact. Try **Last bell** to see what it would
+carry to Vesper. A heal might get you past the Abbot. A second copy of
+your tower could keep paying off for five more nights. Take either, or
+back your own plan. You can always see all the cards and their effects.
+
 When you finish, open **Roads untaken** to revisit an actual fork with the
 cards and wounds you carried there. Send the Double down all four roads
 through the next boss. Take over to fight one of those nights yourself.

@@ -290,12 +290,18 @@ window.GrimPack = function (settings, sound, onTake) {
     return el;
   }
   const ask = $("pack-ask");
-  function consult() {
+  const goals = $("pack-goals");
+  let help = null;
+  function explain(long) {
     if (!ready || chosen || ask.hidden || !modal.open) return;
-    const reading = ask.getAttribute("aria-pressed") === "true" ? null : RoadEmbers.compare(run);
+    const reading = long ? help?.late : help?.now;
     const prompt = $("pack-prompt");
     ask.setAttribute("aria-pressed", String(!!reading));
+    goals.hidden = !help?.late;
+    $("pack-now").setAttribute("aria-pressed", String(!long));
+    $("pack-end").setAttribute("aria-pressed", String(long));
     $("pack-ask-label").textContent = reading ? "Hide advice" : "Ask the Double";
+    tray.toggleAttribute("data-long", !!long);
     for (const [i, card] of Array.from(tray.children).entries()) {
       const marked = reading?.index === i;
       card.classList.toggle("favored", marked);
@@ -303,13 +309,20 @@ window.GrimPack = function (settings, sound, onTake) {
       else card.removeAttribute("aria-describedby");
     }
     if (reading) {
-      const pull = run.pack[reading.index];
-      const name = G.CARD[pull.id].name;
-      prompt.textContent = name + " · " + (reading.gap < .003 ? "A close call tonight." :
-        "To " + reading.reason + " tonight.");
+      const name = G.CARD[run.pack[reading.index].id].name;
+      let message = reading.gap < .003 ? "A close call tonight." : "To " + reading.reason + " tonight.";
+      if (long) message = reading.gap < .006 ? "A close call for the long road." : "To " + reading.reason + ".";
+      prompt.textContent = name + " · " + message;
       sound("flip");
     } else prompt.textContent = "Take one. The rest burn.";
   }
+  function consult() {
+    if (!ready || chosen || ask.hidden || !modal.open) return;
+    help = help ? null : RoadEmbers.advice(run);
+    explain(false);
+  }
+  $("pack-now").onclick = () => explain(false);
+  $("pack-end").onclick = () => explain(true);
   ask.onclick = consult;
   function enable() {
     if (ready) return;
@@ -351,7 +364,8 @@ window.GrimPack = function (settings, sound, onTake) {
   function select(i) {
     if (!ready || chosen || !run.pack[i]) return;
     chosen = true;
-    ask.hidden = true;
+    ask.hidden = goals.hidden = true; help = null;
+    tray.removeAttribute("data-long");
     clear();
     $("pack-book").hidden = true;
     for (const [index, el] of [...tray.children].entries()) {
@@ -371,7 +385,8 @@ window.GrimPack = function (settings, sound, onTake) {
   function open(s) {
     if (!s.openPack()) return false;
     clear(); run = s; revealed = ready = chosen = false;
-    ask.hidden = true;
+    ask.hidden = goals.hidden = true; help = null;
+    tray.removeAttribute("data-long");
     ask.setAttribute("aria-pressed", "false");
     $("pack-ask-label").textContent = "Ask the Double";
     tray.hidden = true; wrapper.hidden = false;

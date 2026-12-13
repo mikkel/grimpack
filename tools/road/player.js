@@ -84,13 +84,18 @@
     };
   }
   function prefer(s, usual) {
-    const forecast = Embers.compare(s);
-    if (!forecast) return usual;
-    const old = forecast.ranked.find((r) => r.index === usual);
-    // A late draft only needs to keep the knight alive until the bell.
-    // At the outset retain a long-term plan when the difference is small.
-    const edge = old.loss - forecast.ranked[0].loss;
-    return edge >= (s.wave === 9 ? 0 : s.wave < 3 ? 0.025 : 0.012) ? forecast.index : usual;
+    return commitment(Embers.advice(s), s.wave + 1, usual);
+  }
+  function commitment(advice, night, usual) {
+    if (!advice) return usual;
+    const { now, late } = advice;
+    const gap = (report, i) => report.ranked.find((o) => o.index === i).loss - report.ranked[0].loss;
+    // A narrow advantage in a single fight isn't a reason to give
+    // up an entire build. Leave the last draft to the last fight.
+    const threshold = night <= 3 ? 0.05 : 0.024;
+    if (night === 10 || gap(now, usual) >= threshold) return now.index;
+    if (late && gap(late, usual) >= 0.035 && gap(now, late.index) < threshold) return late.index;
+    return usual;
   }
   const profiles = {
     skull: { terrain: readGround, suggest: suggest("crowd") },
@@ -153,5 +158,5 @@
     }
     return { ...control, choose: (s) => choose(s, route) };
   }
-  return { profiles, create, choose, cost, respond };
+  return { profiles, create, choose, cost, respond, commitment };
 });

@@ -104,6 +104,14 @@ window.RoadSignals = function (initial, changed) {
       score(0),
       "The knight compares the whole hand, including the risk of losing a fire.",
     ],
+    vow: [
+      "Knight · Last bell",
+      "A second reading compares the same open cards over the rest of the journey.",
+      "Relative risk of losing",
+      "raw change",
+      score(8),
+      "Each trial ran through Vesper or defeat. No future cards are visible to the knight.",
+    ],
     fates: [
       "Road · Fate",
       "The Double weighs a road, its gift and the company left behind at the fork.",

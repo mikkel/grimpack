@@ -347,7 +347,7 @@
           continue;
         }
       }
-      const lastMove = options.reconsider?.(s);
+      const lastMove = !options.stationary && options.reconsider?.(s);
       if (lastMove) act("place", lastMove.tower, lastMove.site.x, lastMove.site.y);
       act("begin");
       return;

@@ -149,3 +149,14 @@ test("Team shows what the whole line gains and passes over positions worse on ev
   }
   assert.equal(s.checkpoint(), before);
 });
+
+test("A stationary order disallows a final redeployment", () => {
+  const s = game();
+  Player.create("reader", "read", {
+    stationary: true,
+    reconsider() {
+      assert.fail("A locked deployment reached the team adjustment");
+    },
+  }).build(s);
+  assert.equal(s.phase, "wave");
+});

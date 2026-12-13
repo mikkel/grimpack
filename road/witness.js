@@ -21,11 +21,12 @@
     const style = [
       {},
       { stationary: true },
-      { suggest: Player.profiles.skull.suggest },
-      { suggest: Player.profiles.flame.suggest },
+      { suggest: Player.profiles.skull.suggest, reconsider: null },
+      { suggest: Player.profiles.flame.suggest, reconsider: null },
     ][post];
     // All four choices share the same movement, bell, pack priorities
-    // and reaction period. Change only the placement rule.
+    // and reaction period. Only Read the field can replace a chosen
+    // post with a final team adjustment.
     return Player.create("double", "counsel", style);
   }
   function settings(o = {}) {
@@ -65,21 +66,21 @@
     const plan = plans[pick];
     if (!plan || (s.phase === "road" && !s.travel(plan.site.id, !!plan.called)))
       throw Error("The knight could not reach the chosen road");
-    const draft = [],
-      moved = [];
+    // Track the towers that actually arrived here. The same tower
+    // can move twice during a build, even back to where it started.
+    const arrival = s.towers.map((tower) => ({ tower, from: { x: tower.x, y: tower.y } }));
+    const draft = [];
     control.build(s, (cmd, ...args) => {
       if (cmd === "takeCard") {
         const c = s.pack[args[0]];
         draft.push({ id: c.id, rarity: c.rarityIdx });
       }
-      if (cmd === "place") {
-        const [t, x, y] = args;
-        if (s.towers.includes(t) && Math.hypot(x - t.x, y - t.y) > 1)
-          moved.push({ type: t.type, x, y, from: { x: t.x, y: t.y } });
-      }
       if (!s[cmd](...args)) throw Error("Could not execute " + cmd);
     });
     if (s.phase !== "wave" || s.wave !== night) throw Error("The knight could not begin");
+    const moved = arrival
+      .filter(({ tower, from }) => tower.x !== from.x || tower.y !== from.y)
+      .map(({ tower: { type, x, y }, from }) => ({ type, x, y, from }));
     return { plans, plan, post, control, pick, auto, draft, moved, night, cmd: null };
   }
   function step(s, b) {

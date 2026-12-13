@@ -198,7 +198,9 @@
       "</b> · " +
       W.orders[v.post].hint +
       " " +
-      (v.moved.length ? v.moved.length + " returning towers moved." : "") +
+      (v.moved.length === 1
+        ? "One returning tower moved."
+        : v.moved.length ? v.moved.length + " returning towers moved." : "") +
       "</p>";
     $("matrix").innerHTML = "";
     text(

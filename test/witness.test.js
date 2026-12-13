@@ -239,3 +239,36 @@ test("a fork inherits the player's actual costs and admits a separate human take
   assert.equal(a.takeOver(), false);
   assert.equal(s.checkpoint(), stored);
 });
+
+test("Hold position keeps all returning towers on their actual arrival posts", () => {
+  const Engine = require("../engine.js");
+  const w = W.create({ seed: 100, posts: "111" });
+  end(w);
+  assert.ok(w.next());
+  const sites = (s) => s.towers.map(({ type, x, y }) => ({ type, x, y }));
+  const transit = Engine.create({ checkpoint: w.dawn });
+  assert.equal(transit.phase, "road");
+  const chosen = w.view.plan;
+  assert.ok(transit.travel(chosen.site.id, !!chosen.called));
+  const here = sites(transit);
+  assert.ok(here.length);
+  const draft = w.view.draft;
+  const home = new Map(here.map((t) => [t.type, t]));
+  // Restoring the same dawn also checks that the other three
+  // priorities leave drafting and the locked doors alone.
+  for (const post of [1, 2, 3, 0, 1]) {
+    w.revise("posts", post);
+    assert.equal(w.view.post, post);
+    assert.equal(w.view.plan.site.id, chosen.site.id);
+    assert.ok(w.view.plan.forecast.tickets.length);
+    assert.deepEqual(w.view.plan.forecast.tickets, chosen.forecast.tickets);
+    assert.deepEqual(w.view.draft, draft);
+    const returned = sites(w.game).filter((t) => home.has(t.type));
+    const moved = returned.filter(({ type, x, y }) => {
+      const start = home.get(type);
+      return start.x !== x || start.y !== y;
+    });
+    if (post === 1) assert.deepEqual(returned, here);
+    assert.deepEqual(w.view.moved.map(({ type }) => type).sort(), moved.map(({ type }) => type).sort());
+  }
+});

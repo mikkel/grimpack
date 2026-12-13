@@ -923,6 +923,39 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     g.fillStyle = "#ffe8a0"; g.fill(new Path2D("M-5 -1L0 -6L3 -2L-3 2Z"));
     g.fillStyle = "#ff992e"; g.fillRect(-9, -14, 2, 4); g.fillRect(9, 4, 2.5, 2);
   }
+  // Lift the last drops from their actual tiles. Sample the same short
+  // arc for the coal and its tail, independent of the display frame rate.
+  function gather(player, { time, coals }) {
+    ctx.save();
+    let light = 0;
+    for (const a of coals) {
+      const step = (time - a.start) / (a.end - a.start);
+      if (step >= 1) {
+        light += dClamp01(1 - (time - a.end) / .26);
+        continue;
+      }
+      const u = dSmooth(step), tail = dSmooth(step - .09);
+      const dx = player.x - a.x, dy = player.y - a.y;
+      const bend = Math.min(56, Math.hypot(dx, dy) * .18, (a.y + player.y) * .18);
+      const x = a.x + dx * u, y = a.y + dy * u - 4 * bend * u * (1 - u);
+      ctx.globalAlpha = dClamp01(1 - (u - .87) / .13);
+      if (u > 0) {
+        ctx.beginPath();
+        ctx.moveTo(a.x + dx * tail, a.y + dy * tail - 4 * bend * tail * (1 - tail));
+        ctx.lineTo(x, y);
+        ctx.lineWidth = 4; ctx.strokeStyle = "#ff8a325c"; ctx.stroke();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = "#ffdb86da"; ctx.stroke();
+      }
+      const r = (a.value > 1 ? 18 : 12.6) + 1.4 * Math.sin(a.t) + 6 * Math.sin(Math.PI * u);
+      ctx.drawImage(coal, x - r, y - r, r * 2, r * 2);
+    }
+    if (light) {
+      ctx.globalAlpha = Math.min(1, light);
+      glow(player.x, player.y, 68, "#ffb13091");
+      circle(player.x, player.y, 29, "#ffe19cd1", 2);
+    }
+    ctx.restore();
+  }
   function projectile(b, hostile) {
     const arc = b.kind === "ember" ? 40 * Math.sin(Math.PI * b.age / b.flight) : 0;
     ctx.save();
@@ -939,13 +972,13 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     ctx.drawImage(missile(b.kind), -50, -25, 76, 50);
     ctx.restore();
   }
-  function render(s, ui) {
+  function render(s, ui, coda) {
     const { player, enemies, towers, bolts, ebolts, phase: state, shards, zones, wrecks, decals,
       corpses, dyingFx, dying, zaps, radius: circleRNow, rimPulse, wave, kills } = s;
     const { grid, barriers, fog: inFogAt } = s.map;
     const inCircle = (x, y) => GrimCards.inside(s, { x, y });
     const now = clock * 1000;
-    const width = ui.nativeSize && state !== "build" ? W : pixels;
+    const width = ui.nativeSize && (state !== "build" || coda) ? W : pixels;
     if (cv.width !== width) {
       for (const layer of [cv,ground,marked]) {
         layer.width = width; layer.height = width * H / W;
@@ -1178,6 +1211,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     ctx.globalAlpha = 1;
     impact.strikes(s); impact.letter();
+    if (coda) gather(player, coda);
     if (combat && s.road) scenery?.binding(ctx,s,clock,true,compact);
     if (combat) crossing.drain(s,compact);
     preview(s, ui, plan);

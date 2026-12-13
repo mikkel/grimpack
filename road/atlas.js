@@ -843,6 +843,11 @@ window.BellAtlas = function (controls) {
       s.ashes +
       " ash</span>";
     const result = s.result;
+    // The map footer collapses on phones. Keep the payout beside the
+    // balance, including on a resumed dawn and with reduced motion.
+    const recovery = $("road-recovery");
+    recovery.hidden = review || s.phase !== "road" || !result;
+    recovery.textContent = recovery.hidden ? "" : controls.ashReceipt(result);
     $("road-last").innerHTML = review
       ? "<b>" + here.name + "</b> · " + s.diff.name
       : result
@@ -852,8 +857,7 @@ window.BellAtlas = function (controls) {
           "</b><span>" +
           result.kills +
           " slain · " +
-          result.swept +
-          " ash recovered" +
+          controls.fmt(result.sec) +
           (result.relit
             ? " · Fire rekindled"
             : result.stolen

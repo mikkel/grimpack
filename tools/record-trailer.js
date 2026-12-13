@@ -186,6 +186,8 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
     byID("roads").pauseAnimations();
   } else {
     byID("btn-begin").click();
+    // These shots seek directly into combat, past the opening camera move.
+    for (const motion of byID("stage").getAnimations()) motion.finish();
     verify();
     while (s.phase === "wave" && s.tick < base) tick();
     verify();

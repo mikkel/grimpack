@@ -90,10 +90,10 @@ window.GrimCrossing = function (ctx, settings, art) {
     g.restore();
   }
 
-  function gate(s, d, time, prep, compact) {
+  function gate(s, d, time, ink, compact) {
     const { x, y, side } = d;
-    const arriving = !prep && s.pending.some((b) => b.edge === side);
-    const awake = prep ? d.total > 0 : arriving;
+    const arriving = !ink && s.pending.some((b) => b.edge === side);
+    const awake = ink ? d.total > 0 : arriving;
     const beat = moving() ? Math.cos(time * 4 + side) : 0;
     const w = side % 2 ? 77 : 94,
       h = side % 2 ? 80 : 68;
@@ -101,14 +101,16 @@ window.GrimCrossing = function (ctx, settings, art) {
       cy = clamp(y, h / 2, H - h / 2);
     ctx.save();
     if (awake) {
-      glow(cx, cy, 95, d.boss && prep ? "#ce256b80" : "#fc382255");
+      ctx.globalAlpha = arriving ? 1 : ink;
+      glow(cx, cy, 95, d.boss && ink ? "#ce256b80" : "#fc382255");
       glow(cx, cy + 21, 53, "#ed2502cb");
     }
-    ctx.globalAlpha = awake ? 0.98 : d.total ? 0.66 : 0.34;
+    ctx.globalAlpha = arriving ? 0.98 : d.total ? 0.66 + 0.32 * ink : 0.34;
     shadow(cx, cy + h * 0.37, w * 0.49);
     if (IMG.arch) ctx.drawImage(IMG.arch, cx - w / 2, cy - h / 2, w, h);
     else circle(cx, cy, 25, "#884c3b", 2, "#180207ee");
     if (awake) {
+      ctx.globalAlpha = arriving ? 1 : ink;
       for (const sign of [-1, 1]) glow(cx + sign * w * 0.341, cy - h * 0.065, 18 + beat * 3, "#ff8d23a4");
       glow(cx, cy + h * 0.36, 42 + beat * 4, "#ed29058f");
       if (arriving)
@@ -119,11 +121,11 @@ window.GrimCrossing = function (ctx, settings, art) {
           ctx.fillRect(cx + Math.sin(i * 18.5 + t * 2) * 17, cy + h * 0.4 - t * h * 0.71, 1.9, 3.2);
         }
     }
-    if (prep && d.total) {
+    if (ink && d.total) {
       const soleThief = d.types.thief === d.total;
       const color = soleThief ? "#ffdb87" : d.boss ? "#ffadc6" : ground(d) ? "#ffe5cc" : "#bce9ff";
       const dy = cy + 9;
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = ink;
       glow(cx, dy, 25, "#080007fa");
       ctx.save();
       ctx.translate(cx, dy);
@@ -146,18 +148,24 @@ window.GrimCrossing = function (ctx, settings, art) {
     ctx.restore();
   }
 
-  function perch(s, at, time, prep, hover) {
+  function perch(s, at, time, ink, hover) {
     const { x, y } = at;
     const taken = s.towers.some((t) => s.map.perch(t.x, t.y) === at);
     const light = hover || taken;
-    const r = light ? 65 : prep ? 60 : 53;
+    const r = light ? 65 : 53 + 7 * ink;
     ctx.save();
-    ctx.globalAlpha = prep || taken ? 1 : 0.5;
+    const opacity = taken ? 1 : 0.5 + 0.5 * ink;
+    ctx.globalAlpha = opacity;
     shadow(x, y + 18, 31);
-    if (prep || taken) glow(x, y, 52, light ? "#84effda2" : "#42cde34e");
+    if (ink || taken) {
+      ctx.globalAlpha = light ? 1 : ink;
+      glow(x, y, 52, light ? "#84effda2" : "#42cde34e");
+      ctx.globalAlpha = opacity;
+    }
     if (IMG.perch) ctx.drawImage(IMG.perch, x - r / 2, y - r * 0.39, r, r * 0.87);
     else circle(x, y, 23, "#83ccd8", 2, "#142637");
-    if (light || prep) {
+    if (light || ink) {
+      if (!light) ctx.globalAlpha = ink;
       ctx.translate(x, y - 1);
       ctx.scale(1, 0.79);
       const k = moving() ? Math.cos(time * 3 + x * 0.07) : 0;
@@ -327,12 +335,17 @@ window.GrimCrossing = function (ctx, settings, art) {
     const plan = placement(s, ui);
     const { prep, scan, paths } = plan,
       watch = s.forecast.watch;
-    const planning = prep && !s.choices.length;
-    if (planning)
+    // Let the routes and numbers fade on the very stones they marked.
+    // A reward screen can already have tomorrow's forecast behind it.
+    const ink = prep && !s.choices.length ? 1 : ui.planAlpha || 0;
+    const planning = ink > 0;
+    if (planning) {
+      ctx.globalAlpha = ink;
       for (const d of s.forecast.busy) {
         if (ground(d)) path(s.map.circle, paths[d.side], "#f97556", ground(d) > 30 ? 8 : 6, 52, time, scan);
         if (d.types.wraith && !ground(d)) path(s.map.circle, [d, s.map.circle], "#9fd8ff", 4, 46, time, scan, true);
       }
+    }
     if (watch && (planning || (s.phase === "wave" && s.lights[watch.id] && !s.protected))) {
       const active = s.thief || s.tick >= watch.from;
       if (planning || active) {
@@ -355,8 +368,9 @@ window.GrimCrossing = function (ctx, settings, art) {
         circle(watch.x, watch.y, 39, "#fdcc6fa3", 1.7);
       }
     }
-    for (const d of s.forecast.doors) gate(s, d, time, prep, compact);
-    for (const seat of s.map.seats) perch(s, seat, time, prep, seat === plan.seat);
+    if (planning) ctx.globalAlpha = 1;
+    for (const d of s.forecast.doors) gate(s, d, time, ink, compact);
+    for (const seat of s.map.seats) perch(s, seat, time, ink, seat === plan.seat);
     for (const line of plan.wires)
       wire(line, prep ? -200 : s.tick, line.source && !s.towers.includes(line.source));
     if (plan.wire) wire(plan.wire, -200, true);

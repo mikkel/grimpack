@@ -265,7 +265,7 @@ window.RoadRaceBoard = function () {
     if (location.protocol === "file:" || !window.Worker) return fallback();
     try {
       if (!worker) {
-        const child = new Worker(new URL("road/run-race.js?v=24.0.0", document.baseURI));
+        const child = new Worker(new URL("road/run-race.js?v=24.0.1", document.baseURI));
         worker = child;
         child.onmessage = ({ data }) => {
           if (worker !== child) return;

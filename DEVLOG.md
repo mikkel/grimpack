@@ -884,3 +884,14 @@ one Torment run. Pause at any of the five chapters to step into that
 fight or choose the road yourself. The [single cathedral](https://mikkel.github.io/grimpack/?journey=0)
 and the [original hunt](https://mikkel.github.io/grimpack/hunt/) are
 still playable.
+
+## v24.0.1 (2026-12-13) — Nightfall and dawn
+
+The arena moves into place as the planning marks fade. The first
+enemies wait until the view settles. A dash pressed during the move
+still fires when the fight begins.
+
+At dawn, loose coals fly to the knight as the ash counter climbs.
+You keep half the loose ash, rounded up, plus 5 for a flawless night.
+The map shows the payout beside your balance even if you skip the
+tally, use reduced motion or reload during the count.

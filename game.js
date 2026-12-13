@@ -23,7 +23,7 @@
   // A press in the last eight frames of recovery gets the next dodge.
   const dashBuffer = 8 / Engine.HZ;
   let stickId = null, aimId = null, finger = null, placementId = null, placedByTouch = false;
-  let last = 0, accumulator = 0, nextHUD = 0, coda = 0, bannerTimer, toastTimer, menuPage;
+  let last = 0, accumulator = 0, nextHUD = 0, opening = null, coda = null, bannerTimer, toastTimer, menuPage;
   const read = (key, defaults) => {
     try { return { ...defaults, ...JSON.parse(localStorage.getItem(key) || "{}") }; }
     catch { return { ...defaults }; }
@@ -143,6 +143,8 @@
     "bind", "hush", "unbound", "undertone", "funeral", "shelter", "pursuit", "siphon", "saved", "stolen", "unseal"]);
   function emit(type, data) {
     if (type === "cue") {
+      // This is the last moment the loose coals still have floor positions.
+      if (data.name === "dawn" && run?.phase === "wave" && !practice && !settings.reduced) coda = gatherAsh();
       soundtrack.cue(data); arena.event(type, data, run);
       if (refreshHUD.has(data.name)) nextHUD = 0;
     }
@@ -151,6 +153,7 @@
       journal.unshift(data); if (journal.length > 48) journal.pop();
     } else if (type === "banner") {
       $("wave-banner").classList.toggle("low", run.player.y < 175);
+      $("wave-banner").classList.toggle("opening", !practice && run.phase === "wave" && !run.tick);
       text("wave-banner", data);
       $("wave-banner").classList.add("show");
       clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $("wave-banner").classList.remove("show"), 1600);
@@ -232,7 +235,7 @@
   }
   const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
-    shades, fmt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
+    shades, fmt, ashReceipt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
     rival: (s,plan) => {
       if(!trial?.test.challenge || s.phase!=="road" || s.wave+1!==trial.test.night) return;
       return trial.test.rival(plan);
@@ -466,7 +469,7 @@
       '<h3>Escape the Grasp</h3><p>Leave the long red lane. It hits the monsters too. When the rim turns turquoise, dash across it to sever the hand. A nearby Knell can cut it at any time.</p>' +
       '<h3>Survive the funeral wave</h3><p>When the floor turns red, take cover behind stone, rubble or a barricade. A blue circle marks shelter. Wait until the burning edge passes you or dash through it. Vesper can ring twice.</p>' +
       '<h3>Read the floor</h3><p>Step out of warning circles and charge lanes. Walls stop shots. Fog hides you from cultists and conceals enemies. Barricades catch enemy shots and hurt attackers. You can vault them and shoot over them.</p>' +
-      '<h3>Chase the flame</h3><p>Touch the golden brazier to stun and damage the horde, clear enemy shots, refresh your dash and gain ' + G.WORLD.beaconAsh + ' ash. Gather loose ash for packs, upgrades and barricades. At dawn you keep half of what remains on the floor.</p>' +
+      '<h3>Chase the flame</h3><p>Touch the golden brazier to stun and damage the horde, clear enemy shots, refresh your dash and gain ' + G.WORLD.beaconAsh + ' ash. Collect coals during the fight for their full value. At dawn you automatically recover half the ash still on the floor, rounded up.</p>' +
       '<h3>Torment</h3><p>Fallen elites leave a pink star. After a second it fires along the six marked paths. Shots fly faster. Dash closer to reflect them. From Night 3, cultists split their shots and thieves carry armor. Until they start to drain the fire, they take half damage from everything except braziers and the golden flame. Dash through a thief or catch it on a chain to break the armor. Thieves drain faster and the Abbot leaves lost fires cold. Dawn heals less and packs have better odds.</p>' +
       '<h3>At dawn</h3><p>'+(onRoad?'Your next free pack travels with you. ':'Pick one blessing. ')+'Open three packs in one dawn and the third and later packs are foil, with higher rarities. Two packs without a Rare guarantee a Rare or better in the next one. Every 25 kills without getting hurt earns 4 ash. Finish without a hit or a stolen flame for 5 more.</p></div>' +
       '<p class="muted">'+(onRoad?'R reviews the road · U compares upgrades or buys a level for the selected tower · ':'')+'F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
@@ -1054,6 +1057,9 @@
     enterWave();
   }
   function enterWave() {
+    // The same floor moves from the workbench into the combat layout.
+    // Measure the canvas itself, including any scroll on a short screen.
+    const from = !practice && !settings.reduced && cv.getBoundingClientRect();
     $("find-post").hidden=true;
     ui.nativeSize = false;
     samples = late = elapsed = 0;
@@ -1069,6 +1075,17 @@
     text("control-note", run.road ? "WASD / Arrows to move  ·  Hold to aim  ·  E for Knell  ·  H for the Double  ·  P to pause" :
       "WASD / Arrows to move  ·  Hold to aim  ·  E / Right click for Knell  ·  P to pause");
     cv.focus({ preventScroll: true }); window.scrollTo(0,0);
+    if (!from?.width || !$("stage").animate) return;
+    const to = cv.getBoundingClientRect();
+    if (!to.width) return;
+    const dx = from.left - to.left + (from.width - to.width) / 2;
+    const dy = from.top - to.top + (from.height - to.height) / 2;
+    // In portrait the stage may already be in place. Just fade the plans.
+    const shift = dx || dy || from.width !== to.width;
+    const transform = shift ? `translate(${dx}px,${dy}px) scale(${from.width / to.width})` : "none";
+    opening = $("stage").animate([{ transform }, { transform: "none" }],
+      { duration: shift ? 560 : 340, easing: "cubic-bezier(.32,0,.25,1)" });
+    ui.planAlpha = 1;
   }
   $("btn-pack").onclick = openPack;
   $("btn-begin").onclick = startWave;
@@ -1255,10 +1272,15 @@
     dawn.close(); buildPanel(); updateHUD();
     toast(G.REWARDS[run.reward].name);
   }
+  const flawlessBonus = result => result.perfect ? 5 : 0;
+  function ashReceipt(result) {
+    const recovery = result.swept ? "+" + result.swept + " ash recovered" : "No loose ash";
+    return recovery + (result.perfect ? "  ·  +" + flawlessBonus(result) + " flawless" : "");
+  }
   function showDawn() {
     const n = run.result;
     text("dawn-title", "Night " + n.wave + " cleared" + (n.perfect ? "  ·  Flawless" : ""));
-    text("dawn-result", n.kills + " slain  ·  " + fmt(n.sec) + "  ·  " + n.swept + " ash recovered" + (n.perfect ? "  ·  +5 flawless" : ""));
+    text("dawn-result", n.kills + " slain  ·  " + fmt(n.sec) + "  ·  " + ashReceipt(n));
     const p = run.player;
     const rescue = n.relit ? "Fire rekindled" : n.saved ? "Fire saved" : n.stolen ? "Fire stolen" : "";
     text("dawn-stats", (rescue ? rescue+"  ·  " : "") + Math.ceil(p.hp) + " / " + p.maxHp + " HP" + (Math.round(n.heal) ? " (+" + Math.round(n.heal) + ")" : "") + "  ·  " + run.ashes + " ash");
@@ -1314,7 +1336,9 @@
       won ? "Vesper is silent. The cathedral is yours." :
       dark ? "All four braziers went dark. Chain the gold path and race the thief to the flame." : "Felled by " + killer + ". " + hint) +
       '</p><p>' + fmt(run.time) + '  ·  ' + run.kills + ' slain  ·  ' + run.packsOpened + ' packs  ·  ' +
-      run.stats.flames + ' golden flames<br>' + battleStats() + '</p><div class="leaders"><small>Top damage sources</small>' +
+      run.stats.flames + ' golden flames<br>' + battleStats() +
+      (won ? '<br>' + ashReceipt(run.result) + ' · ' + run.ashes + ' ash total' : '') +
+      '</p><div class="leaders"><small>Top damage sources</small>' +
       top.map(([key, v]) => '<span>' + key + '<b>' + pct(v / total) + '</b></span>').join("") + '</div>';
     if(run.road) {
       const note = run.phase==="win"
@@ -1447,8 +1471,69 @@
     if (!onMap) showEnd();
     back(); music();
   }
+  // The engine has already paid the night out. Only the displayed balance
+  // counts up, following the value of the coals that reach the knight.
+  function gatherAsh() {
+    const coals = run.shards.map((a, i) => {
+      const distance = Math.hypot(a.x - run.player.x, a.y - run.player.y);
+      const start = .12 + .24 * i / run.shards.length;
+      return { ...a, start, end: start + .34 + Math.min(.38, distance / 1800) };
+    });
+    return {
+      coals, loose: coals.reduce((sum, a) => sum + a.value, 0),
+      time: 0, duration: run.wave === 10 ? 2.5 : run.wave === 5 ? 2.2 : 1.9,
+    };
+  }
+  function beginCoda() {
+    // Hold the combat layout until the last blow has landed. Retire any
+    // threat warnings while the coals settle and the balance counts up.
+    $("toast").classList.remove("show");
+    const title = "Night " + run.wave + " cleared";
+    const summary = run.result.kills + " slain  ·  " + fmt(run.result.sec);
+    text("clear-title", title);
+    text("clear-ash", ashReceipt(run.result));
+    $("night-clear").classList.toggle("low", run.player.y < G.WORLD.h / 2);
+    $("night-clear").hidden = false;
+    $("app").classList.add("cleared");
+    text("night-caption", coda.loose ? "You keep half the loose ash" : summary);
+    text("phase-text", coda.loose ? "You keep half the loose ash, rounded up." : "No ash left on the floor.");
+    text("flame-status", summary);
+    $("battle-title").classList.remove("raid");
+    $("flame-status").classList.remove("lit");
+    for (const coal of hearths) coal.classList.remove("marked");
+    text("hud-kills", run.kills); text("pressure", title);
+    text("left", 0); $("siege").firstElementChild.style.width = "100%";
+    text("meter-text", run.result.perfect ? "Flawless" : run.result.kills + " slain");
+    $("meter").classList.remove("urgent");
+    for (const id of ["btn-dash","touch-dash","btn-knell","touch-knell","btn-barrier"]) $(id).disabled = true;
+    $("progress").style.width = "100%"; $("boss-bar").hidden = true;
+    $("context").classList.remove("alarm");
+    $("context").classList.add("lit");
+    advanceCoda(0);
+  }
+  function advanceCoda(delta) {
+    coda.time += delta;
+    const t = coda.time;
+    if (t >= coda.duration) { endCoda(); return; }
+    const { swept } = run.result;
+    const arrived = coda.coals.reduce((sum, a) => t >= a.end ? sum + a.value : sum, 0);
+    const recovered = coda.loose ? Math.floor(swept * arrived / coda.loose) : 0;
+    const pending = swept - recovered + (t < 1.1 ? flawlessBonus(run.result) : 0);
+    const balance = run.ashes - pending;
+    if (balance !== coda.balance) {
+      if (delta) soundtrack.cue({ name: "ash", x: run.player.x });
+      coda.balance = balance;
+      text("hud-ashes", balance);
+      setContext(balance + " ash total  ·  " + (touch.matches ? "Tap to continue" : "Space to continue"));
+    }
+    const fade = (t - coda.duration + .4) / .4;
+    if (fade > 0) $("curtain").style.opacity = fade * fade * (3 - 2 * fade);
+  }
   function endCoda() {
-    coda = 0;
+    coda = null;
+    $("curtain").style.opacity = "";
+    $("night-clear").hidden = true;
+    $("app").classList.remove("cleared");
     arena.settle();
     $("app").dataset.phase = run.phase;
     $("touch-controls").hidden = true;
@@ -1472,19 +1557,8 @@
     if (!trial && (run.phase === "over" || run.phase === "win")) recordRun();
     music();
     if (run.phase === "road" || run.phase === "build" || run.phase === "win") {
-      if (settings.reduced) { endCoda(); return; }
-      // Preserve the viewport until the last blow has landed. No physics,
-      // cooldowns or rewards advance during this skippable ending.
-      coda = run.phase === "win" ? 1.45 : run.wave === 5 ? 1 : .62;
-      text("hud-kills", run.kills); text("hud-ashes", run.ashes);
-      text("pressure", "Night " + run.wave + " cleared");
-      text("left",0); $("siege").firstElementChild.style.width="100%";
-      text("meter-text", run.result.perfect ? "Flawless" : run.result.kills + " slain");
-      $("meter").classList.remove("urgent");
-      for (const id of ["btn-dash","touch-dash","btn-knell","touch-knell","btn-barrier"]) $(id).disabled = true;
-      $("progress").style.width = "100%"; $("boss-bar").hidden = true;
-      setContext(run.result.perfect ? "Flawless · +5 ash" : "Dawn breaks");
-      $("context").classList.remove("alarm");
+      if (coda) beginCoda();
+      else endCoda();
       return;
     }
     // Keep the combat layout until the fall finishes, especially on phones
@@ -1629,6 +1703,11 @@
     ev.preventDefault();
     queueKnell();
   });
+  // Accept a fresh tap on the arena or its controls. Releasing an aim
+  // held through the last kill must not skip dawn.
+  $("app").querySelector("main").addEventListener("pointerdown", ev => {
+    if (coda && ev.button === 0) { ev.preventDefault(); endCoda(); }
+  });
   cv.addEventListener("pointerdown", ev => {
     placedByTouch=false;
     if (ev.button === 2 && run?.phase === "wave" && !ui.barrier) {
@@ -1676,7 +1755,6 @@
   });
   cv.addEventListener("click", ev => {
     if (placedByTouch) { placedByTouch=false; return; }
-    if (coda) { endCoda(); return; }
     if (!inGame()) return;
     if (ev.detail === 2 && run.phase === "build") {
       const xy = pos(ev), t = run.towers.find(o => Math.hypot(o.x - xy.x, o.y - xy.y) < 31);
@@ -1733,6 +1811,12 @@
   }
   function frame() {
     requestAnimationFrame(frame);
+    if (opening && (opening.playState !== "running" || settings.reduced || !inGame())) {
+      opening.cancel();
+      opening = null;
+      ui.planAlpha = 0;
+      resetClock();
+    }
     if (practice?.waiting && !practice.source && inGame() && performance.now() >= nextHUD) {
       // Keep drawing as the artwork arrives on a cold link. No physics.
       arena.render(run,ui); nextHUD = performance.now() + 200;
@@ -1742,6 +1826,15 @@
     // Sample the clock as we start work so a queued frame catches up now.
     const ts = performance.now();
     const delta = last ? Math.max(0, Math.min(0.15, (ts - last) / 1000)) : 0;
+    if (opening) {
+      // Keep the fires and input alive, but start the combat clock and
+      // music only once the floor is in place. A queued dash still fires.
+      last = ts;
+      ui.planAlpha = 1 - (opening.effect.getComputedTiming().progress ?? 0);
+      arena.tick(delta);
+      arena.render(run, ui);
+      return;
+    }
     // A still build screen needs no more than 30 redraws a second. In a
     // fight the conductor can run on every refresh, even above 60 Hz.
     // Track range circles under a moving mouse or finger at up to 60 Hz.
@@ -1753,10 +1846,8 @@
     last = ts;
     if (!coda && run.phase === "wave") monitor(delta);
     arena.tick(delta);
-    if (coda) {
-      coda -= delta;
-      if (coda <= 0) endCoda();
-    } else if (run.phase !== "build") {
+    if (coda) advanceCoda(delta);
+    else if (run.phase !== "build") {
       accumulator += delta;
       while (accumulator >= Engine.dt) {
         accumulator -= Engine.dt;
@@ -1778,7 +1869,7 @@
       if (run.phase==="build" && !run.choices.length) inspectGround();
       nextHUD = ts + 80;
     }
-    arena.render(run, ui);
+    arena.render(run, ui, coda);
     frames++;
     if (ts - fpsAt >= 1000) { ui.fps = Math.round(frames * 1000 / (ts - fpsAt)); frames = 0; fpsAt = ts; }
   }

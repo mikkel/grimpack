@@ -224,7 +224,11 @@ at that instant. [Compare a shot, a step or a pack order](docs/ROAD.md#freeze-a-
 6. **Take cover.** A boss can send a wave of fire across the cathedral.
    Put stone, rubble or a barricade between you and its source. Blue
    marks shelter. Stay until the rim passes, or dash through it.
-7. **At dawn, review your defenses.** Open the Grimoire to compare
+7. **Watch the ash settle.** Pick up coals during the fight for their
+   full value. At dawn you keep half the ash left on the floor, rounded
+   up. A flawless night adds 5 more. Press **Space** or tap the arena
+   to skip the tally. You keep the same reward either way.
+8. **At dawn, review your defenses.** Open the Grimoire to compare
    starting positions, coverage, damage and chain catches by night.
    Pick a road and read the next attack. Spend ash on extra
    packs, tower upgrades or more barricades. A duplicate tower gains a
@@ -365,6 +369,7 @@ For the optional browser tests, install Playwright and its browser.
 npm ci
 npx playwright install chromium
 npm run test:road
+npm run test:transitions
 GAME_URL=http://127.0.0.1:8000/ npm run test:visit
 GAME_URL=http://127.0.0.1:8000/ npm run test:live-play
 npm run test:previews

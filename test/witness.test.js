@@ -137,6 +137,7 @@ test("paired analysis attributes either kind of choice and preserves ties", () =
     forks: [
       {
         night: 2,
+        hp: 58 + seed,
         chosen: 0,
         menu: [0, 1, 2, 3].map((j) => ({
           site: { id: "2." + (j >> 1) },
@@ -161,6 +162,14 @@ test("paired analysis attributes either kind of choice and preserves ties", () =
   assert.equal(result.bell.onlyGift, 1);
   assert.equal(result.bell.ringMinusGiftBlows, 10);
   assert.equal(result.bell.ringMinusGiftBossDamage, -1);
+  assert.equal(result.byHealth.below60.site.mix, 1);
+  assert.equal(result.byHealth.atLeast60.site.mix, 0);
+  assert.equal(result.byTiming.nights2to3.bell.ringMinusGift.throughBoss, 0);
+  assert.equal(result.byGift.coin.sampledCampaigns, 2);
+  // The two opposite flips are on one seed. No resampling of whole
+  // campaigns can ever separate them, even in the gift breakdown.
+  assert.deepEqual(result.byGift.coin.bootstrap95.throughBoss, [0, 0]);
+  assert.deepEqual(result.byGift.coin.bootstrap95.bossDamageIfBothReach, [-1, -1]);
 });
 
 test("a fork inherits the player's actual costs and admits a separate human takeover", () => {

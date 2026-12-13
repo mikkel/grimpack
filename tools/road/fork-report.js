@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 const { parseArgs } = require("node:util");
-const { total, mean, by, bootstrap } = require("./statistics.js");
+const { total, mean, by, bootstrap, intervals } = require("./statistics.js");
 function decision(row) {
   const { night, chosen, cases, menu } = row;
   assert.equal(menu.length, 4);
@@ -28,6 +28,7 @@ function decision(row) {
     ring = tests[chosen ^ 1];
   return {
     night,
+    hp: row.hp,
     chosen,
     tests,
     clearCount: total(tests, (t) => t.cleared),
@@ -84,6 +85,29 @@ function bell(siblings) {
     ringMinusGiftBossDamage: value(both, "boss"),
   };
 }
+// Pair the same site on the same night both ways. Health is sampled
+// before applying the blessing or fighting the extra company. Condition
+// only the damage-at-boss comparison on reaching that fight both ways.
+function contrast(seeds, paths) {
+  const effects = {
+    throughBoss: (x) => Number(x.ring.cleared) - Number(x.save.cleared),
+    tonight: (x) => Number(x.ring.first) - Number(x.save.first),
+    blows: (x) => x.ring.blows - x.save.blows,
+    lostFires: (x) => x.ring.fires - x.save.fires,
+  };
+  const observations = Map.groupBy(paths, (p) => p.seed);
+  const groups = seeds.map((s) => observations.get(s) || []);
+  const reached = groups.map((g) => g.filter((x) => x.ring.boss != null && x.save.boss != null));
+  return {
+    ...bell(paths),
+    sampledCampaigns: observations.size,
+    ringMinusGift: Object.fromEntries(Object.entries(effects).map(([k, f]) => [k, mean(paths, f)])),
+    bootstrap95: {
+      ...intervals(groups, effects),
+      ...intervals(reached, { bossDamageIfBothReach: (x) => x.ring.boss - x.save.boss }),
+    },
+  };
+}
 function resample(campaigns, n = 2000) {
   const counter = campaigns.map((c) => {
     const rows = c.forks,
@@ -107,11 +131,13 @@ function report(data, source) {
     .digest("hex");
   const campaigns = ordered.map((c) => ({
     ...c,
-    forks: c.forks.map((f) => ({ ...decision(f), pilot: c.profile, route: c.route, mode: c.diff })),
+    forks: c.forks.map((f) => ({ ...decision(f), seed: c.seed, pilot: c.profile, route: c.route, mode: c.diff })),
   }));
   const rows = campaigns.flatMap((c) => c.forks),
-    siblings = rows.flatMap((t) => t.paths);
-  const combined = (items) => ({ site: branch(items), bell: bell(items.flatMap((r) => r.paths)) });
+    paths = (items) => items.flatMap((r) => r.paths.map((p) => ({ ...p, seed: r.seed }))),
+    seeds = ordered.map((r) => r.seed);
+  const compare = (items) => contrast(seeds, items);
+  const combined = (items) => ({ site: branch(items), bell: compare(paths(items)) });
   return {
     source,
     sortedJsonlSha256: digest,
@@ -128,7 +154,9 @@ function report(data, source) {
     byNight: by(rows, (r) => r.night, combined),
     defense: by(rows, (r) => r.pilot, combined),
     route: by(rows, (r) => r.route, combined),
-    byGift: by(siblings, (r) => r.gift, bell),
+    byGift: by(paths(rows), (r) => r.gift, compare),
+    byHealth: by(rows, (r) => (r.hp < 60 ? "below60" : "atLeast60"), combined),
+    byTiming: by(rows, (r) => (r.night <= 3 ? "nights2to3" : "afterNight3"), combined),
   };
 }
 function main() {

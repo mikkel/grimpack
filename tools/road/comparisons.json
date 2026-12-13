@@ -14,6 +14,9 @@
   {"id": "forget", "profile": "reader", "rules": {"habits": false}},
   {"id": "firstOrder", "profile": "reader", "rules": {"order": 0}},
   {"id": "noCalls", "profile": "reader", "rules": {"calls": false}},
+  {"id": "noPursuit", "profile": "reader", "rules": {"pursuit": false}},
+  {"id": "noLead", "profile": "reader", "rules": {"bolts": false}},
+  {"id": "noTargeting", "profile": "reader", "rules": {"towers": false}},
   {"id": "noVolley", "profile": "reader", "rules": {"bolts": false, "towers": false}},
   {"id": "noBindings", "profile": "reader", "rules": {"cords": false}}
 ]

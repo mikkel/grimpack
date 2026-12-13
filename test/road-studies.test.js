@@ -308,3 +308,30 @@ test("Follow the trainer’s test seeds when a collection grows and reject train
   models.fake.extra = 1;
   assert.throws(get, /Model differs/);
 });
+
+test("the whole-road comparisons change one Double decision at a time", () => {
+  const policies = require("../tools/road/policies.json");
+  const { profiles } = require("../tools/road/player.js");
+  const varied = (row) => ({ ...profiles[row.profile], ...row.config, route: row.route });
+  const [base, ...arms] = policies;
+  const reference = varied(base);
+  assert.equal(base.id, "double");
+  assert.equal(reference.route, "counsel");
+  const changed = (row) => Object.keys(reference).filter((k) => varied(row)[k] !== reference[k]);
+  assert.deepEqual(
+    Object.fromEntries(arms.map((row) => [row.id, changed(row).sort()])),
+    {
+      noRescore: ["reconsider"],
+      noChain: ["chain"],
+      noFootwork: ["footwork"],
+      noDraft: ["prefer"],
+      tonightOnly: ["prefer"],
+      noReply: ["terrain"],
+      readRoute: ["route"],
+      unaided: ["chain", "footwork", "prefer", "reconsider", "route", "terrain"],
+    },
+  );
+  assert.equal(profiles.noReply.terrain, profiles.reader.terrain);
+  assert.equal(typeof profiles.tonightOnly.prefer, "function");
+  assert.equal(profiles.unaided.purchase, profiles.double.purchase);
+});

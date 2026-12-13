@@ -1,0 +1,11 @@
+[
+  {"id": "double", "profile": "double", "route": "counsel"},
+  {"id": "noRescore", "profile": "double", "route": "counsel", "config": {"reconsider": null}},
+  {"id": "noChain", "profile": "double", "route": "counsel", "config": {"chain": null}},
+  {"id": "noFootwork", "profile": "double", "route": "counsel", "config": {"footwork": null}},
+  {"id": "noDraft", "profile": "double", "route": "counsel", "config": {"prefer": null}},
+  {"id": "tonightOnly", "profile": "tonightOnly", "route": "counsel"},
+  {"id": "noReply", "profile": "noReply", "route": "counsel"},
+  {"id": "readRoute", "profile": "double", "route": "read"},
+  {"id": "unaided", "profile": "unaided", "route": "read"}
+]

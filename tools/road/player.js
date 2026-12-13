@@ -130,6 +130,14 @@
     neglect: { ignoreFire: true },
     blind: { layout: "core", noWalls: true, ignoreFire: true },
   };
+  // Matched controls for whole journeys. Retain the same ash policy and
+  // the same information available at each decision for every comparison.
+  profiles.tonightOnly = {
+    ...profiles.double,
+    prefer: (s, usual) => commitment(Embers.advice(s, undefined, null), s.wave + 1, usual),
+  };
+  profiles.noReply = { ...profiles.double, terrain: readGround };
+  profiles.unaided = { ...profiles.reader, purchase: T.packFirst };
   const { cost, reward, strength } = Fates;
   function choose(s, style = "read", observe) {
     const list = s.road.offers;

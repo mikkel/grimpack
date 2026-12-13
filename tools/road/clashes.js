@@ -18,14 +18,16 @@ const initial = 2210058,
 const horizon = Words.length + 60;
 const cap = (v) => Math.min(1, Math.max(0, v));
 const loss = (s) => Object.values(s.stats.received).reduce((a, b) => a + b, 0);
-function assign(seed, work) {
+function assign(seed, work, double = false) {
   const i = Math.abs(seed - initial),
     r = G.rng(seed ^ 0x657ea086);
   const nights = [2 + (i % 3), 5 + (Math.floor(i / 3) % 3), 8 + (Math.floor(i / 9) % 3)];
   const profile = ["reader", "reader", "touch", "patient"][Math.floor(4 * r())];
   const diff = r() < 0.25 ? "vigil" : "torment";
   const route = ["read", "early", "careful", "greed", "random"][Math.floor(5 * r())];
-  return { seed, work, diff, profile, route, nights };
+  // Reuse the same trial protocol against the fully mobile Double.
+  // Both opening play and all nine branches run its footwork network.
+  return { seed, work, diff, profile: double ? "double" : profile, route, nights };
 }
 function scenes(job) {
   const starts = [];
@@ -202,14 +204,19 @@ function run(job) {
 async function main() {
   const { values: v } = parseArgs({
     options: {
-      start: { type: "string", default: String(initial) },
-      count: { type: "string", default: "2160" },
+      start: { type: "string" },
+      count: { type: "string" },
+      double: { type: "boolean" },
       jobs: { type: "string", default: "3" },
       work: { type: "string" },
       output: { type: "string" },
       resume: { type: "boolean" },
     },
   });
+  if (v.double && !require("../../road/trained.js").footwork)
+    throw Error("Fit the Double before collecting its clashes");
+  v.start ??= String(v.double ? 2264058 : initial);
+  v.count ??= v.double ? "1728" : "2160";
   if (!require("../../road/trained.js").raid) throw Error("Fit the thief before collecting combat trials");
   fs.mkdirSync(v.work, { recursive: true });
   const tasks = [];
@@ -219,7 +226,8 @@ async function main() {
   if (clean !== existing) fs.truncateSync(v.output, Buffer.byteLength(clean));
   const done = new Set();
   for (const line of clean.trim().split("\n").filter(Boolean)) {
-    const { seed, trials } = JSON.parse(line);
+    const { seed, trials, profile } = JSON.parse(line);
+    if (profile !== assign(seed, v.work, v.double).profile) throw Error("Wrong opponent for seed " + seed);
     if (done.has(seed) || seed < +v.start || seed >= end) throw Error("Mismatched jobs");
     if (
       fs.statSync(path.join(v.work, "calls-" + seed + ".f32")).size !==
@@ -228,7 +236,7 @@ async function main() {
       throw Error("Bad file " + seed);
     done.add(seed);
   }
-  for (let seed = +v.start; seed < end; seed++) if (!done.has(seed)) tasks.push(assign(seed, v.work));
+  for (let seed = +v.start; seed < end; seed++) if (!done.has(seed)) tasks.push(assign(seed, v.work, v.double));
   if (!tasks.length) return;
   const out = fs.createWriteStream(v.output, { flags: v.resume ? "a" : "w" });
   let n = done.size,

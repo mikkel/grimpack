@@ -15,7 +15,29 @@ const first = 2735200,
   heads = 8,
   extra = 15;
 const cap = (v) => Math.max(0, Math.min(1, v));
-function assign(seed, work) {
+// The long experiment spends its budget on complete campaigns from
+// one pack in each act. Vesper's own night already has a one-night model.
+// The player and future draft rule stay the same for all three branches.
+const after = 3025400,
+  future = 8;
+function assign(seed, work, vow = false) {
+  if (vow) {
+    const i = seed - after;
+    const r = G.rng(seed ^ 0x241c76ac);
+    const profile = ["reader", "double", "patient", "touch", "double", "reader"][Math.floor(r() * 6)];
+    const diff = r() < 0.25 ? "vigil" : "torment";
+    const route = ["read", "early", "careful", "read", "careful", "greed", "random"][Math.floor(r() * 7)];
+    return {
+      seed,
+      work,
+      diff,
+      profile,
+      route,
+      nights: [1 + (i % 4), 5 + (Math.floor(i / 4) % 5)],
+      other: Math.floor(i / 20) % 2,
+      vow,
+    };
+  }
   const i = Math.abs(seed - first),
     batch = Math.floor(i / 36);
   const nights = [1 + (i % 3), 4 + (Math.floor(i / 3) % 3), 7 + (Math.floor(i / 9) % 4)];
@@ -66,6 +88,24 @@ function scenarios(job) {
   return starts;
 }
 
+function atVesper(result, start) {
+  const { won, lights, night, nights } = result;
+  if (night !== start + nights.length - 1 || (won && night !== 10) || (!won && nights.at(-1).done))
+    throw Error("Incomplete campaign");
+  const mean = (f) => nights.reduce((v, r) => v + f(r), 0) / nights.length;
+  // A short failed run should not have a smaller cost merely because it
+  // never fought the rest of the dead. Report survival separately.
+  return [
+    +!won,
+    (11 - start - nights.filter((r) => r.done).length) / (11 - start),
+    1 - lights / 4,
+    1 - cap(nights.at(-1).hpOut / 100),
+    mean((r) => cap(r.loss / 90)),
+    Math.max(...nights.map((r) => cap(r.loss / 90))),
+    mean((r) => r.near),
+    mean((r) => r.crowd),
+  ];
+}
 function compare(job, a, index) {
   const { seed, profile, route, diff } = job;
   const { night, checkpoint, pack, menu, pick } = a;
@@ -76,8 +116,8 @@ function compare(job, a, index) {
   let context;
   for (let j = 0; j < menu; j++) {
     let x, id, rarity;
-    const result = play({ seed, profile, route, diff, checkpoint, stop: night }, (s, phase) => {
-      if (phase !== "entry") return;
+    const result = play({ seed, profile, route, diff, checkpoint, stop: job.vow ? 10 : night }, (s, phase) => {
+      if (phase !== "entry" || x) return;
       const dealt = s.openPack();
       if (JSON.stringify(dealt) !== pack) throw Error("Divergent cards " + [seed, night, j]);
       const c = Embers.situation(s);
@@ -91,7 +131,8 @@ function compare(job, a, index) {
       if (!s.takeCard(j)) throw Error("Missing pull");
     });
     const r = result.nights[0];
-    if (r.night !== night || result.nights.length !== 1) throw Error("Trial overran the morning");
+    if (r.night !== night || (!job.vow && result.nights.length !== 1)) throw Error("Wrong night");
+    const rest = job.vow ? atVesper(result, night) : [];
     // Keep both capped targets and raw diagnostics. Rapid death must
     // never count as clearing a room quickly.
     rows.push(
@@ -104,6 +145,7 @@ function compare(job, a, index) {
       r.done ? cap(r.sec / 80) : 1,
       r.near,
       r.crowd,
+      ...rest,
       seed,
       index,
       night,
@@ -120,7 +162,15 @@ function compare(job, a, index) {
       r.ash,
       r.hits,
     );
-    verdicts.push([id, rarity, +!r.done, r.stolen, r.loss, r.hpOut]);
+    verdicts.push([
+      id,
+      rarity,
+      +!r.done,
+      r.stolen,
+      r.loss,
+      r.hpOut,
+      ...(job.vow ? [result.night, +result.won, result.lights] : []),
+    ]);
   }
   return { rows, verdicts };
 }
@@ -131,11 +181,13 @@ function run(job) {
   const rows = all.flatMap((a) => a.rows);
   // A knight can die before the first sampled dawn. Keep the seed
   // in the assigned cohort and record zero observations for it.
-  if (rows.length) save(work, "embers", seed, rows, width, heads, extra);
+  const key = job.vow ? "vow" : "embers",
+    outputs = heads + (job.vow ? future : 0);
+  if (rows.length) save(work, key, seed, rows, width, outputs, extra);
   else
     fs.writeFileSync(
-      path.join(work, "embers-" + seed + ".f32"),
-      Buffer.from(new Uint32Array([width, heads, heads + extra]).buffer),
+      path.join(work, key + "-" + seed + ".f32"),
+      Buffer.from(new Uint32Array([width, outputs, outputs + extra]).buffer),
     );
   return {
     seed,
@@ -149,14 +201,21 @@ function run(job) {
 async function main() {
   const { values: v } = parseArgs({
     options: {
-      start: { type: "string", default: String(first) },
-      count: { type: "string", default: "2592" },
+      start: { type: "string" },
+      count: { type: "string" },
+      vow: { type: "boolean" },
       jobs: { type: "string", default: "3" },
       work: { type: "string" },
       output: { type: "string" },
       resume: { type: "boolean" },
     },
   });
+  v.start ??= String(v.vow ? after : first);
+  v.count ??= v.vow ? "1920" : "2592";
+  const key = v.vow ? "vow" : "embers";
+  const outputs = heads + (v.vow ? future : 0);
+  if (v.vow && (!require("../../road/trained.js").footwork || +v.start < after))
+    throw Error("Need a Double and a valid first seed");
   if (!require("../../road/trained.js").raid) throw Error("Fit the thief before collecting pack trials");
   fs.mkdirSync(v.work, { recursive: true });
   const tasks = [];
@@ -169,13 +228,13 @@ async function main() {
     const { seed, trials } = JSON.parse(line);
     if (done.has(seed) || seed < +v.start || seed >= end) throw Error("Mismatched jobs");
     if (
-      fs.statSync(path.join(v.work, "embers-" + seed + ".f32")).size !==
-      12 + trials * (width + heads + extra) * 4
+      fs.statSync(path.join(v.work, key + "-" + seed + ".f32")).size !==
+      12 + trials * (width + outputs + extra) * 4
     )
       throw Error("Bad file " + seed);
     done.add(seed);
   }
-  for (let seed = +v.start; seed < end; seed++) if (!done.has(seed)) tasks.push(assign(seed, v.work));
+  for (let seed = +v.start; seed < end; seed++) if (!done.has(seed)) tasks.push(assign(seed, v.work, v.vow));
   if (!tasks.length) return;
   const out = fs.createWriteStream(v.output, { flags: v.resume ? "a" : "w" });
   let n = done.size,
@@ -200,4 +259,4 @@ else if (require.main === module)
     console.error(e);
     process.exitCode = 1;
   });
-module.exports = { assign, scenarios, compare, run };
+module.exports = { assign, scenarios, compare, run, atVesper };

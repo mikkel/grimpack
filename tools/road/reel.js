@@ -5,6 +5,20 @@
 const Engine = require("../../engine.js");
 const RoadPlayer = require("./player.js");
 const assert = require("node:assert/strict");
+function moment(s) {
+  return [
+    s.tick,
+    Math.ceil(s.player.hp),
+    s.kills,
+    s.enemies.length,
+    s.ebolts.length,
+    s.player.x,
+    s.player.y,
+    s.lights.map(Number).join(""),
+    s.volley.launches,
+  ];
+}
+
 function retrieve(seed, until = 10, mode = "torment") {
   const player = RoadPlayer.create("double", "counsel");
   const s = Engine.create({ seed, difficulty: mode, campaign: true });
@@ -69,7 +83,7 @@ function retrieve(seed, until = 10, mode = "torment") {
         if (flags) cues.push([s.tick, flags]);
         last = flags;
       }
-      timeline.push([s.tick, Math.ceil(s.player.hp), s.kills, s.enemies.length, s.ebolts.length]);
+      timeline.push(moment(s));
       s.step(cmd);
       cmd.dash = cmd.knell = false;
     }
@@ -117,4 +131,4 @@ if (require.main === module) {
     console.log(JSON.stringify({ seed, items, phase: run.at(-1).phase }));
   }
 }
-module.exports = { retrieve, survey };
+module.exports = { retrieve, survey, moment };

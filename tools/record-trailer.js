@@ -117,7 +117,11 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
       reference[1] !== Math.ceil(s.player.hp) ||
       reference[2] !== s.kills ||
       reference[3] !== s.enemies.length ||
-      reference[4] !== s.ebolts.length
+      reference[4] !== s.ebolts.length ||
+      reference[5] !== s.player.x ||
+      reference[6] !== s.player.y ||
+      reference[7] !== s.lights.map(Number).join("") ||
+      reference[8] !== s.volley.launches
     )
       throw Error(
         "Playback drift " +
@@ -129,6 +133,10 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
             s.kills,
             s.enemies.length,
             s.ebolts.length,
+            s.player.x,
+            s.player.y,
+            s.lights.map(Number).join(""),
+            s.volley.launches,
             reference,
           ]),
       );

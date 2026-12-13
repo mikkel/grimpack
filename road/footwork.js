@@ -118,7 +118,7 @@
   const network = models.footwork && Nets.routed(models.footwork);
   // Compare only legal moves already close on safety and purpose.
   // A safe sidestep must not drag the knight away from a vital rescue.
-  function select(view, infer = network, weight = 5.8) {
+  function select(view, infer = network, weight = 16) {
     const { choices, winner, scene, s, defend } = view;
     if (
       !infer ||

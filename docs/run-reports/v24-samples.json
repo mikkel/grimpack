@@ -61,5 +61,8 @@
   },
   "chains": {
     "chains-3316110.f32": "3d25dc39ac6c3f24fc5fdceb140e424fcf3e896689dd5cdec5b4cc69955c9449"
+  },
+  "purse": {
+    "purse-3798400.f32": "deb1eb007d2f99b54abb9504c736817aa851d008528ac1da6e63ab03ffb64caa"
   }
 }

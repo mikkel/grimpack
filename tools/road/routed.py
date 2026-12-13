@@ -322,7 +322,7 @@ def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=eva
     # outcome ten nights away. Compare them before fitting very noisy
     # differences between complete runs. Keep the other schedules fixed.
     inspect = {1, steps}
-    if name == "vow":
+    if name in ("vow", "purse"):
         inspect.update((20, 40, 60, 80, 120, 140, 160, 180, 250, 350, 450))
     for i in range(1, steps + 1):
         step(p, draw("train", batch), draw("guard", 48), name in ("stride","pursuit"))

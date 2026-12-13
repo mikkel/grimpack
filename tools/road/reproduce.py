@@ -56,6 +56,7 @@ COHORTS = [
     ("steps", "bf7e4b71a5d9a9dea288397c23072363b832f364", "steps", 3821900, 1280, "steps"),
     ("defense", Q, "garrison", 1804300, 1600, "defense"),
     ("chains", "f9b159d633a74dbcba1848598d1bc8e4aabafc96", "chains", 3316110, 1920, "chains"),
+    ("purse", "34f26aa1ac62dd603a759d659783bf3439f5dfc8", "purse", 3798400, 2880, "purse"),
 ]
 # Model name, inputs and trainer (the order of this table is also the bundle order).
 MODELS = {
@@ -77,6 +78,7 @@ MODELS = {
     "garrison": ("defense", "fit_garrison"),
     "vow": ("vow", "fit_vow"),
     "chains": ("chains", "fit_chains"),
+    "purse": ("purse", "fit_purse"),
 }
 
 

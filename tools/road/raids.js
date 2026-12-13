@@ -31,6 +31,12 @@ function duel(snapshot, raid, style, job) {
   const newPlan = Raid.propose(s, s.road.current, raid);
   s.road.current = newPlan;
   s.forecast = newPlan.forecast;
+  return approach(s, player, raid).reading;
+}
+
+// Share the exact training ruler with the later campaign challenge.
+// The latter resumes the fight with the same input still held.
+function approach(s, player, raid) {
   const incoming = s.stats.stolen,
     previous = cost(s);
   player.build(s);
@@ -77,7 +83,7 @@ function duel(snapshot, raid, style, job) {
   const damage = cost(s) - previous;
   const tension = 0.3 * close + 0.42 * last + 0.28 * Math.sqrt(flame);
   const labels = [tension, stole, cap(damage / 65), cap((6 * danger) / Math.max(1, elapsed))];
-  return { draft, labels, fallen: +fallen, cut, damage, frames: s.tick };
+  return { reading: { draft, labels, fallen: +fallen, cut, damage, frames: s.tick }, cmd };
 }
 
 function run(job) {
@@ -204,4 +210,4 @@ else if (require.main === module)
     console.error(e);
     process.exitCode = 1;
   });
-module.exports = { run, duel, training };
+module.exports = { run, duel, approach, training };

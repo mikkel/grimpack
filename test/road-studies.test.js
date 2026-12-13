@@ -236,3 +236,52 @@ test("a useful placement choice needs a living answer and a saved fire", () => {
   assert.equal(good.safest, good.peak);
   assert.equal(good.costOfStaying, 0);
 });
+
+test("the announced raid faces an adaptive Double on every row, including short and fatal runs", () => {
+  const { report } = require("../tools/road/challenge-report.js");
+  const base = { diff: "torment", route: "counsel", profile: "double", won: false };
+  const decision = {
+    night: 2,
+    pick: 2,
+    neutral: 2,
+    early: false,
+    beliefs: [0.2, 0.4, 0.6, 0.4],
+    cases: [0, 3, 1, 2].map((form) => ({
+      form,
+      tickets: 56,
+      pressure: form / 5,
+      tension: 0.25,
+      draft: ["a", "a", "b", "b"][form],
+      fire: form % 2,
+      posts: form < 3 ? "bell,1,50,60" : "bell,1,120,85",
+      theft: +(form === 3),
+      before: +(form === 1),
+      dead: +(form === 1),
+      failure: form % 2,
+      loss: form * 10,
+      danger: 0.1,
+      damage: 0.4,
+    })),
+  };
+  const rows = [
+    { ...base, seed: 2, decisions: [decision] },
+    { ...base, seed: 1, decisions: [] },
+  ];
+  const stats = report(rows);
+  assert.deepEqual(report(rows.slice().reverse()), stats);
+  assert.equal(stats.campaigns, 2);
+  assert.equal(stats.trials, 4);
+  assert.equal(stats.orders.Escort, 1);
+  assert.equal(stats.vsUniform.pressure, -0.1);
+  assert.equal(stats.vsPrior.pressure, 0);
+  assert.equal(stats.announced.failure, 1);
+  assert.equal(stats.uniform.failure, 0.5);
+  assert.equal(stats.vsUniform.theft, -0.25);
+  assert.equal(stats.vsUniform.dead, 0.75);
+  assert.equal(stats.distinctDraft, 1);
+  assert.equal(stats.distinctPosts, 1);
+  assert.equal(stats.failureChanged, 1);
+  assert.throws(() => report([rows[0], rows[0]]));
+  decision.cases[1].tickets++;
+  assert.throws(() => report(rows));
+});

@@ -133,12 +133,14 @@
   function choose(s, style = "read", observe) {
     const list = s.road.offers;
     if (list.length === 1) return list[0];
-    if (style === "counsel") {
-      const reading = Fates.compare(s);
-      if (reading) {
+    if (style === "counsel" || style === "silence" || style === "choir") {
+      const all = Fates.compare(s);
+      if (all) {
+        const reading = style === "counsel" ? all : Fates.restrict(all, style === "silence");
         observe?.(reading);
         return reading.best;
       }
+      if (style !== "counsel") throw Error("An ending trial needs all four forecasts");
       style = "careful";
     }
     const at = { left: 0, right: 1, random: +(G.rng(s.seed ^ Math.imul(s.wave, 0x734e7b3))() >= 0.5) }[style];

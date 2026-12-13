@@ -275,9 +275,17 @@
       fall: change[0],
       change,
     }));
+    return recommendations(rows);
+  }
+  // A player pursuing an ending can rule out either ringing early or
+  // taking the gift. Keep all four centered predictions from that dawn.
+  function restrict(reading, early) {
+    return recommendations(reading.rows.filter((r) => !!r.plan.called === early));
+  }
+  function recommendations(rows) {
     const best = rows.reduce((a, b) => (a.cost <= b.cost ? a : b));
     const tonight = rows.reduce((a, b) => (a.tonight <= b.tonight ? a : b));
     return { rows, best: best.plan, tonight: tonight.plan };
   }
-  return { features, prepare, compare, cost, reward, strength, weights, ready: !!forward };
+  return { features, prepare, compare, restrict, cost, reward, strength, weights, ready: !!forward };
 });

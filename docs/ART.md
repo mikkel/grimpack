@@ -34,6 +34,16 @@ can cost the archer a shot.
 The [new artwork](../assets/road/) also includes the wall reliefs, the
 traveling knight, painted sigils and figures for the timetable. The knight you
 control, its towers and their enemies still come from the original cast.
+Your shade uses that same travelling figure with its torch gone cold.
+The steps it traces over the last floor are your own.
+
+The [two new endings](../assets/road/lastbells.webp) are an original
+diptych made with OpenAI image generation using the previous ending
+painting as a visual reference. **The Silent Road** goes out into the
+snow. **The Full Choir** takes place inside the helmet. The seven
+decisions determine which panel you see. If you ring early and take a
+blessing on the same journey, **The Last Hand** keeps the original
+broken bell at dawn. Soften horror effects hides the choir painting.
 
 ## Paintings in the game
 

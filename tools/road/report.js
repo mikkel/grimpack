@@ -8,6 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { total, mean, round, by, bootstrap } = require("./statistics.js");
 const { names } = require("../../road/raid.js");
+const Bells = require("../../road/bells.js");
 const fields = (rows, keys) => Object.fromEntries(keys.map((k) => [k, mean(rows, (x) => x[k])]));
 const count = (rows, key) => total(rows, (x) => x[key]);
 const fraction = (a, b) => (b ? round(a / b) : null);
@@ -120,6 +121,11 @@ function summarize(rows, full) {
       (x) => x.cause || "unknown",
     ),
     lightsAtWin: hist(atEnd, (x) => x.lights),
+    endings: hist(atEnd, (x) => {
+      const ending = Bells.tally(x.nights.map((t) => ({ called: t.called, passed: t.skipped }))).ending;
+      assert.ok(ending);
+      return ending;
+    }),
     reached: nights.length,
     forks: forks.length,
     early: total(forks, (x) => !!x.called),
@@ -219,6 +225,18 @@ function report(runs, base, source, policies) {
     assert.equal(r.done === 10, r.won);
     assert.equal(count(r.nights, "stolen"), r.lost);
     assert.ok(r.won || !r.nights.at(-1).done);
+    if (["silence", "choir"].includes(r.route)) {
+      const ring = r.route === "silence";
+      for (const t of r.nights) {
+        if (t.night === 1) continue;
+        if (t.night % 5 === 0) assert.equal(t.debt.length, ring ? 0 : t.night === 5 ? 3 : 4);
+        else {
+          assert.equal(!!t.called, ring);
+          assert.equal(!!t.skipped, !ring);
+          assert.equal(!!t.branch, !ring);
+        }
+      }
+    }
     hash.update(JSON.stringify(r) + "\n");
   }
   const difficulty = by(
@@ -239,10 +257,27 @@ function report(runs, base, source, policies) {
           assert.equal(r.seed, control[0].seed + i);
           assert.deepEqual([r.route, r.profile, r.horde], [rows[0].route, rows[0].profile, rows[0].horde]);
         }
-        summaries[id] = summarize(rows, id === base || ["double", "touch", "walker", "patient", "easy"].includes(id));
+        summaries[id] = summarize(
+          rows,
+          id === base || ["double", "touch", "walker", "patient", "easy"].includes(id),
+        );
         if (id !== base) pairedMinusBaseline[id] = paired(control, rows);
       }
-      return { firstSeed: control[0].seed, lastSeed: control.at(-1).seed, arms: summaries, pairedMinusBaseline };
+      const toll =
+        arms.double && arms.fullChoir && arms.silentRoad
+          ? {
+              fullChoirMinusDouble: paired(arms.double, arms.fullChoir),
+              silentRoadMinusDouble: paired(arms.double, arms.silentRoad),
+              silentRoadMinusFullChoir: paired(arms.fullChoir, arms.silentRoad),
+            }
+          : undefined;
+      return {
+        firstSeed: control[0].seed,
+        lastSeed: control.at(-1).seed,
+        arms: summaries,
+        pairedMinusBaseline,
+        toll,
+      };
     },
   );
   return {

@@ -43,10 +43,17 @@ try **B** to see how the toll changes. Choose **Take this road** and
 watch the other company climb toward the boss. **Call both here** pulls
 them across the valley to meet you.
 
+The bells change the ending. Take all seven blessings for **The Full
+Choir**. Ring early at every fork for **The Silent Road**. Do some of each
+for **The Last Hand**. You must still defeat Vesper. Look in **Records**
+for the endings you’ve earned. All three can be Unbroken.
+
 Press **C** to compare the floors. Try a position with your own towers
 before committing. Is there a long clear shot along the gold path? Can
 you reach your best tower in time to cut the red cord? The evening’s
 gates and thief are already set. The pack has to live with its choice too.
+Press **H** for the Double’s opinion. You can limit it to blessings or
+early bells to stay on course for an ending.
 
 Ask the Double with **H** in an open pack. **Tonight** favors getting
 through the next fight intact. Try **Last bell** to see what it would
@@ -241,6 +248,7 @@ npm run test:witness
 npm run test:floors
 npm run test:echo
 npm run test:shade
+npm run test:bells
 npm run test:browser
 npm run test:audio
 ```

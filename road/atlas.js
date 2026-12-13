@@ -124,7 +124,14 @@ window.BellAtlas = function (controls) {
         "</span>";
     }
     const tip = plan.chief ? '<p class="bell-tell">' + G.waveSpec(site.night).tip + "</p>" : "";
-    return heading + '<ul class="roll-call">' + list.join("") + "</ul>" + tip;
+    return (
+      heading +
+      '<ul class="roll-call">' +
+      list.join("") +
+      "</ul>" +
+      tip +
+      RoadBells.progress(s.road, preview ? plan : null)
+    );
   }
   $("pursuers").onclick = () => {
     const boss = nextBell();
@@ -724,7 +731,9 @@ window.BellAtlas = function (controls) {
       '<circle r="24" fill="#fa540055"/><circle r="10" fill="#ffc661"/><circle r="6" fill="#fffdda"/>' +
       '<g transform="scale(' +
       facing +
-      ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="' + RoadTimetable.wayfarers() + '"/></svg></g>';
+      ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="' +
+      RoadTimetable.wayfarers() +
+      '"/></svg></g>';
     march("lantern", route.getAttribute("d"), traveller, 0.54);
     if (plans.length !== 2) return;
     const band = destination.called || destination.passed;
@@ -970,6 +979,7 @@ window.BellAtlas = function (controls) {
     $("both-early").setAttribute("aria-pressed", String(early));
     $("both-early").querySelector("span").textContent = early ? "Undo early bell" : "Ring early";
     $("road-ask").hidden = !(settings.hints && RoadFates.ready);
+    if (!answer.hidden) advise(!!answer.querySelector("input")?.checked);
     showAdvice(!answer.hidden);
   }
   function openPair() {
@@ -989,10 +999,25 @@ window.BellAtlas = function (controls) {
       showAdvice(false);
       return;
     }
-    const result = RoadFates.compare(s, plans);
+    advise(false);
+  }
+  function advise(hold) {
+    const all = RoadFates.compare(s, plans);
+    const result = all && hold ? RoadFates.restrict(all, early) : all;
     if (!result) return;
     const tonight = result.tonight;
     answer.replaceChildren();
+    const lock = document.createElement("label");
+    lock.innerHTML =
+      '<input type="checkbox" id="keep-toll"> ' +
+      (early ? "Compare early bells only" : "Compare blessings only");
+    const check = lock.querySelector("input");
+    check.checked = hold;
+    check.onchange = () => {
+      advise(check.checked);
+      $("keep-toll").focus({ preventScroll: true });
+    };
+    answer.append(lock);
     function tip(label, plan) {
       const b = document.createElement("button");
       const pos = plans.findIndex((p) => plan === p || plan === p.early);

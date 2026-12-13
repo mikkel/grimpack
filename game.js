@@ -170,6 +170,7 @@
       r.time = r.time ? Math.min(r.time, run.time) : run.time;
       if (!run.stats.stolen) r.unbroken = (Number(r.unbroken) || 0) + 1;
     }
+    RoadBells.unlock(r, RoadBells.win(run));
     r.lastSeed = run.seed;
     r.lastNight = run.wave;
     r.lastHorde = run.horde;
@@ -314,6 +315,7 @@
         (r.time ? '<p>Fastest dawn · ' + fmt(r.time) + '</p><p>Unbroken · ' + (Number(r.unbroken) || 0) + '</p>' : '')) + '</div>';
     }
     content += '</div>';
+    if (onRoad) content+=RoadBells.gallery(records,settings.subdued);
     content+=RoadBook.register();
     const last = records[difficulty];
     if (["hunt","classic"].includes(last?.lastHorde) && Number.isInteger(last.lastSeed) &&
@@ -1086,13 +1088,18 @@
     const won = run.phase === "win";
     const top = Object.entries(run.stats.damage).sort((a,b) => b[1] - a[1]).slice(0, 3);
     const total = Object.values(run.stats.damage).reduce((a,b) => a+b, 0);
-    const scene = won ? "won" : settings.subdued ? "quiet" : "lost";
+    const path = RoadBells.win(run), endPage = RoadBells.endings[path];
+    const quiet = settings.subdued && (!won || path==="choir");
+    const scene = quiet ? "quiet" : won ? "won" : "lost";
     $("ending").dataset.scene = scene;
-    $("end-art").src = scene === "quiet" ? "assets/title-art.jpg" : "assets/choir/judgement.webp";
+    $("ending").classList.toggle("empty-bridge",path==="silence");
+    $("end-art").src = quiet ? "assets/title-art.jpg" : endPage?.image || "assets/choir/judgement.webp";
+    $("end-art").alt = !quiet && endPage ? endPage.art : "";
     const dark = run.stats.cause === "Last light";
     const unbroken = won && !run.stats.stolen;
-    text("end-title", unbroken ? "Unbroken" : won ? "Dawn, of a sort" : dark ? "The last fire dies" : "The night takes you");
-    text("end-kicker", run.diff.name + "  ·  Night " + run.wave + "  ·  Seed " + run.seed);
+    text("end-title", endPage ? endPage.name : unbroken ? "Unbroken" : won ? "Dawn, of a sort" : dark ? "The last fire dies" : "The night takes you");
+    text("end-kicker", (endPage ? (unbroken ? "Unbroken" : "Victory") + "  ·  " : "") +
+      run.diff.name + "  ·  Night " + run.wave + "  ·  Seed " + run.seed);
     const tips = {
       "Cultist hex": "Move across the violet lines. A barricade can catch the shot.",
       "Bell volley": "Dash into a volley to send its shots back at the boss.",
@@ -1120,7 +1127,7 @@
       top.map(([key, v]) => '<span>' + key + '<b>' + pct(v / total) + '</b></span>').join("") + '</div>';
     if(run.road) {
       const note = run.phase==="win"
-        ? (shades.released==="10.0" ? "Your shade is at rest. " : "") + RoadBook.fragment("10.0")
+        ? (shades.released==="10.0" ? "Your shade is at rest. " : "") + (endPage?.line || RoadBook.fragment("10.0"))
         : (shades.shade?.id===run.road.current.site.id ? "Your shade waits at " : "The road ends at ")+run.map.name+".";
       $("end-stats").innerHTML += '<p class="inscription">'+note+'</p>';
     }
@@ -1308,7 +1315,7 @@
     updateHUD();
   }
   addEventListener("keydown", ev => {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.matches?.("input")) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.matches?.("input:not(#keep-toll)")) return;
     const k = ev.key.toLowerCase();
     if (k === "m" && !ev.repeat) { mute(); return; }
     if (coda) {

@@ -1,6 +1,8 @@
 [
   {"id": "reader", "profile": "reader"},
   {"id": "double", "profile": "double", "route": "counsel"},
+  {"id": "silentRoad", "profile": "double", "route": "silence"},
+  {"id": "fullChoir", "profile": "double", "route": "choir"},
   {"id": "touch", "profile": "touch"},
   {"id": "walker", "profile": "walker"},
   {"id": "easy", "profile": "easy"},

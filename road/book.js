@@ -28,7 +28,7 @@ window.RoadBook = (() => {
     "The foam parts. A child’s copper bell turns slowly on its chain.",
     "There is one place left in the stalls. The wood is warm.",
     "You turn the stone over. On the other side is the date you set out.",
-    "The bell comes down. The clapper is a gauntlet, black with soot. Your right hand is bare.",
+    "The bell wheel makes one last turn. Its whole circumference bears the marks of human teeth.",
   ];
   const held = new Map();
   let device = true;
@@ -107,6 +107,7 @@ window.RoadBook = (() => {
       '<details class="leaves"><summary>Your road · ' +
       s.stats.nights.length +
       " of 10 nights</summary>" +
+      RoadBells.progress(road) +
       road.track
         .map((entry, i) => {
           const result = s.stats.nights[i];
@@ -207,6 +208,7 @@ window.RoadBook = (() => {
       "<h3>Read the signs</h3><p>Select a tower. A skull suggests a position for the crowd. A flame suggests a different position to catch the thief. A heart marks a healing spot. Tap Scout or press H to compare positions. Brighter marks promise more for the goal you picked. Try a spot to see the change, then confirm it or close the map. You can turn suggestions off in Settings.</p>" +
       "<p>Drag the dead through blue pools to slow them. Leave a red grate before the rim fills. Its fire burns both sides. A white seal speeds up a tower by 25% or increases a Font’s healing. The pack loses your trail in grave fog. Watch for ambushes as you leave.</p>" +
       "<p>Your towers travel with you. Move them for free before each night. Surviving barricades return as free stakes. A saved road resumes at the fork or before battle. Abandoning the run erases that save. After a run, choose Roads untaken to see how the Double fares at the forks you passed. Take control to try an alternate fight.</p>" +
+      "<p>There are three endings. Take seven blessings for The Full Choir, ring early at every fork for The Silent Road, or do some of each for The Last Hand. See your tally by tapping the boss on the map. You can ask the Double to compare just the gifts or just the early bells.</p>" +
       "<p>After a defeat, choose Your shade on the map or press S. Mark a route back to the place you fell. The shade keeps your old floor and towers for practice. Clear that place on a real journey to lay it to rest. A new defeat moves the shade. Vigil and Torment each keep their own.</p>" +
       "<p>Choose Practice after the last fight. Turn on suggestions to test a new post. Move one tower and see your own commands play out again. Gold marks the original. Blue shows what changed. If you outlive the recording, you can keep fighting. Practice never changes your save. Tap Pack sight to see where the hunters expected you to go. The red eye marks their guess. The white diamond marks your true position one second after the sighting.</p>"
     );

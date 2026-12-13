@@ -32,6 +32,19 @@ the enemies react. Comparison stops at the first new ending or at the
 end of the old recording. If the knight is still standing, take control
 to find out how the rest of the night will go. Only practice changes.
 
+Tap the next boss for the company roll and a tally of your
+[seven decisions](../road/bells.js). A round blue seal marks an early
+bell. A gold diamond marks a blessing. The outlined seal is the current
+offer. A victory with seven bells unlocks **The Silent Road**, seven
+blessings **The Full Choir**, and any mixture **The Last Hand**.
+A victory with all fires intact can earn Unbroken on any path.
+
+If you want a particular ending, ask for advice in the comparison.
+You can restrict the Double to the chosen timing. It makes the usual
+four forecasts, then compares the two that meet your condition.
+The Double’s through-boss estimates assume the usual range of future
+decisions. A restriction today makes no promise about your next move.
+
 **Your shade** marks your last defeat on the next journey. It stores
 one [opening formation](../road/shade.js) per difficulty, including
 the cards, levels, walls, attack and condition of the knight before
@@ -513,6 +526,7 @@ a person playing on a phone would have to estimate.
 | --- | --- |
 | Reader | Takes account of local terrain and cords. Reconsiders movement every 12 ticks. Weighs the next blessing and the onward route. |
 | Ashen Double | Also reads group orders, changes its footing, checks the whole defense, consults the draft forecasts and plans ahead to the next boss. |
+| Silent Road, Full Choir | Same Double. At every fork compare just the two early calls or just the two blessings respectively. |
 | Touch | Reads terrain every 18 ticks and uses automatic aim. |
 | Walker | Uses simpler movement and keeps the trained builder. |
 | Easy | Uses the same simple movement, builds around the circle and skips barricades. |
@@ -520,6 +534,11 @@ a person playing on a phone would have to estimate.
 | Keep | Carries the towers in their old formation when possible. |
 | Skull, Flame and Mixed | Aim tower suggestions at the crowd, the thief, or split the work across the line. |
 | Blind | Can still dodge. Builds near the circle without barricades and ignores the fire warning. |
+
+For the two endings, the report verifies the timing at every reached
+fork and counts the companies that arrive with the bosses. It pairs
+each restriction against the unconstrained Double and against the
+opposite restriction. Knights who die before a boss are still included.
 
 The [second roster](../tools/road/comparisons.json) keeps the Reader.
 The first set of changes always takes the left or right path, flips a seeded coin, prioritizes

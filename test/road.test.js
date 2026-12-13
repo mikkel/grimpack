@@ -79,8 +79,11 @@ function play(s, pilot) {
 }
 
 test("the served ParticleGAN blocks agree with independent trainer probes and hashes", () => {
-  for (const k of ["masonry", "stride", "opportunity", "director", "pursuit", "pitch", "cord", "habit", "raid", "pulse"])
-    assert.ok(models[k], k);
+  const required = [
+    "stride", "opportunity", "masonry", "director", "pursuit", "pitch", "cord", "habit",
+    "raid", "pulse", "footwork",
+  ];
+  for (const k of required) assert.ok(models[k], k);
   assert.deepEqual(Object.keys(models), Object.keys(reports));
   for (const [key, m] of Object.entries(models)) {
     const r = reports[key];

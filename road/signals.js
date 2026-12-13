@@ -80,6 +80,14 @@ window.RoadSignals = function (initial, changed) {
       (y) => Math.max(0, y[0] * 275).toFixed(1),
       "When a cord appears, the knight has time to cut it.",
     ],
+    garrison: [
+      "Knight · Formation",
+      "The Double tries moving one tower while the rest of the defense stays put.",
+      "Harm for this post",
+      "relative score",
+      (y) => (y[0] + 0.5 * y[7]).toFixed(3),
+      "Lower favors this post. A tower can protect the fire, thin the crowd or keep a path open for the knight.",
+    ],
     footwork: [
       "Knight · Footwork",
       "The Double weighs the danger along a possible step.",

@@ -1372,9 +1372,11 @@
     if (ev.pointerType === "touch" && stickId == null) finger = ui.mouse;
     else controls.aim = ui.mouse;
   });
+  let lastPreviewMove = -Infinity;
   cv.addEventListener("pointermove", ev => {
     if (placementId!=null && ev.pointerId!==placementId) return;
     ui.mouse = pos(ev);
+    if (run?.phase === "build") lastPreviewMove = performance.now();
     if (ev.pointerId===placementId) {
       const {x,y}=ui.mouse;
       ui.mouse.inside=x>=0 && y>=0 && x<G.WORLD.w && y<G.WORLD.h;
@@ -1462,7 +1464,8 @@
     const delta = last ? Math.max(0, Math.min(0.15, (ts - last) / 1000)) : 0;
     // A still build screen needs no more than 30 redraws a second. In a
     // fight the conductor can run on every refresh, even above 60 Hz.
-    if (last && !coda && run.phase === "build" && delta < .031) return;
+    // Track range circles under a moving mouse or finger at up to 60 Hz.
+    if (last && !coda && run.phase === "build" && delta < (ts - lastPreviewMove < 95 ? .015 : .031)) return;
     if (last && !coda && run.phase === "wave" && accumulator + delta < Engine.dt) {
       soundtrack.tick(run, accumulator + delta);
       return;

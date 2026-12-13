@@ -203,7 +203,7 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
     // The same choices as the Double. The tap on the wrapper is a
     // physical pointer event from Playwright, so it gets pointer capture.
     const roads = byID("roads");
-    if (frame <= 198) roads.setCurrentTime(frame / fps);
+    if (frame <= 198) roads.setCurrentTime((frame + first) / fps);
     if (frame === 64) byID("fork").children[shot.fork].click();
     if (shot.called && frame === 109) byID("summon").click();
     if (frame === 145) byID("road-travel").click();
@@ -216,15 +216,15 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
       if (!button || button.disabled) throw Error("Card didn't turn");
       button.click();
     }
-    if (frame >= 410 && frame <= 495 && placement) {
+    if (((frame >= 410 && frame <= 482) || frame === 495) && placement) {
       if (!s.hand.some((t) => t.type === placement[1])) throw Error("No tower in hand");
       const board = byID("game"),
         rect = board.getBoundingClientRect();
-      const k = 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (frame - 410) / 57));
+      const k = 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (frame - 410) / 72));
       const clientX = rect.left + ((placement[2] + (510 - placement[2]) * k) * rect.width) / 960;
       const clientY = rect.top + ((placement[3] + (425 - placement[3]) * k) * rect.height) / 640;
       const opts = { clientX, clientY, pointerType: "mouse", bubbles: true };
-      board.dispatchEvent(new PointerEvent("pointermove", opts));
+      if (frame < 495) board.dispatchEvent(new PointerEvent("pointermove", opts));
       if (frame === 495) board.dispatchEvent(new MouseEvent("click", opts));
     }
     if (frame === 500 && (!placement || s.hand.length || !s.towers.some((t) => t.type === placement[1])))
@@ -250,7 +250,7 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
   window.advance = async (n) => {
     for (let j = 0; j < n; j++) {
       frame++;
-      if (fork) atFork(frame);
+      if (fork) atFork(frame - first);
       draw(clock());
       if (!fork) verify();
       if (s.phase === "wave" && s.tick !== base + frame)
@@ -288,12 +288,14 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
 async function shoot(browser, key, options) {
   const [seed, wave, seek, duration] = scenes[key];
   const seconds = options.length || duration,
-    pre = Math.min(3, seek);
+    // Enter the fork after the game’s own curtain has lifted.
+    pre = key === "fork" ? 0.75 : Math.min(3, seek);
   const fork = key === "fork";
   const spec = { key, seed, wave, seek, seconds, pre, rate, fps, fork };
   const shot = retrieve(seed, wave)[wave - 1];
   if (!shot) throw Error("The Double did not reach " + wave + " on " + seed);
-  if (!fork && shot.timeline.length <= Math.round((seek + seconds) * fps)) throw Error("Short scene for " + key);
+  if (!fork && shot.timeline.length <= Math.round((seek + seconds) * fps))
+    throw Error("Short scene for " + key);
   const dest = path.join(options.out, key);
   fs.mkdirSync(dest, { recursive: true });
   const p = await browser.newPage({ viewport: { width: 1440, height: 1080 }, deviceScaleFactor: 1 });
@@ -323,8 +325,8 @@ async function shoot(browser, key, options) {
       format: "png",
       optimizeForSpeed: true,
       fromSurface: true,
-      captureBeyondViewport: true,
-      clip: { x: 0, y: 0, width: 1440, height: 1080, scale: 1 },
+      // A larger surface can reset the scroll position of the atlas.
+      captureBeyondViewport: false,
     });
     const bytes = Buffer.from(img.data, "base64");
     assert.equal(bytes.readUInt32BE(16), 1440);

@@ -1,4 +1,4 @@
-/* Join the four real-time browser captures, with a short audio fade on
+/* Join the five real-time browser captures, with a short audio fade on
    either side of each cut. Choose the output format by extension. */
 "use strict";
 const fs = require("node:fs");

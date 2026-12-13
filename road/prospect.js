@@ -28,23 +28,42 @@
       towers: existing ? s.towers : [neutral],
     };
     const { view, reset } = lay(dawn, plan);
-    const result = [];
-    for (const style of [null, "volley", "guard"]) {
-      if (style) {
-        reset();
-        for (const t of view.towers) {
-          const [front, watch] = Council.advise(view, t);
-          const post = style === "guard" && watch ? watch : front;
-          if (post) {
-            t.x = post.x;
-            t.y = post.y;
-          }
-        }
+    const { towers } = view;
+    visit?.(view, "carry");
+    const carry = Formation.positions(view);
+    reset();
+
+    // Both plans start with the same board. Keep the first point where
+    // guarding would change a post. Before it, every legal tile, firing
+    // line, ally bonus and input to ParticleGAN is identical.
+    const shared = [];
+    let separate = false;
+    function place(t, post) {
+      if (post) {
+        t.x = post.x;
+        t.y = post.y;
       }
-      visit?.(view, style || "carry");
-      result.push(...Formation.positions(view));
     }
-    return result;
+    for (const t of towers) {
+      const [front, watch] = Council.advise(view, t);
+      if (!separate) shared.push(watch || front);
+      if (watch) separate = true;
+      place(t, front);
+    }
+    visit?.(view, "volley");
+    const volley = Formation.positions(view);
+    if (separate) {
+      reset();
+      for (let i = 0; i < shared.length; i++) place(towers[i], shared[i]);
+      // A changed post can block a tile or alter a Font's reach. Score
+      // each remaining tower from the actual alternative formation.
+      for (const t of towers.slice(shared.length)) {
+        const [front, watch] = Council.advise(view, t);
+        place(t, watch || front);
+      }
+    }
+    visit?.(view, "guard");
+    return carry.concat(volley, separate ? Formation.positions(view) : volley);
   }
   return { rehearse };
 });

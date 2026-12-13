@@ -51,3 +51,47 @@ test("the map maker can try visible defenses without opening a pack or spending 
   const opportunities = s.road.offers.map(rehearse);
   assert.notDeepEqual(opportunities[0], opportunities[1]);
 });
+
+test("The guard and crowd share a rehearsal up to the first change, then rescore the remaining towers", () => {
+  const Council = require("../road/council.js");
+  const Team = require("../road/garrison.js");
+  const { advise } = Council,
+    { positions } = Team;
+  const towers = [10, 20, 30, 40].map((x) => ({ x, y: 10 }));
+  const lay = () => {
+    const view = { towers: towers.map((t) => ({ ...t })) };
+    return { view, reset: () => view.towers.forEach((t, i) => Object.assign(t, towers[i])) };
+  };
+  const calls = [];
+  try {
+    Team.positions = (s) => s.towers.map((t) => t.x);
+    for (const first of [0, 1, 2, 3, 4]) {
+      calls.length = 0;
+      Council.advise = (s, t) => {
+        const i = s.towers.indexOf(t);
+        calls.push(i);
+        // The next legal position depends on the tower placed before it.
+        const x = i ? s.towers[i - 1].x + 1 : 1;
+        const row = [{ x, y: 1 }];
+        if (i === first) row.push({ x: x + 6, y: 1 });
+        return row;
+      };
+      const boards = Forecast.rehearse({ map: { circle: { x: 0, y: 0 } }, towers }, {}, lay);
+      assert.deepEqual(calls, [0, 1, 2, 3, ...[0, 1, 2, 3].filter((i) => i > first)]);
+      assert.deepEqual(boards, [
+        10,
+        20,
+        30,
+        40,
+        1,
+        2,
+        3,
+        4,
+        ...[1, 2, 3, 4].map((x, i) => (i >= first ? x + 6 : x)),
+      ]);
+    }
+  } finally {
+    Council.advise = advise;
+    Team.positions = positions;
+  }
+});

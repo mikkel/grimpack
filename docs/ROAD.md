@@ -146,7 +146,10 @@ A later release can change the outcome.
    features if the order changes. On each of three floors, [rehearse](../road/prospect.js)
    the towers you own in their old positions, against the crowd and
    guarding the thief’s path. Before the first deal, try a common Bone
-   Spire on all three. The [grounds model](../road/grounds.js) compares
+   Spire on all three. The crowd and guard plans share the same post
+   evaluations up to the first tower they would place differently.
+   After that, every later tower needs a fresh look at its neighbors.
+   The [grounds model](../road/grounds.js) compares
    those rehearsals and the announced attacks. It learned from real
    fights with four deployments per floor. For each fork, try pairs of
    closely matched floors. Reward a difference in how they play, and a
@@ -608,6 +611,14 @@ router, mixed code and final predictions against the clean served
 PyTorch forward. The check is independent of the validation probes
 used when building the bundle. It also compares play across engines.
 Use `python tools/road/verify.py` for a Node-only check.
+
+Run `PACE=pace.json npm run test:pace` to measure the simulation on your
+machine. [Two paired runs](../tools/check-pace.js) count live forwards and
+compare nights with the movement guide on and off. A crowded tick starts
+with at least eighteen enemies on the floor. The timings cover the game
+step, pressure cue and guide, including the small cost of counting the
+forwards. Exit ticks include the next map and are reported separately.
+The test leaves out player input, rendering and sound synthesis.
 
 A [separate test](../tools/road/ablate.py) holds the encoder and generator
 fixed and replaces the code with either the mean test mix or equal shares.

@@ -19,13 +19,13 @@
     const points = [];
     let last = { ...s.stats, received: { ...s.stats.received }, cut: 0 };
     let result;
-    function note() {
+    function note(stop = false) {
       if (result) return;
       const r = s.stats,
         end = s.phase !== "wave";
       const hit = r.hits !== last.hits;
       const change = hit || r.stolen !== last.stolen || r.saves !== last.saves || last.cut !== s.volley.cut;
-      if (!end && (s.tick > limit || (s.tick % cadence !== 0 && !change))) return;
+      if (!end && !stop && (s.tick > limit || (s.tick % cadence !== 0 && !change))) return;
       const source = hit && Object.keys(r.received).find((k) => r.received[k] !== last.received[k]);
       const loss = source && r.received[source] - (last.received[source] || 0);
       const event = hit
@@ -37,19 +37,24 @@
             : last.cut !== s.volley.cut
               ? "Cord cut"
               : "";
-      points.push({
-        t: s.tick,
-        x: Math.round(s.player.x),
-        y: Math.round(s.player.y),
-        hp: Math.ceil(s.player.hp),
-        dash: s.player.dashT > 0,
-        hit,
-        event,
-      });
+      // A changed formation can still be standing when the original
+      // controls end. Keep one final sample even between regular marks.
+      if (points.at(-1)?.t !== s.tick)
+        points.push({
+          t: s.tick,
+          x: Math.round(s.player.x),
+          y: Math.round(s.player.y),
+          hp: Math.ceil(s.player.hp),
+          dash: s.player.dashT > 0,
+          hit,
+          event,
+        });
       if (change)
         last = { hits: r.hits, received: { ...r.received }, stolen: r.stolen, saves: r.saves, cut: s.volley.cut };
-      if (end)
+      if (end || stop)
         result = {
+          standing: !end,
+          hp: Math.ceil(s.player.hp),
           ticks: s.tick,
           kills: s.kills - start.kills,
           damage: damage(s) - start.damage,
@@ -70,7 +75,7 @@
     };
   }
 
-  function remember(saved, original) {
+  function remember(saved, original, test = false) {
     if (!saved || !original.road || original.phase !== "wave" || original.tick)
       throw Error("Start recording at the first bell");
     const log = trace(original);
@@ -119,12 +124,61 @@
       return game;
     }
 
+    // Start from the exact recorded build. Allow one legal change. A
+    // second recorder keeps only commands that really happened, so its
+    // seeks verify against the new fight without weakening the original.
+    function changePost(index, x, y) {
+      if (test || !log.result || log.result.ticks > limit || !Number.isInteger(index))
+        throw Error("No complete input record");
+      const setup = scene();
+      const t = setup.towers[index];
+      if (!t || (t.x === x && t.y === y) || !Number.isFinite(x) || !Number.isFinite(y))
+        throw Error("Choose a different post");
+      const start = { x: t.x, y: t.y };
+      if (!setup.place(t, x, y)) throw Error("Illegal post");
+      const seal = setup.checkpoint();
+      const game = Engine.create({ checkpoint: seal });
+      if (!game.begin()) throw Error("Could not begin that night");
+      const other = remember(seal, game, true);
+      const until = log.result.ticks;
+      let cmd;
+      let missed = 0;
+      return {
+        index,
+        start,
+        until,
+        get missed() {
+          return missed;
+        },
+        get tick() {
+          return game.tick;
+        },
+        get recording() {
+          return other.first ? other : null;
+        },
+        advance(steps) {
+          if (!Number.isInteger(steps) || steps < 1) throw Error("Expected a positive tick count");
+          for (let i = 0; i < steps && !other.first; i++) {
+            // The new tower might occupy a tile that held a later
+            // barricade. Attempt it at the same tick. Never move it,
+            // refund it, or pay for it out of a different game.
+            for (const pair of walls.get(game.tick) || []) if (!other.raise(...pair)) missed++;
+            cmd = changes.get(game.tick) || cmd;
+            other.step(cmd);
+            if (game.tick >= until && game.phase === "wave") other.finish();
+          }
+          return !!other.first;
+        },
+      };
+    }
+
     function tryAgain(control, emit, tick = 0) {
       if (
         !Number.isInteger(tick) ||
         tick < 0 ||
         tick > limit ||
-        (tick > 0 && (!log.result || tick >= log.result.ticks))
+        (tick > 0 &&
+          (!log.result || tick > log.result.ticks || (tick === log.result.ticks && !log.result.standing)))
       )
         throw Error("That moment has passed");
       let live = false;
@@ -218,9 +272,13 @@
         return previous;
       },
       get rewind() {
-        return Math.min(limit, Math.max(0, (log.result?.ticks || 1) - 1));
+        return Math.min(limit, Math.max(0, (log.result?.ticks || 1) - (log.result?.standing ? 0 : 1)));
       },
       night,
+      get movable() {
+        return !test && !!log.result && log.result.ticks <= limit;
+      },
+      ...(test ? { finish: () => log.note(true) } : { changePost }),
       tryAgain,
     };
   }

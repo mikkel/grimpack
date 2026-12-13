@@ -206,7 +206,8 @@ window.RoadBook = (() => {
       "<h3>Break the red cord</h3><p>Each company tries to silence one tower. Walk across the red cord, or touch the tower, to cut it and ready another shot. You can do this before the bell closes. The spell from a returning company lasts longer.</p>" +
       "<h3>Read the signs</h3><p>Select a tower. A skull suggests a position for the crowd. A flame suggests a different position to catch the thief. A heart marks a healing spot. Tap Scout or press H to compare positions. Brighter marks promise more for the goal you picked. Try a spot to see the change, then confirm it or close the map. You can turn suggestions off in Settings.</p>" +
       "<p>Drag the dead through blue pools to slow them. Leave a red grate before the rim fills. Its fire burns both sides. A white seal speeds up a tower by 25% or increases a Font’s healing. The pack loses your trail in grave fog. Watch for ambushes as you leave.</p>" +
-      "<p>Your towers travel with you. Move them for free before each night. Surviving barricades return as free stakes. A saved road resumes at the fork or before battle. Abandoning the run erases that save. After a run, choose Roads untaken to see how the Double fares at the forks you passed. Take control to try an alternate fight.</p>"
+      "<p>Your towers travel with you. Move them for free before each night. Surviving barricades return as free stakes. A saved road resumes at the fork or before battle. Abandoning the run erases that save. After a run, choose Roads untaken to see how the Double fares at the forks you passed. Take control to try an alternate fight.</p>" +
+      "<p>Choose Practice after the last fight. Turn on suggestions to test a new post. Move one tower and see your own commands play out again. Gold marks the original. Blue shows what changed. If you outlive the recording, you can keep fighting. Practice never changes your save.</p>"
     );
   }
   function approach() {

@@ -24,7 +24,15 @@ Those counts describe choices in a complete run. They say nothing about
 how many are wise. A tower draft, a dark fire and a different choice of
 ground all change the value of leaving the same elite for the boss.
 
-There are two kinds of replay. **Roads untaken** in the game remembers the
+**Practice** keeps a single night’s inputs in memory. Move one tower on
+the original dawn and repeat exactly those commands, including every
+attempt to raise a stake. The new tower may block one. Practice counts
+those misses. The same aim or movement can produce a different result as
+the enemies react. Comparison stops at the first new ending or at the
+end of the old recording. If the knight is still standing, take control
+to find out how the rest of the night will go. Only practice changes.
+
+**Roads untaken** in the game remembers the
 player’s actual dawns. **The Other Road** at [`/road/`](../road/) is an
 independent knight who starts from the seed. It can follow your turns,
 buy other cards, place its own towers and die earlier. Share a moment with

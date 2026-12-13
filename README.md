@@ -47,6 +47,11 @@ cards and wounds you carried there. Send the Double down all four roads
 through the next boss. Take over to fight one of those nights yourself.
 Practice leaves your record alone.
 
+If the knight falls, open **Practice** and **Test a new post**. Move one
+tower. Your knight repeats the same steps, shots and dashes against enemies
+free to change their minds. Would that post have bought you another second?
+If you’re still standing when the old run ends, take over right there.
+
 [Watch a live reading](https://mikkel.github.io/grimpack/road/?seed=100&mode=vigil&night=2&tick=405&net=pursuit).
 Pause, press **I** and choose a ParticleGAN network. Step forward with
 **.** to see how a new sighting, formation or shot changes a prediction.

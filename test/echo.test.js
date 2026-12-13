@@ -115,3 +115,74 @@ test("Practice cannot be entered with a build in progress or a legacy run", () =
   P.create().build(s, (cmd, ...args) => s[cmd](...args));
   assert.throws(() => Echo.remember("x", s));
 });
+
+test("one moved tower faces the original inputs through the same instant, with every later stake rechecked", () => {
+  const r = E.create({ campaign: true, seed: 75, difficulty: "torment" });
+  const m = build(r, P.create("bare"));
+  const setup = m.scene(),
+    t = setup.towers[0];
+  assert.throws(() => m.changePost(0, t.x + 1, t.y));
+  let alternative;
+  for (let i = 50; i < 330; i++) {
+    const c = i % 24,
+      row = Math.floor(i / 24),
+      x = c * 40 + 20,
+      y = row * 40 + 20;
+    if (setup.towerError(t, x, y) || !m.raise(c, row)) continue;
+    alternative = { x, y };
+    break;
+  }
+  assert.ok(alternative);
+  const { x, y } = alternative;
+  assert.ok(setup.place(t, x, y));
+  const expected = E.create({ checkpoint: setup.checkpoint() });
+  expected.begin();
+  const frames = [];
+  while (r.phase === "wave" && r.tick < 6000) {
+    const input = {
+      x: r.tick < 52 ? -0.6 : 0,
+      y: 0,
+      dash: r.tick === 108,
+      knell: r.tick === 335,
+      aim: { x: r.tick % 820, y: 172 },
+    };
+    m.step(input);
+    if (expected.phase === "wave") {
+      expected.step(input);
+      frames.push(state(expected));
+    }
+  }
+  assert.equal(m.movable, true);
+  const first = JSON.stringify(m.first),
+    after = state(r);
+  assert.throws(() => m.changePost(0, NaN, y));
+  assert.throws(() => m.changePost(0, 0, 0));
+  assert.throws(() => m.changePost(3, x, y));
+  const old = m.scene().towers[0];
+  assert.throws(() => m.changePost(0, old.x, old.y));
+  const test = m.changePost(0, x, y);
+  assert.equal(test.recording, null);
+  assert.throws(() => test.advance(0));
+  assert.equal(test.advance(3), false);
+  assert.equal(test.missed, 1);
+  while (!test.advance(71)) {}
+  const q = test.recording;
+  assert.equal(q.movable, false);
+  assert.equal(test.tick, frames.length);
+  assert.equal(q.first.ticks, expected.tick);
+  assert.equal(q.first.hp, Math.ceil(expected.player.hp));
+  assert.equal(q.first.standing, expected.phase === "wave");
+  assert.equal(q.first.won, ["win", "road"].includes(expected.phase));
+  assert.equal(q.first.points.at(-1).t, q.first.ticks);
+  assert.equal(q.first.points.filter((p) => p.t === q.first.ticks).length, 1);
+  assert.equal(q.rewind, expected.tick - (q.first.standing ? 0 : 1));
+  const handoff = q.tryAgain(null, null, q.rewind);
+  while (!handoff.seek(42)) {}
+  assert.deepEqual(state(handoff.game), frames[q.rewind - 1]);
+  assert.equal(handoff.game.towers[0].x, x);
+  assert.equal(handoff.game.towers[0].y, y);
+  assert.equal(m.previous, undefined);
+  assert.equal(JSON.stringify(m.first), first);
+  assert.deepEqual(state(r), after);
+  assert.deepEqual([m.scene().towers[0].x, m.scene().towers[0].y], [old.x, old.y]);
+});

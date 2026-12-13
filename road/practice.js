@@ -2,7 +2,7 @@
    strokes. The engine runs again only if the player asks to practice. */
 window.RoadPractice = function (options) {
   "use strict";
-  const { paint, fmt, emit, enter } = options;
+  const { paint, fmt, emit, enter, scout, settings } = options;
   const $ = (id) => document.getElementById(id);
   const modal = $("rehearsal"),
     canvas = $("echo-floor"),
@@ -14,8 +14,13 @@ window.RoadPractice = function (options) {
   const gold = "#ffcf70",
     ash = "#8de4ff";
   const note = "One night only. Your records stay as they are.";
-  const choices = [slider, ...modal.querySelectorAll("button:not(#echo-close)")];
-  let memory,
+  const unit = $("echo-unit"),
+    copy = $("echo-copy").textContent;
+  const changes = new WeakMap();
+  const choices = [unit, slider, ...modal.querySelectorAll("button:not(#echo-close)")];
+  let source,
+    change,
+    memory,
     scene,
     wounds,
     busy = null;
@@ -31,7 +36,13 @@ window.RoadPractice = function (options) {
       score = document.createElement("small");
     name.textContent = title;
     name.style.color = color;
-    const outcome = result.won ? "Cleared" : result.cause === "Last light" ? "Last light" : "Fell";
+    const outcome = result.standing
+      ? result.hp + " HP"
+      : result.won
+        ? "Cleared"
+        : result.cause === "Last light"
+          ? "Last light"
+          : "Fell";
     end.textContent = outcome + " · " + stamp(result.ticks);
     score.textContent =
       result.damage +
@@ -43,8 +54,9 @@ window.RoadPractice = function (options) {
     $("echo-summary").append(row);
   }
   function draw(ctx, actors) {
+    const comparing = change && !memory.previous;
     const t = +slider.value,
-      all = memory.first.points;
+      all = (comparing ? source : memory).first.points;
     ctx.save();
     ctx.fillStyle = "#07070be0";
     ctx.globalAlpha = 0.61;
@@ -65,6 +77,26 @@ window.RoadPractice = function (options) {
       ctx.lineWidth = 3;
       ctx.fillRect(w.c * 40 + 2, w.r * 40 + 2, 36, 36);
       ctx.strokeRect(w.c * 40 + 2, w.r * 40 + 2, 36, 36);
+    }
+    if (change) {
+      const from = change.start,
+        to = scene.towers[change.index];
+      ctx.beginPath();
+      ctx.setLineDash([8, 9]);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ash;
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      disc(from, 24, "#18120faa", gold, 3);
+      disc(to, 36, "#102636", ash);
+    }
+    const active = scene.towers[unit.selectedIndex];
+    if (!$("echo-test").hidden && active && scene.towers.length > 1) {
+      ctx.setLineDash([14, 7]);
+      disc(active, 42, "#00000000", "#fae7ae", 4);
+      ctx.setLineDash([]);
     }
     for (const tower of scene.towers) {
       const img = actors?.[tower.type];
@@ -103,8 +135,9 @@ window.RoadPractice = function (options) {
       return mark;
     }
     const original = stroke(all, gold);
-    const other = memory.previous && stroke(memory.previous.points, ash, true);
-    for (const p of all) {
+    const alternate = comparing ? memory.first : memory.previous;
+    const other = alternate && stroke(alternate.points, ash, true);
+    for (const p of memory.first.points) {
       if (!p.hit) continue;
       ctx.globalAlpha = p.t <= t ? 1 : 0.39;
       const r = Math.abs(p.t - t) < HZ ? 16 : 10;
@@ -132,20 +165,46 @@ window.RoadPractice = function (options) {
     const here = first.points.findLast((p) => p.t <= t);
     const last = first.points.findLast((p) => p.t <= t && p.event);
     label("echo-time", stamp(t));
-    label("echo-health", here.hp + " HP");
+    const compare = change && !memory.previous;
+    const old = compare && source.first.points.findLast((p) => p.t <= t);
+    const health = $("echo-health");
+    health.textContent = Math.max(0, here.hp) + " HP";
+    if (old) {
+      const then = document.createElement("span");
+      then.textContent = Math.max(0, old.hp) + " → ";
+      health.prepend(then);
+    }
     const event =
       last && t - last.t < HZ * 2
         ? last.event
         : t >= first.ticks
-          ? first.won
-            ? "Dawn"
-            : first.cause
+          ? first.standing
+            ? "Still fighting"
+            : first.won
+              ? "Dawn"
+              : first.cause
           : here.dash
             ? "Dash"
             : "Your footsteps";
     label("echo-event", event);
-    slider.setAttribute("aria-valuetext", stamp(t) + " · " + event + " · " + here.hp + " HP");
-    label("echo-branch", t > memory.rewind ? "Retry the last 4 seconds" : "Play from " + stamp(t));
+    slider.setAttribute(
+      "aria-valuetext",
+      stamp(t) +
+        " · " +
+        event +
+        " · " +
+        (old ? "Original " + Math.max(0, old.hp) + " HP · New post " : "") +
+        Math.max(0, here.hp) +
+        " HP",
+    );
+    label(
+      "echo-branch",
+      first.standing && t === first.ticks
+        ? "Take over here"
+        : t > memory.rewind
+          ? "Retry the last 4 seconds"
+          : "Play from " + stamp(t),
+    );
     $("echo-prev").disabled = !wounds.some((p) => p.t < t);
     $("echo-next").disabled = !wounds.some((p) => p.t > t);
     // Leave the old gate arrows off this drawing. Here both trails
@@ -155,11 +214,24 @@ window.RoadPractice = function (options) {
   function reset() {
     busy = null;
     for (const element of choices) element.disabled = false;
-    message.textContent = note;
+    message.textContent = change?.missed
+      ? change.missed + (change.missed === 1 ? " later stake no longer fit." : " later stakes no longer fit.")
+      : note;
   }
   function open(recording) {
-    memory = recording;
+    source = recording;
+    change = changes.get(source);
+    memory = change?.recording || source;
     scene = memory.scene();
+    unit.replaceChildren(
+      ...scene.towers.map((o, i) => {
+        const title = GRIM.CARD[o.type].name;
+        return new Option(title + " · Lv " + o.level, String(i));
+      }),
+    );
+    unit.value = String(change?.index ?? 0);
+    $("echo-test").hidden = !source.movable || !scene.towers.length || !settings.hints;
+    $("echo-undo").hidden = !change;
     reset();
     const { first, previous } = memory;
     const end = Math.max(first.ticks, previous?.ticks || 0);
@@ -167,7 +239,33 @@ window.RoadPractice = function (options) {
     slider.max = end;
     slider.value = end;
     $("echo-summary").replaceChildren();
-    summary(first, "Your run", gold);
+    const comparing = change && !previous;
+    modal.toggleAttribute("data-altered", !!comparing);
+    canvas.setAttribute(
+      "aria-label",
+      (comparing
+        ? "Original path in gold. New post in blue."
+        : (change ? "New post in gold." : "Your path in gold.") + (previous ? " Last practice in blue." : "")) +
+        " Crosses mark wounds." +
+        ($("echo-test").hidden ? "" : " Select a tower on the map or in the menu."),
+    );
+    label(
+      "echo-copy",
+      !change
+        ? copy
+        : comparing
+          ? "Same moves, new post for the " +
+            GRIM.CARD[scene.towers[change.index].type].name +
+            ". Blue shows the result. " +
+            (first.standing
+              ? "You’re still fighting when the recording ends."
+              : "Try this defense yourself or watch the Double.")
+          : "This practice uses the changed post. Restore the original defense to replay your run.",
+    );
+    if (comparing) {
+      summary(source.first, "Your run", gold);
+      summary(first, "New post", ash);
+    } else summary(first, change ? "New post" : "Your run", gold);
     if (previous)
       summary(
         previous,
@@ -183,16 +281,70 @@ window.RoadPractice = function (options) {
       track.append(notch);
     }
     $("echo-prev").parentElement.hidden = !wounds.length;
-    modal.showModal();
+    if (!modal.open) modal.showModal();
+    else $("echo-branch").focus({ preventScroll: true });
     modal.scrollTop = 0;
     sync();
   }
   function close() {
     busy = null;
     paint.release();
-    memory = scene = wounds = null;
+    source = change = memory = scene = wounds = null;
     modal.close();
   }
+  // This is a causal comparison of one legal pre-battle decision.
+  // The same input can land elsewhere after a tower has moved. A
+  // different result says nothing about a knight who also adapted.
+  function comparePost(i, destination) {
+    for (const el of choices) el.disabled = true;
+    const token = (busy = {});
+    let trial;
+    message.textContent = "Following your moves with the new post…";
+    function advance() {
+      if (busy !== token || !modal.open) return;
+      try {
+        trial ||= source.changePost(i, destination.x, destination.y);
+        const start = performance.now();
+        do {
+          if (trial.advance(8)) {
+            changes.set(source, trial);
+            open(source);
+            return;
+          }
+        } while (performance.now() - start < 9);
+        message.textContent = "Replaying your moves… " + Math.floor((100 * trial.tick) / trial.until) + "%";
+        requestAnimationFrame(advance);
+      } catch (e) {
+        console.error("Post comparison", e);
+        reset();
+        sync();
+        message.textContent = "Couldn’t replay that move. Choose a different post.";
+      }
+    }
+    requestAnimationFrame(advance);
+  }
+  $("echo-undo").onclick = () => {
+    if (busy) return;
+    changes.delete(source);
+    open(source);
+  };
+  $("echo-move").onclick = () => {
+    if (busy || !source) return;
+    const state = source.scene();
+    const i = +unit.value;
+    const tower = state.towers[i];
+    const { x, y } = tower;
+    if (
+      !scout(state, tower, paint, () => {
+        if (tower.x === x && tower.y === y) {
+          changes.delete(source);
+          open(source);
+          message.textContent = "The original post is unchanged.";
+        } else comparePost(i, { x: tower.x, y: tower.y });
+      })
+    )
+      message.textContent = "Couldn’t find another post.";
+  };
   function play(knight, from = 0) {
     if (busy || !memory) return;
     for (const element of choices) element.disabled = true;
@@ -230,6 +382,26 @@ window.RoadPractice = function (options) {
     close();
   };
   $("echo-close").onclick = close;
+  unit.onchange = sync;
+  canvas.onclick = (e) => {
+    if (!scene || busy || $("echo-test").hidden) return;
+    const b = canvas.getBoundingClientRect();
+    const x = ((e.clientX - b.left) * 960) / b.width,
+      y = ((e.clientY - b.top) * 640) / b.height;
+    let gap = Math.max(42, (18 * 960) / b.width),
+      index = -1;
+    for (const [i, t] of scene.towers.entries()) {
+      const d = Math.hypot(t.x - x, t.y - y);
+      if (d < gap) {
+        gap = d;
+        index = i;
+      }
+    }
+    if (index < 0) return;
+    unit.selectedIndex = index;
+    sync();
+    unit.focus({ preventScroll: true });
+  };
   slider.oninput = sync;
   $("echo-prev").onclick = () => {
     slider.value = wounds.findLast((p) => p.t < +slider.value).t;

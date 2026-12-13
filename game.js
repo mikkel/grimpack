@@ -1108,7 +1108,9 @@
   // campaign transitions, records, map unlocks or saves from this run.
   function openPractice() {
     if (!echo?.first || !end.open) return;
-    review ||= RoadPractice({paint:arena.scenery,fmt,emit,enter:enterPractice});
+    review ||= RoadPractice({
+      paint:arena.scenery,fmt,emit,enter:enterPractice,settings,scout:atlas.find,
+    });
     review.open(echo);
   }
   $("end-echo").onclick = openPractice;

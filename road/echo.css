@@ -13,6 +13,7 @@
 #echo-mark {display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:10px 0 0;
  font-variant-numeric:tabular-nums;font-size:15px}
 #echo-mark b {color:var(--gold);white-space:nowrap}
+#echo-mark b span {color:var(--gold)}
 #echo-event {text-align:center;font-size:14px;color:#f6c6ac}
 #echo-seek {width:100%;margin:0;height:29px;accent-color:var(--gold);cursor:ew-resize}
 #echo-notches {position:absolute;left:9px;right:9px;pointer-events:none;top:4px;height:19px}
@@ -84,4 +85,23 @@
 @media(max-height:673px) and (max-width:500px) {
  #echo-floor {max-width:min(39dvh,100%)}
  #rehearsal #echo-branch {min-height:36px;margin-top:9px;padding:6px 2px;font-size:14px}
+}
+
+/* Replay the original controls with one changed post. */
+#echo-test {display:grid;grid-template-columns:minmax(0,1fr) auto;margin:11px 0 0;gap:6px}
+#echo-test select,#echo-move {display:block;width:100%;min-width:0;min-height:38px;padding:6px 7px;
+  font:600 15px/1.1 var(--body);border:1px solid #8faeba66;color:#c7edf7;background:#151a20;cursor:pointer}
+#echo-test select {color-scheme:dark;color:#f3dfc0;border-color:#a48a634d;background-color:#1c1814;text-overflow:ellipsis}
+#echo-move:hover {border-color:#d2fcff;background:#172832}
+#echo-undo {grid-column:1/-1;justify-self:center;min-height:28px;color:#f7da9a;padding:2px}
+#echo-test :disabled {color:#afa59c;cursor:wait}
+#rehearsal[data-altered] #echo-seek {accent-color:#90dffc}
+#rehearsal[data-altered] #echo-health {color:#9be4fc}
+@media(max-width:740px),(max-height:490px){
+  #echo-test {margin-top:6px;gap:4px}
+  #echo-test select,#echo-move {min-height:33px;padding:4px;font-size:14px}
+  #echo-undo {min-height:25px;font-size:13px}
+}
+@media(max-height:390px) and (min-width:501px) {
+  #rehearsal .echo-layout {align-items:start}
 }

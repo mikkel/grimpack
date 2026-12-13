@@ -67,6 +67,18 @@ async function makePage(browser, touch) {
         }
         if (s.phase === "dying") for (let i = 0; i < 120 && s.phase === "dying"; i++) s.step();
       };
+      const create = m.changePost;
+      m.changePost = (...args) => {
+        const alt = (window.moved = create(...args));
+        const advance = alt.advance;
+        alt.advance = (n) => {
+          if (!advance(n)) return false;
+          const again = alt.recording.tryAgain;
+          alt.recording.tryAgain = (...args) => (window.alternate = again(...args));
+          return true;
+        };
+        return alt;
+      };
       m.tryAgain = (...args) => {
         const trial = (window.attempt = tryAgain(...args));
         const { step } = trial;
@@ -88,10 +100,60 @@ async function makePage(browser, touch) {
   return p;
 }
 async function returnToReview(p) {
-  await p.click("#btn-pause");
+  // A branch can be within a single frame of death. If the game
+  // reaches the review screen before pause lands, leave it open.
+  await p.keyboard.press("p");
+  await p.waitForSelector("#rehearsal[open], #end-practice:visible");
+  if (await p.isVisible("#rehearsal")) return;
   assert.equal(await p.locator("#rest-here, #abandon, [data-page=leave]").count(), 0);
   await p.click("#end-practice");
   await p.waitForSelector("#rehearsal[open]");
+}
+async function newPost(p, touch) {
+  const spec = await p.evaluate(() => {
+    const s = memory.scene(),
+      t = s.towers[0];
+    const spot = s.map.seats.find((o) => Math.hypot(o.x - t.x, o.y - t.y) > 120 && !s.towerError(t, o.x, o.y));
+    return { x: t.x, y: t.y, next: [spot.x, spot.y], base: memory.first };
+  });
+  await p.click("#echo-move");
+  await p.waitForSelector("#road-inspect.choosing[open]");
+  const b = await p.locator("#road-inspect canvas").boundingBox();
+  const pos = [b.x + (b.width * spec.next[0]) / 960, b.y + (b.height * spec.next[1]) / 640];
+  if (touch) await p.touchscreen.tap(...pos);
+  else await p.mouse.click(...pos);
+  await p.click("#post-use");
+  await p.waitForSelector("#rehearsal[open][data-altered]");
+  console.log(await p.innerText("#echo-summary"));
+  await shot(p, touch ? "new-post-touch" : "new-post");
+  const res = await p.evaluate(() => moved.recording.first);
+  assert.ok(res.standing || res.ticks <= spec.base.ticks);
+  assert.equal(res.standing, (await p.innerText("#echo-branch")) === "Take over here");
+  await p.click("#echo-branch");
+  await p.waitForSelector("#echo-ready:visible");
+  const out = await p.evaluate(() => {
+    const s = alternate.game,
+      t = s.towers[0];
+    return { post: [t.x, t.y], tick: s.tick, hp: Math.round(s.player.hp) };
+  });
+  assert.deepEqual(out.post, spec.next);
+  if (res.standing) assert.equal(out.tick, spec.base.ticks);
+  else assert.ok(out.tick < res.ticks);
+  await p.click("#echo-ready");
+  await p.waitForFunction((t) => alternate.game.tick > t, out.tick);
+  if (!(await p.isVisible("#rehearsal"))) await returnToReview(p);
+  await p.click("#echo-undo");
+  await p.waitForSelector("#rehearsal[open]:not([data-altered])");
+  assert.ok(await p.isHidden("#echo-undo"));
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const t = memory.scene().towers[0];
+      return [t.x, t.y];
+    }),
+    [spec.x, spec.y],
+  );
+  assert.deepEqual(await p.evaluate(() => memory.first), spec.base);
+  assert.equal(await p.evaluate(() => memory.previous.pilot), "knight");
 }
 async function check(p, touch) {
   const before = await storage(p);
@@ -133,6 +195,7 @@ async function check(p, touch) {
   assert.equal(await p.locator("#echo-summary>div").count(), 2);
   assert.equal(await p.evaluate(() => memory.previous.won), true);
   console.log(await p.locator("#echo-summary").innerText());
+  await newPost(p, touch);
   for (const [width, height] of touch
     ? [
         [390, 844],

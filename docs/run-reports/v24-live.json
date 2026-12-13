@@ -1,0 +1,784 @@
+{
+  "runs": [
+    {
+      "seed": 3358200,
+      "diff": "vigil",
+      "route": "counsel",
+      "profile": "double",
+      "nights": 10,
+      "trace": [
+        [
+          "1.0",
+          7,
+          0,
+          944,
+          35,
+          100,
+          4
+        ],
+        [
+          "2.0",
+          1,
+          0,
+          1111,
+          85,
+          122,
+          4
+        ],
+        [
+          "3.0",
+          0,
+          0,
+          1298,
+          150,
+          122,
+          4
+        ],
+        [
+          "4.0",
+          4,
+          0,
+          1467,
+          230,
+          122,
+          4
+        ],
+        [
+          "5.0",
+          7,
+          0,
+          1638,
+          310,
+          122,
+          4
+        ],
+        [
+          "6.1",
+          6,
+          1,
+          1705,
+          414,
+          122,
+          4
+        ],
+        [
+          "7.1",
+          6,
+          1,
+          1808,
+          573,
+          122,
+          4
+        ],
+        [
+          "8.1",
+          1,
+          1,
+          2040,
+          718,
+          122,
+          4
+        ],
+        [
+          "9.1",
+          5,
+          0,
+          2170,
+          876,
+          122,
+          4
+        ],
+        [
+          "10.0",
+          4,
+          0,
+          3102,
+          1025,
+          122,
+          4
+        ]
+      ]
+    },
+    {
+      "seed": 3358201,
+      "diff": "torment",
+      "route": "early",
+      "profile": "touch",
+      "nights": 8,
+      "trace": [
+        [
+          "1.0",
+          4,
+          0,
+          1033,
+          35,
+          100,
+          4
+        ],
+        [
+          "2.0",
+          2,
+          1,
+          1244,
+          96,
+          45,
+          4
+        ],
+        [
+          "3.1",
+          0,
+          1,
+          1382,
+          165,
+          20,
+          4
+        ],
+        [
+          "4.0",
+          7,
+          1,
+          1634,
+          253,
+          39,
+          4
+        ],
+        [
+          "5.0",
+          6,
+          0,
+          1950,
+          324,
+          65,
+          4
+        ],
+        [
+          "6.0",
+          5,
+          1,
+          1874,
+          432,
+          65,
+          4
+        ],
+        [
+          "7.1",
+          0,
+          1,
+          2031,
+          597,
+          39,
+          4
+        ],
+        [
+          "8.1",
+          4,
+          1,
+          1373,
+          704,
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "seed": 3358202,
+      "diff": "torment",
+      "route": "counsel",
+      "profile": "double",
+      "nights": 10,
+      "trace": [
+        [
+          "1.0",
+          4,
+          0,
+          1104,
+          35,
+          95,
+          4
+        ],
+        [
+          "2.1",
+          1,
+          1,
+          1092,
+          96,
+          90,
+          4
+        ],
+        [
+          "3.1",
+          3,
+          0,
+          1302,
+          164,
+          118,
+          4
+        ],
+        [
+          "4.0",
+          4,
+          0,
+          1506,
+          247,
+          118,
+          4
+        ],
+        [
+          "5.0",
+          3,
+          0,
+          1570,
+          324,
+          118,
+          4
+        ],
+        [
+          "6.0",
+          2,
+          0,
+          1918,
+          432,
+          118,
+          4
+        ],
+        [
+          "7.1",
+          2,
+          0,
+          1868,
+          592,
+          118,
+          4
+        ],
+        [
+          "8.1",
+          0,
+          0,
+          1950,
+          733,
+          118,
+          4
+        ],
+        [
+          "9.0",
+          0,
+          0,
+          2159,
+          897,
+          118,
+          4
+        ],
+        [
+          "10.0",
+          5,
+          0,
+          4074,
+          1076,
+          92,
+          4
+        ]
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "runtime": "node v24.22.1",
+      "site": null,
+      "compared": 1728,
+      "maxOutputError": 5.395735338531438e-07,
+      "maxRoutingError": 4.4478722127649917e-07,
+      "maxCodeError": 2.504465863362171e-06,
+      "maxDifferenceFromNode": 0.0
+    },
+    {
+      "runtime": "chromium 160.0.8195.19",
+      "site": "http://127.0.0.1:58236/",
+      "compared": 1728,
+      "maxOutputError": 5.395735338531438e-07,
+      "maxRoutingError": 4.4478722127649917e-07,
+      "maxCodeError": 2.504465863362171e-06,
+      "maxDifferenceFromNode": 1.7763568394002505e-15
+    },
+    {
+      "runtime": "firefox 162.0",
+      "site": "http://127.0.0.1:58236/",
+      "compared": 1728,
+      "maxOutputError": 5.395735338531438e-07,
+      "maxRoutingError": 4.4478722127649917e-07,
+      "maxCodeError": 2.504465863362171e-06,
+      "maxDifferenceFromNode": 0.0
+    },
+    {
+      "runtime": "webkit 27.2",
+      "site": "http://127.0.0.1:58236/",
+      "compared": 1728,
+      "maxOutputError": 5.395735338531438e-07,
+      "maxRoutingError": 4.4478722127649917e-07,
+      "maxCodeError": 2.504465863362171e-06,
+      "maxDifferenceFromNode": 1.7763568394002505e-15
+    }
+  ],
+  "models": {
+    "stride": {
+      "calls": 9343,
+      "samples": 96,
+      "sha256": "412d979a8430921123723f6103f80aef81a9aa8f5c26413fefa2dcae4a5ac8ac",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.0504783391952515,
+      "routing": {
+        "max": 1.1068766814226194e-07,
+        "mean": 6.742381897222479e-09
+      },
+      "code": {
+        "max": 4.1681646334446043e-07,
+        "mean": 4.8240265200948716e-08
+      },
+      "output": {
+        "max": 2.2776835373328197e-07,
+        "mean": 1.6521317191628116e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.16946637630462646,
+        "meanStd": 0.01397109404206276,
+        "maxStd": 0.28313231468200684,
+        "outputsChanged": 96
+      }
+    },
+    "opportunity": {
+      "calls": 7939,
+      "samples": 96,
+      "sha256": "9b03e7c99cd76e741788e231e3f021edebd2a5a499b169e163d007bb62b7a640",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 3.531062364578247,
+      "routing": {
+        "max": 1.942172990210267e-07,
+        "mean": 1.1860066723221165e-08
+      },
+      "code": {
+        "max": 1.092201285413097e-06,
+        "mean": 1.8304001186426977e-07
+      },
+      "output": {
+        "max": 3.054306878524926e-07,
+        "mean": 3.965538734438369e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.4392935335636139,
+        "meanStd": 0.13869236409664154,
+        "maxStd": 1.503772258758545,
+        "outputsChanged": 96
+      }
+    },
+    "masonry": {
+      "calls": 384,
+      "samples": 96,
+      "sha256": "ab4b6d07b978dc4ce62f7fd30cb6c04817a022145a7ba132482e3da6cb5e79ff",
+      "particles": 256,
+      "changedFromInit": 256,
+      "meanDistanceFromInit": 2.062220335006714,
+      "output": {
+        "max": 3.296001418462424e-07,
+        "mean": 5.038900294404171e-08
+      }
+    },
+    "director": {
+      "calls": 569,
+      "samples": 96,
+      "sha256": "00fb5dcc856d99be49ac3196c0032c66dfc44bef9287d9347adf9592a9a7eac3",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.44813272356987,
+      "routing": {
+        "max": 7.454012715402136e-08,
+        "mean": 6.392160730690048e-09
+      },
+      "code": {
+        "max": 2.3564897777550442e-07,
+        "mean": 3.7234163421179e-08
+      },
+      "output": {
+        "max": 9.992861738084002e-08,
+        "mean": 1.9623759163700132e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.15617363154888153,
+        "meanStd": 0.009186376817524433,
+        "maxStd": 0.1295543909072876,
+        "outputsChanged": 96
+      }
+    },
+    "pursuit": {
+      "calls": 3274,
+      "samples": 96,
+      "sha256": "95c781893723ca23425ff95a10a0db4be2bf3627edcac5d50274d88876f2ebfd",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 2.4076454639434814,
+      "routing": {
+        "max": 1.632436669174453e-07,
+        "mean": 1.3049223610284595e-08
+      },
+      "code": {
+        "max": 8.367580489609949e-07,
+        "mean": 1.738101117273223e-07
+      },
+      "output": {
+        "max": 1.7160649931624583e-07,
+        "mean": 2.5414815042761744e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.38529667258262634,
+        "meanStd": 0.039582863450050354,
+        "maxStd": 0.2619094252586365,
+        "outputsChanged": 96
+      }
+    },
+    "pitch": {
+      "calls": 18742,
+      "samples": 96,
+      "sha256": "1a128b1339613ef66dc7a804fa71d20eb539ccfbb8f8f177d364a2d160a9ac2e",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.9761635661125183,
+      "routing": {
+        "max": 1.4214320798178193e-07,
+        "mean": 8.378735146637798e-09
+      },
+      "code": {
+        "max": 5.031837955193907e-07,
+        "mean": 6.054916047672778e-08
+      },
+      "output": {
+        "max": 2.5821027715977607e-07,
+        "mean": 5.835139069646176e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.1894911527633667,
+        "meanStd": 0.014251588843762875,
+        "maxStd": 0.20130181312561035,
+        "outputsChanged": 96
+      }
+    },
+    "cord": {
+      "calls": 126,
+      "samples": 96,
+      "sha256": "dad029d51bb325d4a24853ecf2a9bc15a1c374bc699dba66568c4d3dae0f5356",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.2166889905929565,
+      "routing": {
+        "max": 1.5309288614595573e-07,
+        "mean": 8.897896143715423e-09
+      },
+      "code": {
+        "max": 6.743778182549676e-07,
+        "mean": 7.900840609931807e-08
+      },
+      "output": {
+        "max": 5.395735338531438e-07,
+        "mean": 6.239149829302219e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.23450954258441925,
+        "meanStd": 0.030031440779566765,
+        "maxStd": 0.3607785105705261,
+        "outputsChanged": 96
+      }
+    },
+    "habit": {
+      "calls": 105,
+      "samples": 96,
+      "sha256": "3d919a04f5d437c3a2d624001ac872f3ed2265cb12b50b07b606abc4395fcad0",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 3.092188596725464,
+      "routing": {
+        "max": 3.1082385942848845e-07,
+        "mean": 1.4709653527770345e-08
+      },
+      "code": {
+        "max": 1.3921835110286551e-06,
+        "mean": 2.7061697192256377e-07
+      },
+      "output": {
+        "max": 1.547697501269596e-07,
+        "mean": 3.0754548794867505e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.6106444597244263,
+        "meanStd": 0.3769854009151459,
+        "maxStd": 1.4053127765655518,
+        "outputsChanged": 96
+      }
+    },
+    "raid": {
+      "calls": 480,
+      "samples": 96,
+      "sha256": "cfe50512d5eab40801662402bd13df66ed78e7814646a11a2a641481f9557e2c",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 2.2588765621185303,
+      "routing": {
+        "max": 3.921557548691723e-07,
+        "mean": 2.0268034311413745e-08
+      },
+      "code": {
+        "max": 2.28739545393708e-06,
+        "mean": 2.783459356851161e-07
+      },
+      "output": {
+        "max": 2.2908181296354968e-07,
+        "mean": 2.5014816241616122e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.4344983398914337,
+        "meanStd": 0.05730509012937546,
+        "maxStd": 0.40379631519317627,
+        "outputsChanged": 96
+      }
+    },
+    "pulse": {
+      "calls": 5384,
+      "samples": 96,
+      "sha256": "5d011b636f9e871005984bc3e92632fbf4243135ff9d262d63a045977f2706e2",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.9492942094802856,
+      "routing": {
+        "max": 1.664774257892354e-07,
+        "mean": 9.721524017747979e-09
+      },
+      "code": {
+        "max": 7.501801506659689e-07,
+        "mean": 1.3056366733762457e-07
+      },
+      "output": {
+        "max": 1.7760673565181406e-07,
+        "mean": 1.896537936942894e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.2845732867717743,
+        "meanStd": 0.0663062036037445,
+        "maxStd": 1.0143134593963623,
+        "outputsChanged": 96
+      }
+    },
+    "fates": {
+      "calls": 200,
+      "samples": 96,
+      "sha256": "6eac50c0577a4280a1b03ab56a193edf3b35e912489870d2890f4ef5f44cd4f9",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.4595552682876587,
+      "routing": {
+        "max": 1.294188190781309e-07,
+        "mean": 7.544366515701798e-09
+      },
+      "code": {
+        "max": 4.497860681129673e-07,
+        "mean": 6.87202874659791e-08
+      },
+      "output": {
+        "max": 2.7619940654033392e-08,
+        "mean": 2.964495494426434e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.1601177304983139,
+        "meanStd": 0.00819079577922821,
+        "maxStd": 0.11105814576148987,
+        "outputsChanged": 96
+      }
+    },
+    "grounds": {
+      "calls": 144,
+      "samples": 96,
+      "sha256": "691e9e04f92dea317d96e88ee3b65aa604cb4c18c94b535631e259d77010ed8f",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.2859041690826416,
+      "routing": {
+        "max": 1.586058790414846e-07,
+        "mean": 6.7249969869238765e-09
+      },
+      "code": {
+        "max": 7.19389497749745e-07,
+        "mean": 6.140900220014817e-08
+      },
+      "output": {
+        "max": 1.2284078920732355e-07,
+        "mean": 4.911095264760233e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.22739744186401367,
+        "meanStd": 0.01971963793039322,
+        "maxStd": 0.23210906982421875,
+        "outputsChanged": 96
+      }
+    },
+    "embers": {
+      "calls": 133,
+      "samples": 96,
+      "sha256": "0b55ee61e57c17a76cee2c91cc1da4789e2331b85044ebfe32a1f95c11df6acb",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.2641567289829254,
+      "routing": {
+        "max": 3.3487973893908674e-08,
+        "mean": 4.8707488332075995e-09
+      },
+      "code": {
+        "max": 1.287328236787566e-07,
+        "mean": 2.5842878459003673e-08
+      },
+      "output": {
+        "max": 1.1771219485257056e-08,
+        "mean": 1.7554280843799355e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.08340088278055191,
+        "meanStd": 0.003437079256400466,
+        "maxStd": 0.05056595802307129,
+        "outputsChanged": 96
+      }
+    },
+    "calls": {
+      "calls": 101,
+      "samples": 96,
+      "sha256": "ee437d3b7bf19d9856718c6c6f646f0b28df2dcbf74b17fe9937a4647c31e233",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.4682494103908539,
+      "routing": {
+        "max": 1.1120954557242158e-07,
+        "mean": 5.022657358446381e-09
+      },
+      "code": {
+        "max": 4.524563018692973e-07,
+        "mean": 3.593988890455249e-08
+      },
+      "output": {
+        "max": 2.0291669039496085e-08,
+        "mean": 2.459415711916687e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.12338178604841232,
+        "meanStd": 0.0052588763646781445,
+        "maxStd": 0.09772253036499023,
+        "outputsChanged": 96
+      }
+    },
+    "footwork": {
+      "calls": 11017,
+      "samples": 96,
+      "sha256": "7ab518fee04f0338e27f89320692dbf68aeacaaf2dff95f8bdcecf1aecf7adc0",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 2.1924188137054443,
+      "routing": {
+        "max": 7.146177630201755e-08,
+        "mean": 9.376920880461837e-09
+      },
+      "code": {
+        "max": 3.722890160595682e-07,
+        "mean": 6.587483754490198e-08
+      },
+      "output": {
+        "max": 9.827305014198373e-08,
+        "mean": 7.177077892429913e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.07007414847612381,
+        "meanStd": 0.020619690418243408,
+        "maxStd": 1.5227373838424683,
+        "outputsChanged": 96
+      }
+    },
+    "garrison": {
+      "calls": 139,
+      "samples": 96,
+      "sha256": "ee1726ee6116689efa88e6cc1bc6ddd531e5a7a18c77144012c9dcc1d6842db1",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.5904244184494019,
+      "routing": {
+        "max": 3.95268174468999e-07,
+        "mean": 1.883195998559031e-08
+      },
+      "code": {
+        "max": 2.389325227059036e-06,
+        "mean": 2.0636245699368433e-07
+      },
+      "output": {
+        "max": 2.6497153610138824e-07,
+        "mean": 2.0559610804841437e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.28395530581474304,
+        "meanStd": 0.043432705104351044,
+        "maxStd": 1.279756784439087,
+        "outputsChanged": 96
+      }
+    },
+    "vow": {
+      "calls": 121,
+      "samples": 96,
+      "sha256": "a42d28e3f4cf1cb4747d5e34f70e9508084d04db83ac9e1e66fe0639a9b1037e",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.6947154998779297,
+      "routing": {
+        "max": 1.3494457068441434e-07,
+        "mean": 5.64289892755949e-09
+      },
+      "code": {
+        "max": 6.451686818120805e-07,
+        "mean": 3.4373854009092145e-08
+      },
+      "output": {
+        "max": 3.0066143685836266e-08,
+        "mean": 2.317283014859037e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.12780822813510895,
+        "meanStd": 0.004369173664599657,
+        "maxStd": 0.04575234651565552,
+        "outputsChanged": 96
+      }
+    },
+    "chains": {
+      "calls": 100,
+      "samples": 96,
+      "sha256": "5eea79a2dcd2cf89730bd001e7f8600d97cf883883c9e97859a6ebaa4280c97d",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 3.1471023559570312,
+      "routing": {
+        "max": 4.4478722127649917e-07,
+        "mean": 1.8770361148837167e-08
+      },
+      "code": {
+        "max": 2.504465863362171e-06,
+        "mean": 2.670137403795004e-07
+      },
+      "output": {
+        "max": 2.6959528864889393e-07,
+        "mean": 3.561926513470995e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.5258676409721375,
+        "meanStd": 0.16475802659988403,
+        "maxStd": 0.9724340438842773,
+        "outputsChanged": 96
+      }
+    }
+  },
+  "torch": "2.15.0+cpu",
+  "particleGAN": null,
+  "upstream": {
+    "policy.py": "fbf889d59bbf6c986b9e7dbc277cc1a058b5878867b882a2a1e28b6b0ab9e6c7",
+    "routing.py": "6f13c070446ce8a963f115d8aaeea85fb37491aebd8ad564c8155f7c775aa2c8",
+    "particle_prior.py": "50ba46d450ca410a135a7db26be9693afd023d0518a2fc27032d2db5d3ccb63b"
+  }
+}

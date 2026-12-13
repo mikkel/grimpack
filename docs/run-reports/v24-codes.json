@@ -1,0 +1,620 @@
+{
+  "metric": "Mean squared error in training standard deviations across all heads including auxiliaries.",
+  "change": "Hold the context, decoder and observations fixed. Replace only the mixed code with either the mean test route or equal particle shares.",
+  "effect": "Positive extra error favors live routing. Approximate 95% intervals cluster observations by game seed and condition on the fixed code.",
+  "scope": "E22 prediction only. This intervention on the trained decoder does not measure the value of the architecture relative to retraining or changes to game outcomes.",
+  "models": {
+    "calls": {
+      "sha256": "ee437d3b7bf19d9856718c6c6f646f0b28df2dcbf74b17fe9937a4647c31e233",
+      "data": "d2158745bd94f8959fa10c268656d18eb1bed1a4dc09a45ea4784bdb8111329c",
+      "rows": 1658,
+      "seeds": 612,
+      "heads": 21,
+      "mse": 0.8853831692565379,
+      "averageRoute": {
+        "mse": 0.8853739893738685,
+        "extraError": {
+          "difference": -9.179882669338492e-06,
+          "clusteredSE": 7.767010277879395e-05,
+          "normal95": [
+            -0.00016141328411577464,
+            0.00014305351877709764
+          ],
+          "decisions": 1658,
+          "seeds": 612
+        },
+        "changed": 1658
+      },
+      "equalShare": {
+        "mse": 0.8856033840045573,
+        "extraError": {
+          "difference": 0.0002202147480193363,
+          "clusteredSE": 0.0001053468644574615,
+          "normal95": [
+            1.3734893682711764e-05,
+            0.0004266946023559608
+          ],
+          "decisions": 1658,
+          "seeds": 612
+        },
+        "changed": 1658
+      }
+    },
+    "chains": {
+      "sha256": "5eea79a2dcd2cf89730bd001e7f8600d97cf883883c9e97859a6ebaa4280c97d",
+      "data": "10a20d190971a82b0880dec605768eb668758ab9acd649dfcf3feab22c19257e",
+      "rows": 4160,
+      "seeds": 288,
+      "heads": 10,
+      "mse": 0.4453923879543095,
+      "averageRoute": {
+        "mse": 0.4795468801915393,
+        "extraError": {
+          "difference": 0.034154492237229744,
+          "clusteredSE": 0.0029601510091829103,
+          "normal95": [
+            0.02835259625923124,
+            0.03995638821522825
+          ],
+          "decisions": 4160,
+          "seeds": 288
+        },
+        "changed": 4160
+      },
+      "equalShare": {
+        "mse": 0.48129906478157136,
+        "extraError": {
+          "difference": 0.03590667682726181,
+          "clusteredSE": 0.002950413818901274,
+          "normal95": [
+            0.030123865742215317,
+            0.04168948791230831
+          ],
+          "decisions": 4160,
+          "seeds": 288
+        },
+        "changed": 4160
+      }
+    },
+    "cord": {
+      "sha256": "dad029d51bb325d4a24853ecf2a9bc15a1c374bc699dba66568c4d3dae0f5356",
+      "data": "68ca57e9e1a030fe42f564f5027ec97a56444d2c9a3b2e94aa72de71d4a62e7d",
+      "rows": 68783,
+      "seeds": 120,
+      "heads": 2,
+      "mse": 0.24483460356378253,
+      "averageRoute": {
+        "mse": 0.2595803169621893,
+        "extraError": {
+          "difference": 0.014745713398406773,
+          "clusteredSE": 0.0019626372842843514,
+          "normal95": [
+            0.010898944321209445,
+            0.0185924824756041
+          ],
+          "decisions": 68783,
+          "seeds": 120
+        },
+        "changed": 68783
+      },
+      "equalShare": {
+        "mse": 0.25556106109098736,
+        "extraError": {
+          "difference": 0.010726457527204842,
+          "clusteredSE": 0.0015810842150253065,
+          "normal95": [
+            0.007627532465755241,
+            0.013825382588654444
+          ],
+          "decisions": 68783,
+          "seeds": 120
+        },
+        "changed": 68783
+      }
+    },
+    "director": {
+      "sha256": "00fb5dcc856d99be49ac3196c0032c66dfc44bef9287d9347adf9592a9a7eac3",
+      "data": "96f11a8596547d5afb76f2a1f0d9aa3af61a6dce8aad66fa7334929500be5106",
+      "rows": 1182,
+      "seeds": 128,
+      "heads": 3,
+      "mse": 0.8149395871027472,
+      "averageRoute": {
+        "mse": 0.8171000479996327,
+        "extraError": {
+          "difference": 0.0021604608968855696,
+          "clusteredSE": 0.0014318848874356692,
+          "normal95": [
+            -0.0006460334824883421,
+            0.004966955276259481
+          ],
+          "decisions": 1182,
+          "seeds": 128
+        },
+        "changed": 1182
+      },
+      "equalShare": {
+        "mse": 0.8163682017839226,
+        "extraError": {
+          "difference": 0.0014286146811753856,
+          "clusteredSE": 0.001101174949571697,
+          "normal95": [
+            -0.0007296882199851404,
+            0.0035869175823359115
+          ],
+          "decisions": 1182,
+          "seeds": 128
+        },
+        "changed": 1182
+      }
+    },
+    "embers": {
+      "sha256": "0b55ee61e57c17a76cee2c91cc1da4789e2331b85044ebfe32a1f95c11df6acb",
+      "data": "9bc014c410e72b22bac6dee113f31701f8f5543406a5f33c2efd1a0530e3a267",
+      "rows": 3955,
+      "seeds": 425,
+      "heads": 8,
+      "mse": 0.6812595121885806,
+      "averageRoute": {
+        "mse": 0.6811965475486523,
+        "extraError": {
+          "difference": -6.29646399281991e-05,
+          "clusteredSE": 0.00015507976049400262,
+          "normal95": [
+            -0.00036692097049644424,
+            0.00024099169064004602
+          ],
+          "decisions": 3955,
+          "seeds": 425
+        },
+        "changed": 3955
+      },
+      "equalShare": {
+        "mse": 0.6811857783034847,
+        "extraError": {
+          "difference": -7.373388509598023e-05,
+          "clusteredSE": 0.0001525320165259551,
+          "normal95": [
+            -0.0003726966374868522,
+            0.00022522886729489178
+          ],
+          "decisions": 3955,
+          "seeds": 425
+        },
+        "changed": 3955
+      }
+    },
+    "fates": {
+      "sha256": "6eac50c0577a4280a1b03ab56a193edf3b35e912489870d2890f4ef5f44cd4f9",
+      "data": "46a7ffb94caef17fe6c5317e082a86cf43f912bc18cd1e869d880e905c5f47ea",
+      "rows": 6276,
+      "seeds": 240,
+      "heads": 11,
+      "mse": 1.0291919451371527,
+      "averageRoute": {
+        "mse": 1.0299875707957042,
+        "extraError": {
+          "difference": 0.0007956256585515153,
+          "clusteredSE": 0.0007372865010396973,
+          "normal95": [
+            -0.0006494558834862915,
+            0.002240707200589322
+          ],
+          "decisions": 6276,
+          "seeds": 240
+        },
+        "changed": 6276
+      },
+      "equalShare": {
+        "mse": 1.0298858344228583,
+        "extraError": {
+          "difference": 0.0006938892857054146,
+          "clusteredSE": 0.0007816353416806916,
+          "normal95": [
+            -0.0008381159839887408,
+            0.00222589455539957
+          ],
+          "decisions": 6276,
+          "seeds": 240
+        },
+        "changed": 6276
+      }
+    },
+    "footwork": {
+      "sha256": "7ab518fee04f0338e27f89320692dbf68aeacaaf2dff95f8bdcecf1aecf7adc0",
+      "data": "7b66a29f6586c29b139452579caf980c3d99cece894095b8a6bcf5be99b22aaa",
+      "rows": 217955,
+      "seeds": 224,
+      "heads": 5,
+      "mse": 0.544738625110159,
+      "averageRoute": {
+        "mse": 0.5906354004896365,
+        "extraError": {
+          "difference": 0.04589677537947755,
+          "clusteredSE": 0.002362406269733501,
+          "normal95": [
+            0.04126645909079989,
+            0.05052709166815521
+          ],
+          "decisions": 217955,
+          "seeds": 224
+        },
+        "changed": 217955
+      },
+      "equalShare": {
+        "mse": 0.5764318416313216,
+        "extraError": {
+          "difference": 0.03169321652116255,
+          "clusteredSE": 0.0018743041211032447,
+          "normal95": [
+            0.028019580443800186,
+            0.03536685259852491
+          ],
+          "decisions": 217955,
+          "seeds": 224
+        },
+        "changed": 217955
+      }
+    },
+    "garrison": {
+      "sha256": "ee1726ee6116689efa88e6cc1bc6ddd531e5a7a18c77144012c9dcc1d6842db1",
+      "data": "d2bc4404c4fc96043f142542111fa9e1882f782ce582d5d2403d331e01fc2cbd",
+      "rows": 5472,
+      "seeds": 239,
+      "heads": 14,
+      "mse": 0.6497449474576599,
+      "averageRoute": {
+        "mse": 0.6760248106647601,
+        "extraError": {
+          "difference": 0.02627986320710025,
+          "clusteredSE": 0.003751020679776993,
+          "normal95": [
+            0.018927862674737346,
+            0.033631863739463155
+          ],
+          "decisions": 5472,
+          "seeds": 239
+        },
+        "changed": 5472
+      },
+      "equalShare": {
+        "mse": 0.6735479670492052,
+        "extraError": {
+          "difference": 0.023803019591545377,
+          "clusteredSE": 0.003481840056218311,
+          "normal95": [
+            0.016978613081357487,
+            0.030627426101733267
+          ],
+          "decisions": 5472,
+          "seeds": 239
+        },
+        "changed": 5472
+      }
+    },
+    "grounds": {
+      "sha256": "691e9e04f92dea317d96e88ee3b65aa604cb4c18c94b535631e259d77010ed8f",
+      "data": "4891313c15037988ac3b25e282149e365787e614c7a479942fef88d1e31884d8",
+      "rows": 1368,
+      "seeds": 239,
+      "heads": 19,
+      "mse": 0.8543650764235009,
+      "averageRoute": {
+        "mse": 0.8529639618884102,
+        "extraError": {
+          "difference": -0.0014011145350905933,
+          "clusteredSE": 0.0008616698681686823,
+          "normal95": [
+            -0.0030899874767012104,
+            0.00028775840652002396
+          ],
+          "decisions": 1368,
+          "seeds": 239
+        },
+        "changed": 1368
+      },
+      "equalShare": {
+        "mse": 0.852885346851669,
+        "extraError": {
+          "difference": -0.0014797295718320452,
+          "clusteredSE": 0.000836991792393746,
+          "normal95": [
+            -0.0031202334849237874,
+            0.00016077434125969696
+          ],
+          "decisions": 1368,
+          "seeds": 239
+        },
+        "changed": 1368
+      }
+    },
+    "habit": {
+      "sha256": "3d919a04f5d437c3a2d624001ac872f3ed2265cb12b50b07b606abc4395fcad0",
+      "data": "eef007ed80c4055d43184d525b4688ecbf58971cdf54936dd7a2996553e1ae82",
+      "rows": 2632,
+      "seeds": 96,
+      "heads": 4,
+      "mse": 0.43504780808344967,
+      "averageRoute": {
+        "mse": 0.7520381347495438,
+        "extraError": {
+          "difference": 0.3169903266660942,
+          "clusteredSE": 0.010066274410561482,
+          "normal95": [
+            0.2972604288213937,
+            0.33672022451079475
+          ],
+          "decisions": 2632,
+          "seeds": 96
+        },
+        "changed": 2632
+      },
+      "equalShare": {
+        "mse": 0.7941833855435132,
+        "extraError": {
+          "difference": 0.35913557746006364,
+          "clusteredSE": 0.009969081345542207,
+          "normal95": [
+            0.3395961780228009,
+            0.3786749768973264
+          ],
+          "decisions": 2632,
+          "seeds": 96
+        },
+        "changed": 2632
+      }
+    },
+    "opportunity": {
+      "sha256": "9b03e7c99cd76e741788e231e3f021edebd2a5a499b169e163d007bb62b7a640",
+      "data": "315bd7ebd74ba78cc3e96b5064ca75be482d931eb2d04fa6bd064cbecca86b59",
+      "rows": 132592,
+      "seeds": 24,
+      "heads": 4,
+      "mse": 0.5354826774103966,
+      "averageRoute": {
+        "mse": 0.6067514016195008,
+        "extraError": {
+          "difference": 0.07126872420910418,
+          "clusteredSE": 0.003003041160172746,
+          "normal95": [
+            0.0653827635351656,
+            0.07715468488304277
+          ],
+          "decisions": 132592,
+          "seeds": 24
+        },
+        "changed": 132592
+      },
+      "equalShare": {
+        "mse": 0.5849637381894889,
+        "extraError": {
+          "difference": 0.049481060779092235,
+          "clusteredSE": 0.002490366472381886,
+          "normal95": [
+            0.044599942493223736,
+            0.054362179064960735
+          ],
+          "decisions": 132592,
+          "seeds": 24
+        },
+        "changed": 132592
+      }
+    },
+    "pitch": {
+      "sha256": "1a128b1339613ef66dc7a804fa71d20eb539ccfbb8f8f177d364a2d160a9ac2e",
+      "data": "308bccaee142ba8fd18c2f08abc111d97441c9e75291580a1f42e81c92213792",
+      "rows": 3355,
+      "seeds": 120,
+      "heads": 2,
+      "mse": 0.13646072714297197,
+      "averageRoute": {
+        "mse": 0.13885331037969204,
+        "extraError": {
+          "difference": 0.0023925832367200687,
+          "clusteredSE": 0.001059630397219545,
+          "normal95": [
+            0.0003157076581697606,
+            0.004469458815270376
+          ],
+          "decisions": 3355,
+          "seeds": 120
+        },
+        "changed": 3355
+      },
+      "equalShare": {
+        "mse": 0.13830467905363777,
+        "extraError": {
+          "difference": 0.0018439519106658142,
+          "clusteredSE": 0.000828696512825584,
+          "normal95": [
+            0.0002197067455276694,
+            0.0034681970758039587
+          ],
+          "decisions": 3355,
+          "seeds": 120
+        },
+        "changed": 3355
+      }
+    },
+    "pulse": {
+      "sha256": "5d011b636f9e871005984bc3e92632fbf4243135ff9d262d63a045977f2706e2",
+      "data": "a132f31cebe1ab586ab96a6544674f262858cf576f2d0fa9b761f72138b906f9",
+      "rows": 126994,
+      "seeds": 80,
+      "heads": 4,
+      "mse": 0.6508129893586588,
+      "averageRoute": {
+        "mse": 0.6695640177265418,
+        "extraError": {
+          "difference": 0.018751028367883112,
+          "clusteredSE": 0.003307387810014603,
+          "normal95": [
+            0.01226854826025449,
+            0.025233508475511736
+          ],
+          "decisions": 126994,
+          "seeds": 80
+        },
+        "changed": 126994
+      },
+      "equalShare": {
+        "mse": 0.6662366264759212,
+        "extraError": {
+          "difference": 0.015423637117262246,
+          "clusteredSE": 0.0028878326763026223,
+          "normal95": [
+            0.009763485071709106,
+            0.021083789162815385
+          ],
+          "decisions": 126994,
+          "seeds": 80
+        },
+        "changed": 126994
+      }
+    },
+    "pursuit": {
+      "sha256": "95c781893723ca23425ff95a10a0db4be2bf3627edcac5d50274d88876f2ebfd",
+      "data": "930b26c6b437096fb7e0b7992b762729440d8143804ad36e5febce1e09489882",
+      "rows": 62046,
+      "seeds": 48,
+      "heads": 6,
+      "mse": 0.4582062885593559,
+      "averageRoute": {
+        "mse": 0.461006812394986,
+        "extraError": {
+          "difference": 0.0028005238356300253,
+          "clusteredSE": 0.0003021105003560255,
+          "normal95": [
+            0.002208387254932215,
+            0.0033926604163278355
+          ],
+          "decisions": 62046,
+          "seeds": 48
+        },
+        "changed": 62046
+      },
+      "equalShare": {
+        "mse": 0.46043840426692584,
+        "extraError": {
+          "difference": 0.0022321157075699564,
+          "clusteredSE": 0.0003163238957818386,
+          "normal95": [
+            0.0016121208718375528,
+            0.0028521105433023603
+          ],
+          "decisions": 62046,
+          "seeds": 48
+        },
+        "changed": 62046
+      }
+    },
+    "raid": {
+      "sha256": "cfe50512d5eab40801662402bd13df66ed78e7814646a11a2a641481f9557e2c",
+      "data": "938477d135708d1a50ecdc397e61d08611f93041e4f7d5a72c48dfad11a08f3b",
+      "rows": 2556,
+      "seeds": 96,
+      "heads": 20,
+      "mse": 0.6531469870976728,
+      "averageRoute": {
+        "mse": 0.6529874414558487,
+        "extraError": {
+          "difference": -0.00015954564182423116,
+          "clusteredSE": 0.002048185288227362,
+          "normal95": [
+            -0.0041739888067498605,
+            0.003854897523101398
+          ],
+          "decisions": 2556,
+          "seeds": 96
+        },
+        "changed": 2556
+      },
+      "equalShare": {
+        "mse": 0.6517490465313164,
+        "extraError": {
+          "difference": -0.0013979405663564217,
+          "clusteredSE": 0.001906913502283846,
+          "normal95": [
+            -0.00513549103083276,
+            0.0023396098981199164
+          ],
+          "decisions": 2556,
+          "seeds": 96
+        },
+        "changed": 2556
+      }
+    },
+    "stride": {
+      "sha256": "412d979a8430921123723f6103f80aef81a9aa8f5c26413fefa2dcae4a5ac8ac",
+      "data": "a0cba74b63e9b111e337d32ae837f2565950c59a9b93100c4aa756738b50776e",
+      "rows": 99487,
+      "seeds": 24,
+      "heads": 2,
+      "mse": 0.5197286327474777,
+      "averageRoute": {
+        "mse": 0.5225430208376888,
+        "extraError": {
+          "difference": 0.0028143880902110926,
+          "clusteredSE": 0.0003754477138037045,
+          "normal95": [
+            0.002078510571155832,
+            0.0035502656092663534
+          ],
+          "decisions": 99487,
+          "seeds": 24
+        },
+        "changed": 99487
+      },
+      "equalShare": {
+        "mse": 0.5223071198225625,
+        "extraError": {
+          "difference": 0.0025784870750848714,
+          "clusteredSE": 0.000303620152529789,
+          "normal95": [
+            0.001983391576126485,
+            0.0031735825740432577
+          ],
+          "decisions": 99487,
+          "seeds": 24
+        },
+        "changed": 99487
+      }
+    },
+    "vow": {
+      "sha256": "a42d28e3f4cf1cb4747d5e34f70e9508084d04db83ac9e1e66fe0639a9b1037e",
+      "data": "71bda05cd93bb627eed34879c75a370ab5bb3664a4758659ae7721f12407d2d8",
+      "rows": 3217,
+      "seeds": 400,
+      "heads": 16,
+      "mse": 0.6292414275213544,
+      "averageRoute": {
+        "mse": 0.6292957838754387,
+        "extraError": {
+          "difference": 5.435635408433605e-05,
+          "clusteredSE": 6.538006723472958e-05,
+          "normal95": [
+            -7.378857769573395e-05,
+            0.00018250128586440605
+          ],
+          "decisions": 3217,
+          "seeds": 400
+        },
+        "changed": 3217
+      },
+      "equalShare": {
+        "mse": 0.6292853231821629,
+        "extraError": {
+          "difference": 4.389566080844191e-05,
+          "clusteredSE": 8.563680647322931e-05,
+          "normal95": [
+            -0.00012395247987908754,
+            0.00021174380149597137
+          ],
+          "decisions": 3217,
+          "seeds": 400
+        },
+        "changed": 3217
+      }
+    }
+  }
+}

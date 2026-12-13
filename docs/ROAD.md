@@ -668,6 +668,13 @@ PyTorch forward. The check is independent of the validation probes
 used when building the bundle. It also compares play across engines.
 Use `python tools/road/verify.py` for a Node-only check.
 
+[The live check](run-reports/v24-live.json) covers 58,301 forwards
+in 28 nights per client. The three browsers and Node reached the same
+dawns. An independent check of 96 observations per model on each client
+found maximum absolute differences from PyTorch of 4.45 × 10⁻⁷ in
+routing weights, 2.51 × 10⁻⁶ in mixed codes and 5.40 × 10⁻⁷ in outputs.
+Those are rounded upper bounds on this sample.
+
 Run `PACE=pace.json npm run test:pace` to measure the simulation on your
 machine. [Two paired runs](../tools/check-pace.js) count live forwards and
 compare nights with the movement guide on and off. A crowded tick starts
@@ -681,6 +688,15 @@ fixed and replaces the code with either the mean test mix or equal shares.
 That checks how much predictions depend on changing the mix. The reported
 error averages standardized prediction heads, including auxiliary targets.
 It cannot tell you by itself whether a player will win more often.
+
+Across [743,688 observations](run-reports/v24-codes.json), ten of
+the seventeen E22 policies had lower test errors with live routing
+than with a fixed mean code, with approximate 95% intervals excluding
+zero. The clearest difference was in reading the player’s earlier
+defenses. For calls, director, embers, fates, grounds, raid and vow the
+intervals covered zero. Their encoders and generators still respond
+to the situation in both tests. These are exploratory comparisons by
+model, with no adjustment for testing multiple models.
 
 ### Run the campaign comparisons
 

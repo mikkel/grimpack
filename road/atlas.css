@@ -300,6 +300,19 @@
   #road-travel{min-height:35px;padding:7px}
   #road-side{max-height:69dvh}
 }
+/* Leave the oath and the whole travel button in sight on a short
+   viewport, including when the next boss already has a guard. */
+@media(max-height:345px) and (orientation:landscape){
+  .itinerary{padding:6px max(10px,env(safe-area-inset-right)) 6px 10px;gap:5px}
+  .road-scroll{gap:4px}
+  .walk{margin-top:3px}
+}
+@media(max-height:550px) and (orientation:portrait){
+  .itinerary{gap:5px;padding-block:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+  .road-scroll{gap:5px}
+  #road-side{max-height:70dvh}
+  #road-price{gap:4px}
+}
 body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:before,body.reduced #pilgrimage *:after {animation:none!important;transition:none!important}
 .mileposts{display:contents}
 #road-return{position:absolute;inset:auto 0;min-width:40px;justify-content:flex-end;font-size:14px;color:var(--gold);padding:0;gap:4px}

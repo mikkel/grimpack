@@ -321,7 +321,7 @@
     return '<h2>Field guide</h2><p>Defeat the Abbot on Night 5 and Vesper on Night 10. Clear every last foe to see dawn.</p>' +
       '<div class="tips">' + (onRoad?RoadBook.guide():"") +
       '<h3>Break the seal</h3><p>Take one card per pack. Place your first tower on open stone. Later copies upgrade it and keep the highest rarity. Move a tower for free before each night. Spend ash for a level or save up for a pack. At level 4 each tower gains a new ability.' + (onRoad ? ' When you can afford a level, choose Upgrades to compare your towers. Select a tower first to upgrade it directly.' : '') + '</p>' +
-      '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Wraiths fly over stone.</p>' +
+      '<h3>Read the gates</h3><p>The number in each gate counts the arrivals. Red arrows show the first ground approach. The dead turn to hunt when they see you. Moving a barricade can divert a column. Some enemies rise inside the cathedral. Blue arrows mark a flying approach. Wraiths fly over stone.</p>' +
       (horde === "hunt" ? '<h3>Break the hunt</h3><p>A pair of copper fangs marks a flanker. A second hunter may hold back until you dash. Switch sides after a dodge, break sight behind stone or vanish into fog. Once a warning appears, the attack direction is fixed.</p>' : '') +
       '<h3>Keep a fire lit</h3><p>The gold path leads to a brazier. Kill the flame thief before it drains the fire. If all four go dark, the run ends. On Vigil, defeating the Abbot relights one. Win without ever losing a fire to earn an Unbroken victory.</p>' +
       '<h3>Set a trap</h3><p>A barricade chains to the nearest tower within ' + G.TERRAIN.chainRange + ' on a clear line. Cross a lane to hurt and slow enemies. The first chain also cracks a thief for a third of its health. Each trip wears down the wood. Start each night with at least one free barricade. Before the night starts, select Barricade and tap a new one to reclaim it.</p>' +
@@ -776,7 +776,12 @@
     begin.disabled = free || !!run.hand.length || !!run.choices.length;
     begin.innerHTML = "Begin night " + (run.wave + 1) + icon("moon");
     $("begin-wrap").classList.toggle("watched", !begin.disabled);
-    text("control-note", "Red lanes · dead     /     Gold path · thief     /     Blue perches · +30% reach, fire over walls");
+    const flight = run.forecast.busy.some(d => d.types.wraith && d.total === d.types.wraith + (d.types.thief || 0));
+    const legend = ["Red arrows · ground"];
+    if (flight) legend.push("Blue arrows · wraiths");
+    if (run.forecast.watch) legend.push("Gold · thief");
+    legend.push("Perch · +30% reach over walls");
+    text("control-note", legend.join("     /     "));
     if (ui.barrier) {
       const fresh = run.map.barriers.some(b=>b.fresh);
       ui.buildNote=ui.stakes.length ? "Gold studs  ·  Chain the thief" :

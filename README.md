@@ -160,6 +160,14 @@ Pause, press **I** and choose a ParticleGAN network. Step forward with
 The Double can also replay the same dawn with different tower priorities.
 All inference runs in your browser.
 
+[Why did the Gallows Tree aim there?](https://mikkel.github.io/grimpack/road/?seed=7385029&mode=torment&net=opportunity&decision=1)
+At five seconds in, the tree chooses a Husk by the knight over a
+Cultist at the north gate. **A** marks the live target. **B** shows
+the same tower’s choice if every learned particle had an equal vote.
+Try **Find a changed target** on your own seed. Use the arrows under
+the arena to move between decisions. **Step in** gives you the knight
+at that instant. [Compare a shot, a step or a pack order](docs/ROAD.md#freeze-a-decision).
+
 ## Your first vigil
 
 1. **Read the gates.** The numbers count arrivals. Follow red arrows to
@@ -319,6 +327,7 @@ npm run test:road
 npm run test:previews
 npm run test:inference
 npm run test:witness
+GAME_URL=http://127.0.0.1:8000/ npm run test:decisions
 npm run test:floors
 npm run test:echo
 npm run test:rescue

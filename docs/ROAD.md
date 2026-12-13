@@ -535,6 +535,47 @@ cannot drive a human player. **Scout** and **Ask the Double** are
 optional. A useful post depends on your objective. The marked thief
 path shows geometric reach. The tower still needs time to fire.
 
+### Freeze a decision
+
+In the spectator, press **I** and select one of these six networks.
+The button under the evaluation count checks the entire current night.
+It skips to the next change, wrapping around if necessary. Arrows
+under the arena step through changes. The chain icon shares the
+selected decision, including any earlier choices of road or tower
+priority. **Step in** hands you control of the actual knight there.
+
+| Try a live example | What changes |
+| --- | --- |
+| [Gallows Tree](https://mikkel.github.io/grimpack/road/?seed=7385029&mode=torment&net=opportunity&decision=1) | The tree targets the Husk by the knight in place of a Cultist by the gate. |
+| [Soul Pyre](https://mikkel.github.io/grimpack/road/?seed=7385005&mode=torment&net=stride&decision=1) | The shell shifts toward a group. The blue diamond uses ordinary velocity lead. |
+| [Footwork](https://mikkel.github.io/grimpack/road/?seed=7385001&mode=torment&net=footwork&decision=1) | A step southwest replaces a dash southeast. |
+| [Pursuit](https://mikkel.github.io/grimpack/road/?seed=7385030&mode=torment&net=pursuit&decision=1) | Two forecasts a second after the same sighting land about 30 pixels apart. |
+| [Pack order](https://mikkel.github.io/grimpack/road/?seed=7385011&mode=torment&night=2&net=calls&decision=1) | The pack chooses Feint over Flank. The ring marks the old sighting it used. |
+| [Binding](https://mikkel.github.io/grimpack/road/?seed=7385176&mode=torment&night=2&net=cord&decision=1) | The red cord reaches for a Grave Bell instead of the Soul Pyre. |
+
+Gold marks the choice the game made. Blue shows what would change
+with equal particle weights. **Bolts** is the exception. Since
+equal weights usually shift aim by less than a pixel, blue shows
+the ordinary lead the game uses if an aim prediction is unavailable.
+A point must move at least eight world pixels for either aim or
+pursuit to appear. A movement point is a proposed destination.
+A binding still takes time. Any of these choices can fail.
+
+The chart stays pinned to the evaluation for the chosen action.
+It compares live and equal weights on that single input. For example,
+the Gallows Tree chart estimates whether the **Husk** will still be
+a target at impact in both cases. It doesn't plot a probability that
+the tree will choose a Husk over a Cultist. That decision combines
+several outputs for **each** enemy in range with the tower’s rules.
+
+The [worker](../road/run-decisions.js) starts at the actual dawn and
+sends no commands back to the game. The [viewer](../road/decisions.js)
+rewinds its own knight to the matching tick. The chart and count return
+to the latest live reading as soon as you resume. The comparison uses a
+Web Worker, so open the hosted game or a local HTTP server to use it.
+[Browser checks](../tools/check-decisions.js) compare all six with
+the independent measurements below.
+
 ### Read the sealed pack
 
 [Pack odds](../road/odds.js) enumerate the dealer’s legal draws using
@@ -1024,3 +1065,28 @@ that effect changes when the pack also routes. Resample campaigns
 together with every replay. These are short-term effects at the
 openings the live pilot reached. A change here could also alter later
 fights, which this test deliberately holds apart.
+
+### Check the same decision twice
+
+Two fights can diverge after a one-pixel change. To measure the
+individual decisions with **all earlier events held fixed**, run the
+[paired observer](../tools/road/paired-moves.js). It tries a second
+answer at the same instant. Only the live answer reaches the game.
+The [report](../tools/road/moves-report.js) rejects any night whose
+health, theft, time, survival, shot totals or six network counts differ
+from the live arm of the four-way combat trial.
+
+```sh
+node tools/road/paired-moves.js --jobs=4 --output="$work/moves.jsonl" --resume
+node tools/road/moves-report.js "$work/moves.jsonl" "$work/battles.jsonl" \
+  --source="$(git rev-parse HEAD)" --out="$work/moves.json"
+```
+
+The [shipped measurements](run-reports/v24-moves.json) include the
+first changed decision of each kind in seed order. For a shot, score
+the predicted point against the target at its original distance divided
+by projectile speed. Keep moving packs and individual shots separate.
+This only works for targets still alive then. It leaves out many good
+hits. For pursuit, use the knight’s actual location at 30, 60 or 90 ticks
+after the **original sighting**, before subtracting reaction time.
+Each comparison uses the same subset of observations for both predictions.

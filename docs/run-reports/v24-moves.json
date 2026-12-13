@@ -1,0 +1,592 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "bundleSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4",
+  "protocolSha256": "f21eb1ef4022ac85d16600746b975a16858315a6c6c102711e87b69eff743b60",
+  "sortedJsonlSha256": "9a0d2b0ebf507231f68b2a25022c2ebdbe1a204a9f4c55bce4db652dd0864b3b",
+  "routingJsonlSha256": "d864b18b94693449337a3e4d0e205aa2a2d2ba4b457c968969b31e1e5d961722",
+  "firstSeed": 7385000,
+  "lastSeed": 7385179,
+  "campaigns": 180,
+  "openings": 1793,
+  "diff": "torment",
+  "profile": "double",
+  "route": "counsel",
+  "reads": {
+    "stride": 800247,
+    "opportunity": 634409,
+    "footwork": 973012,
+    "pursuit": 252114,
+    "cord": 8165,
+    "calls": 6985
+  },
+  "paired": "Match every reached night with the live arm of the independent combat trial. Check all six inference totals, survival, wounds, thefts, final and minimum HP, time, shots, hits, swaps and turns.",
+  "comparison": "Each eligible live decision vs its equal particle mixture on the same input, retaining context and decoder. Only the shipped decision advances play. Errors compare predictions with the observed future.",
+  "units": "World pixels and degrees. Changed means a different choice, a shift of at least 8 px for points or half a degree for steering. One tile is 40 px. Rates are fractions. Pointwise 95% intervals resample whole campaigns 2,000 times.",
+  "notes": "Decisions include only consultations. A candidate set may require several reads. Call answers compare the anticipated reply. Step vsBase compares the unmodified utility winner. The Double supplies movement, never human input.",
+  "aiming": "Blocked counts disagreements on using a fallback. Lead includes all mutually clear predictions including side shots. Shot and shell compare central launches to the ordinary velocity fallback instead of a fixed code. A shell also favors crowds.",
+  "errors": "Compare with targets still present at the original distance / speed, rounded to ticks. Missing targets and hits make this a selected sample. Pursuit uses still-running battles 30, 60 or 90 ticks after the enemy observation. Positive reduction means closer with the live model.",
+  "routing": {
+    "target": {
+      "n": 99292,
+      "changed": 8706,
+      "rate": 0.08768,
+      "bootstrap95": [
+        0.08527,
+        0.09026
+      ],
+      "nightsChanged": 1422,
+      "campaignsChanged": 180
+    },
+    "byTower": {
+      "knight": {
+        "n": 2143,
+        "changed": 95,
+        "rate": 0.04433,
+        "bootstrap95": [
+          0.03536,
+          0.05404
+        ],
+        "nightsChanged": 90,
+        "campaignsChanged": 67
+      },
+      "pyre": {
+        "n": 21523,
+        "changed": 1881,
+        "rate": 0.08739,
+        "bootstrap95": [
+          0.0836,
+          0.09116
+        ],
+        "nightsChanged": 924,
+        "campaignsChanged": 176
+      },
+      "spire": {
+        "n": 38268,
+        "changed": 4010,
+        "rate": 0.10479,
+        "bootstrap95": [
+          0.10062,
+          0.10901
+        ],
+        "nightsChanged": 753,
+        "campaignsChanged": 138
+      },
+      "gallows": {
+        "n": 17292,
+        "changed": 893,
+        "rate": 0.05164,
+        "bootstrap95": [
+          0.04817,
+          0.05545
+        ],
+        "nightsChanged": 604,
+        "campaignsChanged": 160
+      },
+      "frost": {
+        "n": 20066,
+        "changed": 1827,
+        "rate": 0.09105,
+        "bootstrap95": [
+          0.08713,
+          0.09511
+        ],
+        "nightsChanged": 701,
+        "campaignsChanged": 140
+      }
+    },
+    "step": {
+      "n": 212332,
+      "changed": 2768,
+      "rate": 0.01304,
+      "bootstrap95": [
+        0.01247,
+        0.0136
+      ],
+      "nightsChanged": 1192,
+      "campaignsChanged": 180,
+      "dash": 135,
+      "vsBase": 17512
+    },
+    "call": {
+      "n": 6985,
+      "changed": 155,
+      "rate": 0.02219,
+      "bootstrap95": [
+        0.01871,
+        0.02568
+      ],
+      "nightsChanged": 151,
+      "campaignsChanged": 105,
+      "answers": 157
+    },
+    "cord": {
+      "n": 2219,
+      "changed": 53,
+      "rate": 0.02388,
+      "bootstrap95": [
+        0.01821,
+        0.03
+      ],
+      "nightsChanged": 52,
+      "campaignsChanged": 50
+    },
+    "bell": {
+      "n": 2013,
+      "changed": 4,
+      "rate": 0.00199,
+      "bootstrap95": [
+        0.00048,
+        0.00408
+      ],
+      "nightsChanged": 4,
+      "campaignsChanged": 4
+    },
+    "blocked": {
+      "n": 386235,
+      "changed": 307,
+      "rate": 0.00079,
+      "bootstrap95": [
+        0.00064,
+        0.00095
+      ],
+      "nightsChanged": 125,
+      "campaignsChanged": 93
+    },
+    "lead": {
+      "n": 375721,
+      "changed": 44,
+      "rate": 0.00012,
+      "bootstrap95": [
+        0.00007,
+        0.00018
+      ],
+      "nightsChanged": 27,
+      "campaignsChanged": 25,
+      "half": 5127,
+      "five": 1,
+      "overTile": 0,
+      "meanDistance": 0.22708,
+      "meanAngle": 0.05241
+    },
+    "turn": {
+      "n": 337307,
+      "changed": 1586,
+      "rate": 0.0047,
+      "bootstrap95": [
+        0.0044,
+        0.00503
+      ],
+      "nightsChanged": 755,
+      "campaignsChanged": 179,
+      "overTwo": 40,
+      "meanAngle": 0.03133
+    },
+    "sight30": {
+      "n": 252114,
+      "changed": 22092,
+      "rate": 0.08763,
+      "bootstrap95": [
+        0.08534,
+        0.09014
+      ],
+      "nightsChanged": 1790,
+      "campaignsChanged": 180,
+      "overTile": 0,
+      "meanDistance": 3.94053
+    },
+    "sight60": {
+      "n": 252114,
+      "changed": 29620,
+      "rate": 0.11749,
+      "bootstrap95": [
+        0.11401,
+        0.12117
+      ],
+      "nightsChanged": 1786,
+      "campaignsChanged": 180,
+      "overTile": 140,
+      "meanDistance": 4.62183
+    },
+    "sight90": {
+      "n": 252114,
+      "changed": 39467,
+      "rate": 0.15654,
+      "bootstrap95": [
+        0.15227,
+        0.16064
+      ],
+      "nightsChanged": 1789,
+      "campaignsChanged": 180,
+      "overTile": 0,
+      "meanDistance": 4.90544
+    }
+  },
+  "againstVelocity": {
+    "shot": {
+      "n": 206647,
+      "changed": 64584,
+      "rate": 0.31253,
+      "bootstrap95": [
+        0.30698,
+        0.31805
+      ],
+      "nightsChanged": 1793,
+      "campaignsChanged": 180,
+      "half": 94073,
+      "five": 2705,
+      "overTile": 1928,
+      "meanDistance": 7.51206
+    },
+    "shell": {
+      "n": 28026,
+      "changed": 19670,
+      "rate": 0.70185,
+      "bootstrap95": [
+        0.69457,
+        0.70922
+      ],
+      "nightsChanged": 1357,
+      "campaignsChanged": 176,
+      "half": 23678,
+      "five": 5929,
+      "overTile": 1404,
+      "meanDistance": 16.2783
+    }
+  },
+  "errorsByTarget": {
+    "shot": {
+      "n": 141765,
+      "meanError": 8.60035,
+      "comparisons": {
+        "fixed": {
+          "meanError": 8.61251,
+          "meanReduction": 0.01216,
+          "bootstrap95": [
+            0.00907,
+            0.01534
+          ],
+          "closer": 71904,
+          "further": 66570
+        },
+        "simple": {
+          "meanError": 11.26204,
+          "meanReduction": 2.66169,
+          "bootstrap95": [
+            2.5955,
+            2.72859
+          ],
+          "closer": 86912,
+          "further": 51534
+        }
+      }
+    },
+    "shell": {
+      "n": 21686,
+      "meanError": 16.76115,
+      "comparisons": {
+        "fixed": {
+          "meanError": 16.7661,
+          "meanReduction": 0.00494,
+          "bootstrap95": [
+            -0.00156,
+            0.01191
+          ],
+          "closer": 10668,
+          "further": 10890
+        },
+        "simple": {
+          "meanError": 19.20407,
+          "meanReduction": 2.44291,
+          "bootstrap95": [
+            2.18913,
+            2.68675
+          ],
+          "closer": 11752,
+          "further": 9805
+        }
+      }
+    },
+    "knight30": {
+      "n": 249334,
+      "meanError": 53.34413,
+      "comparisons": {
+        "fixed": {
+          "meanError": 53.64594,
+          "meanReduction": 0.30182,
+          "bootstrap95": [
+            0.27477,
+            0.33024
+          ],
+          "closer": 129364,
+          "further": 119970
+        },
+        "inertia": {
+          "meanError": 78.20324,
+          "meanReduction": 24.85912,
+          "bootstrap95": [
+            24.60422,
+            25.12729
+          ],
+          "closer": 176898,
+          "further": 72436
+        },
+        "still": {
+          "meanError": 67.09888,
+          "meanReduction": 13.75476,
+          "bootstrap95": [
+            13.42164,
+            14.07799
+          ],
+          "closer": 158064,
+          "further": 91270
+        }
+      }
+    },
+    "knight60": {
+      "n": 245276,
+      "meanError": 76.551,
+      "comparisons": {
+        "fixed": {
+          "meanError": 76.74389,
+          "meanReduction": 0.19289,
+          "bootstrap95": [
+            0.1542,
+            0.22946
+          ],
+          "closer": 125067,
+          "further": 120209
+        },
+        "inertia": {
+          "meanError": 150.23081,
+          "meanReduction": 73.67982,
+          "bootstrap95": [
+            73.07008,
+            74.30226
+          ],
+          "closer": 196241,
+          "further": 49035
+        },
+        "still": {
+          "meanError": 103.11362,
+          "meanReduction": 26.56263,
+          "bootstrap95": [
+            25.87896,
+            27.23632
+          ],
+          "closer": 161769,
+          "further": 83507
+        }
+      }
+    },
+    "knight90": {
+      "n": 241139,
+      "meanError": 91.57268,
+      "comparisons": {
+        "fixed": {
+          "meanError": 91.66492,
+          "meanReduction": 0.09224,
+          "bootstrap95": [
+            0.04847,
+            0.13592
+          ],
+          "closer": 121045,
+          "further": 120094
+        },
+        "inertia": {
+          "meanError": 221.49271,
+          "meanReduction": 129.92003,
+          "bootstrap95": [
+            128.90637,
+            130.94571
+          ],
+          "closer": 203040,
+          "further": 38099
+        },
+        "still": {
+          "meanError": 127.3418,
+          "meanReduction": 35.76912,
+          "bootstrap95": [
+            34.85018,
+            36.74791
+          ],
+          "closer": 160477,
+          "further": 80662
+        }
+      }
+    }
+  },
+  "examples": {
+    "target": {
+      "seed": 7385000,
+      "night": 4,
+      "site": "4.1",
+      "tick": 324,
+      "type": "knight",
+      "from": [
+        648.082,
+        179.248
+      ],
+      "live": [
+        "wraith",
+        560.232,
+        370.388
+      ],
+      "fixed": [
+        "plague",
+        545.827,
+        367.045
+      ]
+    },
+    "step": {
+      "seed": 7385000,
+      "night": 1,
+      "site": "1.0",
+      "tick": 744,
+      "live": [
+        0,
+        -1,
+        0,
+        0
+      ],
+      "fixed": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cord": {
+      "seed": 7385007,
+      "night": 3,
+      "site": "3.0",
+      "tick": 374,
+      "live": "gallows",
+      "fixed": "bell"
+    },
+    "call": {
+      "seed": 7385001,
+      "night": 9,
+      "site": "9.1",
+      "tick": 1480,
+      "live": 0,
+      "fixed": 2
+    },
+    "bell": {
+      "seed": 7385006,
+      "night": 8,
+      "site": "8.3",
+      "tick": 1501,
+      "at": [
+        380,
+        380
+      ],
+      "live": true,
+      "fixed": false
+    },
+    "turn": {
+      "seed": 7385000,
+      "night": 9,
+      "site": "9.0",
+      "tick": 632,
+      "type": "knight",
+      "at": [
+        625.077,
+        382.181
+      ],
+      "angle": 0.594
+    },
+    "blocked": {
+      "seed": 7385000,
+      "night": 4,
+      "site": "4.1",
+      "tick": 222,
+      "type": "knight",
+      "enemy": "husk",
+      "from": [
+        560,
+        263.23
+      ],
+      "live": [
+        652.139,
+        607.439
+      ],
+      "fixed": null
+    },
+    "lead": {
+      "seed": 7385018,
+      "night": 6,
+      "site": "6.1",
+      "tick": 1558,
+      "from": [
+        628.246,
+        326.405
+      ],
+      "live": [
+        103.082,
+        346.292
+      ],
+      "fixed": [
+        97.101,
+        352.531
+      ]
+    },
+    "shot": {
+      "seed": 7385000,
+      "night": 1,
+      "site": "1.0",
+      "tick": 60,
+      "from": [
+        524.1,
+        382
+      ],
+      "live": [
+        464.626,
+        82.803
+      ],
+      "fixed": [
+        460,
+        62
+      ]
+    },
+    "shell": {
+      "seed": 7385000,
+      "night": 5,
+      "site": "5.0",
+      "tick": 60,
+      "from": [
+        260,
+        380
+      ],
+      "live": [
+        85.564,
+        237.995
+      ],
+      "fixed": [
+        62,
+        220
+      ]
+    },
+    "sight60": {
+      "seed": 7385000,
+      "night": 1,
+      "site": "1.0",
+      "tick": 180,
+      "from": [
+        404.717,
+        306.717
+      ],
+      "live": [
+        499.353,
+        261.084
+      ],
+      "fixed": [
+        505.5,
+        266.999
+      ]
+    }
+  }
+}

@@ -68,6 +68,7 @@
 <script defer src="road/passage.js?v=24.0.0"></script>
 <script defer src="road/comparison.js?v=24.0.0"></script>
 <script defer src="road/signals.js?v=24.0.0"></script>
+<script defer src="road/decisions.js?v=24.0.0"></script>
 <script defer src="road/plans.js?v=24.0.0"></script>
 <script defer src="road/floors.js?v=24.0.0"></script>
 <script defer src="road/watch.js?v=24.0.0"></script>
@@ -98,6 +99,7 @@
     </div>
     <div id="theatre">
       <canvas id="battle" width="960" height="640" aria-label="The knight protecting the four fires"></canvas>
+      <canvas id="decision-map" width="960" height="640" hidden aria-hidden="true"></canvas>
       <div id="curtain" hidden>
         <span class="eyebrow" id="where"></span><strong id="ending"></strong><p id="why"></p>
         <button id="continue" hidden></button>
@@ -114,7 +116,18 @@
     </div>
     <div id="message">
       <span aria-hidden="true" id="figure" class="effigy"></span>
-      <div><h2 id="heading"></h2><p id="context"></p></div>
+      <div id="scene"><h2 id="heading"></h2><p id="context"></p></div>
+      <div id="decision" hidden>
+        <div class="decision-title">
+          <strong id="decision-at"></strong>
+          <div role="group" aria-label="Changed decisions">
+            <button id="decision-prev" aria-label="Previous changed decision" title="Previous change">←</button>
+            <button id="decision-next" aria-label="Next changed decision" title="Next change">→</button>
+            <button id="decision-hide" aria-label="Hide the decision" title="Hide the decision">×</button>
+          </div>
+        </div>
+        <p id="decision-text" aria-live="polite"><span id="decision-live"></span> <span id="decision-other"></span></p>
+      </div>
       <button id="step-in" aria-label="Take control of this fight in Practice" aria-keyshortcuts="T" title="Practice from this moment (T)">Step in<span aria-hidden="true"> →</span></button>
     </div>
     <details id="readings">
@@ -152,6 +165,11 @@
       <select id="policy"></select>
       <p id="function"></p>
       <div id="counts"><span id="passes"></span><span id="size"></span></div>
+      <div id="changes" hidden>
+        <button id="decision-find">Find a change</button>
+        <p id="decision-count" role="status"></p>
+        <a id="decision-example" hidden>See an example ↗</a>
+      </div>
       <div id="trained">
         <div class="read-head"><b id="bank"></b><span id="heaviest"></span></div>
         <canvas id="weights" width="720" height="218" aria-label="Latest particle weights" role="img"></canvas>
@@ -165,7 +183,9 @@
       <p id="silent" hidden></p>
       <details id="how-live">
         <summary>What am I seeing?</summary>
-        <p>This is the last evaluation of this network, including candidates the game considered and passed over. Counts include seeking and replay. The four-way experiment runs separately.</p>
+        <p>Normally you see the latest evaluation, even for a candidate the game passed over. Counts include seeking and replay in the viewer.</p>
+        <p><strong>Find a change</strong> replays this night separately and checks the same decision with equal particle weights. For bolts the second mark shows the ordinary lead from the target’s speed. The chart still compares particle weights.</p>
+        <p>A pin holds the reading for the chosen action. The order marker shows where the hunters saw the knight. Movement marks show intended destinations. Press Play to return to the live readings.</p>
         <p>Each E22 bar is a learned particle’s share of the mix. The dotted line marks equal weight. Both readings use the same inputs and decoder. Only the live mix can affect play.</p>
         <p>The V17 map maker draws one particle at a time. The board shows every row. A bright square marks the last draw.</p>
         <a id="model-origin" href="https://github.com/HyperGAN/ParticleGAN/tree/0ee34a042146c8cfda9e0200783870b6b33eee83" target="_blank" rel="noopener">ParticleGAN source ↗</a>

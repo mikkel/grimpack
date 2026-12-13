@@ -1,0 +1,376 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "bundleSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4",
+  "sortedJsonlSha256": "d864b18b94693449337a3e4d0e205aa2a2d2ba4b457c968969b31e1e5d961722",
+  "firstSeed": 7385000,
+  "lastSeed": 7385179,
+  "campaigns": 180,
+  "diff": "torment",
+  "profile": "double",
+  "route": "counsel",
+  "sides": {
+    "knight": [
+      "stride",
+      "opportunity",
+      "footwork"
+    ],
+    "pack": [
+      "pursuit",
+      "cord",
+      "calls"
+    ]
+  },
+  "won": 164,
+  "change": "During combat only, replace a side’s routed E22 code with the mean of its own learned particles. Keep the context and all other parameters.",
+  "observations": "Four fights at each dawn actually reached by the live pilot. Check that the live replay matches and all four share gear, health and posts. Commands can react.",
+  "unit": "Means per reached night. 2,000 bootstrap draws by campaign. Secondary intervals are pointwise. Wounds include damage later healed.",
+  "direction": "Positive means more with routing active. Each side’s effect averages over both states of the other. Interaction is the change in the knight effect when the pack routes.",
+  "limits": "This compares battles from a live campaign, not four independent campaigns. Fixed codes use the same decoder without retraining.",
+  "openings": 1793,
+  "outcomes": {
+    "live": {
+      "survives": 1777,
+      "mean": {
+        "done": 0.99108,
+        "loss": 24.2097,
+        "stolen": 0.04406,
+        "hits": 1.55717,
+        "near": 0.55066,
+        "sec": 30.67596,
+        "leads": 215.41272,
+        "turned": 112.00112,
+        "reassigned": 40.41049,
+        "binds": 0.59565
+      },
+      "reads": {
+        "stride": 800247,
+        "opportunity": 634409,
+        "footwork": 973012,
+        "pursuit": 252114,
+        "cord": 8165,
+        "calls": 6985
+      }
+    },
+    "fixedKnight": {
+      "survives": 1778,
+      "mean": {
+        "done": 0.99163,
+        "loss": 25.4222,
+        "stolen": 0.0435,
+        "hits": 1.63246,
+        "near": 0.5514,
+        "sec": 30.70262,
+        "leads": 215.96207,
+        "turned": 112.04741,
+        "reassigned": 40.36308,
+        "binds": 0.57167
+      },
+      "reads": {
+        "stride": 801507,
+        "opportunity": 631640,
+        "footwork": 973952,
+        "pursuit": 252174,
+        "cord": 8173,
+        "calls": 6972
+      },
+      "comparedWithLive": {
+        "liveSurvivesAlone": 5,
+        "fixedSurvivesAlone": 6,
+        "differentWounds": 1122,
+        "differentTheft": 49,
+        "differentSpells": 336,
+        "differentBolts": 1757
+      }
+    },
+    "fixedPack": {
+      "survives": 1779,
+      "mean": {
+        "done": 0.99219,
+        "loss": 25.25042,
+        "stolen": 0.05131,
+        "hits": 1.6029,
+        "near": 0.55274,
+        "sec": 30.73843,
+        "leads": 215.81874,
+        "turned": 112.15672,
+        "reassigned": 40.58171,
+        "binds": 0.60011
+      },
+      "reads": {
+        "stride": 801690,
+        "opportunity": 639384,
+        "footwork": 974699,
+        "pursuit": 252638,
+        "cord": 8161,
+        "calls": 6973
+      },
+      "comparedWithLive": {
+        "liveSurvivesAlone": 9,
+        "fixedSurvivesAlone": 11,
+        "differentWounds": 1119,
+        "differentTheft": 53,
+        "differentSpells": 358,
+        "differentBolts": 1692
+      }
+    },
+    "fixedBoth": {
+      "survives": 1776,
+      "mean": {
+        "done": 0.99052,
+        "loss": 25.26269,
+        "stolen": 0.0435,
+        "hits": 1.61629,
+        "near": 0.55179,
+        "sec": 30.65666,
+        "leads": 215.42889,
+        "turned": 111.89403,
+        "reassigned": 40.36475,
+        "binds": 0.59621
+      },
+      "reads": {
+        "stride": 800378,
+        "opportunity": 633421,
+        "footwork": 970474,
+        "pursuit": 252175,
+        "cord": 8187,
+        "calls": 6972
+      },
+      "comparedWithLive": {
+        "liveSurvivesAlone": 9,
+        "fixedSurvivesAlone": 8,
+        "differentWounds": 1178,
+        "differentTheft": 51,
+        "differentSpells": 370,
+        "differentBolts": 1774
+      }
+    }
+  },
+  "knight": {
+    "difference": {
+      "done": 0.00056,
+      "loss": -0.61238,
+      "stolen": 0.00418,
+      "hits": -0.04434,
+      "near": 0.00011,
+      "sec": 0.02755,
+      "leads": -0.07975,
+      "turned": 0.1082,
+      "reassigned": 0.13218,
+      "binds": 0.01394
+    },
+    "bootstrap95": {
+      "done": [
+        -0.00224,
+        0.00335
+      ],
+      "loss": [
+        -1.48328,
+        0.30585
+      ],
+      "stolen": [
+        -0.00139,
+        0.00984
+      ],
+      "hits": [
+        -0.09639,
+        0.01201
+      ],
+      "near": [
+        -0.00205,
+        0.00244
+      ],
+      "sec": [
+        -0.03238,
+        0.0903
+      ],
+      "leads": [
+        -0.67429,
+        0.52478
+      ],
+      "turned": [
+        -0.37008,
+        0.59415
+      ],
+      "reassigned": [
+        -0.06633,
+        0.317
+      ],
+      "binds": [
+        -0.00223,
+        0.03002
+      ]
+    }
+  },
+  "pack": {
+    "difference": {
+      "done": 0,
+      "loss": -0.4406,
+      "stolen": -0.00363,
+      "hits": -0.01478,
+      "near": -0.00124,
+      "sec": -0.00825,
+      "leads": 0.06358,
+      "turned": -0.00112,
+      "reassigned": -0.08645,
+      "binds": -0.0145
+    },
+    "bootstrap95": {
+      "done": [
+        -0.00335,
+        0.00334
+      ],
+      "loss": [
+        -1.25265,
+        0.45623
+      ],
+      "stolen": [
+        -0.00973,
+        0.00224
+      ],
+      "hits": [
+        -0.07008,
+        0.04206
+      ],
+      "near": [
+        -0.00339,
+        0.00097
+      ],
+      "sec": [
+        -0.0743,
+        0.06066
+      ],
+      "leads": [
+        -0.5304,
+        0.66945
+      ],
+      "turned": [
+        -0.50392,
+        0.50028
+      ],
+      "reassigned": [
+        -0.27288,
+        0.08944
+      ],
+      "binds": [
+        -0.03151,
+        0.00167
+      ]
+    }
+  },
+  "interaction": {
+    "difference": {
+      "done": -0.00223,
+      "loss": -1.20022,
+      "stolen": -0.00725,
+      "hits": -0.06191,
+      "near": -0.00169,
+      "sec": -0.10842,
+      "leads": -0.93921,
+      "turned": -0.30898,
+      "reassigned": -0.16955,
+      "binds": 0.02008
+    },
+    "bootstrap95": {
+      "done": [
+        -0.00901,
+        0.00501
+      ],
+      "loss": [
+        -2.9,
+        0.48857
+      ],
+      "stolen": [
+        -0.01845,
+        0.00445
+      ],
+      "hits": [
+        -0.15978,
+        0.0415
+      ],
+      "near": [
+        -0.00512,
+        0.00205
+      ],
+      "sec": [
+        -0.27091,
+        0.05014
+      ],
+      "leads": [
+        -2.48583,
+        0.44295
+      ],
+      "turned": [
+        -1.32497,
+        0.64821
+      ],
+      "reassigned": [
+        -0.54444,
+        0.20033
+      ],
+      "binds": [
+        -0.01286,
+        0.05475
+      ]
+    }
+  },
+  "liveVsBothFixed": {
+    "difference": {
+      "done": 0.00056,
+      "loss": -1.05298,
+      "stolen": 0.00056,
+      "hits": -0.05912,
+      "near": -0.00112,
+      "sec": 0.0193,
+      "leads": -0.01617,
+      "turned": 0.10708,
+      "reassigned": 0.04573,
+      "binds": -0.00056
+    },
+    "bootstrap95": {
+      "done": [
+        -0.00392,
+        0.00501
+      ],
+      "loss": [
+        -2.1243,
+        0.11729
+      ],
+      "stolen": [
+        -0.00673,
+        0.00838
+      ],
+      "hits": [
+        -0.13126,
+        0.01448
+      ],
+      "near": [
+        -0.0043,
+        0.00205
+      ],
+      "sec": [
+        -0.06591,
+        0.1063
+      ],
+      "leads": [
+        -0.76876,
+        0.77329
+      ],
+      "turned": [
+        -0.55413,
+        0.81504
+      ],
+      "reassigned": [
+        -0.23868,
+        0.32327
+      ],
+      "binds": [
+        -0.02285,
+        0.02113
+      ]
+    }
+  }
+}

@@ -255,10 +255,11 @@ window.RoadSignals = function (initial, changed) {
     );
   }
   let seen,
+    pinned,
     open = !!match;
   function render() {
     if (!open) return;
-    const row = current,
+    const row = pinned?.key === current.key ? pinned : current,
       { card, model, calls } = row;
     if (seen === calls) return;
     seen = calls;
@@ -282,7 +283,7 @@ window.RoadSignals = function (initial, changed) {
       );
       return;
     }
-    set("bank", prior ? "Drawn particles" : "Particle weights");
+    set("bank", prior ? "Drawn particles" : row === pinned ? "Pinned weights" : "Particle weights");
     set("meaning", card[2]);
     set("units", card[3]);
     set("interpret", card[5]);
@@ -306,7 +307,21 @@ window.RoadSignals = function (initial, changed) {
     render();
     if (share) changed();
   }
+  // Show the evaluation for this particular choice. Keep the last live
+  // candidate and its counters untouched for when the viewer resumes.
+  function pin(event) {
+    if (event === pinned?.event) return;
+    pinned = null;
+    if (event) {
+      current.probe ||= RoadNets.routed(current.model, true);
+      const { output, routing } = current.probe.inspect(event.input);
+      pinned = { ...current, event, x: event.input, y: output, w: routing };
+    }
+    seen = undefined;
+    render();
+  }
   function clear() {
+    pinned = null;
     for (const row of streams.values()) {
       row.calls = 0;
       row.visits?.fill(0);
@@ -322,5 +337,5 @@ window.RoadSignals = function (initial, changed) {
   $("live-particles").onclick = () => show(true);
   $("play-plan").onclick = () => show(false);
   show(open, false);
-  return { render, clear, active: () => (open ? current.key : null), toggle: () => show(!open) };
+  return { render, clear, pin, active: () => (open ? current.key : null), toggle: () => show(!open) };
 };

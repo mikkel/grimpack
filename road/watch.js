@@ -13,7 +13,11 @@
     W = RoadWitness,
     E = GrimEngine;
   const params = new URLSearchParams(location.search);
-  const signals = RoadSignals(params.get("net"), () => link());
+  const signals = RoadSignals(params.get("net"), () => {
+    decisions.refresh();
+    link();
+    ready();
+  });
   const valid = (x) => /^\d{1,10}$/.test(x) && Number(x) <= 0xffffffff;
   const nightOf = (x) => (/^(?:[1-9]|10)$/.test(x) ? +x : 1);
   const start = {
@@ -72,6 +76,32 @@
     initialFloor === "built" ? -1 : /^[1-8]$/.test(initialFloor) ? Number(initialFloor) - 1 : null;
   let pendingTrial =
     pendingFloor == null && ["roads", "towers"].includes(params.get("compare")) ? params.get("compare") : null;
+  let pendingDecision =
+    !pendingTrial && pendingFloor == null && signals.active() && /^[1-9]\d{0,3}$/.test(params.get("decision"))
+      ? Number(params.get("decision"))
+      : 0;
+  const decisions = RoadDecisions({
+    state: () => ({
+      key: signals.active(),
+      night: seeking?.night ?? game().wave,
+      tick: seeking?.tick ?? game().tick,
+      paused,
+      seeking: !!seeking,
+      options: movie.options,
+      site: movie.view.plan.site.name,
+      dawn: movie.dawn,
+    }),
+    pause() {
+      paused = true;
+      last = acc = 0;
+      sync();
+      link();
+      ready();
+    },
+    seek: (n) => jump(game().wave, n, true),
+    signals,
+    link,
+  });
   let comparing;
   function notify(message) {
     text("notice", message);
@@ -102,6 +132,8 @@
     if (o.way) params.set("way", o.way);
     if (o.posts) params.set("posts", o.posts);
     if (signals.active()) params.set("net", signals.active());
+    const choice = decisions.number();
+    if (choice) params.set("decision", choice);
     if (floors.selected()) params.set("plans", floors.selected());
     if (comparing && $("experiment").open) params.set("compare", comparing);
     const n = seeking ? seeking.night : game().wave;
@@ -470,6 +502,7 @@
     text("continue", busy ? "Watch from here" : done ? "Start over" : "Next night →");
   }
   function status() {
+    decisions.refresh();
     signals.render();
     const s = game();
     if (!seeking && shown !== movie.view) prepare();
@@ -590,6 +623,7 @@
     if (cover()) return;
     if (seeking) {
       seeking = null;
+      pendingDecision = 0;
       pendingFloor = pendingTrial = null;
       paused = true;
       reset();
@@ -949,6 +983,7 @@
       seeking = null;
       if (game().wave < target) {
         pendingTrial = pendingFloor = null;
+        pendingDecision = 0;
         notify("The knight fell before Night " + target + ". Change a choice to try again.");
       }
       reset();
@@ -1029,6 +1064,9 @@
       } else if (pendingTrial) {
         showTrials(pendingTrial);
         pendingTrial = null;
+      } else if (pendingDecision) {
+        decisions.find(pendingDecision);
+        pendingDecision = 0;
       } else if (!paused && !scrubbing && !movie.ended()) simulate(dt);
       if (draw) {
         if (!seeking) render();
@@ -1046,7 +1084,7 @@
   try {
     const at = params.get("tick");
     const fixed = /^\d{1,4}$/.test(at) && +at < 9600;
-    startMovie(start, nightOf(params.get("night")), fixed ? +at : 0, fixed || prefs.reduced);
+    startMovie(start, nightOf(params.get("night")), fixed ? +at : 0, fixed || prefs.reduced || !!pendingDecision);
     requestAnimationFrame(frame);
   } catch (err) {
     fail(err);

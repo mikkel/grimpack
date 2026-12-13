@@ -17,6 +17,8 @@ window.RoadPractice = function (options) {
   const unit = $("echo-unit"),
     copy = $("echo-copy").textContent;
   const changes = new WeakMap();
+  const searches = new WeakMap();
+  const rescue = $("echo-rescue");
   const choices = [unit, slider, ...modal.querySelectorAll("button:not(#echo-close)")];
   let link,
     source,
@@ -289,7 +291,9 @@ window.RoadPractice = function (options) {
     const gap = Math.hypot(actual.x - aim.x, actual.y - aim.y) / GRIM.TILE;
     label(
       "echo-copy",
-      "The red eye is their one-second prediction for " + who + ". The white diamond shows the actual position.",
+      "The red eye is their one-second prediction for " +
+        who +
+        ". The white diamond shows the actual position.",
     );
     return key + " · " + gap.toFixed(1) + " " + (gap.toFixed(1) === "1.0" ? "tile" : "tiles") + " off";
   }
@@ -373,12 +377,16 @@ window.RoadPractice = function (options) {
     unit.value = String(change?.index ?? 0);
     $("echo-test").hidden = !source.movable || !scene.towers.length || !settings.hints;
     $("echo-undo").hidden = !change;
+    rescue.hidden = !!change || !scene.road || !RoadRescue.needed(source.first);
+    rescue.textContent = source.first.won ? "Save another fire" : "Find a rescue";
     reset();
     const { first, previous } = memory;
     const end = Math.max(first.ticks, previous?.ticks || 0);
     label("echo-kicker", "Practice · Night " + memory.night + " · " + scene.map.name);
     slider.max = end;
-    slider.value = link ? Math.min(memory.rewind, link.from) : end;
+    const rescueResult =
+      change && !previous && searches.get(source)?.trial === change ? searches.get(source) : null;
+    slider.value = link && !rescueResult ? Math.min(memory.rewind, link.from) : end;
     $("echo-summary").replaceChildren();
     const comparing = change && !previous;
     modal.toggleAttribute("data-altered", !!comparing);
@@ -393,18 +401,20 @@ window.RoadPractice = function (options) {
     );
     label(
       "echo-copy",
-      !change
-        ? link
-          ? "The Double’s path is gold. Choose a moment to take control. Moving a tower plays the Double’s original moves against the changed horde."
-          : copy
-        : comparing
-          ? "Same moves, new post for the " +
-            GRIM.CARD[scene.towers[change.index].type].name +
-            ". Blue shows the result. " +
-            (first.standing
-              ? "You’re still fighting when the recording ends."
-              : "Try this defense yourself or watch the Double.")
-          : "This practice uses the changed post. Restore the original defense to replay the first fight.",
+      rescueResult
+        ? describeRescue(rescueResult)
+        : !change
+          ? link
+            ? "The Double’s path is gold. Choose a moment to take control. Moving a tower plays the Double’s original moves against the changed horde."
+            : copy
+          : comparing
+            ? "Same moves, new post for the " +
+              GRIM.CARD[scene.towers[change.index].type].name +
+              ". Blue shows the result. " +
+              (first.standing
+                ? "You’re still fighting when the recording ends."
+                : "Try this defense yourself or watch the Double.")
+            : "This practice uses the changed post. Restore the original defense to replay the first fight.",
     );
     if (comparing) {
       summary(source.first, name, gold);
@@ -500,6 +510,68 @@ window.RoadPractice = function (options) {
       })
     )
       message.textContent = "Couldn’t find another post.";
+  };
+  // The Double proposes. Re-run this exact input log before showing a
+  // single result. A still-living knight may face an unfinished fight.
+  function describeRescue(result) {
+    const { trial, reason } = result;
+    const tower = GRIM.CARD[scene.towers[trial.index].type].name;
+    const { first } = trial.recording;
+    const outcome = first.standing
+      ? "Still alive at the moment of defeat. Take over to finish the fight."
+      : source.first.won
+        ? "Same moves. Cleared with fewer fires lost."
+        : "The same moves cleared the night.";
+    return RoadRescue.labels[reason] + " · " + tower + " in blue. " + outcome;
+  }
+  function showRescue(result) {
+    if (result.trial) {
+      changes.set(source, result.trial);
+      open(source);
+      return;
+    }
+    reset();
+    sync();
+    const n = result.tried.length;
+    const tried = n === 1 ? "one post" : n + " posts";
+    message.textContent = n
+      ? "Tried " + tried + ". " + (source.first.won ? "No cleaner clear." : "No rescue.") + " Try a new dash."
+      : "No other posts in reach.";
+    rescue.focus({ preventScroll: true });
+  }
+  rescue.onclick = () => {
+    if (busy || !source || change || rescue.hidden || $("echo-test").hidden) return;
+    if (searches.has(source)) return showRescue(searches.get(source));
+    const search = RoadRescue.seek(source);
+    const token = (busy = {});
+    for (const element of choices) element.disabled = true;
+    message.textContent = "Reading the last steps…";
+    function advance() {
+      if (busy !== token || !modal.open) return;
+      try {
+        const start = performance.now();
+        let next;
+        do {
+          next = search.next();
+          if (next.done) {
+            searches.set(source, next.value);
+            showRescue(next.value);
+            return;
+          }
+        } while (performance.now() - start < 9);
+        const { index, total, tick, until } = next.value;
+        if (index)
+          message.textContent =
+            "Testing post " + index + " of " + total + " · " + Math.floor((10 * tick) / until) * 10 + "%";
+        requestAnimationFrame(advance);
+      } catch (e) {
+        console.error("Rescue", e);
+        reset();
+        sync();
+        message.textContent = "Couldn’t finish the search. Try a post by hand.";
+      }
+    }
+    requestAnimationFrame(advance);
   };
   function play(knight, from = 0) {
     if (busy || !memory) return;

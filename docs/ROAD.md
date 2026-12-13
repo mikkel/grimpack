@@ -32,6 +32,16 @@ the enemies react. Comparison stops at the first new ending or at the
 end of the old recording. If the knight is still standing, take control
 to find out how the rest of the night will go. Only practice changes.
 
+**Find a rescue** [looks for a single legal move](../road/rescue.js).
+The Double considers formation value from ParticleGAN, the night’s
+crowd forecast, reach along the thief’s route and proximity to the last
+six seconds of your actual path. It tests at most three distinct posts
+against the input recording. After a defeat, it stops at the first post
+that keeps you alive through that moment or clears the night sooner.
+After a stolen fire on a clear, it requires another clear by that time
+with fewer thefts. The search can miss better positions. A surviving
+knight may still have a long fight ahead.
+
 Tap the next boss for the company roll and a tally of your
 [seven decisions](../road/bells.js). A round blue seal marks an early
 bell. A gold diamond marks a blessing. The outlined seal is the current

@@ -70,6 +70,10 @@ If the knight falls, open **Practice** and **Test a new post**. Move one
 tower. Your knight repeats the same steps, shots and dashes against enemies
 free to change their minds. Would that post have bought you another second?
 If you’re still standing when the old run ends, take over right there.
+**Find a rescue** asks the Double to try up to three legal moves. If you
+cleared a night but lost a fire, **Save another fire** looks for a clear
+that kept more flames lit. Restore the original defense to try your own
+answer.
 
 On your next journey, look for a cold blue flame. Select **Your shade**
 or press **S** on the map. The knight still walks your last six seconds.
@@ -254,6 +258,7 @@ npm run test:inference
 npm run test:witness
 npm run test:floors
 npm run test:echo
+npm run test:rescue
 npm run test:shade
 npm run test:bells
 npm run test:browser

@@ -1,0 +1,543 @@
+{
+  "runs": [
+    {
+      "stage": "Cinder Gate",
+      "counts": {
+        "masonry": 8,
+        "director": 8,
+        "pitch": 197,
+        "grounds": 3
+      }
+    },
+    {
+      "stage": "Pack 1",
+      "counts": {
+        "embers": 3,
+        "vow": 3,
+        "pitch": 18
+      },
+      "detail": "Soul Pyre"
+    },
+    {
+      "stage": "Tower, chain and team",
+      "counts": {
+        "pitch": 652,
+        "chains": 74,
+        "garrison": 11
+      }
+    },
+    {
+      "stage": "Night 1 and dawn",
+      "counts": {
+        "pulse": 103,
+        "opportunity": 120,
+        "stride": 160,
+        "footwork": 198,
+        "pursuit": 80,
+        "habit": 1,
+        "masonry": 16,
+        "director": 26,
+        "pitch": 471,
+        "raid": 24,
+        "grounds": 6,
+        "fates": 8
+      }
+    },
+    {
+      "stage": "Compare the roads",
+      "counts": {
+        "fates": 4
+      }
+    },
+    {
+      "stage": "Pack 2",
+      "counts": {
+        "embers": 3,
+        "vow": 3
+      },
+      "detail": "Gravechill Rounds"
+    },
+    {
+      "stage": "Night 2 and result",
+      "counts": {
+        "pulse": 101,
+        "opportunity": 377,
+        "stride": 138,
+        "footwork": 202,
+        "pursuit": 94,
+        "calls": 3,
+        "cord": 1
+      },
+      "detail": "Fell"
+    }
+  ],
+  "runtime": "webkit 27.2",
+  "torch": "2.15.0+cpu",
+  "particleGAN": {
+    "commit": "0ee34a042146c8cfda9e0200783870b6b33eee83",
+    "pythonFiles": 230,
+    "sha256": "606fa31666307abc8e899560a0d9907b0f0abe72d93fcb7a7935f7372e259e34"
+  },
+  "upstream": {
+    "policy.py": "fbf889d59bbf6c986b9e7dbc277cc1a058b5878867b882a2a1e28b6b0ab9e6c7",
+    "routing.py": "6f13c070446ce8a963f115d8aaeea85fb37491aebd8ad564c8155f7c775aa2c8",
+    "particle_prior.py": "50ba46d450ca410a135a7db26be9693afd023d0518a2fc27032d2db5d3ccb63b"
+  },
+  "models": {
+    "stride": {
+      "calls": 298,
+      "samples": 96,
+      "sha256": "412d979a8430921123723f6103f80aef81a9aa8f5c26413fefa2dcae4a5ac8ac",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.0504783391952515,
+      "routing": {
+        "max": 8.706785803447303e-08,
+        "mean": 6.596059198097006e-09
+      },
+      "code": {
+        "max": 3.701077260220842e-07,
+        "mean": 4.531041524375194e-08
+      },
+      "output": {
+        "max": 8.191232137022553e-08,
+        "mean": 1.0396366171459184e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.08848091214895248,
+        "meanStd": 0.004986404441297054,
+        "maxStd": 0.19375479221343994,
+        "outputsChanged": 96
+      }
+    },
+    "opportunity": {
+      "calls": 497,
+      "samples": 96,
+      "sha256": "9b03e7c99cd76e741788e231e3f021edebd2a5a499b169e163d007bb62b7a640",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 3.531062364578247,
+      "routing": {
+        "max": 1.8665125944838934e-07,
+        "mean": 1.0528003940503464e-08
+      },
+      "code": {
+        "max": 1.0400244315755813e-06,
+        "mean": 1.5795124827852702e-07
+      },
+      "output": {
+        "max": 2.519398966116526e-07,
+        "mean": 3.669234060858784e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.3995913565158844,
+        "meanStd": 0.12169813364744186,
+        "maxStd": 1.092058777809143,
+        "outputsChanged": 96
+      }
+    },
+    "masonry": {
+      "calls": 24,
+      "samples": 24,
+      "sha256": "ab4b6d07b978dc4ce62f7fd30cb6c04817a022145a7ba132482e3da6cb5e79ff",
+      "particles": 256,
+      "changedFromInit": 256,
+      "meanDistanceFromInit": 2.062220335006714,
+      "output": {
+        "max": 3.296001418462424e-07,
+        "mean": 5.099576795336883e-08
+      }
+    },
+    "director": {
+      "calls": 34,
+      "samples": 34,
+      "sha256": "00fb5dcc856d99be49ac3196c0032c66dfc44bef9287d9347adf9592a9a7eac3",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.44813272356987,
+      "routing": {
+        "max": 5.051856438731406e-08,
+        "mean": 6.098756127795517e-09
+      },
+      "code": {
+        "max": 1.9457018729518438e-07,
+        "mean": 3.595684360917569e-08
+      },
+      "output": {
+        "max": 4.680382614807854e-08,
+        "mean": 1.2097173029199214e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.033702291548252106,
+        "meanStd": 0.0014271927066147327,
+        "maxStd": 0.01131582260131836,
+        "outputsChanged": 34
+      }
+    },
+    "pursuit": {
+      "calls": 174,
+      "samples": 96,
+      "sha256": "95c781893723ca23425ff95a10a0db4be2bf3627edcac5d50274d88876f2ebfd",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 2.4076454639434814,
+      "routing": {
+        "max": 5.858039736628129e-07,
+        "mean": 2.0532465262207106e-08
+      },
+      "code": {
+        "max": 2.430753024196264e-06,
+        "mean": 2.8039712797244555e-07
+      },
+      "output": {
+        "max": 2.3299994289516235e-07,
+        "mean": 3.975546191683556e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.44140860438346863,
+        "meanStd": 0.06372800469398499,
+        "maxStd": 0.3964884281158447,
+        "outputsChanged": 96
+      }
+    },
+    "pitch": {
+      "calls": 1338,
+      "samples": 96,
+      "sha256": "1a128b1339613ef66dc7a804fa71d20eb539ccfbb8f8f177d364a2d160a9ac2e",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.9761635661125183,
+      "routing": {
+        "max": 2.1988740162015574e-07,
+        "mean": 1.1780215109421995e-08
+      },
+      "code": {
+        "max": 5.558529041493898e-07,
+        "mean": 8.127315065191952e-08
+      },
+      "output": {
+        "max": 2.1056679022635194e-07,
+        "mean": 5.71703857593873e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.10321208834648132,
+        "meanStd": 0.007299287710338831,
+        "maxStd": 0.02577376365661621,
+        "outputsChanged": 96
+      }
+    },
+    "cord": {
+      "calls": 1,
+      "samples": 1,
+      "sha256": "dad029d51bb325d4a24853ecf2a9bc15a1c374bc699dba66568c4d3dae0f5356",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.2166889905929565,
+      "routing": {
+        "max": 2.409107641154762e-08,
+        "mean": 1.0650852753793863e-08
+      },
+      "code": {
+        "max": 1.4585964402957785e-07,
+        "mean": 7.32540293331881e-08
+      },
+      "output": {
+        "max": 1.0970727770676092e-08,
+        "mean": 1.0944383288524762e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.0,
+        "meanStd": 0.0,
+        "maxStd": 0.0,
+        "outputsChanged": 0
+      }
+    },
+    "habit": {
+      "calls": 1,
+      "samples": 1,
+      "sha256": "3d919a04f5d437c3a2d624001ac872f3ed2265cb12b50b07b606abc4395fcad0",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 3.092188596725464,
+      "routing": {
+        "max": 2.3601325083166813e-07,
+        "mean": 3.397801166793063e-08
+      },
+      "code": {
+        "max": 8.806039015762934e-07,
+        "mean": 4.927478651032639e-07
+      },
+      "output": {
+        "max": 9.719739368918567e-08,
+        "mean": 4.713835533715072e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.0,
+        "meanStd": 0.0,
+        "maxStd": 0.0,
+        "outputsChanged": 0
+      }
+    },
+    "raid": {
+      "calls": 24,
+      "samples": 24,
+      "sha256": "cfe50512d5eab40801662402bd13df66ed78e7814646a11a2a641481f9557e2c",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 2.2588765621185303,
+      "routing": {
+        "max": 1.6665143631744428e-07,
+        "mean": 1.4056937378338844e-08
+      },
+      "code": {
+        "max": 5.445731259268172e-07,
+        "mean": 1.4494368896580455e-07
+      },
+      "output": {
+        "max": 7.53096799366304e-08,
+        "mean": 1.4363197746533652e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.17117303609848022,
+        "meanStd": 0.012887959368526936,
+        "maxStd": 0.3003613352775574,
+        "outputsChanged": 24
+      }
+    },
+    "pulse": {
+      "calls": 204,
+      "samples": 96,
+      "sha256": "5d011b636f9e871005984bc3e92632fbf4243135ff9d262d63a045977f2706e2",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.9492942094802856,
+      "routing": {
+        "max": 1.21210264270033e-07,
+        "mean": 8.720383122634554e-09
+      },
+      "code": {
+        "max": 5.680879822111962e-07,
+        "mean": 1.0705121547815175e-07
+      },
+      "output": {
+        "max": 1.011053323285438e-07,
+        "mean": 1.4855802441557462e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.2926744222640991,
+        "meanStd": 0.06730469316244125,
+        "maxStd": 0.9771121144294739,
+        "outputsChanged": 96
+      }
+    },
+    "fates": {
+      "calls": 12,
+      "samples": 12,
+      "sha256": "6eac50c0577a4280a1b03ab56a193edf3b35e912489870d2890f4ef5f44cd4f9",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.4595552682876587,
+      "routing": {
+        "max": 4.8099095539821946e-08,
+        "mean": 6.837401993617491e-09
+      },
+      "code": {
+        "max": 1.9038710519225788e-07,
+        "mean": 5.7852392849464594e-08
+      },
+      "output": {
+        "max": 6.4823768713972996e-09,
+        "mean": 1.8034991047820924e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.12834331393241882,
+        "meanStd": 0.0055030956864356995,
+        "maxStd": 0.018043875694274902,
+        "outputsChanged": 12
+      }
+    },
+    "grounds": {
+      "calls": 9,
+      "samples": 9,
+      "sha256": "691e9e04f92dea317d96e88ee3b65aa604cb4c18c94b535631e259d77010ed8f",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.2859041690826416,
+      "routing": {
+        "max": 2.3930487924594956e-08,
+        "mean": 5.213694535288389e-09
+      },
+      "code": {
+        "max": 1.1840336811008711e-07,
+        "mean": 4.033776822737304e-08
+      },
+      "output": {
+        "max": 2.024262682476241e-08,
+        "mean": 2.196578343043807e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.12273286283016205,
+        "meanStd": 0.010319175198674202,
+        "maxStd": 0.04784787446260452,
+        "outputsChanged": 9
+      }
+    },
+    "embers": {
+      "calls": 6,
+      "samples": 6,
+      "sha256": "0b55ee61e57c17a76cee2c91cc1da4789e2331b85044ebfe32a1f95c11df6acb",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.2641567289829254,
+      "routing": {
+        "max": 2.5714571055823754e-08,
+        "mean": 7.130836796332325e-09
+      },
+      "code": {
+        "max": 1.188243655692034e-07,
+        "mean": 3.016076113397196e-08
+      },
+      "output": {
+        "max": 1.0362479915815292e-08,
+        "mean": 2.0029263943787874e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.08069654554128647,
+        "meanStd": 0.0025810215156525373,
+        "maxStd": 0.014346495270729065,
+        "outputsChanged": 6
+      }
+    },
+    "calls": {
+      "calls": 3,
+      "samples": 3,
+      "sha256": "ee437d3b7bf19d9856718c6c6f646f0b28df2dcbf74b17fe9937a4647c31e233",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.4682494103908539,
+      "routing": {
+        "max": 1.6937335201028247e-08,
+        "mean": 5.638413774458309e-09
+      },
+      "code": {
+        "max": 1.1126543963957403e-07,
+        "mean": 3.4595702698232855e-08
+      },
+      "output": {
+        "max": 5.7429724448221364e-09,
+        "mean": 1.5135903923786687e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.05213440582156181,
+        "meanStd": 0.0019276291131973267,
+        "maxStd": 0.007633283734321594,
+        "outputsChanged": 3
+      }
+    },
+    "footwork": {
+      "calls": 400,
+      "samples": 96,
+      "sha256": "7ab518fee04f0338e27f89320692dbf68aeacaaf2dff95f8bdcecf1aecf7adc0",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 2.1924188137054443,
+      "routing": {
+        "max": 8.887062560858361e-08,
+        "mean": 9.160203676834558e-09
+      },
+      "code": {
+        "max": 4.3385159953501784e-07,
+        "mean": 6.397630601425148e-08
+      },
+      "output": {
+        "max": 5.3078621775615176e-08,
+        "mean": 5.973715121155264e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.032001081854104996,
+        "meanStd": 0.001749168848618865,
+        "maxStd": 0.14922775328159332,
+        "outputsChanged": 96
+      }
+    },
+    "garrison": {
+      "calls": 11,
+      "samples": 11,
+      "sha256": "ee1726ee6116689efa88e6cc1bc6ddd531e5a7a18c77144012c9dcc1d6842db1",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 1.5904244184494019,
+      "routing": {
+        "max": 1.9164023035145306e-07,
+        "mean": 1.2257083155677496e-08
+      },
+      "code": {
+        "max": 6.393862492168334e-07,
+        "mean": 1.4822564659382262e-07
+      },
+      "output": {
+        "max": 1.0593235827416336e-07,
+        "mean": 1.5643461484142004e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.2794558107852936,
+        "meanStd": 0.04996846988797188,
+        "maxStd": 0.35972076654434204,
+        "outputsChanged": 11
+      }
+    },
+    "vow": {
+      "calls": 6,
+      "samples": 6,
+      "sha256": "a42d28e3f4cf1cb4747d5e34f70e9508084d04db83ac9e1e66fe0639a9b1037e",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 0.6947154998779297,
+      "routing": {
+        "max": 1.9748963353549698e-08,
+        "mean": 5.966419031576409e-09
+      },
+      "code": {
+        "max": 1.200116121480299e-07,
+        "mean": 3.532430508248412e-08
+      },
+      "output": {
+        "max": 7.680680477045732e-09,
+        "mean": 2.0747162841264633e-09
+      },
+      "routingEffect": {
+        "meanVariation": 0.09301512688398361,
+        "meanStd": 0.002474679145962,
+        "maxStd": 0.013087846338748932,
+        "outputsChanged": 6
+      }
+    },
+    "chains": {
+      "calls": 74,
+      "samples": 74,
+      "sha256": "5eea79a2dcd2cf89730bd001e7f8600d97cf883883c9e97859a6ebaa4280c97d",
+      "particles": 12,
+      "changedFromInit": 12,
+      "meanDistanceFromInit": 3.1471023559570312,
+      "routing": {
+        "max": 2.952019494406599e-07,
+        "mean": 1.4281956668765888e-08
+      },
+      "code": {
+        "max": 7.460516576740517e-07,
+        "mean": 1.4936677763303884e-07
+      },
+      "output": {
+        "max": 1.0376605097395242e-07,
+        "mean": 2.1296414725733714e-08
+      },
+      "routingEffect": {
+        "meanVariation": 0.11135076731443405,
+        "meanStd": 0.013797860592603683,
+        "maxStd": 0.14711880683898926,
+        "outputsChanged": 74
+      }
+    }
+  },
+  "site": "https://mikkel.github.io/grimpack/?mode=vigil&seed=255"
+}

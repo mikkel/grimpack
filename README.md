@@ -319,7 +319,8 @@ to the pack predicting where you’ll be in one second. The JavaScript
 exported from [ParticleGAN](https://github.com/HyperGAN/ParticleGAN/tree/0ee34a042146c8cfda9e0200783870b6b33eee83).
 Training takes place offline. Your play stays on your device.
 
-[Check the live predictions against PyTorch](docs/ROAD.md#check-the-live-path)
+[Trace the first two nights](docs/ROAD.md#two-nights-at-game-speed),
+[check the predictions against PyTorch](docs/ROAD.md#check-the-live-path)
 or [see what changed in play](docs/ROAD_BALANCE.md#what-the-particles-change).
 The campaign graph, movement rules, legal placements and damage remain
 part of the game engine.
@@ -364,6 +365,8 @@ For the optional browser tests, install Playwright and its browser.
 npm ci
 npx playwright install chromium
 npm run test:road
+GAME_URL=http://127.0.0.1:8000/ npm run test:visit
+GAME_URL=http://127.0.0.1:8000/ npm run test:live-play
 npm run test:previews
 npm run test:inference
 npm run test:witness
@@ -385,6 +388,14 @@ npm run test:bells
 npm run test:browser
 npm run test:audio
 ```
+
+The [first visit test](tools/check-visit.js) uses a fresh browser
+at normal game speed. It opens a seal, asks for a card, sets a tower
+to guard the fire, pauses, plays to dawn and reloads. It checks that
+both gifts, health, ash and fires survived the reload, then rings
+early in the Kiln. It plays once with touch and once with a mouse.
+Use `GAME_URL=https://mikkel.github.io/grimpack/ npm run test:visit`
+to check the public build.
 
 The preview test intercepts requests locally. It plays into the first
 wave with every full-size painting held back and two interrupted downloads.

@@ -12,6 +12,8 @@
     "test:pair": "node tools/check-pair.js",
     "test:trial": "node tools/check-trial.js",
     "test:road": "node tools/check-road.js",
+    "test:visit": "node tools/check-visit.js",
+    "test:live-play": "node tools/check-live-play.js",
     "test:pace": "node tools/check-pace.js",
     "test:inference": "node tools/check-inference.js",
     "test:lessons": "node tools/check-lessons.js",

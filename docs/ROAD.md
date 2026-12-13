@@ -939,11 +939,19 @@ PyTorch forward. The check is independent of the validation probes
 used when building the bundle. It also compares play across engines.
 Use `python tools/road/verify.py` for a Node-only check.
 
-[The live check](run-reports/v24-live.json) covers 58,301 forwards
-in 28 nights per client. The three browsers and Node reached the same
-dawns. An independent check of 96 observations per model on each client
-found maximum absolute differences from PyTorch of 4.45 × 10⁻⁷ in
-routing weights, 2.51 × 10⁻⁶ in mixed codes and 5.40 × 10⁻⁷ in outputs.
+For the [published check](run-reports/v24-live.json) the browsers loaded
+[the game on GitHub Pages](https://mikkel.github.io/grimpack/) at
+[release bfc0f3f](https://github.com/mikkel/grimpack/commit/bfc0f3f115ad62360509a742dfa2f8cd3e869b42).
+To check the current site instead of local files, set
+`export GAME_URL=https://mikkel.github.io/grimpack/` before the loop.
+Use the matching revision for the Node run. A later update can change
+the models or the simulated play.
+
+Each client made 58,301 calls across 28 nights. The three browsers
+and Node reached the same dawns. An independent check of 96 observations
+per model on each client found maximum absolute differences from
+PyTorch of 4.45 × 10⁻⁷ in routing weights, 2.51 × 10⁻⁶ in mixed codes
+and 5.40 × 10⁻⁷ in outputs.
 Those are rounded upper bounds on this sample. The sampled inputs,
 routing weights, mixed codes and outputs agreed exactly across all four
 JavaScript runtimes. `--exact` checks that separately from the error
@@ -982,6 +990,64 @@ defenses. For calls, director, embers, fates, grounds, raid and vow the
 intervals covered zero. Their encoders and generators still respond
 to the situation in both tests. These are exploratory comparisons by
 model, with no adjustment for testing multiple models.
+
+### Two nights at game speed
+
+[Try Vigil on seed 255](https://mikkel.github.io/grimpack/?mode=vigil&seed=255).
+The first check above drives the engine with simulated players. For
+this check, [Playwright](../tools/check-live-play.js) clicks the ordinary
+buttons on GitHub Pages. Combat runs at game speed. No controller takes
+over the knight. The script deliberately stands still while the knight
+fires automatically. It reaches the first fork and falls in the Kiln
+on Night 2.
+
+1. Start at Cinder Gate. Open the pack, ask the Double for advice and
+   switch to **Last bell**. Take the Soul Pyre.
+2. Scout the tower, choose **Thief** and place it. Set a free chain
+   using the scout's first post. Reopen the tower scout. Now the
+   team forecast has both a tower and a barricade to read. Close it
+   without moving the tower.
+3. Begin the night. Press **H** for the Double’s next step. At dawn,
+   compare the roads and ask the Double for its advice.
+4. Take the Bell Kiln. Ring early. Ask for the long forecast again,
+   choose Gravechill Rounds and begin the second night.
+
+| Public game | Calls | Samples replayed in PyTorch |
+| --- | ---: | ---: |
+| [Chromium](run-reports/v24-play-chromium.json) | 3,126 | 781 |
+| [Firefox](run-reports/v24-play-firefox.json) | 3,119 | 781 |
+| [WebKit](run-reports/v24-play-webkit.json) | 3,116 | 781 |
+
+The game’s own listener and a second counter on the returned outputs
+agreed on the calls to all eighteen networks. The largest absolute
+difference between any sampled browser output and ParticleGAN in
+PyTorch was below 3.30 × 10⁻⁷.
+
+The first floor needed eight map draws. The next fork needed sixteen.
+Across the two fights, the tower target model ran 497 times and the
+shot model 298 times. The pack order model ran three times and the
+binding model once. A decision can take several evaluations. Scouting
+accounts for many of the calls before combat. The music and optional
+step cue depend on the timing of the browser frames. Their counts can
+vary. With advice off a visitor will skip several of these networks.
+
+The verifier reads up to 96 sampled calls per network. To repeat with
+the [same ParticleGAN environment](#train), use a separate capture for
+each browser.
+
+```sh
+work=$(mktemp -d)
+export GAME_URL=https://mikkel.github.io/grimpack/
+for browser in chromium firefox webkit
+do
+  BROWSER=$browser BROWSER_CAPTURE="$work/$browser.json" npm run test:live-play
+  python tools/road/verify.py --capture "$work/$browser.json" --out "$work/$browser-check.json"
+done
+```
+
+[The first visit test](../tools/check-visit.js) plays without any
+observers on the game. It checks that both offers and the knight’s
+condition survive a reload on touch and desktop.
 
 ### Run the campaign comparisons
 

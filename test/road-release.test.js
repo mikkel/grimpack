@@ -91,6 +91,43 @@ test("a live ParticleGAN forward for every released network in every engine", ()
     );
   }
 });
+test("the public menus and fights exercised every served network at game speed", () => {
+  const study = read("live");
+  for (const client of study.clients.slice(1)) {
+    const browser = client.runtime.split(" ")[0];
+    const live = read("play-" + browser);
+    assert.equal(live.site, "https://mikkel.github.io/grimpack/?mode=vigil&seed=255");
+    assert.equal(new URL(".", live.site).href, client.site);
+    assert.equal(live.runtime, client.runtime);
+    assert.deepEqual(live.particleGAN, study.particleGAN);
+    assert.deepEqual(live.upstream, study.upstream);
+    assert.deepEqual(keys(live.models), keys(study.models));
+    assert.deepEqual(
+      live.runs.map((r) => r.stage),
+      [
+        "Cinder Gate",
+        "Pack 1",
+        "Tower, chain and team",
+        "Night 1 and dawn",
+        "Compare the roads",
+        "Pack 2",
+        "Night 2 and result",
+      ],
+    );
+    for (const [id, m] of Object.entries(live.models)) {
+      assert.equal(m.sha256, study.models[id].sha256);
+      assert.equal(
+        m.calls,
+        sum(live.runs, (r) => r.counts[id] || 0),
+      );
+      assert.ok(m.calls > 0);
+      assert.equal(m.samples, Math.min(m.calls, 96));
+      assert.ok(m.output.max < 1e-4);
+      if (id !== "masonry") assert.ok(m.routing.max < 1e-4 && m.code.max < 1e-4);
+    }
+  }
+});
+
 test("rosters remain paired on the same seed range and include early deaths", () => {
   for (const [key, n, first, arms] of [
     ["players", 160, 6910010, 14],
@@ -115,7 +152,8 @@ test("rosters remain paired on the same seed range and include early deaths", ()
         if (a.byNight) {
           assert.equal(a.byNight[1].reached, n);
           assert.equal(a.byNight[10]?.cleared ?? 0, a.wins);
-          for (let j = 2; j <= 10; j++) assert.equal(a.byNight[j]?.reached ?? 0, a.byNight[j - 1]?.cleared ?? 0);
+          for (let j = 2; j <= 10; j++)
+            assert.equal(a.byNight[j]?.reached ?? 0, a.byNight[j - 1]?.cleared ?? 0);
           assert.equal(
             a.reached,
             sum(Object.values(a.byNight), (r) => r.reached),

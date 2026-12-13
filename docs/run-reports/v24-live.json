@@ -292,7 +292,7 @@
     },
     {
       "runtime": "chromium 160.0.8195.19",
-      "site": "http://127.0.0.1:58236/",
+      "site": "https://mikkel.github.io/grimpack/",
       "compared": 1728,
       "maxOutputError": 5.395735338531438e-07,
       "maxRoutingError": 4.4478722127649917e-07,
@@ -301,7 +301,7 @@
     },
     {
       "runtime": "firefox 162.0",
-      "site": "http://127.0.0.1:58236/",
+      "site": "https://mikkel.github.io/grimpack/",
       "compared": 1728,
       "maxOutputError": 5.395735338531438e-07,
       "maxRoutingError": 4.4478722127649917e-07,
@@ -310,7 +310,7 @@
     },
     {
       "runtime": "webkit 27.2",
-      "site": "http://127.0.0.1:58236/",
+      "site": "https://mikkel.github.io/grimpack/",
       "compared": 1728,
       "maxOutputError": 5.395735338531438e-07,
       "maxRoutingError": 4.4478722127649917e-07,

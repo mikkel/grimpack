@@ -2,6 +2,22 @@
    RoadRaid reads commitments, never individual targets or future inputs. */
 window.RoadTimetable = (() => {
   "use strict";
+  // The scout, the map pins and the travelling figure share one sheet.
+  // Keep the small version if the original is slow or unavailable.
+  const sheet = "assets/road/wayfarers.webp";
+  let figures;
+  function wayfarers() {
+    const sketch = window.RoadSketches?.[sheet];
+    if (!sketch) return sheet;
+    if (!figures) {
+      const style = document.documentElement.style;
+      style.setProperty("--wayfarers", 'url("' + sketch.url + '")');
+      figures = new Image();
+      figures.onload = () => style.removeProperty("--wayfarers");
+      figures.src = sheet;
+    }
+    return figures.complete && figures.naturalWidth ? sheet : sketch.url;
+  }
   const notes = [
     "The company comes first. Watch the gold path.",
     "The first company shields the thief at the same gate.",
@@ -50,6 +66,7 @@ window.RoadTimetable = (() => {
   }
   function show(plan, subdued = false) {
     const name = plan.chief ? "The great bell" : plan.raid ? RoadRaid.names[plan.raid.form] : "The thief";
+    if (!subdued) wayfarers();
     const sigil = subdued ? "" : '<span aria-hidden="true" class="effigy ' + (plan.chief || "thief") + '"></span>';
     const rows = RoadRaid.events(plan).map(
       (o) =>
@@ -78,5 +95,5 @@ window.RoadTimetable = (() => {
       "</ol></section>"
     );
   }
-  return { show, intent, tell, company, returning };
+  return { show, intent, tell, company, returning, wayfarers };
 })();

@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.js",
+    "test:previews": "node tools/check-previews.js",
     "test:road": "node tools/check-road.js",
     "test:inference": "node tools/check-inference.js",
     "test:echo": "node tools/check-echo.js",

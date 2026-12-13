@@ -160,16 +160,18 @@ window.GrimPaint = function (surface) {
     sprite.rig = { fixed, flash: flash(fixed, id === "hero"), pieces };
   }
 
-  function paint(id, art) {
+  function paint(id, art, src = art.naturalWidth) {
     const hero = id === "hero", boss = id === "abbot" || id === "vesper";
-    const src = art.naturalWidth;
     const size = boss ? (id === "abbot" ? 218 : 264) : hero ? 128 : 122;
-    const work = surface(src), g = work.getContext("2d");
+    // Thumbnail or original, keep masks and joints in native art coordinates.
+    const pixels = Math.max(art.naturalWidth, size);
+    const work = surface(pixels), g = work.getContext("2d");
+    if (pixels !== src) g.scale(pixels / src, pixels / src);
     if (outlines[id]) g.clip(new Path2D(outlines[id]), "evenodd");
     // The floor is lit from the corners. Keep the warm edge on the steel
     // and let the orange rim already in the paintings catch that light.
     const light = hero ? 1.7 : id === "cultist" ? 1.66 : GRIM.ENEMIES[id] ? 1.49 : GRIM.TOWERS[id] ? 1.32 : 1;
-    if (hero) { g.shadowColor = "#ffe0a7d1"; g.shadowBlur = 13; }
+    if (hero) { g.shadowColor = "#ffe0a7d1"; g.shadowBlur = 13 * pixels / src; }
     g.drawImage(art, 0, 0, src, src);
     // Add one exposure of the paint itself. WebKit doesn't implement the
     // canvas brightness filter on every device. This gives the same steel

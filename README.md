@@ -221,6 +221,7 @@ For the optional browser tests, install Playwright and its browser.
 npm ci
 npx playwright install chromium
 npm run test:road
+npm run test:previews
 npm run test:inference
 npm run test:witness
 npm run test:floors
@@ -228,6 +229,12 @@ npm run test:echo
 npm run test:browser
 npm run test:audio
 ```
+
+The preview test intercepts requests locally. It plays into the first
+wave with every full-size painting held back and two interrupted downloads.
+It checks the art the canvas draws again when the originals arrive.
+[Regenerate these small copies](tools/road/previews.js) with
+`node tools/road/previews.js` and FFmpeg with libwebp if the paintings change.
 
 The browser test opens the local file by default. Set `GAME_URL` to test
 an HTTP build, `SHOTS` to save screenshots and `BROWSER` to use an installed

@@ -31,6 +31,18 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     // The strategy viewer paints a still position on demand. It needs
     // another draw as the art arrives, without running the game clock.
     i.onload = () => { onload(i); invalidate?.(); };
+    const sketch = window.RoadSketches?.[file];
+    if (sketch) {
+      // Only the original settles the cast preload. If it's cached,
+      // a late thumbnail must never replace it.
+      const small = new Image();
+      small.onload = () => {
+        if (i.complete && i.naturalWidth) return;
+        onload(small, sketch.size);
+        invalidate?.();
+      };
+      small.src = sketch.url;
+    }
     if (high || !deferredArt) i.src = file;
     else deferredArt.push(() => { i.src = file; });
     return i;
@@ -38,12 +50,12 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   const paint = GrimPaint(surface);
   function portrait(id, file, high = false) {
     IMG[id] = { alt: id, width: 0 };
-    return image(file, i => {
-      IMG[id] = paint.paint(id, i);
+    return image(file, (i, sourceSize) => {
+      IMG[id] = paint.paint(id, i, sourceSize);
       if (id === "wall") groundMap = null;
     }, high);
   }
-  IMG.arena = image("assets/arena-v19.jpg", () => { groundMap = null; }, true);
+  IMG.arena = image("assets/arena-v19.jpg", () => { groundMap = null; }, !window.RoadSketches);
   const actors = [
     portrait("hero", "assets/spr/spr-hero.webp", true),
     portrait("husk", "assets/husk.jpg", true),

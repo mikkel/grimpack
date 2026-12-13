@@ -402,7 +402,7 @@ body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:b
 /* The portraits hang above their seals. Pointer targets remain on the
    road itself, clear of neighbouring forks. */
 .wayfarer {pointer-events:none;position:absolute;bottom:50%;width:calc(var(--size)*1.78);aspect-ratio:1;
- background:url(../assets/road/wayfarers.webp) 0 0/200% 200% no-repeat;
+ background:var(--wayfarers,url(../assets/road/wayfarers.webp)) 0 0/200% 200% no-repeat;
  filter:drop-shadow(0 3px 1px #080606) drop-shadow(0 0 9px #170907);z-index:1}
 .wayfarer.pilgrim{margin-left:-10%;bottom:40%;width:calc(var(--size)*1.58)}
 .wayfarer.west{transform:scaleX(-1);margin-left:10%}

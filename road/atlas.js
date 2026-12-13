@@ -722,7 +722,7 @@ window.BellAtlas = function (controls) {
       '<circle r="24" fill="#fa540055"/><circle r="10" fill="#ffc661"/><circle r="6" fill="#fffdda"/>' +
       '<g transform="scale(' +
       facing +
-      ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="assets/road/wayfarers.webp"/></svg></g>';
+      ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="' + RoadTimetable.wayfarers() + '"/></svg></g>';
     march("lantern", route.getAttribute("d"), traveller, 0.54);
     if (plans.length !== 2) return;
     const band = destination.called || destination.passed;
@@ -800,8 +800,14 @@ window.BellAtlas = function (controls) {
     box.dataset.act = act;
     box.dataset.night = night;
     box.classList.toggle("first-step", first);
+    if (!settings.subdued) RoadTimetable.wayfarers();
+    const ascent = $("ascent");
+    // The page already has a small copy of both paintings. Give
+    // priority to the province the player is entering, also on resume.
+    picture.fetchPriority = act === 1 ? "high" : "low";
+    ascent.fetchPriority = act === 2 ? "high" : "low";
     if (!picture.src) picture.src = "assets/road/valley.webp";
-    if (!$("ascent").src) $("ascent").src = "assets/road/ascent.webp";
+    if (!ascent.src) ascent.src = "assets/road/ascent.webp";
     const flames = s.lights
       .map((on) => '<span class="' + (on ? "lit" : "out") + '">' + icon("flame") + "</span>")
       .join("");

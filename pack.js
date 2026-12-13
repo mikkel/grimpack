@@ -158,6 +158,20 @@ window.GrimPack = function (settings, sound, onTake) {
     })(t0);
   }
   const packSvg = $("pack-svg");
+  // A fast tap can open the pack before either the movie or the big
+  // wrapper has arrived. Both sides of the tear use the same fallback.
+  const seal = $("btn-pack").querySelector("img");
+  const wrapperArt = window.RoadSketches?.["assets/spr/spr-pack.webp"];
+  if (wrapperArt && !(seal.complete && seal.naturalWidth)) {
+    const wrap = src => packSvg.querySelectorAll("image:not(#foil-strip)").forEach(image => image.setAttribute("href", src));
+    wrap(wrapperArt.url);
+    seal.style.setProperty("--ink", 'url("' + wrapperArt.url + '")');
+    seal.classList.add("unpainted");
+    seal.addEventListener("load", () => {
+      seal.classList.remove("unpainted");
+      wrap(seal.src);
+    }, { once:true });
+  }
   // ---- v12: the tear, rendered — drag scrubs a Seedance clip ----
   // The SVG rig is the fallback; the film is the real material. Same
   // resistance model: stalls hold the frame while the wrapper strains,
@@ -284,6 +298,11 @@ window.GrimPack = function (settings, sound, onTake) {
       '<span class="cblurb">' + (match ? match.desc : def.blurb) + '</span>' +
       '<span class="pair' + (match ? ' matched' : '') + '">' + bonus + '</span></span></span></span>';
     const painting = el.querySelector("img");
+    const sketch = window.RoadSketches?.[def.art];
+    if (sketch) {
+      painting.parentElement.dataset.tower = pull.id;
+      painting.parentElement.style.setProperty("--portrait", 'url("' + sketch.url + '")');
+    }
     painting.onload = () => painting.classList.add("painted");
     painting.src = def.art;
     el.onclick = () => select(index);

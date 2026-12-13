@@ -11,7 +11,7 @@
 .timetable li.company{color:#ffae9a}
 .timetable li small{display:block;font-size:.89em;color:#c2af9c;line-height:1.18}
 .effigy{display:inline-block;width:70px;flex:none;aspect-ratio:1;filter:drop-shadow(0 4px 5px #050404);
- background:url(../assets/road/wayfarers.webp) 0 0/200% 200% no-repeat}
+ background:var(--wayfarers,url(../assets/road/wayfarers.webp)) 0 0/200% 200% no-repeat}
 .effigy.thief{background-position:100% 0}
 .effigy.abbot{background-position:0 100%}
 .effigy.vesper{background-position:100% 100%}

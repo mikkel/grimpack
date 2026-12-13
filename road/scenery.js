@@ -6,6 +6,7 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
     H = 640,
     tau = 2 * Math.PI;
   const photos = new Map(),
+    sketches = new Map(),
     crowns = [];
   const regions = ["gate", "fen", "kiln", "tomb", "wood", "abbey", "ice", "rust", "spire"];
   const district = (id) => (id === "heart" ? 9 : regions.indexOf(id));
@@ -68,6 +69,17 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
       if (previews.size) refresh(true);
     };
     img.src = name === "rubble" ? "assets/spr/spr-rubble.webp" : "assets/road/" + name + ".webp";
+    const sketch = window.RoadSketches?.["assets/road/" + name + ".webp"];
+    if (sketch) {
+      const small = new Image();
+      sketches.set(name, small);
+      small.onload = () => {
+        if (img.complete && img.naturalWidth) return;
+        invalidate?.();
+        if (previews.size) refresh(true);
+      };
+      small.src = sketch.url;
+    }
     return img;
   }
   function prepare(plan, priority) {
@@ -78,10 +90,11 @@ window.RoadScenery = function (settings, retry, invalidate, actors) {
   }
   function plate(g, map) {
     if (!map.site) return false;
-    const image = request(map.site.region, "high");
+    const full = request(map.site.region, "high");
+    const image = full.complete && full.naturalWidth ? full : sketches.get(map.site.region);
     sculpture(map.site.region);
     request("sigils");
-    if (!image.complete || !image.naturalWidth) return false;
+    if (!image?.complete || !image.naturalWidth) return false;
     g.drawImage(image, 0, 0, W, H);
     g.fillStyle = map.site.region === "ice" ? "#05080f44" : "#04030415";
     g.fillRect(0, 0, W, H);

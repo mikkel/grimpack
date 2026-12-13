@@ -45,7 +45,11 @@
   function retryArt({ target: img }) {
     if (!(img instanceof HTMLImageElement) || !img.src) return;
     const url = new URL(img.src);
-    if (url.searchParams.has("retry")) return;
+    if (img.isConnected) {
+      img.classList.add("unpainted");
+      img.addEventListener("load", () => img.classList.remove("unpainted"), { once:true });
+    }
+    if (url.searchParams.has("retry") || url.protocol === "data:") return;
     const wasAttached = img.isConnected;
     function retry() {
       if (img.src !== url.href || img.naturalWidth || (wasAttached && !img.isConnected)) return;
@@ -56,6 +60,9 @@
     else setTimeout(retry, 1500);
   }
   document.addEventListener("error", retryArt, true);
+  for (const img of document.images) {
+    if (img.src && img.complete && !img.naturalWidth) retryArt({ target: img });
+  }
   // Finish the cover before the offscreen game competes for bandwidth.
   // Begin can always jump the queue, even if the cover request hangs.
   let arena;
@@ -756,6 +763,8 @@
       el.setAttribute("aria-label", el.title);
       el.setAttribute("aria-pressed", String(ui.selected === tower));
       el.innerHTML = '<img src="' + G.CARD[tower.type].art + '" alt=""><b>' + (tower.body ? tower.level : "+") + '</b>';
+      const sketch = window.RoadSketches?.[G.CARD[tower.type].art];
+      if (sketch) el.style.setProperty("--ink", 'url("' + sketch.url + '")');
       if (tower.body && run.ashes >= G.PACK.upgradeCosts[tower.level - 1]) el.classList.add("affordable");
       el.onclick = () => select(tower); hand.appendChild(el);
     }

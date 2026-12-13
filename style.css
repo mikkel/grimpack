@@ -23,6 +23,9 @@ button:not(:disabled):active {filter:brightness(.86)}
 button svg,.count svg,.vital svg,#omen svg,.reward-icon svg,.label-icon svg,#flame-status svg,.empty svg {
   width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
 img {user-select:none;-webkit-user-drag:none}
+/* Hide broken-image chrome. Restore the original when a retry succeeds. */
+img.unpainted {visibility:hidden}
+img.unpainted:is(.title-art,#valley,#ascent,#btn-pack img) {content:var(--ink);visibility:visible}
 b,strong {font-weight:700}
 kbd {font:700 11px/1 var(--body);border:1px solid #ffffff35;border-radius:3px;padding:.28em .4em;color:#d6ccba;background:#09090960;white-space:nowrap}
 .text-btn {color:#ddcfb7;font-size:15px;padding:6px 3px}
@@ -274,6 +277,7 @@ canvas:focus-visible {outline-color:#a08553;outline-offset:1px}
 .slot {position:relative;display:grid;place-items:center;aspect-ratio:.90;min-width:0;background:#09090b;border:1px solid #c9aa6c66;border-radius:3px}
 .slot.empty {color:#433d37;border-color:#35302a}
 .slot.empty svg {width:19px}
+.slot:not(.empty) {background-image:var(--ink);background-size:cover;background-position:center}
 .slot img {position:absolute;width:100%;height:100%;object-fit:cover}
 .slot b {position:absolute;right:-2px;bottom:-3px;color:var(--rc);padding:0 3px;background:#0b0a0c;border:1px solid #60513e;font-size:11px}
 .slot:hover,.slot.selected,.slot.held {border-color:#ffca76;box-shadow:0 0 0 1px #e4af62,0 0 10px #ef8b2b77}
@@ -295,7 +299,7 @@ canvas:focus-visible {outline-color:#a08553;outline-offset:1px}
 /* Pin the eyes to the same spot even if the synergy list leaves only
    a narrow strip. The bosses look out of their own arena paintings. */
 #portrait {--eyes:29%;position:absolute;top:var(--eyes);width:100%;aspect-ratio:3/2;translate:0 calc(-1 * var(--eyes));
-  background:#040303 url(assets/hero.jpg) 54% 4% / 163% auto no-repeat}
+  background:url(assets/hero.jpg) 54% 4% / 163% auto no-repeat,#040303 var(--watch,none) 54% 4% / 163% auto no-repeat}
 #portrait[data-face=abbot] {background:#080808 url(assets/abbot.jpg) 54% 11% / 146% auto no-repeat;--eyes:40%}
 #portrait[data-face=vesper] {background:#060404 url(assets/boss.jpg) 50% 9% / 162% auto no-repeat;--eyes:40%}
 #portrait[data-face=choir] {background:url(assets/choir/visions.webp) 0 0 / 200% 200% no-repeat;--eyes:37%}

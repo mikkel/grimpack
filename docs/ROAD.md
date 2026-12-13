@@ -403,3 +403,37 @@ fixed and replaces the code with either the mean test mix or equal shares.
 That checks how much predictions depend on changing the mix. The reported
 error averages standardized prediction heads, including auxiliary targets.
 It cannot tell you by itself whether a player will win more often.
+
+### Fight the same night with fixed particle weights
+
+[The combat trial](../tools/road/routing-trials.js) plays a live Torment
+campaign with the Ashen Double. At each dawn it reached, open the same
+pack, build the same defense and check the knight's gear, position, ash,
+fires, towers and barricades. Replay that night four ways.
+
+| Knight, towers and shots | Pack, callers and binders |
+| --- | --- |
+| Live | Live |
+| Fixed | Live |
+| Live | Fixed |
+| Fixed | Fixed |
+
+For the fixed side, every combat prediction gives equal weight to
+each particle. Each network keeps its own learned table, context and
+decoder. The knight and monsters can still respond to each other. Leave
+the map, draft, music and all pre-battle decisions alone. A disagreement
+between the live replay and the original night stops the test.
+
+```sh
+node tools/road/routing-trials.js --jobs=4 --output="$work/battles.jsonl" --resume
+node tools/road/routing-report.js "$work/battles.jsonl" --source="$(git rev-parse HEAD)" --out="$work/battles.json"
+```
+
+[Measure](../tools/road/routing-report.js) how often survival changes
+on the same night and count the wounds and thefts on each side. The
+knight's effect averages its two comparisons, once against the live
+pack and once against the fixed pack. The interaction measures how
+that effect changes when the pack also routes. Resample campaigns
+together with every replay. These are short-term effects at the
+openings the live pilot reached. A change here could also alter later
+fights, which this test deliberately holds apart.

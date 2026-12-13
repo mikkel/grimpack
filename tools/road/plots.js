@@ -45,17 +45,20 @@ function snapshot(job, checkpoint, site, called, index) {
   if (!x || q.proposal !== rank || q.site.id !== site || !!q.called !== called) throw Error("Wrong location");
   return { x, rank, score, saved: game.checkpoint(), arrival: game.player.hp, count: q.forecast.tickets.length };
 }
-function compare(job, before) {
-  const { seed, diff, profile } = job;
-  const { site, called, checkpoint, night } = before;
+function placements(night) {
   // The first shop has no carried units. Test a crossing placement
   // there. At a great bell, replace the fire guard with high perches.
-  const rules = [
+  return [
     {},
     night === 1 ? { layout: "core" } : { stationary: true },
     { suggest: Player.profiles.skull.suggest },
     night % 5 ? { suggest: Player.profiles.flame.suggest } : { layout: "perches" },
   ];
+}
+function compare(job, before) {
+  const { seed, diff, profile } = job;
+  const { site, called, checkpoint, night } = before;
+  const rules = placements(night);
   let width,
     alive = 0,
     draw,
@@ -133,8 +136,8 @@ function compare(job, before) {
   if (ranks.size !== 3) throw Error("Duplicate proposal");
   return { width, rows, alive, damage, stolen: thefts };
 }
-function run(job) {
-  const { seed, diff, profile, route, nights, work } = job;
+function openings(job) {
+  const { nights } = job;
   const starts = [];
   let pending = null;
   play({ ...job, stop: nights.at(-1) }, (s, phase) => {
@@ -144,6 +147,11 @@ function run(job) {
     starts.push({ site: plan.site.id, called: !!plan.called, night: plan.site.night, checkpoint: pending });
     pending = null;
   });
+  return starts;
+}
+function run(job) {
+  const { seed, diff, profile, route, nights, work } = job;
+  const starts = openings(job);
   const matches = starts.map((a) => compare(job, a));
   const tallies = (k) => matches.reduce((n, o) => n + o[k], 0);
   const rows = matches.flatMap((g) => g.rows);
@@ -218,4 +226,4 @@ else if (require.main === module)
     console.error(e);
     process.exitCode = 1;
   });
-module.exports = { assign, snapshot, compare, run };
+module.exports = { assign, snapshot, compare, run, openings, placements };

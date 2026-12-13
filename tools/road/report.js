@@ -158,11 +158,16 @@ function summarize(rows, full) {
       }),
     );
     data.route = hist(forks, (t) => t.branch || "bell");
-    data.hunt = Object.fromEntries(
-      Object.keys(nights[0].hunt || {}).map((k) => [k, total(nights, (t) => t.hunt[k])]),
-    );
+    data.hunt = huntCounts(nights);
   }
   return data;
+}
+
+// Pack orders begin on Night 2. A counter may first appear on any
+// later night and the comparison pack may never have it.
+function huntCounts(nights) {
+  const keys = new Set(nights.flatMap((t) => Object.keys(t.hunt || {})));
+  return Object.fromEntries(Array.from(keys, (k) => [k, total(nights, (t) => t.hunt?.[k] || 0)]));
 }
 
 const metrics = {
@@ -311,4 +316,4 @@ if (require.main === module) {
     );
   }
 }
-module.exports = { night, paired, summarize, report };
+module.exports = { night, paired, summarize, report, huntCounts };

@@ -360,6 +360,20 @@ window.GrimAudio = function (settings, options) {
         break;
       case "summon": hit("bell", .38, -9, 3.7); voice("choirfall", .27, -7, .2); break;
       case "travel": hit("roll", .179, -7, .75); hit("timp", .305, 0, .78, .27); break;
+      // Different onsets and rhythms keep the three orders distinct
+      // even on a single speaker. The flanking pair answer across stereo.
+      case "packCall":
+        if (type === "Flank") {
+          hit("steel", .29 * subtle, -8, .43, 0, -.76);
+          hit("steel", .25 * subtle, -3, .48, .198, .76);
+        } else if (type === "Rush") {
+          hit("horn", .39 * subtle, -5, .59);
+          hit("timp", .32 * subtle, -3, .47, .026);
+        } else if (type === "Feint") {
+          voice("whisper", .39, -2);
+          hit("scrape", .15 * subtle, 3, .57, .08);
+        }
+        break;
       case "crack": hit("steel", .31, -3, .56); hit("scrape", .17, 0, .71); break;
       // Between fights
       case "crinkle": case "flip": case "tear": case "rip":

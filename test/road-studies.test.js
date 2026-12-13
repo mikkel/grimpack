@@ -4,6 +4,13 @@ const assert = require("node:assert/strict");
 const { bootstrap, intervals } = require("../tools/road/statistics.js");
 const { reversal, information, solve } = require("../tools/road/raid-report.js");
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + " vs " + b);
+test("later pack formations count even if the first night had no orders", () => {
+  const { huntCounts } = require("../tools/road/report.js");
+  assert.deepEqual(
+    huntCounts([{ hunt: { pursuit: 4 } }, { hunt: { feints: 2 } }, {}, { hunt: { feints: 1, rushes: 4 } }]),
+    { pursuit: 4, feints: 3, rushes: 4 },
+  );
+});
 test("the value of a visible thief order differs from a hidden simultaneous move", () => {
   const a = information([
     [1, 0],

@@ -447,7 +447,7 @@
       html += '<h3>The hunt</h3>' +
         '<p>The pack trained against the ParticleGAN knight. Copper fangs mark flankers. Gold fangs mark hunters guarding a thief. Fog or stone breaks their view.</p>';
       if (run.road && (run.wave >= 2 || run.road.current?.site.night >= 2)) {
-        html += '<p>Their eyes catch the same light when they hear an order. Amber means they spread out, red means they rush you, and ice blue means a feint. The words below the field suggest a way out.</p>';
+        html += '<p>Watch their eyes. Two steel notes and an amber glint mean a flank. A low horn and red eyes mean a rush. A whisper and ice blue eyes mean a feint. Look below the field for a way out.</p>';
         const call = run.hunt.call;
         if (call) html += '<p><strong>' + call.name + '</strong> · ' + call.hint + '.</p>';
       }

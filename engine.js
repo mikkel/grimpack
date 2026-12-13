@@ -1271,6 +1271,9 @@
       if (hunt) hunt.observe(s.tick, p.x, p.y, s.enemies,
         s.thief || s.pending.some(a => a.type === "thief") ? s.forecast.watch : null,
         s.tail, {watch:s.forecast.watch,hands:s.hands,shots:s.ebolts,beacon:s.beacon,blasts:s.blasts,bolts:s.bolts});
+      // Announce the pack's commitment exactly once, alongside the eye
+      // glint. It can't give away a sighting still in the delay queue.
+      if (hunt?.call?.at === s.tick) cue("packCall", p, { type: hunt.call.name });
       s.tick++; s.time += dt; s.waveTime = s.tick / HZ;
       advancePlan();
       s.tail = !s.unspawned && !s.pending.length && s.enemies.length <= 4;

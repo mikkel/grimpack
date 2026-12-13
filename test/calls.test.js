@@ -95,3 +95,29 @@ test("The pack expects a response to its visible formation", () => {
   assert.deepEqual(Calls.choose([0.9, 0, 0.2, 0.5, 0.41, 0.45, 0.3, 0.31, 0.33]), { row: 1, column: 1 });
   assert.deepEqual(Calls.choose([0.22, 0.21, 0.14, 0.28, 0.18, 0.12, 0.44, 0.37, 0.35]), { row: 2, column: 2 });
 });
+test("A formation sounds once at commitment, never while the pack is still waiting", () => {
+  const engine = require("../engine.js");
+  const pilot = require("../tools/road/player.js").create("reader");
+  const heard = [];
+  const s = engine.create({
+    campaign: true,
+    seed: 100,
+    rules: { duel: { row: 2, column: 0, from: 145 } },
+    emit(kind, data) {
+      if (kind === "cue" && data.name === "packCall") heard.push([s.wave, data.type, data.tick]);
+    },
+  });
+  for (const night of [1, 2]) {
+    if (night > 1) assert.ok(s.travel(pilot.choose(s).site.id));
+    pilot.build(s);
+    let input;
+    while (s.phase === "wave" && s.tick < 9000) {
+      if (s.tick % pilot.interval === 0) input = pilot.steer(s);
+      s.step(input);
+      input.dash = input.knell = false;
+      if (s.hunt.call) assert.deepEqual(heard, [[2, "Feint", s.hunt.call.at]]);
+    }
+    assert.equal(heard.length, night - 1);
+  }
+  assert.ok(heard[0][2] >= 145 + 2 * Vision.interval);
+});

@@ -187,8 +187,9 @@ async function stems(browser) {
   await p.goto(url,{timeout:60000});
   const values = await p.evaluate(async () => {
     const hz = 48000;
-    const context = new OfflineAudioContext(3, hz * 2, hz);
-    const merger = context.createChannelMerger(3), sink = context.createGain();
+    const stems = 9; // Three answer bells, then two sounds per order.
+    const context = new OfflineAudioContext(stems, hz * 2, hz);
+    const merger = context.createChannelMerger(stems), sink = context.createGain();
     merger.connect(context.destination);
     let decoded = 0, count = 0;
     const recording = new Proxy(context, {
@@ -219,15 +220,22 @@ async function stems(browser) {
     run.knell = {left:3,next:30,charge:0};
     player.sync(run,false); player.tick(run);
     if (count !== 3) throw Error("Expected three answer stems, got " + count);
+    for (const type of ["Flank", "Rush", "Feint"]) {
+      const before = count;
+      player.cue({name:"packCall", x:480, type});
+      if (count !== before + 2) throw Error("Missing a sound in " + type);
+    }
     const data = await context.startRendering();
-    return [0,1,2].map(i => {
+    return Array.from({ length: stems }, (_, i) => {
       const channel = data.getChannelData(i);
       const onset = channel.findIndex(x=>Math.abs(x)>.002);
+      if (onset < 0) throw Error("Silent stem " + i);
       return Math.round(onset*10000/hz)/10;
     });
   });
-  console.log(engine,"decoded bell onsets (ms)",values);
-  assert.ok(values.every((ms,i)=>Math.abs(ms-(i+1)*500)<15),"decoded notes are off the beat");
+  console.log(engine,"decoded bell and formation onsets (ms)",values);
+  assert.ok(values.slice(0,3).every((ms,i)=>Math.abs(ms-(i+1)*500)<15),"decoded notes are off the beat");
+  assert.ok(values.slice(3).every((ms,i)=>Math.abs(ms-[0,198,0,26,0,80][i])<75),"late formation sound");
   await p.close();
 }
 

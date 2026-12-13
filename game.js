@@ -659,6 +659,19 @@
     $("context").classList.toggle("lure",lure);
     setContext(note || ui.buildNote);
   }
+  function setPost() {
+    ui.selected=run.hand[0] || null; ui.mouse.inside=false;
+  }
+  function findPost() {
+    if (!inGame() || !settings.hints || !run.road || run.phase!=="build" || !ui.selected) return;
+    const chosen=ui.selected;
+    if(!atlas.find(run,chosen,arena.scenery,()=>{
+      setPost(); saveRoad(); buildPanel(); updateHUD();
+      cv.focus({preventScroll:true});
+    }))toast("No open post");
+    else clearInput();
+  }
+  $("find-post").onclick=findPost;
   function select(t) {
     ui.selected = ui.selected === t ? null : t; ui.barrier = false;
     ui.mouse.inside = false;
@@ -728,6 +741,7 @@
       const el = document.createElement("span"); el.className = "slot empty"; el.innerHTML = icon("tower");
       hand.appendChild(el);
     }
+    $("find-post").hidden=!(run.road && settings.hints && ui.selected && !ui.barrier);
     ui.hints = run.road && settings.hints && ui.selected ? RoadCouncil.advise(run,ui.selected) : [];
     ui.stakes = ui.barrier ? GrimCrossing.stakes(run) : [];
     inspect();
@@ -787,7 +801,7 @@
       if (!tower) return;
       const at=GrimCrossing.snap(run,tower,{x:Math.round(x),y:Math.round(y)},ui.hints);
       if (!run.place(tower, at.x, at.y)) return toast(run.towerError(tower, at.x, at.y));
-      ui.selected = run.hand[0] || null; ui.mouse.inside = false;
+      setPost();
     }
     if (run.phase === "build") { saveRoad(); buildPanel(); }
     updateHUD();
@@ -806,6 +820,7 @@
     enterWave();
   }
   function enterWave() {
+    $("find-post").hidden=true;
     ui.nativeSize = false;
     samples = late = elapsed = 0;
     sidestepsRead = 0;
@@ -1190,7 +1205,7 @@
     controls.aim = finger = null; stickId = aimId = null;
     $("knob").style.transform = "";
   }
-  function inGame() { return run && !coda && !menu.open && !pilgrimage.open && !dawn.open && !end.open && !["road", "pack", "win", "over"].includes(run.phase); }
+  function inGame() { return run && !coda && !menu.open && !pilgrimage.open && !$("road-inspect").open && !dawn.open && !end.open && !["road", "pack", "win", "over"].includes(run.phase); }
   function queueDash() {
     if (practice && inGame()) takeControl();
     if (inGame() && run.phase === "wave" && run.player.dashCd <= dashBuffer) controls.dash = true;
@@ -1266,6 +1281,7 @@
     if (ev.repeat) return;
     if (k === "escape" && (ui.selected || ui.barrier)) cancelPlacement();
     else if (k === "p" || k === "escape") showMenu();
+    else if (k === "h" && run.phase==="build" && ui.selected) findPost();
     else if (k === "b") toggleBarrier();
     else if (k === "r" && run.road && run.phase==="build") showRoad(true);
     else if (k === "f") openPack();

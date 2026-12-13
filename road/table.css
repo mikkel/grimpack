@@ -175,3 +175,76 @@
     grid-column:1/-1;line-height:1.18;min-height:28px;padding-right:40px}
   #road-inspect:not(.laying) :is(#try-posts,#also-weigh){min-height:36px}
 }
+
+/* A sampled field of legal positions. The marks and readings always
+   refer to one goal and to the tower currently under the cursor. */
+#find-post{color:#c4ecf6;border-color:#679caa92;min-height:36px;background:linear-gradient(#192527,#101519)}
+#find-post:hover{color:#fff6d7;border-color:var(--gold)}
+#road-inspect.choosing :is(#post-table>.eyebrow,#post-units,#post-help,#post-table>small){display:none}
+.choosing #post-table{font-variant-numeric:tabular-nums;padding:4px 0}
+.choosing .post-reading{margin:0 0 12px;border-top:0;padding:4px 0 13px}
+#field-name{letter-spacing:.13em;font-size:11px;justify-content:center}
+#field-metrics,#field-choices{display:flex;gap:7px;margin:12px 0}
+#field-metrics>div{min-width:0;flex:1;display:grid;grid-template-columns:auto auto;align-items:baseline;
+ gap:1px 6px;text-align:left;padding:9px 8px;color:#e8dccc;border:1px solid #bb8f6c55;
+ background:linear-gradient(144deg,#261f1cb3,#0e0c0c);font-size:14px;--tone:#9bdae9}
+#field-metrics>div+div{--tone:#ffcb71}
+#field-metrics span{color:#dac9b4;grid-column:1/-1;line-height:1.1}
+#field-metrics b{color:var(--tone);font-size:21px;line-height:1.18}
+#field-metrics small{font-size:12px;justify-self:end;white-space:nowrap}
+#post-table #field-metrics small:not(:empty){display:block}
+#field-metrics .better{color:#bfe8a5}
+#field-metrics .worse{color:#ff9e83}
+#field-metrics .post-gauge{position:relative;grid-column:1/-1;height:4px;background:#000;opacity:.96;margin:4px 0 1px}
+#field-metrics .post-gauge i{display:block;height:100%;width:var(--here);background:var(--tone)}
+#field-metrics .post-gauge:before{content:"";position:absolute;top:-2px;bottom:-2px;left:var(--was,-20px);width:1px;background:#fffae2}
+#field-metrics:not(.moving) .post-gauge:before{display:none}
+#field-choices button{min-height:39px;color:#f1dab6;background:#181516;border:1px solid #b9986859;font:700 15px var(--body);
+ flex:1;padding:6px 3px;cursor:pointer}
+#field-choices button:hover{border-color:#ffda8a}
+#field-choices button[aria-pressed=true]{color:#ffdc95;background:linear-gradient(#68321e99,#1b130c);border-color:#ffbf62}
+#field-choices button:first-child[aria-pressed=true]{color:#aeedfe;background:linear-gradient(#203b47,#101921);border-color:#8cdaeb}
+#field-help{color:#d9cbb4;margin:0 0 4px;text-wrap:pretty;font-size:15px}
+.choosing #post-response:empty{display:none}
+.choosing #post-actions{margin:18px 0 0;gap:14px}
+.choosing #post-clear{white-space:nowrap;min-width:60px}
+.choosing #post-use{flex:1}
+@media(max-width:900px) and (orientation:portrait),(max-width:620px){
+  .choosing #post-table{padding-top:8px}
+  .choosing .post-reading{margin:0 0 10px;padding-bottom:9px}
+  #field-metrics,#field-choices{margin:9px 0}
+  .choosing #post-actions{margin-top:10px}
+}
+@media(max-width:540px),(max-height:540px){
+  #app #find-post{min-width:40px;min-height:34px;font-size:14px;padding:5px 9px}
+  #app #find-post svg,#app #find-post kbd{display:none}
+  #app[data-phase=build] #action-bar:has(#find-post:not([hidden])){gap:5px}
+  #app[data-phase=build] #action-bar:has(#find-post:not([hidden])) #context{font-size:13px;line-height:1.05;padding-left:0}
+}
+@media(max-height:655px) and (orientation:landscape),(max-width:360px){
+  #field-name{display:none}
+  #field-metrics,#field-choices{gap:4px;margin:6px 0}
+  #field-metrics>div{padding:5px;gap:2px;font-size:13px}
+  #field-metrics b{font-size:18px}
+  #field-metrics small{font-size:12px}
+  #field-choices button{min-height:33px;font-size:14px;padding-block:4px}
+  .choosing #post-actions{margin-top:6px}
+  .choosing .post-reading{padding-block:0 5px;margin-bottom:5px}
+  .choosing #post-table{padding-top:4px}
+}
+@media(max-height:470px) and (orientation:landscape){
+  #field-metrics small:empty{display:none}
+  #field-metrics small{font-size:11px}
+  #field-metrics b{font-size:16px}
+  .choosing #field-help{font-size:12px}
+  .choosing #post-table:has(#post-response:not(:empty)) #field-help{display:none}
+  #field-metrics span{font-size:12px;text-wrap:balance}
+}
+@media(max-height:349px) and (orientation:landscape) {
+  #road-inspect.choosing[open]{padding:8px 12px;align-items:center}
+  .choosing .inspection-head{min-height:22px}
+  .choosing #post-sight,.choosing #field-help{display:none}
+  .choosing #post-clear{min-height:34px}
+  .choosing #post-table{padding-block:0}
+  #road-inspect.choosing canvas{max-width:calc(144dvh - 70px)}
+}

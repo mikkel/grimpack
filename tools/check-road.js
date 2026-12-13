@@ -277,9 +277,29 @@ async function mobile(b) {
   const candidate = await p.evaluate(() => RoadCouncil.advise(live, live.hand[0])[0]);
   assert(candidate);
   await shot(p, "touch-omen");
+  const packState = await p.evaluate(() => live.checkpoint());
+  await p.tap("#find-post");
+  await p.waitForSelector("#road-inspect.choosing[open]");
+  await p.tap("#field-choices button:nth-child(2)");
+  assert.match(await p.innerText("#second-number"), /%$/);
+  await shot(p, "touch-positions");
+  await p.keyboard.press("h");
+  await p.waitForSelector("#road-inspect[open]", { state: "detached" });
+  assert.equal(await p.evaluate(() => live.checkpoint()), packState);
   await point(p, candidate, true);
   await p.waitForFunction(() => live.towers.length === 1);
   assert.deepEqual(await p.evaluate(() => [live.towers[0].x, live.towers[0].y]), [candidate.x, candidate.y]);
+  await p.tap("#hand button:first-child");
+  await p.tap("#find-post");
+  await p.waitForSelector("#road-inspect.choosing[open]");
+  const map = await p.locator("#road-inspect canvas").boundingBox();
+  await p.touchscreen.tap(map.x + 2, map.y + 2);
+  assert.ok(await p.isDisabled("#post-use"));
+  await p.tap("#post-clear");
+  assert.match(await p.innerText("#post-use"), /keep here/i);
+  const oldPost = await p.evaluate(() => live.checkpoint());
+  await p.tap("#post-use");
+  assert.equal(await p.evaluate(() => live.checkpoint()), oldPost);
   await p.tap("#btn-barrier");
   const stake = await p.evaluate(
     () =>
@@ -464,6 +484,18 @@ async function climb(b) {
       await consult(p, false);
     }
     await card(p);
+    if (n === 1) {
+      const before = await p.evaluate(() => live.checkpoint());
+      await p.keyboard.press("h");
+      await p.waitForSelector("#road-inspect.choosing[open]");
+      await p.keyboard.press("ArrowRight");
+      assert.ok(await p.isDisabled("#post-use"));
+      await p.keyboard.press("1");
+      await shot(p, "positions");
+      await p.keyboard.press("Escape");
+      await p.waitForSelector("#road-inspect[open]", { state: "detached" });
+      assert.equal(await p.evaluate(() => live.checkpoint()), before);
+    }
     assert.equal(await p.evaluate(() => live.map.site.id), chosen);
     if (n === 2) {
       assert.deepEqual(

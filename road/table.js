@@ -19,12 +19,171 @@ window.RoadTable = function (dialog, controls, refresh) {
     canvas.focus({ preventScroll: true });
     aim = { x: t.x, y: t.y };
   };
+  // Survey a selected tower in the same room as the travelling
+  // formation. Only the last confirmation places it on the real map.
+  const choices = Array.from($("field-choices").children);
+  let goal = 0,
+    confirm;
+  function glow(g) {
+    if (!board?.live) return;
+    g.save();
+    const gold = goal === 1;
+    const dark = gold ? "#b95414" : goal === 2 ? "#ce8e4a" : "#218b96";
+    const pale = gold ? "#ffe69f" : goal === 2 ? "#fdd6ab" : "#97f2ff";
+    g.fillStyle = "#03030562";
+    g.fillRect(0, 0, 960, 640);
+    // Keep the actual stakes and nearest towers in view.
+    for (const wall of view.map.barriers) {
+      const q = M.foot(wall.c, wall.r);
+      g.fillStyle = "#261c15";
+      g.fillRect(q.x - 18, q.y - 18, 36, 36);
+      g.strokeStyle = "#ceb08f";
+      g.lineWidth = 3;
+      g.strokeRect(q.x - 16, q.y - 16, 32, 32);
+    }
+    for (const link of M.links(view.map, view.towers)) {
+      g.lineWidth = 6;
+      g.strokeStyle = "#070504";
+      g.beginPath();
+      g.moveTo(link.x, link.y);
+      g.lineTo(link.tip.x, link.tip.y);
+      g.stroke();
+      g.lineWidth = 3;
+      g.setLineDash([4, 5]);
+      g.strokeStyle = "#efcc99";
+      g.stroke();
+      g.setLineDash([]);
+    }
+    for (const p of board.rows) {
+      const v = board.ratio(p, goal);
+      if (v < 0.24) continue;
+      const w = v ** 2;
+      g.globalAlpha = 0.22 + 0.78 * w;
+      const r = 2.6 + 6.7 * w;
+      const a = p.x,
+        b = p.y;
+      if (v > 0.61) {
+        const light = g.createRadialGradient(a, b, 1, a, b, 23);
+        light.addColorStop(0, dark + "e6");
+        light.addColorStop(1, dark + "00");
+        g.fillStyle = light;
+        g.fillRect(a - 23, b - 23, 46, 46);
+      }
+      g.fillStyle = v > 0.93 ? "#fff4d5" : pale;
+      g.strokeStyle = "#070605ed";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(a, b - r);
+      g.lineTo(a + r * 0.75, b);
+      g.lineTo(a, b + r);
+      g.lineTo(a - r * 0.75, b);
+      g.closePath();
+      g.stroke();
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    if (board.origin && gap(board.origin, selected) > 25) {
+      g.strokeStyle = "#ece4ce";
+      g.lineWidth = 3;
+      g.setLineDash([7, 6]);
+      g.beginPath();
+      g.arc(board.origin.x, board.origin.y, 27, 0, full);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function measureText() {
+    const { font, origin, rows } = board;
+    const route = view.forecast.watch ? "Thief" : "Boss";
+    const data = board.measure(selected);
+    $("field-metrics").classList.toggle("moving", !!origin);
+    const available = board.maxima[0] > 0;
+    const both = board.compromise;
+    $("field-name").textContent = font
+      ? "Aura · " + rows.length + " spots"
+      : "Forecast · " + rows.length + " spots";
+    $("first-goal").textContent = font ? "Towers in reach" : "Est. damage/s";
+    $("second-goal").textContent = font ? "Health/s" : route + " path in reach";
+    const [damage, path, even] = choices;
+    damage.textContent = font ? "Boost" : "Crowd";
+    path.textContent = font ? "Heal" : route;
+    damage.hidden = !available;
+    path.hidden = !board.maxima[1];
+    even.hidden = !both;
+    choices.forEach((b, i) => b.setAttribute("aria-pressed", String(i === goal)));
+    const purpose =
+      goal === 2
+        ? "both goals"
+        : goal === 1
+          ? font
+            ? "more healing"
+            : "more of the " + route.toLowerCase() + "’s path"
+          : font
+            ? "more towers boosted"
+            : "more expected damage";
+    const phrase = goal === 2 ? "Brighter marks balance both goals." : "Brighter marks favor " + purpose + ".";
+    $("field-help").textContent = phrase + " Tap clear ground to try another spot.";
+    for (const [i, key] of ["first", "second"].entries()) {
+      const v = data.values[i],
+        prev = origin?.values[i];
+      const unit = font || !i ? "" : "%";
+      const digits = font ? i : 1 - i;
+      $(key + "-number").textContent = v.toFixed(digits) + unit;
+      const shift = origin ? Number((v - prev).toFixed(digits)) : 0;
+      const el = $(key + "-shift");
+      el.textContent = !origin
+        ? ""
+        : shift === 0
+          ? "No change"
+          : (shift > 0 ? "+" : "") + shift + (unit ? " pts" : "");
+      el.className = shift > 0 ? "better" : shift < 0 ? "worse" : "";
+      const bar = el.nextElementSibling;
+      const top = Math.max(v, board.maxima[i], 0.001);
+      bar.style.setProperty("--here", Math.min(1, v / top) * 100 + "%");
+      if (origin) bar.style.setProperty("--was", Math.min(0.99, prev / top) * 100 + "%");
+    }
+  }
+  function showGoal(i) {
+    if (!board?.live || choices[i].hidden) return;
+    goal = i;
+    board.select(board.best[goal]);
+    aim = null;
+    cue({ name: "scout", x: selected.x });
+    update();
+  }
+  choices.forEach((button, i) => (button.onclick = () => showGoal(i)));
+  function live(run, t, scenery, done) {
+    if (dialog.open || !settings.hints) return false;
+    if (board?.live) paint.release();
+    const b = RoadMeasure.scan(run, t, (p, hints) => GrimCrossing.snap(run, t, p, hints));
+    if (!b) return false;
+    board = b;
+    s = run;
+    view = b.view;
+    offer = { ...s.road.current, map: s.map, forecast: s.forecast };
+    paint = scenery;
+    goal = b.maxima[0] > 0 ? 0 : 1;
+    confirm = done;
+    dialog.classList.add("choosing");
+    $("inspection").textContent = "Choose a post";
+    $("field-readings").hidden = false;
+    $("post-clear").textContent = b.origin ? "Old post" : "Reset";
+    start.hidden = true;
+    units.replaceChildren();
+    edit(true);
+    dialog.showModal();
+    choose(b.tower);
+    focus(selected);
+    return true;
+  }
+
   function draw(g, actors) {
     const t = selected,
       st = C.towerLive(view, t);
     const compact = canvas.clientWidth < 500;
     const size = compact ? 72 : 59;
     g.save();
+    glow(g);
     // The filled area respects walls, including an intact rubble pile.
     // Show the full circle outside it as a faint range reference.
     g.strokeStyle = "#ffe3ba8f";
@@ -140,7 +299,7 @@ window.RoadTable = function (dialog, controls, refresh) {
     const st = C.towerLive(view, t);
     const priority = view.forecast.watch ? "Guard fire" : "Hunt boss";
     const stats = M.survey(view, t, st);
-    tips = settings.hints ? RoadCouncil.advise(view, t) : [];
+    tips = board.live ? board.tips : settings.hints ? RoadCouncil.advise(view, t) : [];
     for (const [i, b] of Array.from(units.children).entries())
       b.setAttribute("aria-pressed", String(view.towers[i] === t));
     $("post-name").textContent = G.CARD[t.type].name + " · " + t.level;
@@ -151,6 +310,23 @@ window.RoadTable = function (dialog, controls, refresh) {
     ].filter(Boolean);
     $("post-site").textContent =
       (condition.join(" · ") || "Open ground") + " · " + Math.round(st.range) + " reach";
+    if (board.live) {
+      $("post-use").disabled = false;
+      measureText();
+      $("post-sight").textContent =
+        t.type === "font"
+          ? C.towerLabel(t, st)
+          : stats.lanes.length
+            ? "Covers " + stats.lanes.map((d) => d.abbr).join(" · ")
+            : "No outer lanes in reach";
+      $("post-ideas").hidden = true;
+      $("post-use").textContent =
+        board.origin && gap(t, board.origin) < 0.01 ? "Keep here" : board.origin ? "Move here" : "Place here";
+      status.classList.remove("bad");
+      status.textContent = message;
+      repaint();
+      return;
+    }
     if (t.type === "font") {
       $("post-sight").textContent = C.towerLabel(t, st) + " · " + stats.haste + " boosted";
     } else {
@@ -193,6 +369,7 @@ window.RoadTable = function (dialog, controls, refresh) {
     const reason = view.towerError(t, p.x, p.y);
     if (reason) {
       aim = point;
+      if (board.live) $("post-use").disabled = true;
       status.textContent = reason;
       status.classList.add("bad");
       repaint();
@@ -207,7 +384,7 @@ window.RoadTable = function (dialog, controls, refresh) {
     t.y = p.y;
     cue({ name: "scout", x: t.x });
     aim = null;
-    update("Moved " + G.CARD[t.type].name + ".");
+    update(board.live ? "" : "Moved " + G.CARD[t.type].name + ".");
   }
   function edit(active) {
     dialog.classList.toggle("laying", active);
@@ -269,12 +446,21 @@ window.RoadTable = function (dialog, controls, refresh) {
       y: Math.round(((e.clientY - bounds.top) * 640) / bounds.height),
     };
     const t = view.towers.find((t) => gap(p, t) < Math.min(36, (27 * 650) / bounds.width));
-    if (t) choose(t);
+    if (t && !board.live) choose(t);
     else place(p);
   };
   dialog.addEventListener("keydown", (e) => {
     if (!board || e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = view.towers[Number(e.key) - 1];
+    if (board.live && /^[123hH]$/.test(e.key)) {
+      e.preventDefault();
+      if (e.repeat) return;
+      // H also opens this table from the battlefield.
+      e.stopPropagation();
+      if (e.key.toLowerCase() === "h") dialog.close();
+      else showGoal(Number(e.key) - 1);
+      return;
+    }
+    const t = board.live ? null : view.towers[Number(e.key) - 1];
     if (t) {
       e.preventDefault();
       choose(t);
@@ -295,6 +481,7 @@ window.RoadTable = function (dialog, controls, refresh) {
     aim.x = clamp(Math.round(aim.x + d[0] * step), 20, 940);
     aim.y = clamp(Math.round(aim.y + d[1] * step), 20, 620);
     const reason = view.towerError(selected, aim.x, aim.y);
+    if (board.live) $("post-use").disabled = true;
     status.textContent = reason || "Enter to move here.";
     status.classList.toggle("bad", !!reason);
     repaint();
@@ -308,10 +495,16 @@ window.RoadTable = function (dialog, controls, refresh) {
   $("post-clear").onclick = () => {
     board.reset();
     aim = null;
-    update("Restored the arriving formation.");
+    update(board.live ? "" : "Restored the arriving formation.");
   };
   $("post-use").onclick = () => {
     if (!board?.apply()) return;
+    if (board.live) {
+      const cb = confirm;
+      dialog.close();
+      cb();
+      return;
+    }
     remember();
     cue({ name: "scout", x: offer.site.x });
     refresh();
@@ -319,7 +512,16 @@ window.RoadTable = function (dialog, controls, refresh) {
   };
   return {
     open,
+    live,
     close() {
+      if (board?.live) {
+        paint.release();
+        confirm = null;
+        $("post-use").disabled = false;
+        $("post-clear").textContent = "Reset";
+        $("field-readings").hidden = true;
+        dialog.classList.remove("choosing");
+      }
       board = view = aim = selected = tips = null;
       edit(false);
       s = offer = paint = null;

@@ -64,6 +64,7 @@
 <script defer src="road/timetable.js?v=24.0.0"></script>
 <script defer src="road/book.js?v=24.0.0"></script>
 <script defer src="road/forge.js?v=24.0.0"></script>
+<script defer src="road/measure.js?v=24.0.0"></script>
 <script defer src="road/table.js?v=24.0.0"></script>
 <script defer src="road/atlas.js?v=24.0.0"></script>
 <script defer src="tools/bot.js?v=24.0.0"></script>
@@ -182,6 +183,7 @@
         <button id="btn-dash" class="action"><svg><use href="#i-dash"/></svg><span id="hud-dash">Dash</span><kbd>Space</kbd></button>
         <button id="btn-knell" class="action knell" hidden title="Repel the horde and call three strikes (E or right click)"><svg><use href="#i-bell"/></svg><span>Knell</span><kbd>E</kbd></button>
         <div id="context"></div>
+        <button id="find-post" class="action" hidden aria-keyshortcuts="H" aria-haspopup="dialog" aria-label="Scout tower positions"><svg><use href="#i-tower"/></svg><span>Scout</span><kbd>H</kbd></button>
         <span id="pulse" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <button id="btn-barrier" class="action"><svg><use href="#i-wall"/></svg><span id="barrier-label">Barricade</span><kbd>B</kbd></button>
       </div>
@@ -315,6 +317,29 @@
       <div id="post-site"></div>
       <div id="post-sight"></div>
     </div>
+    <section id="field-readings" hidden aria-label="Compare tower positions">
+      <div class="eyebrow" id="field-name"></div>
+      <div id="field-metrics" aria-live="polite" aria-atomic="true">
+        <div>
+          <span id="first-goal"></span>
+          <b id="first-number"></b>
+          <small id="first-shift"></small>
+          <div class="post-gauge"><i></i></div>
+        </div>
+        <div>
+          <span id="second-goal"></span>
+          <b id="second-number"></b>
+          <small id="second-shift"></small>
+          <div class="post-gauge"><i></i></div>
+        </div>
+      </div>
+      <div id="field-choices" role="group" aria-label="Show the strongest sample for a goal">
+        <button aria-pressed="true" aria-keyshortcuts="1"></button>
+        <button aria-pressed="false" aria-keyshortcuts="2"></button>
+        <button aria-pressed="false" aria-keyshortcuts="3">Both</button>
+      </div>
+      <p id="field-help"></p>
+    </section>
     <p id="post-help">Pick a tower. Tap clear ground.</p>
     <div id="post-ideas">
       <button id="post-crowd" class="secondary"></button>

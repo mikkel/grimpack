@@ -786,7 +786,7 @@ window.BellAtlas = function (controls) {
   };
   $("road-ask").onclick = consult;
   function key(e) {
-    if (!box.open) return false;
+    if (!box.open) return details.open;
     const k = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey || e.altKey) return true;
     if (details.open) {
@@ -846,6 +846,7 @@ window.BellAtlas = function (controls) {
   };
   $("finish-inspect").onclick = $("fold-map").onclick = () => details.close();
   details.onclose = () => {
+    if (details.open) return;
     if (!twins.hidden) {
       twins.hidden = answer.hidden = true;
       pair.replaceChildren();
@@ -864,6 +865,7 @@ window.BellAtlas = function (controls) {
   else addEventListener("resize", recenter);
   return {
     open,
+    find: desk.live,
     key,
     close() {
       if (details.open) details.close();

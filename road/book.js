@@ -202,9 +202,9 @@ window.RoadBook = (() => {
     return (
       "<h3>The Bell Road</h3><p>Take one road and its blessing. The other company joins the next boss as elites. Or ring early with B to fight both here while they’re mortal. The blessing pays the toll.</p>" +
       "<p>Scroll or tap the region name to scout the climb. Mark a future place to trace every path to it in blue. A blessing can turn into a rest if you’re wounded, or ash if you’ve collected every card of its kind. Tap the little book by the night’s score to read the inscription you found.</p>" +
-      "<p>A dashed red thread shows who will march to the boss. A solid thread means they’re on their way. Tap the battlefield to see who arrives, where and when.</p>" +
+      "<p>Press C to compare two roads. A dashed red thread shows who will march to the boss. A solid thread means they’re on their way. Tap the battlefield to see who arrives, where and when.</p>" +
       "<h3>Break the red cord</h3><p>Each company tries to silence one tower. Walk across the red cord, or touch the tower, to cut it and ready another shot. You can do this before the bell closes. The spell from a returning company lasts longer.</p>" +
-      "<h3>Read the signs</h3><p>Select a tower. A skull suggests a position for the crowd. A flame suggests a different position to catch the thief. A heart marks a healing spot. These are estimates. Inspect the lanes, then place the tower wherever you want. Turn suggestions off in Settings.</p>" +
+      "<h3>Read the signs</h3><p>Select a tower. A skull suggests a position for the crowd. A flame suggests a different position to catch the thief. A heart marks a healing spot. Tap Scout or press H to compare positions. Brighter marks promise more for the goal you picked. Try a spot to see the change, then confirm it or close the map. You can turn suggestions off in Settings.</p>" +
       "<p>Drag the dead through blue pools to slow them. Leave a red grate before the rim fills. Its fire burns both sides. A white seal speeds up a tower by 25% or increases a Font’s healing. The pack loses your trail in grave fog. Watch for ambushes as you leave.</p>" +
       "<p>Your towers travel with you. Move them for free before each night. Surviving barricades return as free stakes. A saved road resumes at the fork or before battle. Abandoning the run erases that save.</p>"
     );

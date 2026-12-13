@@ -340,3 +340,7 @@ dialog b{color:#f6daa9}
  #message #step-in{padding:5px 8px}
  #message #step-in span{display:none}
 }
+
+#play-fork{background:linear-gradient(105deg,#541a10,#862912 60%,#551810);color:#ffedcb;border:1px solid #d88a52;font-weight:700}
+#play-fork:hover{filter:brightness(1.2)}
+@media(max-width:485px){#play-fork{flex:0 0 100%}}

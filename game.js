@@ -161,6 +161,61 @@
     if (ui.selected) cv.focus({ preventScroll: true });
   });
 
+  let trial = null;
+  // A trial can borrow a public dawn or a completed run's old fork.
+  // Leave the real endings, unlocks, tapes and scored runs untouched.
+  function tryFork(test, clean, stamp, resume) {
+    if (trial || practice || (run && (!resume || !end.open))) return;
+    const parked = resume && {run, journal, formations, echo, tapes:new Map(memories)};
+    if (menu.open) menu.close();
+    const guide = !!stamp;
+    const controls = {
+      guide, returnTo: resume && "Back to roads",
+      go() {
+        trial = {test, controls, stamp};
+        start(test.seed,test.restart(emit));
+      },
+      leave() {
+        test.release();
+        if (parked) {
+          if (trial) {
+            atlas.close(); trial = null;
+            if (menu.open) menu.close();
+            clearInput(); resetClock();
+            ({run, journal, formations, echo} = parked);
+            memories.clear();
+            for (const [n,tape] of parked.tapes) memories.set(n,tape);
+            shades.arrive(run);
+            $("app").dataset.phase = run.phase;
+            $("touch-controls").hidden = true;
+            text("mode-name",run.diff.name);
+            text("location",run.map.name+"  ·  "+run.seed);
+            text("road-label","The Bell Road");
+            arena.reset(); arena.render(run,ui); updateHUD(); end.showModal(); music();
+          }
+          resume();
+          return;
+        }
+        if (run) mainMenu();
+        clean?.();
+        if (guide) showMenu("guide");
+      },
+    };
+    RoadTrial.present(test,null,controls);
+  }
+  function finishTrial() {
+    const result = trial.test.finish(run);
+    if (result.won) trial.stamp?.();
+    RoadTrial.present(trial.test,result,trial.controls);
+  }
+  function startBridge(stamp) {
+    tryFork(RoadTrial.create(RoadBridge[difficulty]), () => {
+      const url = new URL(location.href);
+      if (url.searchParams.get("guide")!=="bell") return;
+      url.searchParams.delete("guide");
+      try { history.replaceState(null,"",url.href); } catch {}
+    },stamp);
+  }
   const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
     shades, fmt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
@@ -169,7 +224,7 @@
     travel(plan,review) {
       if (!run?.road) return;
       if (!review && run.phase === "road") {
-        returns.remember(run,plan);
+        if (!trial) returns.remember(run,plan);
         if (!run.travel(plan.site.id,!!plan.called)) { showRoad(); return; }
         saveRoad(); arena.reset();
       }
@@ -262,7 +317,7 @@
     if (saved) text("resume-road","Continue " + G.DIFFS[difficulty].name + "  ·  Night " + (saved.wave+1) + "  →");
   }
   function saveRoad(remove = false) {
-    if (practice || !canSave || !run?.road || (!remove && !["road","build"].includes(run.phase))) return;
+    if (trial || practice || !canSave || !run?.road || (!remove && !["road","build"].includes(run.phase))) return;
     try {
       const key = slot(run.difficulty);
       // A newer tab may now own this road. Do not erase its progress.
@@ -299,31 +354,32 @@
     if (menu.open) menu.close();
     if (dawn.open) dawn.close();
     arena.reset(); journal = []; formations = []; echo = null; memories.clear(); clearInput();
-    returns ||= RoadReturns(arena.scenery, enterPractice, emit);
-    returns.clear();
+    returns ||= RoadReturns(arena.scenery, enterPractice, emit, (test, resume) => tryFork(test,null,null,resume));
+    if (!trial) returns.clear();
     ui.selected = null; ui.barrier = false; ui.chainPreview=null; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
     run = loaded || Engine.create({ seed, difficulty, horde, emit, campaign:onRoad });
-    shades.arrive(run);
+    shades.arrive(trial ? null : run);
     if (loaded) {
       formations = loaded.history;
       ui.selected = run.hand[0] || null;
     }
-    canSave = !!run.road;
+    canSave = !!run.road && !trial;
     try { latest = localStorage.getItem(slot(run.difficulty)); } catch { canSave = false; }
-    if (loaded && run.road) returns.restore(slot(run.difficulty),latest,run);
+    if (!trial && loaded && run.road) returns.restore(slot(run.difficulty),latest,run);
     saveRoad();
     $("app").dataset.horde = run.horde;
-    startingSeed = null;
+    if (!trial) startingSeed = null;
+    text("road-label", trial ? "Practice · " + trial.test.night + "–" + trial.test.stop : "The Bell Road");
     $("title-screen").hidden = true; $("app").hidden = false;
-    text("mode-name", run.diff.name); text("location", run.map.name + "  ·  " + run.seed);
+    text("mode-name", trial ? "Practice" : run.diff.name); text("location", run.map.name + "  ·  " + run.seed);
     music(); resetClock(); buildPanel(); updateHUD(); arena.render(run, ui);
     window.scrollTo(0, 0);
     if (run.road && (!loaded || run.phase === "road" || !run.packsOpened)) showRoad();
   }
   function mainMenu() {
-    atlas.close();
+    atlas.close(); trial = null;
     run = null; echo = null; memories.clear(); showSteps(); returns?.clear(); clearInput(); music();
     if (end.open) end.close();
     if (menu.open) menu.close();
@@ -400,6 +456,7 @@
         '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button>' +
         (practice ? '<button class="text-btn" id="end-practice">' +
           (practice.attempt.lesson ? "Leave lesson" : !practice.fromBook && ["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
+          trial ? '<button class="text-btn" id="exit-fork">Leave road practice</button>' :
           '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' :
         '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
   }
@@ -612,6 +669,7 @@
     if (page === "book" && formations.length) bindMemories();
     if (page === "settings") {
       if ($("end-practice")) $("end-practice").onclick = leavePractice;
+      if ($("exit-fork")) $("exit-fork").onclick = trial.controls.leave;
       if ($("rest-here")) $("rest-here").onclick = () => { saveRoad(); mainMenu(); };
       if ($("see-atlas")) $("see-atlas").onclick = () => { menu.close(); showRoad(true); };
       if (!run) $("setting-journey").onchange = $("setting-classic").onchange = ev => {
@@ -1162,6 +1220,7 @@
     dawn.showModal();
   }
   function showEnd() {
+    if (trial) return finishTrial();
     const won = run.phase === "win";
     const top = Object.entries(run.stats.damage).sort((a,b) => b[1] - a[1]).slice(0, 3);
     const total = Object.values(run.stats.damage).reduce((a,b) => a+b, 0);
@@ -1309,7 +1368,7 @@
       back();
       return;
     }
-    text("mode-name",run.diff.name);
+    text("mode-name",trial ? "Practice" : run.diff.name);
     text("location",run.map.name+"  ·  "+run.seed);
     $("app").dataset.phase = run.phase;
     const onMap = run.phase === "build" || run.phase === "road";
@@ -1329,6 +1388,7 @@
     $("app").dataset.phase = run.phase;
     $("touch-controls").hidden = true;
     updateHUD();
+    if (trial?.test.ended(run)) { finishTrial(); return; }
     if (run.phase === "road") showRoad();
     else if (run.phase === "build") { buildPanel(); showDawn(); }
     else showEnd();
@@ -1336,14 +1396,15 @@
   function transition() {
     clearInput(); ui.selected = null; ui.barrier = false;
     clearTimeout(bannerTimer); $("wave-banner").classList.remove("show");
-    if (run.road && ["road","win"].includes(run.phase)) {
+    trial?.test.record(run);
+    if (!trial && run.road && ["road","win"].includes(run.phase)) {
       RoadBook.record(run);
       shades.clear(run);
     }
-    if (run.road && run.phase === "dying") shades.fall(run,echo);
+    if (!trial && run.road && run.phase === "dying") shades.fall(run,echo);
     if (run.phase === "road") saveRoad();
     if (["dying","over","win"].includes(run.phase)) saveRoad(true);
-    if (run.phase === "over" || run.phase === "win") recordRun();
+    if (!trial && (run.phase === "over" || run.phase === "win")) recordRun();
     music();
     if (run.phase === "road" || run.phase === "build" || run.phase === "win") {
       if (settings.reduced) { endCoda(); return; }
@@ -1430,7 +1491,7 @@
       if ((k === "p" || (k === "g" && menuPage === "book") || (k === "u" && menuPage === "forge")) && !ev.repeat) menu.close();
       return;
     }
-    if ($("rehearsal").open || $("other-roads").open || atlas.key(ev)) return;
+    if ($("bell-trial").open || $("rehearsal").open || $("other-roads").open || atlas.key(ev)) return;
     if (dawn.open && /^[123]$/.test(k) && !ev.repeat) { pickReward(Number(k) - 1); return; }
     if (run && k === "g" && !ev.repeat) { showMenu("book"); return; }
     if (!inGame()) return;
@@ -1669,14 +1730,16 @@
     const e = document.createElement("i"); e.className = "watcher"; e.setAttribute("aria-hidden","true");
     e.style.animationDelay = -Math.random() * 4 + "s"; $("begin-wrap").appendChild(e);
   }
-  const primer = RoadPrimer({settings,stage:cv,enter:enterPractice,emit,
+  const primer = RoadPrimer({settings,stage:cv,enter:enterPractice,emit,cross:startBridge,
     back:()=>showMenu("guide"),paint:()=>{preload(); arena.prepare(); return arena;}});
   selectDiff(difficulty); saveSettings();
   $("title-screen").removeAttribute("inert");
-  if (onRoad && query.has("take")) {
+  if (onRoad && (query.has("take") || query.has("cross"))) {
     preload();
     arena.prepare();
-    RoadEncounter(query,initialSeed,difficulty,emit,takeMoment);
+    RoadEncounter(query,initialSeed,difficulty,emit,takeMoment,tryFork);
+  } else if (onRoad && query.get("guide")==="bell") {
+    showMenu("guide"); $("lesson-fork").click();
   } else if(onRoad && query.get("guide")==="posts") {
     showMenu("guide"); primer.open(0);
   }

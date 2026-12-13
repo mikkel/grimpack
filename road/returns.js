@@ -1,6 +1,6 @@
 /* Past forks on this run only. Each comparison starts from the player's
    same quiet dawn. The trials share neither a live engine nor progress. */
-window.RoadReturns = function (paint, enter, emit) {
+window.RoadReturns = function (paint, enter, emit, cross) {
   "use strict";
   const W = RoadWitness,
     J = BellRoad;
@@ -89,6 +89,7 @@ window.RoadReturns = function (paint, enter, emit) {
     select.value = String(fork.night);
     const n = fork.night,
       name = J.bossName(n);
+    $("other-cross").hidden = true;
     let s;
     try {
       s = GrimEngine.create({ checkpoint: fork.dawn });
@@ -99,6 +100,16 @@ window.RoadReturns = function (paint, enter, emit) {
       $("other-status").textContent = "Pick another night or return to the results.";
       return;
     }
+    $("other-cross").hidden = !cross;
+    $("other-cross").onclick = () => {
+      if (!modal.open || active!==fork) return;
+      // Retain only this visit's four scores, exactly like the live
+      // comparison. The original fork was saved before the first draft.
+      fork.trial ||= RoadTrial.create(fork.dawn);
+      modal.close();
+      cancel();
+      cross(fork.trial, () => open(fork));
+    };
     const list = s.road.offers,
       all = [...list, ...list.map((o) => o.early)];
     const forecast = RoadFates.compare(s);

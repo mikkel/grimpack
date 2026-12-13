@@ -33,6 +33,12 @@ Open **How to play** on the title screen for four short fights. Slip
 out of the Grasp, break it with a toll, free a tower and time a dash.
 Each starts on your first move. Practice leaves your saved journey alone.
 
+[Would you ring early?](https://mikkel.github.io/grimpack/?guide=bell)
+Choose a toll on Night 4. Play your way through the Abbot, then try
+the other road from the very same dawn. **Compare Double** asks the
+knight to take your first choice and play the rest. Can you beat it
+with fewer stolen fires or less damage?
+
 ## Two roads and one bell
 
 At Cinder Gate, learn the shape of a fight. Place a tower near the red
@@ -75,7 +81,8 @@ back your own plan. You can always see all the cards and their effects.
 When you finish, open **Roads untaken** to revisit an actual fork with the
 cards and wounds you carried there. Send the Double down all four roads
 through the next boss. Take over to fight one of those nights yourself.
-Practice leaves your record alone.
+Or choose **Play this fork** to make every decision yourself through
+the boss fight. Practice leaves your record alone.
 
 Between battles, press **G** and choose an earlier night under **Defenses**
 to practice it. You return to the fork or build you left. Recordings of
@@ -291,6 +298,7 @@ npm run test:memories
 npm run test:odds
 npm run test:steps
 npm run test:lessons
+npm run test:trial
 npm run test:shade
 npm run test:bells
 npm run test:browser

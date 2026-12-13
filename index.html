@@ -94,6 +94,8 @@
 <script defer src="road/practice.js?v=24.0.0"></script>
 <script defer src="road/encounter.js?v=24.0.0"></script>
 <script defer src="road/lessons.js?v=24.0.0"></script>
+<script defer src="road/trial.js?v=24.0.0"></script>
+<script defer src="road/bridge.js?v=24.0.0"></script>
 <script defer src="road/primer.js?v=24.0.0"></script>
 <script defer src="game.js?v=24.0.0"></script>
 </head>
@@ -266,7 +268,7 @@
     </div>
     <div class="road-vignette"></div>
     <div class="territory">
-      <div><span class="eyebrow">The Bell Road</span>
+      <div><span id="road-label" class="eyebrow">The Bell Road</span>
         <button id="find-shade" aria-haspopup="dialog" aria-controls="shade" aria-keyshortcuts="S" title="Visit your shade (S)" hidden><svg><use href="#i-flame"/></svg>Your shade</button>
         <h2><button id="province" title="Look across the bridge"></button></h2></div>
       <div class="road-tools">
@@ -444,9 +446,11 @@
   <p id="other-about"></p>
   <div id="other-cards"></div>
   <p id="other-status" role="status"></p>
-  <p id="other-play">Pick a fight to watch one night. Move to take control. Your run stays as it ended.</p>
+  <p id="other-play">Pick a fight to watch one night. Move to take control. Or play from the fork through the boss.</p>
+  <button class="action" id="other-cross" hidden><svg aria-hidden="true"><use href="#i-fork"/></svg>Play this fork</button>
   <button class="text-btn" id="other-finish">Back to results</button>
 </dialog>
+<dialog id="bell-trial" class="sheet" aria-labelledby="trial-title"></dialog>
 <dialog id="crossing" class="sheet" aria-labelledby="crossing-title">
   <p id="crossing-seed" class="eyebrow"></p>
   <h2 id="crossing-title">Practice</h2>

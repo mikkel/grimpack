@@ -558,6 +558,19 @@ async function departures(p) {
   await p.click("#end-practice");
   await p.waitForSelector("#other-roads[open]");
   assert.equal(await p.locator("#other-roads .lives,#other-roads .lost").count(), 4);
+  // Branch from the player's own history. Return to the same decision
+  // after visiting the old build, with every result still available.
+  await p.click("#other-cross");
+  await p.click("#trial-go");
+  await p.waitForSelector("#pilgrimage[open]");
+  assert.equal(await p.evaluate(() => live.wave),8);
+  assert.match(await p.innerText("#road-label"),/9–10/);
+  await p.click("#road-options");
+  await p.click("#exit-fork");
+  await p.waitForSelector("#other-roads[open]");
+  assert.equal(await p.inputValue("#other-night"), "9");
+  assert.equal(await p.locator("#other-night option").count(),7);
+  assert.equal(await p.locator("#other-roads .lives,#other-roads .lost").count(),4);
   await p.click("#other-finish");
   await p.waitForSelector("#end-screen[open]");
   const after = await p.evaluate(() => {

@@ -34,7 +34,11 @@ window.RoadPrimer = function (options) {
     group.id = "short-lessons";
     group.innerHTML = `<h3>Try a short lesson</h3>
    <p>Practice leaves your journey untouched.</p>
-   <div>${lessons.map((_, i) => link(i)).join("")}</div>`;
+   <div>${lessons.map((_, i) => link(i)).join("")}
+   <button type="button" id="lesson-fork"><svg aria-hidden="true"><use href="#i-fork"/></svg>
+   <span>Choose a toll<small>Two nights to beat the Abbot</small></span>
+   ${stamps.has("fork") ? '<b aria-label="Completed">✓</b>' : '<b aria-hidden="true">›</b>'}</button></div>`;
+    group.querySelector("#lesson-fork").onclick = () => options.cross(() => stamps.add("fork"));
     group.querySelectorAll("[data-lesson]").forEach((b) => (b.onclick = () => open(+b.dataset.lesson)));
     body.querySelector("h3").before(group);
   }

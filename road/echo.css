@@ -237,3 +237,81 @@
  #lesson-back {padding:6px 10px}
  .lesson-pin {width:36px;height:36px;font-size:16px}
 }
+
+#short-lessons #lesson-fork {grid-column:1/-1;background:linear-gradient(105deg,#211711 36%,#170c0580),
+  url(../assets/road/valley.webp) center 20% / cover}
+#short-lessons #lesson-fork:hover {border-color:#f9c177}
+#bell-trial {--ridge:url(../assets/road/valley.webp);width:min(552px,95vw);--pad:clamp(14px,3.1vw,32px);
+  background:linear-gradient(#09060857,#100c0de6 30%,#0e0c0bf7 80%),var(--ridge) center 6% / cover}
+#bell-trial[data-side=ascent] {--ridge:url(../assets/road/ascent.webp)}
+#trial-title {margin:6px auto 13px;outline:0;color:#ffedc6;text-shadow:0 2px 8px #000}
+#bell-trial p {margin:3px 0 0;line-height:1.3;font-size:16px;text-wrap:pretty}
+#bell-trial .trial-rules {border-block:1px solid #826344;margin-top:15px;background:#140f0b8c;text-align:left}
+.trial-rules>div {display:flex;gap:14px;padding:11px 13px 14px;align-items:center}
+.trial-rules>div+div {border-top:1px solid #5c4532}
+.trial-rules svg {fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;
+  width:37px;height:37px;color:#efc17c;flex:none}
+.trial-rules strong {display:block;font:700 17px var(--display);margin:0 0 4px;color:var(--gold)}
+#bell-trial .trial-note {font-size:14px;color:#cfbca4;margin-top:12px}
+#bell-trial .trial-current {font-weight:700;color:#facf89;margin-block:8px 16px}
+#bell-trial .primary {min-height:44px;margin:17px auto 2px;padding:8px 24px}
+#trial-exit {min-height:40px}
+#bell-trial table {border-collapse:collapse;margin:0 auto;width:100%;font-size:15px;line-height:1.14;color:#fff1d7;font-variant-numeric:tabular-nums}
+#bell-trial caption {color:#f8d3a6;font-size:17px;font-weight:700;padding-bottom:6px}
+#bell-trial th,#bell-trial td {padding:5px 3px;border-bottom:1px solid #583d2c}
+#bell-trial th:first-child {text-align:left;padding-left:7px}
+#bell-trial thead th {font-size:14px;color:#ceb08a}
+#bell-trial tr[aria-current] {background:#59301ebf;box-shadow:inset 2px 0 #efb977}
+#bell-trial small {display:block;color:#deb789;font-size:14px;font-weight:500}
+@media(max-width:450px) {
+  #bell-trial{--pad:12px}
+  #bell-trial table,#bell-trial small,#bell-trial .trial-note {font-size:13px}
+  #bell-trial .eyebrow,#bell-trial thead th {font-size:12px;letter-spacing:.03em}
+  #bell-trial th,#bell-trial td {padding:4px 2px}
+  #bell-trial p {font-size:15px}
+  #bell-trial .primary {font-size:16px;padding-inline:10px}
+  .trial-rules>div {padding:7px;gap:9px}
+}
+@media(max-height:520px) and (min-width:560px){
+  #bell-trial {width:min(700px,96vw);--pad:10px}
+  #bell-trial .trial-rules {display:flex;gap:4px;margin-top:9px}
+  #bell-trial .trial-rules>div {padding:5px 8px 8px;flex:1;gap:7px;border:0}
+  .trial-rules strong {font-size:16px}
+  #bell-trial p,#bell-trial table,#bell-trial small,#bell-trial .trial-note {font-size:14px}
+  #bell-trial .primary,#bell-trial .text-btn {width:auto;min-height:38px;margin:8px 8px 0;
+   font-size:15px;padding-block:4px}
+  #bell-trial .primary {padding-inline:20px}
+  #trial-title,#bell-trial .trial-current,#bell-trial .trial-note {margin:3px auto}
+  #bell-trial th,#bell-trial td {padding:2px 4px}
+  #bell-trial small {display:inline}
+  #bell-trial small:before {content:" · "}
+}
+@media(max-height:420px) and (min-width:560px) {
+  #bell-trial:has(table) .trial-nights{display:none}
+  #bell-trial[open]:has(table) {display:grid;grid-template-columns:minmax(160px,.86fr) minmax(335px,1.55fr);
+    grid-template-rows:repeat(5,auto);align-items:center;column-gap:9px}
+  #bell-trial:has(table) .eyebrow {grid-column:1;font-size:11px;letter-spacing:.06em}
+  #bell-trial:has(table) #trial-title {font-size:19px;text-wrap:balance}
+  #bell-trial:has(table) table {grid-area:1/2/6/3;align-self:center}
+  #bell-trial:has(table) .trial-note {grid-area:6/2/7/3;line-height:1.15}
+  #bell-trial:has(table) .primary {width:100%;margin:6px auto 0;font-size:14px;padding:8px 0}
+  #bell-trial:has(table) #trial-exit {margin:0 auto;min-height:35px}
+  #bell-trial:has(table) #trial-go {margin-top:2px}
+  #bell-trial:has(table) :is(.eyebrow,.trial-note) {text-wrap:balance}
+  #bell-trial:has(table) .primary svg {display:none}
+}
+@media(max-height:420px) and (min-width:560px) and (max-width:690px) {
+  #bell-trial small {display:block}
+  #bell-trial small:before {content:none}
+  #bell-trial th,#bell-trial td {font-size:13px;padding:4px 3px}
+  #bell-trial #trial-exit{margin-inline:0}
+}
+
+#trial-match{padding:5px 8px;color:#b2deec;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+#trial-match:hover{color:#fff}
+#bell-trial caption{padding:0}
+#bell-trial table:has(#trial-match[aria-pressed=true]) td {height:44px}
+@media(max-width:450px),(max-height:420px){
+  #bell-trial caption,#trial-match{font-size:14px}
+  #trial-match{padding:6px 2px 7px 8px}
+}

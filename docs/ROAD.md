@@ -33,6 +33,39 @@ fail the attempt. [The browser test](../tools/check-lessons.js) includes
 a failed attempt and retry, checks the save and returns to a different
 knight’s unfinished journey.
 
+## Two nights to the bridge
+
+[Choose a toll](https://mikkel.github.io/grimpack/?guide=bell) starts
+before the fourth draft. On Vigil the Double took no damage in Ash
+Chapel either way. With the blessing, two brutes joined the Abbot and
+the knight took 50 damage at the bridge. Calling them early brought
+that down to 18. Changing the blessing can change a build as well.
+Those numbers describe the entire choice and the Double’s response.
+[On Torment](https://mikkel.github.io/grimpack/?guide=bell&mode=torment)
+the guide has a different starting position. Try Widow’s Ford.
+
+The [scorecard](../road/trial.js) counts only the nights you control.
+It ranks a clear above any defeat, then later defeats above earlier
+ones. Ties go to fewer thefts and then less damage before healing.
+Vigil rekindling a fire after the Abbot cannot erase a theft.
+**Elites** counts only the enemies sent by the first decision. The boss
+can already have a guard, and later choices can add to it.
+
+**Compare Double** plays an independent run from that dawn with your
+first road and bell. After the first fork it picks for itself. The
+[browser test](../tools/check-trial.js) makes the same choices with the
+same controller, checks that both return the same result, and verifies
+that your save and records survive. To recreate the two cached dawns
+run `node tools/road/bridge.js`. With `--check` it compares them instead.
+
+At any fork in the spectator, open **Roads and bells** and choose
+**Play this fork**. Or finish your own run and open **Roads untaken**.
+Leave practice to return to the same set of results. A public link
+like [Night 2](https://mikkel.github.io/grimpack/?seed=100&mode=vigil&cross=2)
+only needs a seed, difficulty and starting night. Use `way` and
+`posts` if the Double needs to reach it by a particular path.
+Private forks stay in the game.
+
 ## Decisions you can undo
 
 | Moment | Still open | Already committed |

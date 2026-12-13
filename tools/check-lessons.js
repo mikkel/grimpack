@@ -39,7 +39,7 @@ async function check(b, touch) {
   await click("#btn-guide");
   await p.evaluate(() => document.fonts.ready);
   await shot(p, "guide-" + id);
-  assert.equal(await p.locator("#short-lessons button").count(), 5);
+  assert.equal(await p.locator("#short-lessons button").count(), 6);
   assert.ok((await p.locator(".tips details").count()) >= 18);
   await click('[data-lesson="0"]');
   await p.waitForSelector(".lesson-pin");

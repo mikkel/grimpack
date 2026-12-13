@@ -649,10 +649,12 @@
     if (seeking || cover() || !movie) return;
     paused = true;
     link(true);
-    const s = game(),
-      o = movie.options;
+    transfer({take: game().wave, tick: game().tick});
+  }
+  function transfer(when) {
+    const o = movie.options;
     const url = new URL("index.html", document.baseURI);
-    const params = new URLSearchParams({ seed: o.seed, mode: o.mode, take: s.wave, tick: s.tick });
+    const params = new URLSearchParams({ seed: o.seed, mode: o.mode, ...when });
     if (o.way) params.set("way", o.way);
     if (o.posts) params.set("posts", o.posts);
     url.search = params;
@@ -660,6 +662,10 @@
     location.assign(url.href);
   }
   $("step-in").onclick = stepIn;
+  $("play-fork").onclick = () => {
+    if (!seeking && movie && comparing === "roads" && J.forks.includes(game().wave))
+      transfer({cross: game().wave});
+  };
   $("audio").onclick = mute;
   $("eye").onclick = () => {
     ui.scout = !ui.scout;
@@ -741,6 +747,7 @@
     };
     const rows = [],
       chosen = ways ? v.pick : v.post;
+    $("play-fork").hidden = !ways;
     pressed("roads", ways);
     pressed("defenses", !ways);
     $("roads").disabled = v.plans.length === 1;

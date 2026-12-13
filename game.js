@@ -361,13 +361,13 @@
       '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
-      (run?.road && canSave ? '<p class="muted">Saved on this device. If you leave during battle, resume from the start of this night.</p>' : '') +
+      (run?.road && canSave && !practice ? '<p class="muted">Saved on this device. If you leave during battle, resume from the start of this night.</p>' : '') +
       (run ? '<div class="menu-links">' +
         (run.road && !pilgrimage.open && run.phase==="build" ? '<button class="text-btn" id="see-atlas">View road</button>' : '') +
-        (run.road && canSave ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
+        (run.road && canSave && !practice ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
         '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button>' +
         (practice ? '<button class="text-btn" id="end-practice">' +
-          (["build","road"].includes(practice.source.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
+          (["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
           '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' :
         '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
   }
@@ -1146,20 +1146,36 @@
   }
   // Practice has its own engine and a private journal. Never dispatch
   // campaign transitions, records, map unlocks or saves from this run.
-  function openPractice() {
-    if (!echo?.first || !end.open) return;
-    review ||= RoadPractice({
+  function inspectNight() {
+    return review ||= RoadPractice({
       paint:arena.scenery,fmt,emit,enter:enterPractice,settings,scout:atlas.find,
     });
-    review.open(echo);
+  }
+  function openPractice() {
+    if (echo?.first && end.open) inspectNight().open(echo);
+  }
+  // Public links start on the title screen. The only state to return
+  // to is the Double's recording. No journey was started or loaded.
+  function takeMoment(attempt, from, record, clean) {
+    const retry = () => inspectNight().open(record, { from, retry, clean });
+    enterPractice(attempt, from, retry, true);
   }
   $("end-echo").onclick = openPractice;
   $("end-roads").onclick = () => returns.open();
-  function enterPractice(attempt,from,back=openPractice) {
+  function enterPractice(attempt,from,back=openPractice,first=false) {
     if (end.open) end.close();
-    practice = {attempt,source:run,journal,formations,back,waiting:from>0,
+    practice = {attempt,source:run,journal,formations,back,waiting:first || from>0,
       selection:ui.selected,barrier:ui.barrier};
     run = attempt.game;
+    // A late-night link or a shade can bypass the first build screen.
+    arena.prepare(); arena.scenery.prepare(run.road.current, "high");
+    if (!practice.source) {
+      $("app").dataset.horde = run.horde;
+      $("title-screen").hidden = true; $("app").hidden = false;
+      if (!first) soundtrack.open();
+    }
+    text("echo-ready", first ? "Take control · " + fmt(from/Engine.HZ) : "Move or tap to resume");
+    $("echo-ready").classList.toggle("above",run.player.y > G.WORLD.h * .68);
     // Don't show the original journey's towers in a different fight.
     formations = [];
     if (!from) rememberDefenses();
@@ -1177,6 +1193,7 @@
   function takeControl() {
     if (!practice) return false;
     if (practice.waiting) {
+      if (!practice.source) soundtrack.open();
       practice.waiting = false;
       $("echo-ready").hidden = true;
       resetClock(); music();
@@ -1196,18 +1213,23 @@
     if (menu.open) menu.close();
     const back = practice.back;
     run = practice.source;
-    text("location",run.map.name+"  ·  "+run.seed);
     journal = practice.journal;
     formations = practice.formations;
     const source = practice;
     practice = null;
     delete $("app").dataset.practice;
-    $("app").dataset.phase = run.phase;
     $("touch-controls").hidden = $("echo-ready").hidden = true;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
-    text("mode-name",run.diff.name);
     clearInput(); resetClock(); ui.barrier = false;
     arena.reset();
+    if (!run) {
+      mainMenu();
+      back();
+      return;
+    }
+    text("mode-name",run.diff.name);
+    text("location",run.map.name+"  ·  "+run.seed);
+    $("app").dataset.phase = run.phase;
     const onMap = run.phase === "build" || run.phase === "road";
     if (onMap) {
       ui.selected = source.selection; ui.barrier = source.barrier;
@@ -1502,6 +1524,10 @@
   }
   function frame() {
     requestAnimationFrame(frame);
+    if (practice?.waiting && !practice.source && inGame() && performance.now() >= nextHUD) {
+      // Keep drawing as the artwork arrives on a cold link. No physics.
+      arena.render(run,ui); nextHUD = performance.now() + 200;
+    }
     if (practice?.waiting || (!coda && !inGame())) { last = 0; soundtrack.tick(run); return; }
     // The animation timestamp can refer to the previous presentation.
     // Sample the clock as we start work so a queued frame catches up now.
@@ -1561,5 +1587,10 @@
   }
   selectDiff(difficulty); saveSettings();
   $("title-screen").removeAttribute("inert");
+  if (onRoad && query.has("take")) {
+    preload();
+    arena.prepare();
+    RoadEncounter(query,initialSeed,difficulty,emit,takeMoment);
+  }
   requestAnimationFrame(frame);
 })();

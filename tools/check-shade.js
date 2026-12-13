@@ -88,6 +88,7 @@ async function check(b) {
   await p.waitForSelector("#app[data-practice=play]");
   await p.keyboard.up("ArrowRight");
   await p.keyboard.press("p");
+  assert.equal(await p.locator("#rest-here").count(), 0);
   await p.click("#end-practice");
   await p.waitForSelector("#shade[open]");
   assert.equal(await storage(p), before);
@@ -99,6 +100,7 @@ async function check(b) {
   await p.click("#shade-fight");
   await p.waitForSelector("#app[data-practice=play]");
   await p.keyboard.press("p");
+  assert.equal(await p.locator("#rest-here").count(), 0);
   await p.click("#end-practice");
   await p.waitForSelector("#shade[open]");
   assert.equal(await storage(p), before);

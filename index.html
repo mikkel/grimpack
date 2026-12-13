@@ -84,10 +84,12 @@
 <script defer src="road/footwork.js?v=24.0.0"></script>
 <script defer src="tools/road/player.js?v=24.0.0"></script>
 <script defer src="road/witness.js?v=24.0.0"></script>
+<script defer src="road/passage.js?v=24.0.0"></script>
 <script defer src="road/comparison.js?v=24.0.0"></script>
 <script defer src="road/returns.js?v=24.0.0"></script>
 <script defer src="road/echo.js?v=24.0.0"></script>
 <script defer src="road/practice.js?v=24.0.0"></script>
+<script defer src="road/encounter.js?v=24.0.0"></script>
 <script defer src="game.js?v=24.0.0"></script>
 </head>
 <body>
@@ -440,6 +442,15 @@
   <p id="other-play">Pick a fight to watch one night. Move to take control. Your run stays as it ended.</p>
   <button class="text-btn" id="other-finish">Back to results</button>
 </dialog>
+<dialog id="crossing" class="sheet" aria-labelledby="crossing-title">
+  <p id="crossing-seed" class="eyebrow"></p>
+  <h2 id="crossing-title">Practice</h2>
+  <p id="crossing-name" role="status">Retracing the Double’s footsteps…</p>
+  <progress id="crossing-line" aria-label="Following the road"></progress>
+  <p>One fight in the Double’s armour. Your journey stays as you left it.</p>
+  <button id="crossing-close" class="text-btn" autofocus>Main menu</button>
+</dialog>
+
 <dialog id="rehearsal" class="sheet" aria-labelledby="echo-title" aria-describedby="echo-copy">
   <button class="icon-btn" id="echo-close" aria-label="Back to results"><svg><use href="#i-close"/></svg></button>
   <p id="echo-kicker" class="eyebrow"></p>

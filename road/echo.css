@@ -42,6 +42,7 @@
 #echo-ready {position:absolute;bottom:7%;left:50%;transform:translateX(-50%);border:1px solid #d0965d;
   font:700 clamp(14px,3.1cqw,22px)/1.2 var(--body);padding:.52em .85em;white-space:nowrap;z-index:6;
   color:#ffe4ac;background:#190e09f0;box-shadow:0 2px 19px 1px #120500}
+#echo-ready.above {top:7%;bottom:auto}
 #app[data-practice=watch] #btn-barrier {color:#9fe8ff;border-color:#769eb6}
 #app[data-practice] #stage {border-color:#91bdce}
 @media(max-width:780px) {
@@ -114,3 +115,12 @@
 @media(max-height:390px) and (min-width:501px) {
   #rehearsal .echo-layout {align-items:start}
 }
+
+#crossing {width:min(460px,95vw);background:linear-gradient(to bottom,#02030669,#0d0d0fea 52%),
+ url(../assets/road/gate.webp) center/cover,#090a0c;text-shadow:0 2px 6px #000,0 1px 2px #000}
+#crossing h2 {margin:.25em auto .9em}
+#crossing-name {font-weight:700;color:#ffdfac}
+#crossing-line {display:block;accent-color:#f8c879;height:6px;width:90%;margin:10px auto 22px}
+#crossing-line::-webkit-progress-bar {background:#6c4935}
+#crossing-line::-webkit-progress-value {background:#f9d18f}
+#crossing-close {margin-top:10px;color:#f3cf99}

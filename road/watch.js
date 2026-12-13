@@ -474,6 +474,7 @@
     const s = game();
     if (!seeking && shown !== movie.view) prepare();
     const active = !paused && !seeking && !movie.ended();
+    $("step-in").disabled = !!seeking;
     const act = seeking ? "Stop seeking" : movie.ended() ? "Restart" : paused ? "Play" : "Pause";
     $("pause").setAttribute("aria-label", act);
     $("playing").style.display = active ? "" : "none";
@@ -642,6 +643,23 @@
     last = 0;
     sync();
   };
+  // Offer the actual tick in the picture, even during fast playback.
+  // Returning to the spectator should find the very same moment paused.
+  function stepIn() {
+    if (seeking || cover() || !movie) return;
+    paused = true;
+    link(true);
+    const s = game(),
+      o = movie.options;
+    const url = new URL("index.html", document.baseURI);
+    const params = new URLSearchParams({ seed: o.seed, mode: o.mode, take: s.wave, tick: s.tick });
+    if (o.way) params.set("way", o.way);
+    if (o.posts) params.set("posts", o.posts);
+    url.search = params;
+    RoadPassage.leave(url.search, movie.dawn);
+    location.assign(url.href);
+  }
+  $("step-in").onclick = stepIn;
   $("audio").onclick = mute;
   $("eye").onclick = () => {
     ui.scout = !ui.scout;
@@ -890,6 +908,8 @@
       ".": one,
       ArrowLeft: () => move(-120),
       ArrowRight: () => move(120),
+      t: stepIn,
+      T: stepIn,
       m: mute,
       M: mute,
       f: () => showFloors(),

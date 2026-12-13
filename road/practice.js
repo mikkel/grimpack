@@ -18,7 +18,8 @@ window.RoadPractice = function (options) {
     copy = $("echo-copy").textContent;
   const changes = new WeakMap();
   const choices = [unit, slider, ...modal.querySelectorAll("button:not(#echo-close)")];
-  let source,
+  let link,
+    source,
     change,
     memory,
     scene,
@@ -276,7 +277,7 @@ window.RoadPractice = function (options) {
       return "No prediction";
     }
     const { order, aim, actual } = eye;
-    const who = change ? "the new post" : "your run";
+    const who = change ? "the new post" : link ? "the Double" : "your run";
     const key = order || "Sight";
     if (!actual) {
       label(
@@ -288,7 +289,7 @@ window.RoadPractice = function (options) {
     const gap = Math.hypot(actual.x - aim.x, actual.y - aim.y) / GRIM.TILE;
     label(
       "echo-copy",
-      "The red eye is their one-second prediction for " + who + ". The white diamond shows where you went.",
+      "The red eye is their one-second prediction for " + who + ". The white diamond shows the actual position.",
     );
     return key + " · " + gap.toFixed(1) + " " + (gap.toFixed(1) === "1.0" ? "tile" : "tiles") + " off";
   }
@@ -319,7 +320,9 @@ window.RoadPractice = function (options) {
               : first.cause
           : here.dash
             ? "Dash"
-            : "Your footsteps";
+            : link
+              ? "The Double"
+              : "Your footsteps";
     label("echo-event", event);
     slider.setAttribute(
       "aria-valuetext",
@@ -353,8 +356,11 @@ window.RoadPractice = function (options) {
       ? change.missed + (change.missed === 1 ? " later stake no longer fit." : " later stakes no longer fit.")
       : note;
   }
-  function open(recording) {
+  function open(recording, origin) {
+    if (recording !== source) link = origin;
     source = recording;
+    const name = link ? "Double" : "Your run";
+    $("echo-close").setAttribute("aria-label", link ? "Main menu" : "Back to results");
     change = changes.get(source);
     memory = change?.recording || source;
     scene = memory.scene();
@@ -372,7 +378,7 @@ window.RoadPractice = function (options) {
     const end = Math.max(first.ticks, previous?.ticks || 0);
     label("echo-kicker", "Practice · Night " + memory.night + " · " + scene.map.name);
     slider.max = end;
-    slider.value = end;
+    slider.value = link ? Math.min(memory.rewind, link.from) : end;
     $("echo-summary").replaceChildren();
     const comparing = change && !previous;
     modal.toggleAttribute("data-altered", !!comparing);
@@ -380,14 +386,17 @@ window.RoadPractice = function (options) {
       "aria-label",
       (comparing
         ? "Original path in gold. New post in blue."
-        : (change ? "New post in gold." : "Your path in gold.") + (previous ? " Last practice in blue." : "")) +
+        : (change ? "New post in gold." : link ? "The Double’s path in gold." : "Your path in gold.") +
+          (previous ? " Last practice in blue." : "")) +
         " Crosses mark wounds." +
         ($("echo-test").hidden ? "" : " Select a tower on the map or in the menu."),
     );
     label(
       "echo-copy",
       !change
-        ? copy
+        ? link
+          ? "The Double’s path is gold. Choose a moment to take control. Moving a tower plays the Double’s original moves against the changed horde."
+          : copy
         : comparing
           ? "Same moves, new post for the " +
             GRIM.CARD[scene.towers[change.index].type].name +
@@ -395,16 +404,22 @@ window.RoadPractice = function (options) {
             (first.standing
               ? "You’re still fighting when the recording ends."
               : "Try this defense yourself or watch the Double.")
-          : "This practice uses the changed post. Restore the original defense to replay your run.",
+          : "This practice uses the changed post. Restore the original defense to replay the first fight.",
     );
     if (comparing) {
-      summary(source.first, "Your run", gold);
+      summary(source.first, name, gold);
       summary(first, "New post", ash);
-    } else summary(first, change ? "New post" : "Your run", gold);
+    } else summary(first, change ? "New post" : name, gold);
     if (previous)
       summary(
         previous,
-        previous.pilot === "knight" ? "Double" : previous.pilot === "self" ? "Practice" : "Both",
+        previous.pilot === "knight"
+          ? link
+            ? "Replay"
+            : "Double"
+          : previous.pilot === "self"
+            ? "Practice"
+            : "Both",
         ash,
       );
     wounds = first.points.filter((p) => p.hit);
@@ -425,7 +440,9 @@ window.RoadPractice = function (options) {
     modal.scrollTop = 0;
     sync();
   }
-  function close() {
+  function close(playing = false) {
+    if (!playing) link?.clean();
+    link = null;
     busy = null;
     paint.release();
     source = change = memory = scene = wounds = reads = null;
@@ -438,7 +455,7 @@ window.RoadPractice = function (options) {
     for (const el of choices) el.disabled = true;
     const token = (busy = {});
     let trial;
-    message.textContent = "Following your moves with the new post…";
+    message.textContent = "Following the same moves with the new post…";
     function advance() {
       if (busy !== token || !modal.open) return;
       try {
@@ -451,7 +468,7 @@ window.RoadPractice = function (options) {
             return;
           }
         } while (performance.now() - start < 9);
-        message.textContent = "Replaying your moves… " + Math.floor((100 * trial.tick) / trial.until) + "%";
+        message.textContent = "Replaying the fight… " + Math.floor((100 * trial.tick) / trial.until) + "%";
         requestAnimationFrame(advance);
       } catch (e) {
         console.error("Post comparison", e);
@@ -488,7 +505,7 @@ window.RoadPractice = function (options) {
     if (busy || !memory) return;
     for (const element of choices) element.disabled = true;
     const token = (busy = {});
-    message.textContent = from ? "Following your footsteps…" : "Returning to the night…";
+    message.textContent = from ? "Retracing the fight…" : "Returning to the night…";
     function failed(error) {
       console.error("Practice", error);
       reset();
@@ -503,7 +520,7 @@ window.RoadPractice = function (options) {
         const start = performance.now();
         while (!attempt.ready && performance.now() - start < 12) attempt.seek(16);
         if (!attempt.ready) {
-          message.textContent = "Following your footsteps… " + Math.round((100 * attempt.game.tick) / from) + "%";
+          message.textContent = "Retracing the fight… " + Math.round((100 * attempt.game.tick) / from) + "%";
           requestAnimationFrame(advance);
           return;
         }
@@ -511,8 +528,9 @@ window.RoadPractice = function (options) {
         failed(error);
         return;
       }
-      close();
-      enter(attempt, from);
+      const retry = link?.retry;
+      close(true);
+      enter(attempt, from, retry);
     }
     requestAnimationFrame(advance);
   }
@@ -520,7 +538,7 @@ window.RoadPractice = function (options) {
     e.preventDefault();
     close();
   };
-  $("echo-close").onclick = close;
+  $("echo-close").onclick = () => close();
   unit.onchange = sync;
   canvas.onclick = (e) => {
     if (!scene || busy || $("echo-test").hidden) return;

@@ -332,3 +332,11 @@ dialog b{color:#f6daa9}
  #weights{max-height:135px}
  #lenses button{height:40px}
 }
+
+#message #step-in{margin-left:auto;flex:none;font-weight:700;min-height:36px;padding:7px 13px;
+ color:#ffe5b7;border:1px solid #a16e44;background:linear-gradient(115deg,#311a14,#512c1e 52%,#301912);white-space:pre}
+#message #step-in:hover{border-color:#ffd081;filter:brightness(1.2)}
+@media(max-width:580px),(max-height:510px){
+ #message #step-in{padding:5px 8px}
+ #message #step-in span{display:none}
+}

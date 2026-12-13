@@ -86,6 +86,29 @@ boss, including tonight. **Hold position** keeps each tower at its
 arrival post, after fitting it to the new floor. Only **Read the field**
 can adjust the defense again after laying the stakes.
 
+### Play a moment from the spectator
+
+Pause [the Double](../road/) and press **T**. The link contains public
+directions and timing. The game plays forward from the seed to reach the
+chosen dawn, then records the Double’s controls for one night. You take
+over from the displayed moment with exactly those towers, wounds and
+enemies. At the end of a fight you get the last four seconds to try
+again. Practice waits for input even on the first tick. A link that
+asks for a night beyond the knight’s defeat stops at that defeat.
+
+Stepping straight from the spectator or film can skip the earlier
+nights. The tab passes a [single public dawn](../road/passage.js)
+to the game. It expires after two minutes and the game checks the
+version, link, mode, night and seed. It still has to play the fight.
+
+A shared link or a refresh [rebuilds that dawn](../road/witness.js)
+in a worker. Without one, the browser works in short intervals and
+keeps the cancel button active.
+The [last part](../road/encounter.js) uses the same recording and
+position checks as Practice. This mode never opens or writes a campaign
+slot to start a fight. A public link always uses the installed game.
+A later release can change the outcome.
+
 ## How the floor gets made
 
 1. [Place a site](../road/pilgrimage.js) on a hand-authored graph. Each

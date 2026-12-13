@@ -294,3 +294,39 @@ test("Hold position keeps all returning towers on their actual arrival posts", (
     assert.deepEqual(w.view.moved.map(({ type }) => type).sort(), moved.map(({ type }) => type).sort());
   }
 });
+
+test("a playable spectator link reproduces live bodies and shots without an imported save", () => {
+  const E = require("../road/echo.js");
+  const options = { seed: 100, mode: "vigil", way: "3", posts: "31" };
+  const reach = (night) => [...W.batch({ key: "reach", indices: [night], options })];
+  assert.throws(() => reach(0));
+  assert.throws(() => reach(11));
+  const w = W.create(options);
+  const s = end(w);
+  assert.ok(w.next());
+  const path = reach(2);
+  assert.equal(path[0].progress.night, 1);
+  const { dawn } = path.at(-1).result;
+  assert.equal(w.dawn, dawn);
+  const memory = result(W.recording(dawn, options, E.remember));
+  const position = (game) => ({
+    journal: summary(game),
+    actor: [game.player.x, game.player.y, game.player.hp],
+    towers: game.towers.map((t) => [t.type, t.level, t.x, t.y]),
+    foes: game.enemies.map((e) => [e.x, e.y, e.hp]),
+    threats: game.ebolts.map((b) => [b.x, b.y]),
+  });
+  let sounds = 0;
+  for (const t of [0, 405, memory.rewind]) {
+    const attempt = memory.tryAgain(null, () => sounds++, t);
+    while (!attempt.ready) attempt.seek(19);
+    while (s.tick < t && s.phase === "wave") w.step();
+    assert.equal(attempt.game.tick, t);
+    assert.deepEqual(position(attempt.game), position(s));
+  }
+  assert.equal(sounds, 0);
+  assert.equal(memory.previous, undefined);
+  end(w);
+  assert.equal(memory.first.ticks, s.tick);
+  assert.equal(memory.first.hp, Math.ceil(s.player.hp));
+});

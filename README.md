@@ -82,6 +82,13 @@ marks their guess. The white diamond shows your actual position one
 second after they spotted you. Use the arrows to jump between orders.
 Start playing at a call to see if you can slip past it.
 
+[Step into a fight](https://mikkel.github.io/grimpack/?seed=100&mode=vigil&way=3&posts=31&take=2&tick=405).
+The Double’s tower has gone quiet and a thief is due at the west gate.
+Cross the cord or head for the fire. Move when you’re ready.
+Afterward the gold line shows the Double’s run and the blue one shows
+yours. Pick any moment in the spectator and use **Step in** or **T**
+to do this again. Practice leaves your current journey intact.
+
 [Play out a fork](https://mikkel.github.io/grimpack/road/?seed=199&mode=torment&night=2&tick=0&compare=roads).
 The knight makes two guesses before the draft. One tries to avoid wounds
 tonight. The other looks through the next boss. Watch all four results,

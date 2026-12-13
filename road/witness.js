@@ -62,7 +62,7 @@
     // contain a gap. Its decision is calculated from this actual dawn.
     return [...offers, ...offers.map((o) => o.early)];
   };
-  function open(s, o) {
+  function open(s, o, seal) {
     const night = s.wave + 1;
     const post = Number(o.posts[night - 1] || 0);
     const control = pilot(post);
@@ -84,6 +84,7 @@
     const arrival = s.towers.map((tower) => ({ tower, from: { x: tower.x, y: tower.y } }));
     const draft = [];
     control.build(s, (cmd, ...args) => {
+      if (seal && cmd === "begin") seal(s.checkpoint());
       if (cmd === "takeCard") {
         const c = s.pack[args[0]];
         draft.push({ id: c.id, rarity: c.rarityIdx });
@@ -96,7 +97,7 @@
       .map(({ tower: { type, x, y }, from }) => ({ type, x, y, from }));
     return { plans, plan, post, control, pick, auto, tonight, draft, moved, night, cmd: null };
   }
-  function step(s, b) {
+  function step(s, b, sink = s) {
     if (s.phase === "dying") {
       s.step({});
       return;
@@ -104,7 +105,7 @@
     if (s.phase !== "wave") return;
     if (s.tick >= 160 * E.HZ) throw Error("Night did not resolve");
     if (s.tick % b.control.interval === 0) b.cmd = b.control.steer(s);
-    s.step(b.cmd);
+    sink.step(b.cmd);
     b.cmd.knell = b.cmd.dash = false;
   }
   function create(input = {}, emit) {
@@ -226,9 +227,49 @@
       cause: s.stats.cause,
     };
   }
+  // A public link contains decisions, never a player save. Rebuild the
+  // intervening nights in the trial worker. The final dawn is the same
+  // boundary the spectator uses for a jump or a different decision.
+  function* reach(input, index) {
+    if (!Number.isInteger(index) || index < 1 || index > 10) throw Error("No such night");
+    const o = settings(input);
+    const s = E.create({ seed: o.seed, difficulty: o.mode, campaign: true });
+    while (s.wave + 1 < index) {
+      const b = open(s, o);
+      while (s.phase === "wave") {
+        if (s.tick % 24 === 0) yield { index, progress: { night: s.wave, name: s.map.name, tick: s.tick } };
+        step(s, b);
+      }
+      if (s.phase !== "road") {
+        yield { index, result: { fallen: s.wave } };
+        return;
+      }
+    }
+    yield { index, result: { dawn: s.checkpoint() } };
+  }
+
+  // Keep one full night of the Double's real commands on the main
+  // thread. This also supplies the control for a changed-post trial.
+  function* recording(dawn, input, remember) {
+    const s = E.create({ checkpoint: dawn });
+    let prepared;
+    const play = open(s, settings(input), (seal) => (prepared = seal));
+    const record = remember(prepared, s);
+    while (s.phase === "wave") {
+      if (s.tick % 16 === 0) yield { night: s.wave, name: s.map.name, tick: s.tick };
+      step(s, play, record);
+    }
+    if (!record.first) throw Error("Missing last step");
+    return record;
+  }
+
   // Interleave trials through the first night for quick feedback, then
   // finish each branch in turn. No simulation can observe another.
   function* batch({ dawn, options, key, indices, single }) {
+    if (key === "reach") {
+      yield* reach(options, indices[0]);
+      return;
+    }
     const pending = indices.map((index) => ({ index, steps: trial(dawn, options, key, index, single) }));
     while (pending.length) {
       const active = pending[0];
@@ -306,5 +347,5 @@
       },
     };
   }
-  return { settings, orders, change, create, trial, batch, remember, rehearse, revisit };
+  return { settings, orders, change, create, trial, batch, remember, rehearse, revisit, recording };
 });

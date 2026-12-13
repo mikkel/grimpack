@@ -64,11 +64,29 @@ def stories(files):
 
 
 def forward_inputs(x, menu):
-    # Present equipment and time are shared. Compare terrain and costs
-    # against all four turns, retaining the absolute size of the company,
-    # the debt and the type of ground.
-    return torch.cat([x[:, :38], center(x)[:, 38:123],
-                      center(menu)*torch.tensor([1.5, 4., 5., 5.]), x[:, 69:74]], dim=1)
+    """Compare all four alternatives from the same real fork.
+
+    Keep the knight's health, equipment and progress. Contextualize the
+    public costs and take differences between the current choices, so a
+    change of gift can matter more to a wounded or under-equipped player.
+    """
+    attack, defense = x[:, 8], x[:, 19]
+    call, fight, debt = x[:, 38], x[:, 69], x[:, 70]
+    dark = 1 - x[:, 7]
+    injury = (1 - x[:, 1] * 1.3).clamp(0, 1)
+    extras = torch.stack([
+        (1 - menu[:, 0] * .45) * 1.6, *(menu[:, i] * 4.5 for i in (1, 2, 3)),
+        call * 1.45, call * dark, call * x[:, 37], call * injury * 2,
+        call * x[:, 0], (1 - call) * x[:, 43] * injury * 4, .6 * x[:, 71],
+        x[:, 44], x[:, 74], 4 * fight, 4 * debt, 3 * (debt - fight),
+        dark.square() * x[:, 97] * 3, dark * x[:, 105] * 3, attack * fight,
+        defense * fight, defense * x[:, 73], 1.6 * x[:, 45],
+        (x[:, 42] + x[:, 44]) * (1 - attack),
+        (x[:, 40] + x[:, 47]) * (1 - attack),
+        (x[:, 39] + x[:, 46]) * (1 - defense),
+        .4 * x[:, 41], x[:, 100] * 3, x[:, 93] * 4, x[:, 113] * 5,
+    ], dim=1)
+    return torch.cat((x[:, :38], center(x[:, 38:]), center(extras)), dim=1)
 
 
 def prepare(raw, index, digest):

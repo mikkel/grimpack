@@ -213,13 +213,46 @@
   function prepare(s, plan) {
     const x = features(s, plan);
     const danger = plan.prediction || [0, 0, 0];
-    return {
-      shared: x.slice(0, 38),
-      choice: x
-        .slice(38, 123)
-        .concat(1.5 * Number(cost(s, plan, 2).toFixed(4)), 4 * danger[0], 5 * danger[1], 5 * danger[2]),
-      company: x.slice(69, 74),
-    };
+    const value = Number(cost(s, plan, 2).toFixed(4));
+    // Same public measures as fit_fates.forward_inputs. Being short
+    // of flame, health or damage changes the value of taking a gift.
+    const attack = x[8],
+      defense = x[19],
+      call = x[38],
+      fight = x[69],
+      debt = x[70];
+    const dark = 1 - x[7],
+      injury = clip(1 - x[1] * 1.3);
+    const extras = [
+      (1 - value * 0.45) * 1.6,
+      ...danger.map((v) => v * 4.5),
+      call * 1.45,
+      call * dark,
+      call * x[37],
+      call * injury * 2,
+      call * x[0],
+      (1 - call) * x[43] * injury * 4,
+      0.6 * x[71],
+      x[44],
+      x[74],
+      4 * fight,
+      4 * debt,
+      3 * (debt - fight),
+      dark * dark * x[97] * 3,
+      dark * x[105] * 3,
+      attack * fight,
+      defense * fight,
+      defense * x[73],
+      1.6 * x[45],
+      (x[42] + x[44]) * (1 - attack),
+      (x[40] + x[47]) * (1 - attack),
+      (x[39] + x[46]) * (1 - defense),
+      0.4 * x[41],
+      x[100] * 3,
+      x[93] * 4,
+      x[113] * 5,
+    ];
+    return { shared: x.slice(0, 38), choice: x.slice(38).concat(extras) };
   }
   function centered(rows) {
     const mean = rows[0].map((_, j) => rows.reduce((v, row) => v + row[j], 0) / rows.length);
@@ -232,7 +265,7 @@
     const plans = offers.flatMap((o) => [o, o.early]);
     const blocks = plans.map((plan) => prepare(s, plan));
     const options = centered(blocks.map((row) => row.choice));
-    const results = blocks.map((row, i) => Array.from(infer(row.shared.concat(options[i], row.company))));
+    const results = blocks.map((row, i) => Array.from(infer(row.shared.concat(options[i]))));
     const rows = centered(results).map((change, i) => ({
       plan: plans[i],
       cost: weights.reduce((t, w, j) => t + w * change[j], 0),

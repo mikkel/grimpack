@@ -105,8 +105,8 @@ test("travellers see equipment, companies and the map, never the cards they migh
   });
   assert.equal(see.length, 4);
   assert.equal(comparison.best, menu[3]);
-  assert.ok(see.every((x) => x.length === 132 && x.every(Number.isFinite)));
-  for (let j = 38; j < 127; j++) assert.ok(Math.abs(see.reduce((v, x) => v + x[j], 0)) < 1e-10);
+  assert.ok(see.every((x) => x.length === 166 && x.every(Number.isFinite)));
+  for (let j = 38; j < 166; j++) assert.ok(Math.abs(see.reduce((v, x) => v + x[j], 0)) < 1e-10);
   assert.ok(Math.abs(comparison.rows.reduce((v, r) => v + r.cost, 0)) < 1e-10);
   assert.equal(s.checkpoint(), before);
   assert.equal(new Set(values.map((r) => r.join(","))).size, 4);
@@ -117,7 +117,13 @@ test("travellers see equipment, companies and the map, never the cards they migh
     assert.deepEqual(values[i], Fates.features(fog, board));
     assert.deepEqual(Fates.prepare(s, o), Fates.prepare(fog, { ...board, prediction: o.prediction }));
     assert.deepEqual(see[i].slice(0, 38), values[i].slice(0, 38));
-    assert.deepEqual(see[i].slice(127), values[i].slice(69, 74));
+    // Company, terrain, follow-on destinations and the extra values
+    // are all measured against this fork. Only the first 38 are shared.
+    const offset = (j) => values[i][j] - values.reduce((a, row) => a + row[j] / 4, 0);
+    for (let j = 38; j < 137; j++) assert.ok(Math.abs(see[i][j] - offset(j)) < 1e-10);
+    const price = menu.map((p) => Number(Fates.cost(s, p, 2).toFixed(4)));
+    assert.ok(Math.abs(see[i][137] + 0.72 * (price[i] - price.reduce((a, b) => a + b / 4, 0))) < 1e-10);
+    assert.ok(Math.abs(see[i][141] - 1.45 * offset(38)) < 1e-10);
   }
 });
 test("paired analysis attributes either kind of choice and preserves ties", () => {

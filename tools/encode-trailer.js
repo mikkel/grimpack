@@ -169,7 +169,7 @@ command([
   "-color_trc",
   "bt709",
   "-metadata",
-  "title=Grimpack — Choir of Teeth",
+  "title=Grimpack — The Bell Road",
   "-metadata",
   "comment=v" + version + " · Torment gameplay recorded in Chromium with scripted input",
   out,

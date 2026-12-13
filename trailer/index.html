@@ -10,13 +10,15 @@
   <meta property="og:title" content="Grimpack — The Bell Road">
   <meta property="og:description" content="Watch the Bell Road, then replay a fight and change the knight’s decisions.">
   <meta property="og:image" content="https://mikkel.github.io/grimpack/trailer/grasp.png?v=24.0.0">
-  <meta property="og:image:alt" content="The grave-knight faces a wave of skeletons as a giant claw reaches from the wall.">
+  <meta property="og:image:alt" content="A claw reaches across the Abbot’s Bridge. A white warning marks shelter behind a pillar.">
   <meta property="og:type" content="video.other">
   <meta property="og:video" content="https://mikkel.github.io/grimpack/trailer.mp4?v=24.0.0">
   <meta property="og:video:type" content="video/mp4">
   <meta property="og:video:width" content="1440">
   <meta property="og:video:height" content="1080">
   <link rel="icon" href="../assets/pack.jpg">
+  <script defer src="../road/passage.js?v=24.0.0"></script>
+  <script defer src="dawns.js?v=24.0.0"></script>
   <style>
     @font-face{font-family:Cinzel;src:url(../assets/fonts/cinzel-decorative-700.woff2);font-weight:700;font-display:swap}
     @font-face{font-family:Source;src:url(../assets/fonts/source-sans-3-500.woff2);font-weight:500;font-display:swap}
@@ -44,8 +46,9 @@
     button:hover,button[aria-current]{background:#35180eeb;border-color:#ff8c37;color:#fff6df}
     .replay{color:#ffcb87}
     .play,.play:hover{color:inherit;display:inline-block;padding:0;text-decoration:none}
-    .seed{padding:10px 20px;color:#fff1db;border:1px solid #cb8241;background:linear-gradient(110deg,#862407,#52130b);text-decoration:none}
-    .seed:hover{border-color:#ffcb7f;background:#882608}
+    .seed{color:#fed4aa}
+    .take{padding:10px 20px;color:#fff1db;border:1px solid #cb8241;background:linear-gradient(110deg,#862407,#52130b);text-decoration:none}
+    .take:hover{border-color:#ffcb7f;background:#882608}
     @media(max-width:850px),(max-aspect-ratio:1/1){
       body::before{background:linear-gradient(0deg,#0b090a 23%,#0b090aab 51%,#0b090a23 95%),
           url(../assets/road/cover.webp) center top/auto 66% no-repeat}
@@ -59,16 +62,16 @@
       button{font-size:14px;padding:5px 0}
       button span{margin:0;display:block;font-size:12px}
       footer{font-size:15px}
-      .seed{padding:9px 12px}
+      .take{padding:9px 12px}
     }
     @media(max-width:415px){
       footer{font-size:14px;gap:5px;padding:0}
-      .seed{padding:9px}
+      .take{padding:9px}
       nav{gap:3px}
     }
     @media(max-width:359px),(max-height:555px) and (min-width:851px){
       footer{font-size:13px;gap:4px}
-      .seed{padding:9px 5px}
+      .take{padding:9px 5px}
       button{font-size:13px}
       .long{display:none}
     }
@@ -82,7 +85,7 @@
       button{font-size:14px}
       header{align-self:end}footer{align-self:start}
       h1{font-size:4vw}p{text-align:center}
-      a{font-size:14px;padding:4px 0}.seed{padding:8px 12px}
+      a{font-size:14px;padding:4px 0}.take{padding:8px 12px}
     }
     @media(orientation:landscape) and (max-height:365px){
       main{row-gap:6px}
@@ -101,8 +104,18 @@
     }
     @media(orientation:landscape) and (max-height:365px){
       footer{gap:2px}
-      .seed{padding:6px 12px}
+      .take{padding:6px 12px}
       main{row-gap:5px}
+    }
+    footer a{white-space:nowrap}
+    @media(max-width:440px),(max-height:610px){
+      .long{display:none}
+    }
+    @media(orientation:landscape) and (max-height:540px) {
+      footer{display:grid;grid-template-columns:auto auto;justify-content:space-evenly;text-align:center;column-gap:8px}
+      footer a{font-size:14px}
+      .take{padding:6px 9px}
+      .long{display:none}
     }
   </style>
 </head>
@@ -112,7 +125,7 @@
       <h1><a class="play" href="../" aria-label="Play Grimpack">Grim<span>pack</span></a></h1>
       <p><strong>The Bell Road</strong>Gameplay trailer · 0:55</p>
     </header>
-    <video controls playsinline preload="metadata" poster="grasp.png?v=24.0.0" width="1440" height="1080"
+    <video controls playsinline preload="metadata" poster="grasp.webp?v=24.0.0" width="1440" height="1080"
       aria-label="Grimpack on Torment, recorded in the browser with scripted controls">
       <source src="../trailer.mp4?v=24.0.0" type='video/mp4; codecs="avc1.64002a, mp4a.40.2"'>
       <source src="small.webm?v=24.0.0" type='video/webm; codecs="vp9, opus"'>
@@ -120,17 +133,18 @@
       <a href="../trailer.mp4?v=24.0.0">Watch the MP4</a>
     </video>
     <nav hidden aria-label="Trailer chapters">
-      <button data-start="0" data-seed="100" data-night="2" data-at="510"><span>0:00</span>Thief</button>
-      <button data-start="7" data-seed="100" data-night="4" data-at="fork"><span>0:07</span>Fork</button>
-      <button data-start="16" data-seed="100" data-night="5" data-at="720"><span>0:16</span>Abbot</button>
-      <button data-start="27" data-seed="100" data-night="8" data-at="960"><span>0:27</span>Ice</button>
-      <button data-start="38" data-seed="0" data-night="10" data-at="1080"><span>0:38</span>Vesper</button>
+      <button data-start="0" data-seed="255" data-night="2" data-at="390"><span>0:00</span>Thief</button>
+      <button data-start="7" data-seed="255" data-night="3" data-at="fork"><span>0:07</span>Fork</button>
+      <button data-start="16" data-seed="255" data-night="5" data-at="810"><span>0:16</span>Abbot</button>
+      <button data-start="27" data-seed="255" data-night="8" data-at="870"><span>0:27</span>Frost</button>
+      <button data-start="38" data-seed="255" data-night="10" data-at="1530"><span>0:38</span>Vesper</button>
     </nav>
     <footer>
       <a href="../trailer.mp4?v=24.0.0" download="Grimpack-The-Bell-Road.mp4">Download<span class="long"> MP4</span></a>
       <a class="replay" hidden>Replay night</a>
       <a class="seed" hidden></a>
-      <noscript><a class="seed" href="../">Play Grimpack →</a></noscript>
+      <a class="take" hidden>Step in →</a>
+      <noscript><a class="take" href="../">Play Grimpack →</a></noscript>
     </footer>
   </main>
   <script>
@@ -152,40 +166,73 @@
     const chapters = Array.from(document.querySelectorAll("nav button"));
     const play = document.querySelector(".seed");
     const watch = document.querySelector(".replay");
+    const take = document.querySelector(".take");
     const home = location.protocol === "file:" ? "../index.html" : "../";
     document.querySelector(".play").href = home;
-    let current;
-    function highlight() {
-      const chapter = chapters.filter(b => Number(b.dataset.start) <= film.currentTime).pop();
+    let current, frame;
+    // currentTime may run ahead of the frame on a slow decoder.
+    // Track the picture the viewer actually saw, including 30 fps WebM.
+    if (film.requestVideoFrameCallback) {
+      const picture = (now, info) => {
+        const rate = film.currentSrc === small.src ? 30 : 60;
+        frame = Math.round(info.mediaTime * rate) / rate;
+        if (film.paused && !film.seeking) highlight(frame);
+        film.requestVideoFrameCallback(picture);
+      };
+      film.requestVideoFrameCallback(picture);
+      film.addEventListener("seeking", () => { frame = undefined; });
+    }
+    function highlight(time = film.currentTime) {
+      const chapter = chapters.filter(b => Number(b.dataset.start) <= time).pop();
       if (!chapter) return;
       const { seed, night, at, start } = chapter.dataset;
-      // Reopen the actual instant on the game clock. The fork itself
-      // points to the start of the fight that follows these decisions.
-      const end = Number(chapter.nextElementSibling?.dataset.start) || film.duration || 55;
-      const seconds = Math.max(0, Math.min(end - 1/60, film.currentTime) - Number(start));
+      // Reopen the actual instant on the game clock. At the fork
+      // give the viewer control before the road or draft is chosen.
+      const end = Number(chapter.nextElementSibling?.dataset.start) || 55;
+      const seconds = Math.max(0, Math.min(end - 1/60, time) - Number(start));
       const tick = at === "fork" ? 0 : Number(at) + Math.floor(60*seconds + 1e-5);
-      watch.href = "../road/index.html?seed="+seed+"&mode=torment&night="+night+"&tick="+tick;
+      watch.href = "../road/index.html?seed="+seed+"&mode=torment&night="+night+"&tick="+tick+
+        (at === "fork" ? "&compare=roads" : "");
+      take.href = home + "?seed="+seed+"&mode=torment" +
+        (at === "fork" ? "&cross="+night : "&take="+night+"&tick="+tick);
       if (current === chapter) return;
       if (current) current.removeAttribute("aria-current");
       current = chapter;
       current.setAttribute("aria-current", "time");
-      watch.textContent = "Replay night " + night;
+      watch.innerHTML = at === "fork" ? 'Compare<span class="long"> roads</span>' :
+        'Replay<span class="long"> night ' + Number(night) + '</span>';
+      take.textContent = at === "fork" ? "Choose →" : "Step in →";
+      take.title = at === "fork" ? "Choose a road and fight through the Abbot in Practice" :
+        "Take control of the knight here in Practice";
+      take.setAttribute("aria-label",take.title + " · Night " + night);
       watch.title = "Watch this fight in the game and try another road or tower arrangement";
       play.href = home + "?seed=" + seed + "&mode=torment";
-      play.textContent = "Play seed " + seed;
+      play.innerHTML = '<span class="long">Play </span>Seed ' + Number(seed);
       play.title = "Start this road on Night 1 of Torment";
       play.setAttribute("aria-label", play.textContent + " from Night 1 of Torment");
     }
     for (const b of chapters) b.addEventListener("click", () => {
+      frame = undefined;
       film.currentTime = Number(b.dataset.start);
       highlight();
       film.play().catch(() => { film.focus(); });
     });
-    film.addEventListener("timeupdate", highlight);
-    film.addEventListener("seeked", highlight);
+    film.addEventListener("timeupdate", () => highlight(frame));
+    film.addEventListener("seeked", () => highlight(frame));
     highlight();
-    watch.addEventListener("click", highlight);
-    play.hidden = watch.hidden = false;
+    // The displayed frame can be ahead of the last timeupdate event.
+    for (const a of [watch,take,play]) {
+      a.addEventListener("click", () => {
+        film.pause();
+        highlight(frame);
+        if (a === take) {
+          const { seed, night } = current.dataset;
+          window.RoadPassage?.leave(new URL(take.href).search, window.RoadFilm?.dawns[seed + "/" + night]);
+        }
+      });
+      a.hidden = false;
+    }
+    film.addEventListener("pause", () => highlight(frame));
     // A development server without HTTP range support can report a
     // zero-length seekable interval. Keep playback and seed links usable.
     function checkSeeking() {

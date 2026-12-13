@@ -37,8 +37,9 @@ test("the hosted film, captions and chapter links follow the recorded runs", () 
     assert.equal(chapters[i][4], seek ? String(Math.round(60*seek)) : "fork");
     duration += seconds;
   }
-  for (const file of ["../trailer.mp4", "small.webm", "sounds.vtt", "grasp.png"]) {
-    assert.ok(html.includes('"' + file + tag + '"'), file);
+  for (const file of ["../trailer.mp4", "small.webm", "sounds.vtt", "grasp.png", "grasp.webp", "dawns.js"]) {
+    const ref = file === "grasp.png" ? "https://mikkel.github.io/grimpack/trailer/" + file : file;
+    assert.ok(html.includes('"' + ref + tag + '"'), file);
     assert.ok(fs.statSync(path.join(root, "trailer", file)).size > 0);
   }
   const cues = [...read("trailer/sounds.vtt").matchAll(/^(\d\d):(\d\d\.\d{3}) --> (\d\d):(\d\d\.\d{3})$/gm)];

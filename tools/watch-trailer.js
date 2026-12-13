@@ -29,7 +29,7 @@ const sizes = [
 
 async function check(browser) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  page.setDefaultTimeout(45000);
+  page.setDefaultTimeout(Number(process.env.PW_TIMEOUT) || 45000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("response", (r) => {
@@ -111,13 +111,25 @@ async function check(browser) {
       await page.locator(".seed").evaluate((a) => a.href),
       new URL("../?seed=" + seed + "&mode=torment", url).href,
     );
-    const link = new URL(await page.locator(".replay").evaluate((a) => a.href));
+    const [replay, fight] = await page.evaluate(() => [
+      document.querySelector(".replay").href,
+      document.querySelector(".take").href,
+    ]);
+    const link = new URL(replay);
     assert.equal(link.pathname, new URL("../road/index.html", url).pathname);
     assert.equal(link.searchParams.get("mode"), "torment");
     assert.equal(link.searchParams.get("seed"), String(seed));
     assert.equal(link.searchParams.get("night"), String(night));
     const tick = +link.searchParams.get("tick");
     assert.ok(seek === 0 ? tick === 0 : tick >= seek * 60 && tick < (seek + duration) * 60);
+    assert.equal(link.searchParams.get("compare"), seek === 0 ? "roads" : null);
+    const take = new URL(fight);
+    assert.equal(take.pathname, new URL("../", url).pathname);
+    assert.deepEqual(Object.fromEntries(take.searchParams), {
+      seed: String(seed),
+      mode: "torment",
+      ...(seek ? { take: String(night), tick: String(tick) } : { cross: String(night) }),
+    });
     console.log("Playing from", time, "s on seed", seed);
     time += duration;
   }

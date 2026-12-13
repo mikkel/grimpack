@@ -1,45 +1,53 @@
-# A night in the cathedral
+# The Bell Road in 55 seconds
 
-[Watch the 55-second trailer](https://mikkel.github.io/grimpack/trailer/) or
-[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=23.0.0).
+[Watch the trailer](https://mikkel.github.io/grimpack/trailer/) or
+[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=24.0.0).
 On a slow connection, [request the smaller version](https://mikkel.github.io/grimpack/trailer/?lite=1).
-The 16 MB WebM plays at 960×720 and 30 fps. The 68 MB MP4 plays at
+The WebM plays at 960×720 and 30 fps. The MP4 plays at
 1440×1080 and 60 fps. The page prefers WebM when the browser supports
 it and requests reduced data, or when it cannot play the MP4.
 
-Four cuts show four different **Torment** campaigns. Each chapter’s
-**Play seed** link opens the same map from Night 1 with the classic
-monsters used in the recording. Your cards and the fires you save will
-change how the later nights unfold. To see the new pack in action, try
-[the live hunt](https://mikkel.github.io/grimpack/hunt/).
+Follow the Ashen Double along one road on **Torment, seed 255**. Pause
+during a fight and choose **Step in**. Move to take control. At the
+fork, **Choose** hands you the road before the knight has opened a pack.
+Both start in Practice. For a full campaign, [start at Cinder
+Gate](https://mikkel.github.io/grimpack/?seed=255&mode=torment).
 
-| Film time | Start of clip | Map | Watch for |
+| Film time | Night | Play this cut | Watch for |
 | --- | --- | --- | --- |
-| 0:00 | Night 4 at 9 s | [The Shattered Nave · 3010](https://mikkel.github.io/grimpack/?seed=3010&mode=torment&horde=classic) | The knight dashes through the thief’s armor and rings the Knell as it drains the northeast fire. |
-| 0:10 | Night 5 at 12.5 s | [The Crooked Choir · 0](https://mikkel.github.io/grimpack/?seed=0&mode=torment&horde=classic) | The Abbot’s expanding wave stops behind cover as the Grasp crosses the aisle. |
-| 0:20 | Night 9 at 18.5 s | [The Cloister · 1](https://mikkel.github.io/grimpack/?seed=1&mode=torment&horde=classic) | The Grasp closes in from two sides. Saint’s Candle brings the knight back. |
-| 0:32 | Night 10 at 25.25 s | [The Colonnade · 100](https://mikkel.github.io/grimpack/?seed=100&mode=torment&horde=classic) | Vesper calls a second chorus from the four gates. Watch the gaps between the volleys. |
+| 0:00 | 2 | [Drowned Parish](https://mikkel.github.io/grimpack/?seed=255&mode=torment&take=2&tick=390) | The thief goes for the southeast fire. The knight waits for the blue edge and dashes into the Grasp. |
+| 0:07 | 3 | [Hanger’s Wood or the Bone Quay](https://mikkel.github.io/grimpack/?seed=255&mode=torment&cross=3) | The knight chooses the wood, opens the seal and sets a Grave Bell. What happens at the Abbot if you choose the Quay? |
+| 0:16 | 5 | [The Abbot’s Bridge](https://mikkel.github.io/grimpack/?seed=255&mode=torment&take=5&tick=810) | A pillar shields the knight from the funeral wave. A hand reaches in from the west. |
+| 0:27 | 8 | [Frost Reliquary](https://mikkel.github.io/grimpack/?seed=255&mode=torment&take=8&tick=870) | The armored thief reaches a fire as the Grasp comes down. One dash counters the hand and saves the flame. |
+| 0:38 | 10 | [Vesper’s Belfry](https://mikkel.github.io/grimpack/?seed=255&mode=torment&take=10&tick=1530) | Companies passed in the mountains come back as elites. Watch for the Blind Choir, the Iron Vein and the Last Sepulchre. |
 
 ## Where the footage comes from
 
-[The recorder](../tools/record-trailer.js) loads the game page in Chromium
-and uses the [default planner](../tools/tactician.js) for input. It plays
-every earlier night, including its drafts, terrain damage, lost health
-and rewards. It advances past the earlier fights without recording them.
-During each take the game draws the arena, both bars, health, warnings,
-boss portraits and every impact. The recorder steps the browser clock at
-60 Hz and takes one 1440×1080 screenshot per frame. Fight time and screen
-time advance together even on a slow capture machine.
+[The recorder](../tools/record-trailer.js) loads the game page in Chromium.
+[The pilot](../tools/road/reel.js) uses the spectator’s actual controller
+to reach each scene. It plays every earlier night, including the drafts,
+blessings, bells, wounds and stolen fires. While recording combat the
+browser checks its own knight position, health, kill count, enemy and
+projectile counts, lit fires and launches against the simulation at each
+frame. A mismatch stops the recording. The fork uses the actual map, pack
+and tower controls with a timed swipe. The recorder uses the built-in
+reduced-data pack opening for that take.
 
-The score and effects play through the game’s Web Audio mixer in a stereo
-48 kHz offline context. Each clip has three seconds of lead-in for effects
-and music to settle. [The encoder](../tools/encode-trailer.js) makes
-straight cuts with very short sound fades, applies a single gain to the
-whole track and writes H.264 with AAC audio and a front-loaded MP4 index.
-The second encode uses the same source frames and audio with VP9 and Opus.
-The [poster](../trailer/grasp.png) is frame 390 of the second clip, at
-16.5 seconds in the film. The [captions](../trailer/sounds.vtt) follow
-the in-game cue times.
+The game draws all 3,300 frames, one per tick during combat. Its Web
+Audio mixer supplies 48 kHz stereo sound. Each fight has three seconds
+of lead-in and the fork has 0.75 seconds. [The encoder](../tools/encode-trailer.js)
+makes straight cuts, fades the sound at the joins, applies one gain
+to the whole track and writes H.264 with AAC audio and a front-loaded
+MP4 index. The second encode uses the same source frames and audio
+with VP9 and Opus. The [poster](../trailer/grasp.webp) is frame 295
+of the Abbot clip. The [captions](../trailer/sounds.vtt) follow the
+in-game cue times.
+
+[Five public dawns](../trailer/dawns.js) let the browser retrace just
+the fight you chose. If session storage is unavailable the game starts
+the simulation from seed 255 instead. [The builder](../tools/road/openings.js)
+checks the public starts and each fight against the spectator and
+Practice. A visitor’s private game never enters this file.
 
 ## Record and check the film
 
@@ -57,12 +65,13 @@ npx --yes http-server@14.1.1 . -a 127.0.0.1 -p 8000 -c-1
 In a second terminal, record into a fresh folder.
 
 ```sh
+node tools/road/openings.js trailer/dawns.js
 node tools/record-trailer.js --out runs/movie
 node tools/encode-trailer.js runs/movie
 node tools/encode-trailer.js runs/movie runs/movie/small.webm
 ```
 
-The scene names are `nave`, `choir`, `cloister` and `bells`. Append a name
+The scene names are `thief`, `fork`, `abbot`, `ice` and `vesper`. Append a name
 to the recording command to repeat a single take. The encoder checks
 the scene metadata, audio length, unique frames and decoded frame count.
 Browser, font, audio and floating-point differences can affect a recording.
@@ -74,13 +83,17 @@ together. These commands reproduce the poster and check the hosted build.
 ```sh
 cp runs/movie/trailer.mp4 trailer.mp4
 cp runs/movie/small.webm trailer/small.webm
-ffmpeg -y -i runs/movie/choir/00390.png -frames:v 1 -c:v png -pred mixed -compression_level 9 -update 1 trailer/grasp.png
+ffmpeg -y -i runs/movie/abbot/00295.png -frames:v 1 -c:v png -pred mixed -compression_level 9 -update 1 trailer/grasp.png
+ffmpeg -y -i runs/movie/abbot/00295.png -frames:v 1 -c:v libwebp -quality 90 -compression_level 6 trailer/grasp.webp
+node tools/road/openings.js trailer/dawns.js --check
+npm run test:footage
 npm run test:trailer
 LITE=1 npm run test:trailer
 GAME_URL=https://mikkel.github.io/grimpack/ npm run test:trailer
 ```
 
-The browser check loads the captions, steps through all four chapters,
+The browser check loads the captions, steps through all five chapters,
 checks each seed link, plays the final seconds and follows the last
-link into the Torment menu. On a server that cannot seek, the trailer
+link into the Torment menu. The footage check reopens each scene in the
+game and takes the other road at the fork. On a server that cannot seek, the trailer
 page keeps playback and downloads available and hides unavailable jumps.

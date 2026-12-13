@@ -25,6 +25,7 @@
     "test:floors": "node tools/check-floors.js",
     "balance:road": "node tools/road/study.js",
     "test:browser": "node tools/play-browser.js",
+    "test:footage": "node tools/check-footage.js",
     "test:trailer": "node tools/watch-trailer.js",
     "test:strategy": "node tools/check-strategy.js",
     "test:hunt": "node tools/check-hunt.js",

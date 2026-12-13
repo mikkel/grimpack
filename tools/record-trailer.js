@@ -8,11 +8,11 @@ const assert = require("node:assert/strict");
 const { parseArgs } = require("node:util");
 const { retrieve } = require("./road/reel.js");
 const scenes = {
-  thief: [100, 2, 8.5, 7],
-  fork: [100, 4, 0, 9],
-  abbot: [100, 5, 12, 11],
-  ice: [100, 8, 16, 11],
-  vesper: [0, 10, 18, 17],
+  thief: [255, 2, 6.5, 7],
+  fork: [255, 3, 0, 9],
+  abbot: [255, 5, 13.5, 11],
+  ice: [255, 8, 14.5, 11],
+  vesper: [255, 10, 25.5, 17],
 };
 const fps = 60,
   rate = 48000;
@@ -302,6 +302,12 @@ async function shoot(browser, key, options) {
   const spec = { key, seed, wave, seek, seconds, pre, rate, fps, fork };
   const shot = retrieve(seed, wave)[wave - 1];
   if (!shot) throw Error("The Double did not reach " + wave + " on " + seed);
+  if (fork) {
+    const card = shot.actions.find((a) => a[0] === "takeCard");
+    const post = shot.actions.find((a) => a[0] === "place" && a[4]);
+    if (!card || !post || card[2] !== post[1])
+      throw Error("Choose a fork where the first pack supplies the new tower");
+  }
   if (!fork && shot.timeline.length <= Math.round((seek + seconds) * fps))
     throw Error("Short scene for " + key);
   const dest = path.join(options.out, key);

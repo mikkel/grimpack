@@ -211,7 +211,7 @@ async function main() {
     },
   });
   v.start ??= String(v.vow ? after : first);
-  v.count ??= v.vow ? "1920" : "2592";
+  v.count ??= v.vow ? "3000" : "2592";
   const key = v.vow ? "vow" : "embers";
   const outputs = heads + (v.vow ? future : 0);
   if (v.vow && (!require("../../road/trained.js").footwork || +v.start < after))

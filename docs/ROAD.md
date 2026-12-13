@@ -249,7 +249,7 @@ seed on the same side of each training and evaluation split.
 
 * The first study starts from 2,592 seeds. It measures harm, theft, time
   and crowd pressure to the next dawn. The game marks one card in blue.
-* A second study starts from 1,920 different seeds and includes knights
+* A second study starts from 3,000 different seeds and includes knights
   steered by the learned movement model. It follows each choice until
   victory or defeat. The model also learns the eight short targets,
   but the gold mark uses only the long outcomes. Defeat carries 62% of

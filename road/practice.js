@@ -19,6 +19,10 @@ window.RoadPractice = function (options) {
   const changes = new WeakMap();
   const searches = new WeakMap();
   const rescue = $("echo-rescue");
+  const escape = $("echo-escape"),
+    searchesOnFoot = new WeakMap();
+  const solution = () => searchesOnFoot.get(memory)?.answer;
+  const preview = (t) => (!scanning && solution()?.from === t ? solution() : null);
   const choices = [unit, slider, ...modal.querySelectorAll("button:not(#echo-close)")];
   let link,
     book,
@@ -221,7 +225,8 @@ window.RoadPractice = function (options) {
       return mark;
     }
     const original = stroke(all, gold);
-    const alternate = comparing ? memory.first : memory.previous;
+    const branch = preview(t);
+    const alternate = branch ? null : comparing ? memory.first : memory.previous;
     const other = alternate && stroke(alternate.points, ash, true);
     for (const p of memory.first.points) {
       if (!p.hit) continue;
@@ -241,6 +246,22 @@ window.RoadPractice = function (options) {
     }
     ctx.globalAlpha = 1;
     if (other) disc(other, 21, "#243347", ash, 6);
+    if (branch) {
+      ctx.save();
+      ctx.lineCap = ctx.lineJoin = "round";
+      ctx.beginPath();
+      for (const p of branch.path) ctx.lineTo(p.x, p.y);
+      ctx.lineWidth = 13;
+      ctx.strokeStyle = "#031015eb";
+      ctx.stroke();
+      ctx.strokeStyle = ash;
+      ctx.lineWidth = 8;
+      ctx.setLineDash([13, 10]);
+      ctx.stroke();
+      ctx.restore();
+      disc(branch.path.at(-1), 9, ash, "#10101e");
+      if (!branch.dashing) RoadSteps.draw(ctx, branch.path[0], branch.order, true);
+    }
     disc(original, 14, gold, "#150c09");
     disc(original, 6, "#fffadc", "#fae7ae", 2);
     ctx.restore();
@@ -265,6 +286,13 @@ window.RoadPractice = function (options) {
       notch.style.left = (p.t / +slider.max) * 100 + "%";
       track.append(notch);
     }
+    const branch = solution();
+    if (branch && !active) {
+      const notch = document.createElement("i");
+      notch.className = "way-out";
+      notch.style.left = (branch.from / +slider.max) * 100 + "%";
+      track.append(notch);
+    }
     canvas.setAttribute(
       "aria-label",
       active
@@ -280,7 +308,13 @@ window.RoadPractice = function (options) {
       return "No prediction";
     }
     const { order, aim, actual } = eye;
-    const who = change ? "the new post" : link ? "the Double" : "your run";
+    const who = change
+      ? "the new post"
+      : link
+        ? "the Double"
+        : book?.exercise
+          ? "the " + book.exercise.role
+          : "your run";
     const key = order || "Sight";
     if (!actual) {
       label(
@@ -297,6 +331,36 @@ window.RoadPractice = function (options) {
         ". The white diamond shows the actual position.",
     );
     return key + " · " + gap.toFixed(1) + " " + (gap.toFixed(1) === "1.0" ? "tile" : "tiles") + " off";
+  }
+  function explain(t) {
+    const found = searchesOnFoot.get(memory);
+    const a = found?.answer;
+    const here = preview(t);
+    modal.toggleAttribute("data-escape", !!here);
+    if (escape.hidden && !a) return;
+    label("echo-watch", a ? "Watch full night" : "Watch the double");
+    if (a) {
+      escape.textContent = (here ? "Watch escape" : "Back to escape") + " · " + stamp(a.from);
+      if (scanning) return;
+      const start = a.dashing ? "Finish the dash." : RoadSteps.describe(a.order) + ".";
+      const saved = memory.first.won ? " saved the fire and" : "";
+      const text =
+        start + " The Double" + saved + " reached dawn at " + stamp(a.ticks) + ". Blue shows its first steps.";
+      label("echo-copy", here ? text : paragraph);
+      canvas.setAttribute(
+        "aria-label",
+        here ? (book?.exercise?.role || "Your run") + " in gold. " + text : legend,
+      );
+    } else if (found) {
+      escape.hidden = true;
+      message.textContent =
+        "No escape in " +
+        found.tried +
+        (found.tried === 1 ? " try." : " tries.") +
+        " Rewind further or move a tower.";
+    } else {
+      escape.textContent = memory.first.won ? "Can the Double save the fire?" : "Can the Double escape?";
+    }
   }
   function sync() {
     const t = +slider.value;
@@ -327,7 +391,7 @@ window.RoadPractice = function (options) {
             ? "Dash"
             : link
               ? "The Double"
-              : "Your footsteps";
+              : book?.exercise?.role || "Your footsteps";
     label("echo-event", event);
     slider.setAttribute(
       "aria-valuetext",
@@ -350,6 +414,7 @@ window.RoadPractice = function (options) {
     const marks = scanning ? reads : wounds;
     $("echo-prev").disabled = !marks.some((p) => p.t < t);
     $("echo-next").disabled = !marks.some((p) => p.t > t);
+    explain(t);
     // Leave the old gate arrows off this drawing. Here both trails
     // represent movement by the knight.
     paint.survey(canvas, scene, { map: scene.map, forecast: { busy: [] } }, draw);
@@ -367,10 +432,11 @@ window.RoadPractice = function (options) {
       book = shelf;
     }
     source = recording;
-    const name = link ? "Double" : "Your run";
+    const exercise = book?.exercise;
+    const name = exercise?.role || (link ? "Double" : "Your run");
     $("echo-close").setAttribute(
       "aria-label",
-      link ? "Main menu" : book ? "Back to Grimoire" : "Back to results",
+      exercise ? "Back to challenges" : link ? "Main menu" : book ? "Back to Grimoire" : "Back to results",
     );
     change = changes.get(source);
     memory = change?.recording || source;
@@ -382,6 +448,8 @@ window.RoadPractice = function (options) {
       }),
     );
     unit.value = String(change?.index ?? 0);
+    escape.hidden = !!link || !!change || !scene.road || !source.movable || !RoadEscape.eligible(source.first);
+    label("echo-watch", "Watch the double");
     $("echo-test").hidden = !source.movable || !scene.towers.length || !settings.hints;
     $("echo-undo").hidden = !change;
     rescue.hidden = !!change || !scene.road || !RoadRescue.needed(source.first);
@@ -394,6 +462,8 @@ window.RoadPractice = function (options) {
     const rescueResult =
       change && !previous && searches.get(source)?.trial === change ? searches.get(source) : null;
     slider.value = link && !rescueResult ? Math.min(memory.rewind, link.from) : end;
+    if (exercise && !change) slider.value = exercise.from;
+    if (solution() && !previous) slider.value = solution().from;
     $("echo-summary").replaceChildren();
     const comparing = change && !previous;
     modal.toggleAttribute("data-altered", !!comparing);
@@ -401,8 +471,13 @@ window.RoadPractice = function (options) {
       "aria-label",
       (comparing
         ? "Original path in gold. New post in blue."
-        : (change ? "New post in gold." : link ? "The Double’s path in gold." : "Your path in gold.") +
-          (previous ? " Last practice in blue." : "")) +
+        : (change
+            ? "New post in gold."
+            : exercise
+              ? name + " in gold."
+              : link
+                ? "The Double’s path in gold."
+                : "Your path in gold.") + (previous ? " Last practice in blue." : "")) +
         " Crosses mark wounds." +
         ($("echo-test").hidden ? "" : " Select a tower on the map or in the menu."),
     );
@@ -423,6 +498,13 @@ window.RoadPractice = function (options) {
                 : "Try this defense yourself or watch the Double.")
             : "This practice uses the changed post. Restore the original defense to replay the first fight.",
     );
+    if (exercise && !change) {
+      const hint = exercise.completed(previous) ? "You did it." : exercise.goal + ".";
+      label(
+        "echo-copy",
+        hint + " Gold shows the " + name + "’s path. Try again or ask the Double for a way through.",
+      );
+    }
     if (comparing) {
       summary(source.first, name, gold);
       summary(first, "New post", ash);
@@ -582,7 +664,60 @@ window.RoadPractice = function (options) {
     }
     requestAnimationFrame(advance);
   };
-  function play(knight, from = 0) {
+  // The enemy can react to a different pilot. Only promise an escape
+  // after a full simulation, then play it through the normal controls.
+  escape.onclick = () => {
+    if (busy || !memory || escape.hidden) return;
+    const show = () => {
+      const a = solution();
+      if (a) {
+        slider.value = a.from;
+        navigate(false);
+      }
+      sync();
+      if (a) {
+        message.textContent = "Try the move or watch it. Move during playback to take over.";
+        escape.focus({ preventScroll: true });
+      } else $("echo-branch").focus({ preventScroll: true });
+    };
+    if (solution()) {
+      if (preview(+slider.value)) play(true, solution().from, true);
+      else show();
+      return;
+    }
+    const token = (busy = {});
+    const search = RoadEscape.find(memory);
+    for (const e of choices) e.disabled = true;
+    escape.textContent = "Reading your footsteps…";
+    function advance() {
+      if (token !== busy || !modal.open) return;
+      try {
+        const start = performance.now();
+        let next;
+        do {
+          next = search.next();
+          if (next.done) {
+            searchesOnFoot.set(memory, next.value);
+            reset();
+            show();
+            return;
+          }
+        } while (performance.now() - start < 8);
+        const { tried, total, from } = next.value;
+        escape.textContent = next.value.locating
+          ? "Tracing the thief…"
+          : "Trying " + stamp(from) + " · " + tried + " of " + total;
+        requestAnimationFrame(advance);
+      } catch (err) {
+        console.error("Escape", err);
+        reset();
+        sync();
+        message.textContent = "Couldn’t test that moment. Try from the start.";
+      }
+    }
+    requestAnimationFrame(advance);
+  };
+  function play(knight, from = 0, escapeWatch = false) {
     if (busy || !memory) return;
     for (const element of choices) element.disabled = true;
     const token = (busy = {});
@@ -609,6 +744,7 @@ window.RoadPractice = function (options) {
         failed(error);
         return;
       }
+      if (escapeWatch || (!knight && preview(from))) attempt.escape = { ...solution(), time: stamp(from) };
       const shelf = book;
       const retry = link?.retry;
       close(true);

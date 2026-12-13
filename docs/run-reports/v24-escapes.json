@@ -1,0 +1,497 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "protocolSha256": "b888273f85cc0812714225e68c5af373aceef4180ba4791888723a1e12ee2155",
+  "sortedJsonlSha256": "fcc3aa50d917174749c00928983316b056d9074271d67ff2f3a567258cba266d",
+  "playersJsonlSha256": "4a19061e2a83e8024e989903a8079eae92985c922a00b833c0ca1becc6b6c2cc",
+  "campaigns": 320,
+  "firstSeed": 6910010,
+  "lastSeed": 6910169,
+  "method": "Match all original nights with the player study. Search the last 0.8, 2, 4 and 8 seconds before a fall or stolen fire, rounding down to a Double decision tick. Require a complete clear and, for theft on a clear, fewer thefts. Verify each success in ordinary Practice. Also replay a single four-second rewind with the same Double.",
+  "limits": "Retrospective search. Nothing carries over. Rates use all qualifying nights. Pointwise intervals resample seeds 2,000 times with every eligible outcome on that seed. The single four-second attempt belongs to the larger set.",
+  "difficulty": {
+    "vigil": {
+      "id": "walker",
+      "seeds": 160,
+      "played": 1429,
+      "fell": {
+        "nights": 52,
+        "missing": 0,
+        "tries": 76,
+        "demonstrated": 52,
+        "fourSeconds": 45,
+        "recovered": 7,
+        "byStart": {
+          "1": 36,
+          "2": 10,
+          "3": 4,
+          "4": 2
+        },
+        "meanSecondsBack": 1.64487,
+        "meanSecondsPlayed": 8.08397,
+        "firstMove": {
+          "continue dash": 1,
+          "dash": 5,
+          "hold": 5,
+          "knell": 1,
+          "move": 40
+        },
+        "rates": {
+          "demonstrated": 1,
+          "single": 0.86538,
+          "additional": 0.13462
+        },
+        "bootstrap95": {
+          "demonstrated": [
+            1,
+            1
+          ],
+          "single": [
+            0.7619,
+            0.95455
+          ],
+          "additional": [
+            0.04651,
+            0.2381
+          ]
+        },
+        "examples": [
+          {
+            "seed": 6910010,
+            "n": 5,
+            "site": "The Abbot’s Bridge",
+            "won": false,
+            "found": true,
+            "earlier": false,
+            "four": true,
+            "missing": false,
+            "tried": 1,
+            "at": 1584,
+            "rewound": 0.85,
+            "remaining": 2.0833333333333335,
+            "action": "move"
+          },
+          {
+            "seed": 6910089,
+            "n": 5,
+            "site": "The Abbot’s Bridge",
+            "won": false,
+            "found": true,
+            "earlier": true,
+            "four": false,
+            "missing": false,
+            "tried": 4,
+            "at": 1632,
+            "rewound": 8.05,
+            "remaining": 12.933333333333334,
+            "action": "move"
+          }
+        ]
+      },
+      "robbedOnClear": {
+        "nights": 24,
+        "missing": 0,
+        "tries": 47,
+        "demonstrated": 24,
+        "fourSeconds": 24,
+        "recovered": 0,
+        "byStart": {
+          "1": 4,
+          "2": 17,
+          "3": 3
+        },
+        "meanSecondsBack": 2.10833,
+        "meanSecondsPlayed": 10.47014,
+        "firstMove": {
+          "continue dash": 1,
+          "dash": 3,
+          "knell": 1,
+          "move": 19
+        },
+        "rates": {
+          "demonstrated": 1,
+          "single": 1,
+          "additional": 0
+        },
+        "bootstrap95": {
+          "demonstrated": [
+            1,
+            1
+          ],
+          "single": [
+            1,
+            1
+          ],
+          "additional": [
+            0,
+            0
+          ]
+        },
+        "examples": [
+          {
+            "seed": 6910015,
+            "n": 4,
+            "site": "Ash Chapel",
+            "won": true,
+            "found": true,
+            "earlier": false,
+            "four": true,
+            "missing": false,
+            "tried": 2,
+            "at": 984,
+            "rewound": 2.1,
+            "remaining": 7.05,
+            "action": "move"
+          }
+        ]
+      }
+    },
+    "torment": {
+      "id": "touch",
+      "seeds": 160,
+      "played": 1497,
+      "fell": {
+        "nights": 62,
+        "missing": 0,
+        "tries": 160,
+        "demonstrated": 47,
+        "fourSeconds": 35,
+        "recovered": 12,
+        "byStart": {
+          "1": 17,
+          "2": 14,
+          "3": 9,
+          "4": 7
+        },
+        "meanSecondsBack": 2.9266,
+        "meanSecondsPlayed": 12.87411,
+        "firstMove": {
+          "continue dash": 3,
+          "dash": 7,
+          "hold": 7,
+          "move": 30
+        },
+        "rates": {
+          "demonstrated": 0.75806,
+          "single": 0.56452,
+          "additional": 0.19355
+        },
+        "bootstrap95": {
+          "demonstrated": [
+            0.64912,
+            0.86207
+          ],
+          "single": [
+            0.44444,
+            0.69014
+          ],
+          "additional": [
+            0.09836,
+            0.29825
+          ]
+        },
+        "examples": [
+          {
+            "seed": 6910017,
+            "n": 10,
+            "site": "Vesper’s Belfry",
+            "won": false,
+            "found": true,
+            "earlier": false,
+            "four": true,
+            "missing": false,
+            "tried": 3,
+            "at": 2544,
+            "rewound": 4.166666666666667,
+            "remaining": 18.3,
+            "action": "move"
+          },
+          {
+            "seed": 6910027,
+            "n": 5,
+            "site": "The Abbot’s Bridge",
+            "won": false,
+            "found": true,
+            "earlier": true,
+            "four": false,
+            "missing": false,
+            "tried": 1,
+            "at": 1968,
+            "rewound": 0.8666666666666667,
+            "remaining": 5.933333333333334,
+            "action": "move"
+          },
+          {
+            "seed": 6910030,
+            "n": 9,
+            "site": "Last Sepulchre",
+            "won": false,
+            "found": false,
+            "earlier": false,
+            "four": false,
+            "missing": false,
+            "tried": 4
+          }
+        ]
+      },
+      "robbedOnClear": {
+        "nights": 112,
+        "missing": 0,
+        "tries": 391,
+        "demonstrated": 57,
+        "fourSeconds": 31,
+        "recovered": 26,
+        "byStart": {
+          "1": 9,
+          "2": 3,
+          "3": 24,
+          "4": 21
+        },
+        "meanSecondsBack": 4.91053,
+        "meanSecondsPlayed": 14.72135,
+        "firstMove": {
+          "continue dash": 1,
+          "dash": 9,
+          "hold": 11,
+          "knell": 3,
+          "move": 33
+        },
+        "rates": {
+          "demonstrated": 0.50893,
+          "single": 0.27679,
+          "additional": 0.23214
+        },
+        "bootstrap95": {
+          "demonstrated": [
+            0.41964,
+            0.60684
+          ],
+          "single": [
+            0.20513,
+            0.35577
+          ],
+          "additional": [
+            0.14953,
+            0.30631
+          ]
+        },
+        "examples": [
+          {
+            "seed": 6910011,
+            "n": 2,
+            "site": "Drowned Parish",
+            "won": true,
+            "found": true,
+            "earlier": true,
+            "four": false,
+            "missing": false,
+            "tried": 4,
+            "at": 420,
+            "rewound": 8,
+            "remaining": 12.25,
+            "action": "dash"
+          },
+          {
+            "seed": 6910011,
+            "n": 2,
+            "site": "Drowned Parish",
+            "won": true,
+            "found": true,
+            "earlier": true,
+            "four": false,
+            "missing": false,
+            "tried": 4,
+            "at": 420,
+            "rewound": 8,
+            "remaining": 12.25,
+            "action": "dash"
+          },
+          {
+            "seed": 6910010,
+            "n": 9,
+            "site": "The Empty Choir",
+            "won": true,
+            "found": false,
+            "earlier": false,
+            "four": false,
+            "missing": false,
+            "tried": 4
+          }
+        ]
+      }
+    }
+  },
+  "fell": {
+    "nights": 114,
+    "missing": 0,
+    "tries": 236,
+    "demonstrated": 99,
+    "fourSeconds": 80,
+    "recovered": 19,
+    "byStart": {
+      "1": 53,
+      "2": 24,
+      "3": 13,
+      "4": 9
+    },
+    "meanSecondsBack": 2.25337,
+    "meanSecondsPlayed": 10.35808,
+    "firstMove": {
+      "continue dash": 4,
+      "dash": 12,
+      "hold": 12,
+      "knell": 1,
+      "move": 70
+    },
+    "rates": {
+      "demonstrated": 0.86842,
+      "single": 0.70175,
+      "additional": 0.16667
+    },
+    "bootstrap95": {
+      "demonstrated": [
+        0.8087,
+        0.92793
+      ],
+      "single": [
+        0.61719,
+        0.78512
+      ],
+      "additional": [
+        0.08929,
+        0.24771
+      ]
+    },
+    "examples": [
+      {
+        "seed": 6910010,
+        "n": 5,
+        "site": "The Abbot’s Bridge",
+        "won": false,
+        "found": true,
+        "earlier": false,
+        "four": true,
+        "missing": false,
+        "tried": 1,
+        "at": 1584,
+        "rewound": 0.85,
+        "remaining": 2.0833333333333335,
+        "action": "move"
+      },
+      {
+        "seed": 6910027,
+        "n": 5,
+        "site": "The Abbot’s Bridge",
+        "won": false,
+        "found": true,
+        "earlier": true,
+        "four": false,
+        "missing": false,
+        "tried": 1,
+        "at": 1968,
+        "rewound": 0.8666666666666667,
+        "remaining": 5.933333333333334,
+        "action": "move"
+      },
+      {
+        "seed": 6910030,
+        "n": 9,
+        "site": "Last Sepulchre",
+        "won": false,
+        "found": false,
+        "earlier": false,
+        "four": false,
+        "missing": false,
+        "tried": 4
+      }
+    ]
+  },
+  "robbedOnClear": {
+    "nights": 136,
+    "missing": 0,
+    "tries": 438,
+    "demonstrated": 81,
+    "fourSeconds": 55,
+    "recovered": 26,
+    "byStart": {
+      "1": 13,
+      "2": 20,
+      "3": 27,
+      "4": 21
+    },
+    "meanSecondsBack": 4.08025,
+    "meanSecondsPlayed": 13.46173,
+    "firstMove": {
+      "continue dash": 2,
+      "dash": 12,
+      "hold": 11,
+      "knell": 4,
+      "move": 52
+    },
+    "rates": {
+      "demonstrated": 0.59559,
+      "single": 0.40441,
+      "additional": 0.19118
+    },
+    "bootstrap95": {
+      "demonstrated": [
+        0.51563,
+        0.67883
+      ],
+      "single": [
+        0.33333,
+        0.47887
+      ],
+      "additional": [
+        0.12403,
+        0.25439
+      ]
+    },
+    "examples": [
+      {
+        "seed": 6910011,
+        "n": 2,
+        "site": "Drowned Parish",
+        "won": true,
+        "found": true,
+        "earlier": true,
+        "four": false,
+        "missing": false,
+        "tried": 4,
+        "at": 420,
+        "rewound": 8,
+        "remaining": 12.25,
+        "action": "dash"
+      },
+      {
+        "seed": 6910011,
+        "n": 2,
+        "site": "Drowned Parish",
+        "won": true,
+        "found": true,
+        "earlier": true,
+        "four": false,
+        "missing": false,
+        "tried": 4,
+        "at": 420,
+        "rewound": 8,
+        "remaining": 12.25,
+        "action": "dash"
+      },
+      {
+        "seed": 6910010,
+        "n": 9,
+        "site": "The Empty Choir",
+        "won": true,
+        "found": false,
+        "earlier": false,
+        "four": false,
+        "missing": false,
+        "tried": 4
+      }
+    ]
+  }
+}

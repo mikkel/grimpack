@@ -135,6 +135,7 @@
   color:#d9faff; border-color:#a3eeff; outline:2px solid #6dc4e4;
   outline-offset:1px; box-shadow:inset 0 0 14px #317ca9b3,0 0 13px #67d6ff89;
 }
+#echo-ready[data-suggest]{flex-direction:column;gap:0;max-width:94%;width:max-content}
 #echo-ready[data-suggest]:after {display:block;content:attr(data-suggest);font:600 .9em/1.3 var(--body);
   color:#a6e5ff;margin-top:3px}
 .setting-list label:has(#setting-steps) small {display:block;max-width:31em;line-height:1.32;font-size:14px;
@@ -346,4 +347,17 @@
   #bell-trial:has(table) .trial-note {margin-top:7px}
   #bell-trial:has(table) .primary {margin-top:9px}
   #bell-trial:has(table) th,#bell-trial:has(table) td {padding-block:3px}
+}
+
+/* The Double tries a later start with the player's actual towers. */
+#echo-escape{display:block;width:100%;margin:8px auto 0;min-height:38px;padding:6px 7px;
+ border:1px solid #6698a766;color:#afdef4;font:700 16px/1.14 var(--body);
+ background:linear-gradient(90deg,#121418,#20343bd9,#121418);text-align:center}
+#echo-escape:disabled{cursor:wait;opacity:.84}
+#echo-escape:hover,#rehearsal[data-escape] #echo-escape{border-color:#99d8ffce;color:#d7f3ff}
+#rehearsal[data-escape] #echo-copy{color:#b9e2f6}
+#echo-notches i.way-out{height:10px;width:10px;border:2px solid #192630;background:#8ed8ff;
+ transform:translate(-50%,4px) rotate(45deg);box-shadow:0 0 4px #060d12}
+@media(max-width:780px),(max-height:580px){
+ #echo-escape{font-size:14px;min-height:33px;margin-top:4px}
 }

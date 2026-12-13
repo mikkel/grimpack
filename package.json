@@ -19,6 +19,8 @@
     "test:odds": "node tools/check-odds.js",
     "test:memories": "node tools/check-memories.js",
     "test:rescue": "node tools/check-rescue.js",
+    "test:escape": "node tools/check-escape.js",
+    "test:last": "node tools/check-last.js",
     "test:encounter": "node tools/check-encounter.js",
     "test:echo": "node tools/check-echo.js",
     "test:shade": "node tools/check-shade.js",

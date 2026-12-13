@@ -7,6 +7,22 @@ window.RoadPrimer = function (options) {
     menu = $("menu"),
     body = $("menu-content");
   const { lessons, board, prepare, result } = RoadLessons;
+  const tests = {
+    bridge: {
+      name: "Seven heartbeats",
+      goal: "Survive the Abbot",
+      prompt: "7 HP · Survive the slam",
+      mode: "Vigil",
+      role: "Walker",
+    },
+    parish: {
+      name: "The drowning fire",
+      goal: "Stop the thief",
+      prompt: "Stop the thief and live",
+      mode: "Torment",
+      role: "Sentinel",
+    },
+  };
   const stamps = new Set(),
     records = [];
   const link = (i) => `<button type="button" data-lesson="${i}">
@@ -68,12 +84,124 @@ window.RoadPrimer = function (options) {
       race.id = "offer-race";
       race.className = "action";
       race.innerHTML =
-        "<span>" + (options.racing() ? "Stop racing" : "Race the Double") +
+        "<span>" +
+        (options.racing() ? "Stop racing" : "Race the Double") +
         "</span><small>Ten nights · Either mode</small><b aria-hidden='true'>›</b>";
       race.onclick = options.race;
       more.append(race);
+      const last = document.createElement("p");
+      last.textContent =
+        "One last chance. Take over before a killing blow or a theft. Then try the Double’s escape.";
+      more.append(last);
+      for (const c of window.RoadLast?.cases || []) {
+        const spec = tests[c.slug],
+          b = document.createElement("button");
+        b.type = "button";
+        b.className = "action";
+        b.dataset.escape = c.slug;
+        b.innerHTML =
+          "<span>" +
+          spec.name +
+          "</span><small>" +
+          spec.mode +
+          " · " +
+          spec.goal +
+          "</small>" +
+          (stamps.has(c.slug) ? '<b aria-label="Completed">✓</b>' : '<b aria-hidden="true">›</b>');
+        b.onclick = () => lastChance(c);
+        more.append(b);
+      }
       group.after(more);
     }
+  }
+  // Build a fresh recording from the same public checkpoint as the
+  // simulation. Only a player who survives the handoff earns a mark.
+  function lastChance(c) {
+    const spec = tests[c.slug];
+    function exit() {
+      const url = new URL(location.href);
+      if (url.searchParams.get("escape") === c.slug) {
+        url.searchParams.delete("escape");
+        try {
+          history.replaceState(null, "", url.href);
+        } catch {}
+      }
+      back();
+      $("challenge-list").open = true;
+      const b = body.querySelector('[data-escape="' + c.slug + '"]');
+      b.focus();
+      b.scrollIntoView({ block: "nearest" });
+    }
+    menu.dataset.page = "lesson";
+    body.innerHTML =
+      '<div class="eyebrow">' +
+      spec.mode +
+      ' · One last chance</div><h2 id="lesson-title" tabindex="-1">' +
+      spec.name +
+      "</h2><p>" +
+      spec.prompt +
+      '. Move when you’re ready.</p><p id="lesson-step" role="status"></p>' +
+      '<button id="lesson-back" class="text-btn">Back to challenges</button>';
+    $("lesson-back").onclick = exit;
+    menu.scrollTop = 0;
+    $("lesson-title").focus({ preventScroll: true });
+    const notify = $("lesson-step");
+    function* prepare() {
+      const s = GrimEngine.create({ checkpoint: c.opening });
+      paint().scenery.prepare(s.road.current, "high");
+      if (!s.begin()) throw Error("Missing opening");
+      const tape = RoadEcho.remember(c.opening, s);
+      const player = RoadPlayer.create(c.profile);
+      let cmd;
+      while (s.phase === "wave" && s.tick < c.ticks) {
+        if (s.tick % player.interval === 0) cmd = player.steer(s);
+        tape.step(cmd);
+        cmd.dash = cmd.knell = false;
+        if (s.tick % 12 === 0) yield s.tick;
+      }
+      const first = tape.first;
+      if (!first || first.ticks !== c.ticks || first.won !== c.won || first.lost !== c.lost)
+        throw Error("The recording changed");
+      const start = tape.tryAgain(null, emit, c.from);
+      while (!start.ready) {
+        start.seek(12);
+        yield c.ticks + start.game.tick;
+      }
+      // Only the start and objective are supplied. The Double must
+      // discover a working line again when the player asks to see one.
+      start.objective = spec.prompt;
+      const completed = (r) =>
+        r && r.pilot === "self" && r.from === c.from && r.won && (!c.won || r.lost < c.lost);
+      function retry() {
+        if (completed(tape.previous)) stamps.add(c.slug);
+        options
+          .review()
+          .open(tape, null, { exercise: { ...spec, from: c.from, completed }, exit, leave: () => retry });
+      }
+      return { start, retry };
+    }
+    const it = prepare();
+    function advance() {
+      if (!menu.open || !notify.isConnected) return;
+      try {
+        const start = performance.now();
+        do {
+          const r = it.next();
+          if (r.done) {
+            menu.close();
+            enter(r.value.start, c.from, r.value.retry, true);
+            return;
+          }
+          notify.textContent =
+            "Retracing the fight · " + Math.floor((100 * r.value) / (c.ticks + c.from)) + "%";
+        } while (performance.now() - start < 10);
+        setTimeout(advance, 0);
+      } catch (err) {
+        notify.textContent = "Couldn’t retrace this night.";
+        console.error(err);
+      }
+    }
+    requestAnimationFrame(advance);
   }
   function show(i, html) {
     if (!menu.open) back();

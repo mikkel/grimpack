@@ -111,7 +111,9 @@
   // An optional visual cue. Never pass these commands into keyInput.
   const footsteps = RoadSteps.create();
   function showSteps() {
-    const tip=footsteps.read(run,settings.steps && !practice?.attempt.watching && !ui.barrier);
+    const opening = practice?.waiting && practice.attempt.escape;
+    const tip = opening && !opening.dashing ? opening.order :
+      footsteps.read(run,settings.steps && !practice?.attempt.watching && !ui.barrier);
     if (tip===ui.step) return;
     ui.step=tip;
     const cue=$("echo-ready");
@@ -1354,7 +1356,7 @@
   $("end-roads").onclick = () => returns.open();
   function enterPractice(attempt,from,back=openPractice,first=false,fromBook=false) {
     if (end.open) end.close();
-    practice = {attempt,source:run,journal,formations,back,fromBook,waiting:first || from>0,
+    practice = {attempt,source:run,journal,formations,back,fromBook,waiting:first || from>0 || !!attempt.escape,
       selection:ui.selected,barrier:ui.barrier};
     run = attempt.game;
     // A late-night link or a shade can bypass the first build screen.
@@ -1365,8 +1367,10 @@
       if (!first) soundtrack.open();
     }
     text("echo-ready", attempt.lesson ? (touch.matches ? attempt.lesson.touch : attempt.lesson.prompt) :
+      attempt.objective ? attempt.objective + " · Move to begin" :
+      attempt.escape && attempt.watching ? "Watch escape · " + attempt.escape.time :
       first ? "Take control · " + fmt(from/Engine.HZ) : "Move or tap to resume");
-    $("echo-ready").classList.toggle("lesson-go",!!attempt.lesson);
+    $("echo-ready").classList.toggle("lesson-go",!!(attempt.lesson || attempt.objective));
     if(attempt.lesson) $("app").dataset.lesson=attempt.lesson.button;
     $("echo-ready").classList.toggle("above",run.player.y > G.WORLD.h * .68);
     // Don't show the original journey's towers in a different fight.
@@ -1383,16 +1387,19 @@
     if (!practice.waiting)
       emit("banner",attempt.watching ? "Move to take control" : "Practice  ·  Night " + run.wave);
   }
-  function takeControl() {
-    if (!practice) return false;
-    if (practice.waiting) {
+  function resumePractice() {
+    if (practice?.waiting) {
       if (!practice.source) soundtrack.open();
       practice.waiting = false;
       delete $("app").dataset.lesson;
       $("echo-ready").hidden = true;
-      resetClock(); music();
+      resetClock(); music(); showSteps();
       cv.focus({preventScroll:true});
     }
+  }
+  function takeControl() {
+    if (!practice) return false;
+    resumePractice();
     if (!practice.attempt.takeOver()) return false;
     $("app").dataset.practice = "play";
     text("mode-name","Practice");
@@ -1401,7 +1408,11 @@
     updateHUD(); cv.focus({preventScroll:true});
     return true;
   }
-  $("echo-ready").onclick = takeControl;
+  function startPractice() {
+    if (practice?.waiting && practice.attempt.escape && practice.attempt.watching) resumePractice();
+    else takeControl();
+  }
+  $("echo-ready").onclick = startPractice;
   function leavePractice() {
     if (!practice) return;
     if (menu.open) menu.close();
@@ -1565,7 +1576,7 @@
     }
     if (run.phase === "wave") {
       if (practice && k === "enter" && ev.target === cv && !ev.repeat) {
-        ev.preventDefault(); takeControl(); return;
+        ev.preventDefault(); startPractice(); return;
       }
       if (k === "e") { ev.preventDefault(); if (!ev.repeat) queueKnell(); return; }
       if (["w","a","s","d","arrowup","arrowleft","arrowdown","arrowright"].includes(k)) {
@@ -1784,7 +1795,7 @@
     const e = document.createElement("i"); e.className = "watcher"; e.setAttribute("aria-hidden","true");
     e.style.animationDelay = -Math.random() * 4 + "s"; $("begin-wrap").appendChild(e);
   }
-  const primer = RoadPrimer({settings,stage:cv,enter:enterPractice,emit,cross:startBridge,
+  const primer = RoadPrimer({settings,stage:cv,enter:enterPractice,emit,cross:startBridge,review:inspectNight,
     racing:()=>racing,race:()=>{ enterRace(!racing); menu.close(); $("btn-start").focus({preventScroll:true}); },
     back:()=>showMenu("guide"),paint:()=>{preload(); arena.prepare(); return arena;}});
   selectDiff(difficulty); saveSettings();
@@ -1793,6 +1804,10 @@
     preload();
     arena.prepare();
     RoadEncounter(query,initialSeed,difficulty,emit,takeMoment,tryFork);
+  } else if (onRoad && window.RoadLast?.cases.some(c=>c.slug===query.get("escape"))) {
+    showMenu("guide");
+    $("challenge-list").open=true;
+    [...$("challenge-list").querySelectorAll("button")].find(b=>b.dataset.escape===query.get("escape")).click();
   } else if (onRoad && window.RoadDuels?.cases.some(c=>c.slug===query.get("challenge"))) {
     showMenu("guide");
     $("challenge-list").open=true;

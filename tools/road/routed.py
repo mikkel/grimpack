@@ -269,7 +269,19 @@ def evaluate(name, data, prediction):
     return score
 
 
-def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=evaluate, dims=DEFAULT):
+def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=evaluate, dims=DEFAULT,
+          cohorts=()):
+    # The held-out JS studies must use the same campaigns even when
+    # the training collection grows. Keep this outside the model.
+    partitions = {}
+    for start, splits in cohorts:
+        assert set(splits) == set(samples)
+        for key, (a, b) in splits.items():
+            assert 0 <= a < b
+            partitions.setdefault(key, []).append([start+a, start+b])
+    blocks = sorted(pair for fold in partitions.values() for pair in fold)
+    if any(left[1] > right[0] for left, right in zip(blocks, blocks[1:])):
+        raise ValueError("Overlapping campaign splits")
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(0)
@@ -343,6 +355,8 @@ def train(name, samples, folder, steps=2400, batch=256, digest=None, metrics=eva
               "data": digest, "sha256": hashlib.sha256(data.encode()).hexdigest(),
               "routing": usage(served, v, pred, mean, std),
               "format": "f32le", "test": results, "rowUpdates": p.birth_death.diagnostics()["counters"]}
+    if partitions:
+        report["seedIntervals"] = partitions
     if removed:
         report["excludedGuardRows"] = removed
     (folder / f"{name}.json").write_text(data)

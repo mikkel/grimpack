@@ -285,3 +285,17 @@ test("the announced raid faces an adaptive Double on every row, including short 
   decision.cases[1].tickets++;
   assert.throws(() => report(rows));
 });
+
+test("Follow the trainer’s test seeds when a collection grows and reject train/test overlap", () => {
+  const { heldOut } = require("../tools/road/held-out.js");
+  const models = { fake: {} };
+  const seedIntervals = { train: [[10, 15]], guard: [[15, 16]], validation: [[16, 17]], test: [[17, 21]] };
+  const fake = { seedIntervals, sha256: require("node:crypto").createHash("sha256").update("{}").digest("hex") };
+  const get = () => heldOut("fake", { fake }, models);
+  assert.deepEqual(get(), { start: 17, count: 4, sha256: fake.sha256 });
+  seedIntervals.test[0][0] = 14;
+  assert.throws(get, /overlapping/);
+  seedIntervals.test[0][0] = 17;
+  models.fake.extra = 1;
+  assert.throws(get, /Model differs/);
+});

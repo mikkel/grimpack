@@ -206,7 +206,8 @@ def fit(work):
     samples = {name: prepare(read(work, "calls", seeds_for(name), digest))
                for name in SPLITS}
     return train("calls", samples, work, steps=3000, batch=192,
-                 digest=digest.hexdigest(), metrics=scores, dims=(20, 10, 16))
+                 digest=digest.hexdigest(), metrics=scores,
+                 cohorts=((START, SPLITS), (DOUBLE, DOUBLE_SPLITS)), dims=(20, 10, 16))
 
 
 if __name__ == "__main__":

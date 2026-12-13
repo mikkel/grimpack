@@ -65,7 +65,8 @@ def fit(work):
     samples = {name: prepare(read(work, "vow", range(START + a, START + b), digest))
                for name, (a, b) in SPLITS.items()}
     return train("vow", samples, work, steps=3600, batch=256, digest=digest.hexdigest(),
-                 metrics=scores)
+                 metrics=scores,
+                 cohorts=((START, SPLITS),))
 
 
 if __name__ == "__main__":

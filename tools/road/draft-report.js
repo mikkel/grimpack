@@ -9,6 +9,7 @@ const { parseArgs } = require("node:util");
 const { createHash } = require("node:crypto");
 const { total, by, mean, intervals } = require("./statistics.js");
 const Embers = require("../../road/embers.js");
+const { heldOut } = require("./held-out.js");
 const { commitment } = require("./player.js");
 const { CARDS } = require("../../balance.js");
 const models = require("../../road/trained.js");
@@ -147,8 +148,7 @@ function main() {
   assert.ok(v.work && v.source, "Expected --work and --source");
   assert.match(v.source, /^[0-9a-f]{40}$/);
   assert.ok(Embers.through && Embers.ready);
-  const start = 3027000,
-    count = 320;
+  const { start, count } = heldOut("vow");
   const digest = createHash("sha256");
   const groups = Array.from({ length: count }, (_, j) => {
     const raw = fs.readFileSync(path.join(v.work, "vow-" + (j + start) + ".f32"));

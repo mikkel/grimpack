@@ -8,6 +8,7 @@ const { createHash } = require("node:crypto");
 const { parseArgs } = require("node:util");
 const assert = require("node:assert/strict");
 const { total, mean, by, intervals } = require("./statistics.js");
+const { heldOut } = require("./held-out.js");
 const Grounds = require("../../road/grounds.js");
 const weights = [0.42, 0.26, 0.22, 0.1];
 const avg = (rows, f) => total(rows, f) / rows.length;
@@ -156,7 +157,13 @@ function summary(rows) {
     maximumSpread: mean(rows, (r) => Math.max(...r.truth.map((t) => t.spread))),
   };
 }
-function report({ work, source, start = 1805660, count = 240, choose = Grounds.choose }) {
+function report({ work, source, start, count, choose = Grounds.choose }) {
+  const study = start == null && count == null ? heldOut("grounds") : null;
+  if (study) ({ start, count } = study);
+  assert.ok(
+    Number.isSafeInteger(start) && Number.isSafeInteger(count) && count > 0,
+    "Supply both bounds to override the test set",
+  );
   const hash = createHash("sha256");
   const campaigns = Array.from({ length: count }, (_, i) => {
     const data = fs.readFileSync(path.join(work, "grounds-" + (start + i) + ".f32"));
@@ -185,6 +192,7 @@ function report({ work, source, start = 1805660, count = 240, choose = Grounds.c
   const measures = Object.fromEntries(keys.map((k) => [k, (r) => r.choice[k] - r.first[k]]));
   return {
     source,
+    modelSHA256: study?.sha256,
     firstSeed: start,
     lastSeed: start + count - 1,
     seeds: count,

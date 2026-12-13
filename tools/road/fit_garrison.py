@@ -110,7 +110,8 @@ def fit(work):
     packs = {label: prepare(read(work, "garrison", range(START+a, START+b), digest))
              for label, (a, b) in SPLITS.items()}
     return train("garrison", packs, work, steps=3200, batch=192,
-                 digest=digest.hexdigest(), metrics=scores, dims=(28, 12, 20))
+                 digest=digest.hexdigest(), metrics=scores,
+                 cohorts=((START, SPLITS),), dims=(28, 12, 20))
 
 
 if __name__ == "__main__":

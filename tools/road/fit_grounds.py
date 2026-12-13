@@ -152,7 +152,8 @@ def fit(work):
         seeds = range(START + a, START + b)
         samples[name] = prepare(read(work, "grounds", seeds, digest), read(work, "prospect", seeds, digest))
     return train("grounds", samples, work, steps=2400, batch=192, dims=(16, 8, 16),
-                 digest=digest.hexdigest(), metrics=scores)
+                 digest=digest.hexdigest(), metrics=scores,
+                 cohorts=((START, SPLITS),))
 
 
 if __name__ == "__main__":

@@ -174,7 +174,8 @@ def fit(work, history):
     index=stories(history)
     samples={name:prepare(read(work,"fates",range(START+a,START+b),digest), index, digest)
              for name,(a,b) in SPLITS.items()}
-    return train("fates",samples,work,steps=4000,batch=256,digest=digest.hexdigest(),metrics=scores)
+    return train("fates",samples,work,steps=4000,batch=256,digest=digest.hexdigest(),metrics=scores,
+                 cohorts=((START, SPLITS),))
 
 
 if __name__=="__main__":

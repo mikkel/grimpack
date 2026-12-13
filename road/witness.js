@@ -168,7 +168,7 @@
   // Run an intervention in isolation. The player might not reach the
   // next fork or the next boss. Keep that outcome, including early loss.
   const harm = (s) => Object.values(s.stats.received).reduce((v, k) => v + k, 0);
-  function* trial(checkpoint, input, key, index, single = false) {
+  function* trial(checkpoint, input, key, index, single = false, saveOpening) {
     const s = E.create({ checkpoint });
     const start = s.wave + 1;
     const o = change(input, start, key, index);
@@ -181,7 +181,7 @@
       picked,
       ticks = 0;
     do {
-      const turn = open(s, o);
+      const turn = open(s, o, single ? saveOpening : undefined);
       plan ||= turn.plan;
       picked ??= turn.pick;
       const opening = single

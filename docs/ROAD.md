@@ -260,6 +260,36 @@ node tools/road/redeployment-report.js "$work/positions.jsonl" \
   --source="$(git rev-parse HEAD)" --out="$work/positions.json"
 ```
 
+### If only one tower moved
+
+The [deployment study](../tools/road/posts.js) follows the Ashen Double
+on the roads it actually chose. It includes the last dawn of every
+defeated knight. At each dawn try the four settings in the spectator.
+Only the rule for tower positions changes. This can affect which
+barricades the knight buys or where they stand. Check the cards, tower
+types, levels and stakes across the four builds before comparing results.
+A clean clear here means surviving without a fire stolen. **Flawless**
+in the game also requires avoiding every hit.
+
+For the narrower question, freeze the final build, including the stakes.
+Find the highest-level tower showing both a skull and a flame. Break ties
+by arrival order. Try those two exact posts. Nothing else moves before
+combat. The knight and its attackers can react freely. The comparison
+includes the cases where one or both lose. Compare damage taken, seconds,
+health at dawn and ash earned only where both survive. A price of ten
+health measures damage taken, before credit for healing. A price of
+twelve ash is the cost of a barricade.
+
+A third question concerns a knight who *doesn't* adapt. After a death or
+a theft on a clear, test the same [rescue search](../road/rescue.js)
+as Practice. Here the movement, dash, aim, bell and stake commands
+are held fixed. Report a living knight at the last tick separately from
+a completed night. The four orders can lead to identical fights. Counts
+of successful searches across all orders give every setting equal
+weight, including ties. The separate original count uses just the
+defense the Double took on the road. The [report](../tools/road/posts-report.js)
+resamples whole campaigns in all three comparisons.
+
 ## The players move in order
 
 The thief has to announce an attack. A hidden simultaneous move would
@@ -589,6 +619,11 @@ node "$r/fork-report.js" "$work/forks.jsonl" --source="$ref" --out="$work/forks.
 node "$r/challenge.js" --start=7490020 --count=180 --jobs=4 \
   --output="$work/challenge.jsonl" --resume
 node "$r/challenge-report.js" "$work/challenge.jsonl" --source="$ref" --out="$work/challenge.json"
+
+# Reconsider tower priorities and a single post on the reached floors.
+node "$r/posts.js" --start=7825000 --count=180 --jobs=5 --diff=torment \
+  --output="$work/posts.jsonl" --resume
+node "$r/posts-report.js" "$work/posts.jsonl" --source="$ref" --out="$work/posts.json"
 ```
 
 The [roster](../tools/road/players.json) includes the following simulated

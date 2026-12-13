@@ -15,8 +15,8 @@ import fit_embers as dawn
 from routed import read, train
 
 START = 3025400
-SPLITS = {"train": (0, 1280), "guard": (1280, 1440),
-          "validation": (1440, 1600), "test": (1600, 1920)}
+SPLITS = {"train": (0, 2160), "guard": (2160, 2380),
+          "validation": (2380, 2600), "test": (2600, 3000)}
 LABELS = dawn.LABELS + ["defeat", "nightsMissed", "firesDark", "finalWounds",
                         "meanLoss", "peakLoss", "meanNear", "meanCrowd"]
 # All eight immediate targets are auxiliary. Compare primarily on

@@ -17,6 +17,9 @@ from routed import read, train, evaluate
 START = 2210058
 SPLITS = {"train": (0, 1458), "guard": (1458, 1620),
           "validation": (1620, 1836), "test": (1836, 2160)}
+DOUBLE = 2264058
+DOUBLE_SPLITS = {"train": (0, 1152), "guard": (1152, 1296),
+                 "validation": (1296, 1440), "test": (1440, 1728)}
 LABELS = ["damage", "contact", "theft", "death", "near", "hazards",
           "kills", "done", "dash", "bell", "ash", "thief", "survivors", "exposure"]
 ORDERS = ["flank", "rush", "feint"]
@@ -24,6 +27,15 @@ REPLIES = ["read", "break", "kite"]
 # Enemies value unprotected contact and crowding as well as actual
 # damage. A quick death fills the remaining exposure measurements.
 COST = [.24, .12, .09, .10, .29, .10, 0, 0, .06, 0, 0, 0, 0, 0]
+
+
+def seeds_for(split):
+    # Retain an independent test set within each population. The second
+    # collection uses the knight with ParticleGAN footwork. Keep the
+    # original, varied population too so we see fallible defenders.
+    a, b = SPLITS[split]
+    c, d = DOUBLE_SPLITS[split]
+    return [*range(START+a, START+b), *range(DOUBLE+c, DOUBLE+d)]
 
 
 def inspect(pack):
@@ -122,8 +134,8 @@ def scores(name, data, prediction):
 
 def fit(work):
     digest = hashlib.sha256()
-    samples = {name: prepare(read(work, "calls", range(START + a, START + b), digest))
-               for name, (a, b) in SPLITS.items()}
+    samples = {name: prepare(read(work, "calls", seeds_for(name), digest))
+               for name in SPLITS}
     return train("calls", samples, work, steps=3000, batch=192,
                  digest=digest.hexdigest(), metrics=scores)
 

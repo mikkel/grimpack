@@ -33,9 +33,12 @@ def withheld(name, folder, stories):
         mod = None
     else:
         mod = importlib.import_module("fit_" + MODULES.get(name, name))
-        a, b = (mod.PARTS if hasattr(mod, "PARTS") else mod.SPLITS)["test"]
-        seeds = [mod.START+j for j in range(a, b)
-                 if name != "pursuit" or j % 8 in (0, 3, 6)]
+        if hasattr(mod, "seeds_for"):
+            seeds = mod.seeds_for("test")
+        else:
+            a, b = (mod.PARTS if hasattr(mod, "PARTS") else mod.SPLITS)["test"]
+            seeds = [mod.START+j for j in range(a, b)
+                     if name != "pursuit" or j % 8 in (0, 3, 6)]
     raw = read(folder, name, seeds, digest)
     if name == "fates":
         sample = mod.prepare(raw, mod.stories(stories), digest)

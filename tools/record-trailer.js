@@ -6,11 +6,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const { parseArgs } = require("node:util");
+const { retrieve } = require("./road/reel.js");
 const scenes = {
-  nave: [3010, 4, 9, 10],
-  choir: [0, 5, 12.5, 10],
-  cloister: [1, 9, 18.5, 12],
-  bells: [100, 10, 25.25, 23],
+  thief: [100, 2, 8.5, 7],
+  fork: [100, 4, 0, 9],
+  abbot: [100, 5, 12, 11],
+  ice: [100, 8, 16, 11],
+  vesper: [0, 10, 18, 17],
 };
 const fps = 60,
   rate = 48000;
@@ -18,8 +20,10 @@ const root = path.resolve(__dirname, "..");
 
 // Installed only in the recording tab. Do not put the renderer, combat
 // engine or controller on different clocks. Run the real RAF callback.
-function offlineClock({ rate, seconds }) {
-  localStorage.setItem("grimpack-settings", JSON.stringify({ fast: true }));
+function offlineClock({ rate, seconds, fork = false }) {
+  localStorage.setItem("grimpack-settings", JSON.stringify({ fast: !fork }));
+  // Exercise the game's SVG pack opening on a fixed frame clock.
+  if (fork) Object.defineProperty(navigator, "connection", { value: { saveData: true } });
   const rawRAF = requestAnimationFrame.bind(window),
     rawNow = performance.now.bind(performance);
   const rawSet = window.setTimeout.bind(window),
@@ -27,7 +31,8 @@ function offlineClock({ rate, seconds }) {
   let now = null,
     id = -1;
   const timers = new Map(),
-    animations = new WeakMap();
+    animations = new WeakMap(),
+    callbacks = new Map();
   const ctx = new OfflineAudioContext(2, Math.round(rate * (seconds + 0.1)), rate);
   const decoded = [];
   window.AudioContext = class {
@@ -52,6 +57,10 @@ function offlineClock({ rate, seconds }) {
       window.gameFrame = fn;
       return 1;
     }
+    if (fork && now !== null) {
+      callbacks.set(id--, fn);
+      return id + 1;
+    }
     return rawRAF(fn);
   };
   performance.now = () => now ?? rawNow();
@@ -69,6 +78,10 @@ function offlineClock({ rate, seconds }) {
         timers.delete(n);
         item.call();
       }
+    for (const [n, cb] of [...callbacks]) {
+      callbacks.delete(n);
+      cb(ms);
+    }
     window.gameFrame(now);
     for (const item of document.getAnimations()) {
       if (!animations.has(item)) {
@@ -80,10 +93,10 @@ function offlineClock({ rate, seconds }) {
   };
   window.offline = { ctx, decoded, draw, rawRAF, rawSet };
 }
-async function openScene({ seed, wave, seek, pre, seconds, fps }) {
+async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
   const { ctx, decoded, draw, rawRAF, rawSet } = window.offline;
   const byID = (id) => document.getElementById(id);
-  const controller = Tactician.create();
+  const controller = RoadPlayer.create("double", "counsel");
   let live = false,
     cmd = {},
     step,
@@ -95,8 +108,32 @@ async function openScene({ seed, wave, seek, pre, seconds, fps }) {
     step(cmd);
     cmd.dash = cmd.knell = false;
   };
+  const verify = () => {
+    const reference = shot.timeline[s.tick];
+    if (
+      !reference ||
+      s.phase !== "wave" ||
+      s.wave !== wave ||
+      reference[1] !== Math.ceil(s.player.hp) ||
+      reference[2] !== s.kills ||
+      reference[3] !== s.enemies.length ||
+      reference[4] !== s.ebolts.length
+    )
+      throw Error(
+        "Playback drift " +
+          JSON.stringify([
+            s.phase,
+            s.wave,
+            s.tick,
+            Math.ceil(s.player.hp),
+            s.kills,
+            s.enemies.length,
+            s.ebolts.length,
+            reference,
+          ]),
+      );
+  };
   GrimEngine.create = (opts) => {
-    if (opts.seed !== seed || opts.difficulty !== "torment" || opts.horde !== "classic") throw Error("Wrong seed, difficulty or pack");
     s = factory({
       ...opts,
       emit: (type, data) => {
@@ -107,28 +144,24 @@ async function openScene({ seed, wave, seek, pre, seconds, fps }) {
             data.name,
           ) ||
             data.boss)
-        ) {
+        )
           events.push([s.tick, data.name, Math.ceil(s.player.hp)]);
-        }
         opts.emit(type, data);
       },
     });
+    if (s.seed !== seed || s.difficulty !== "torment" || s.horde !== "hunt" || !s.road)
+      throw Error("Wrong seed, difficulty or pack");
     step = s.step;
-    // Earn every draft, tower and wound. No spawning or forcing items.
-    for (let i = 1; i <= wave; i++) {
-      controller.build(s, (action, ...args) => {
-        if (i === wave && action === "begin") return;
-        if (!s[action](...args)) throw Error("Illegal action " + action);
-      });
-      if (i === wave) break;
-      while (s.phase === "wave" && s.tick < 9600) tick();
-      if (s.phase !== "build") throw Error("Failed before scene " + i);
-    }
     s.step = tick;
     return s;
   };
+  // Let the title page restore the real dawn. Both local storage and
+  // the accelerated clock belong only to this isolated browser context.
   await Promise.all(["Cinzel", "Source", "CinzelDecorative"].map((f) => document.fonts.load("700 24px " + f)));
-  byID("btn-start").click();
+  localStorage.setItem("grimpack-road-v1-torment", fork ? shot.dawn : shot.prepared);
+  dispatchEvent(new Event("storage"));
+  byID("resume-road").click();
+  if (!s) throw Error("The recorded dawn could not be loaded");
   const start = performance.now();
   while (decoded.length < 2 && performance.now() - start < 40000) await new Promise((ok) => rawSet(ok, 25));
   if (decoded.length !== 2) throw Error("Sound banks missing");
@@ -136,14 +169,67 @@ async function openScene({ seed, wave, seek, pre, seconds, fps }) {
   await new Promise((ok) => rawRAF(() => rawRAF(ok)));
   window.scout = s;
   live = seek === pre;
-  byID("btn-begin").click();
-  if (s.wave !== wave || s.phase !== "wave") throw Error("Did not start");
   const base = Math.round((seek - pre) * fps);
-  while (s.phase === "wave" && s.tick < base) tick();
-  if (s.phase !== "wave") throw Error("Scene starts after combat");
+  if (fork) {
+    if (!byID("pilgrimage").open || s.road.offers.length !== 2) throw Error("This is not a fork");
+    const preview = s.road.offers[1 - shot.fork];
+    if (!preview) throw Error("No alternate");
+    byID("fork").children[1 - shot.fork].click();
+    byID("roads").pauseAnimations();
+  } else {
+    byID("btn-begin").click();
+    verify();
+    while (s.phase === "wave" && s.tick < base) tick();
+    verify();
+  }
   live = true;
+  const preload = (src) => {
+    const image = new Image();
+    image.src = src;
+    return image.decode();
+  };
+  await Promise.all(
+    [
+      "assets/road/" + shot.region + ".webp",
+      "assets/road/sigils.webp",
+      ...shot.actions.filter((a) => a[0] === "takeCard").flatMap((a) => a[4].map((id) => GRIM.CARD[id].art)),
+    ].map(preload),
+  );
   await new Promise((ok) => rawRAF(() => rawRAF(ok)));
   await document.fonts.ready;
+  const card = shot.actions.find((a) => a[0] === "takeCard");
+  const placement = shot.actions.find((a) => a[0] === "place" && a[4]);
+  const atFork = (frame) => {
+    // The same choices as the Double. The tap on the wrapper is a
+    // physical pointer event from Playwright, so it gets pointer capture.
+    const roads = byID("roads");
+    if (frame <= 198) roads.setCurrentTime(frame / fps);
+    if (frame === 64) byID("fork").children[shot.fork].click();
+    if (shot.called && frame === 109) byID("summon").click();
+    if (frame === 145) byID("road-travel").click();
+    if (frame === 205) {
+      if (!byID("pack-modal").open || s.pack?.[card[1]]?.id !== card[2] || s.map.name !== shot.site)
+        throw Error("The fork changed the draw");
+    }
+    if (frame === 377) {
+      const button = byID("pack-cards").children[card[1]];
+      if (!button || button.disabled) throw Error("Card didn't turn");
+      button.click();
+    }
+    if (frame >= 410 && frame <= 495 && placement) {
+      if (!s.hand.some((t) => t.type === placement[1])) throw Error("No tower in hand");
+      const board = byID("game"),
+        rect = board.getBoundingClientRect();
+      const k = 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (frame - 410) / 57));
+      const clientX = rect.left + ((placement[2] + (510 - placement[2]) * k) * rect.width) / 960;
+      const clientY = rect.top + ((placement[3] + (425 - placement[3]) * k) * rect.height) / 640;
+      const opts = { clientX, clientY, pointerType: "mouse", bubbles: true };
+      board.dispatchEvent(new PointerEvent("pointermove", opts));
+      if (frame === 495) board.dispatchEvent(new MouseEvent("click", opts));
+    }
+    if (frame === 500 && (!placement || s.hand.length || !s.towers.some((t) => t.type === placement[1])))
+      throw Error("Missed the new tower");
+  };
   let frame = 0;
   const frames = Math.round(seconds * fps),
     first = Math.round(pre * fps);
@@ -164,7 +250,9 @@ async function openScene({ seed, wave, seek, pre, seconds, fps }) {
   window.advance = async (n) => {
     for (let j = 0; j < n; j++) {
       frame++;
+      if (fork) atFork(frame);
       draw(clock());
+      if (!fork) verify();
       if (s.phase === "wave" && s.tick !== base + frame)
         throw Error("Frame slip " + s.tick + " wanted " + (base + frame));
       if (s.phase === "over" || s.phase === "dying") throw Error("Player fell on tick " + s.tick);
@@ -201,7 +289,11 @@ async function shoot(browser, key, options) {
   const [seed, wave, seek, duration] = scenes[key];
   const seconds = options.length || duration,
     pre = Math.min(3, seek);
-  const spec = { key, seed, wave, seek, seconds, pre, rate, fps };
+  const fork = key === "fork";
+  const spec = { key, seed, wave, seek, seconds, pre, rate, fps, fork };
+  const shot = retrieve(seed, wave)[wave - 1];
+  if (!shot) throw Error("The Double did not reach " + wave + " on " + seed);
+  if (!fork && shot.timeline.length <= Math.round((seek + seconds) * fps)) throw Error("Short scene for " + key);
   const dest = path.join(options.out, key);
   fs.mkdirSync(dest, { recursive: true });
   const p = await browser.newPage({ viewport: { width: 1440, height: 1080 }, deviceScaleFactor: 1 });
@@ -214,15 +306,16 @@ async function shoot(browser, key, options) {
   p.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.url());
   });
-  await p.addInitScript(offlineClock, { rate, seconds: pre + seconds });
-  await p.goto(options.url + "?seed=" + seed + "&mode=torment&horde=classic", { waitUntil: "networkidle", timeout: 90000 });
-  for (const file of ["bot.js", "tactician.js"]) await p.addScriptTag({ path: path.join(root, "tools", file) });
-  const opening = await p.evaluate(openScene, spec);
+  await p.addInitScript(offlineClock, { rate, seconds: pre + seconds, fork });
+  await p.goto(options.url + "?seed=" + seed + "&mode=torment", { waitUntil: "networkidle", timeout: 90000 });
+  await p.waitForFunction(() => window.RoadPlayer && !document.getElementById("title-screen").inert);
+  const opening = await p.evaluate(openScene, { ...spec, shot });
   console.log(new Date().toISOString(), spec, opening);
-  assert.deepEqual(
-    [opening.x, opening.y, opening.width, opening.height, opening.initial[5]],
-    [0, 60, 1440, 960, 1440],
-  );
+  if (!fork)
+    assert.deepEqual(
+      [opening.x, opening.y, opening.width, opening.height, opening.initial[5]],
+      [0, 60, 1440, 960, 1440],
+    );
   const frames = seconds * fps,
     step = options.survey ? 30 : 1;
   for (let i = 0; i < frames; i += step) {
@@ -237,6 +330,11 @@ async function shoot(browser, key, options) {
     assert.equal(bytes.readUInt32BE(16), 1440);
     assert.equal(bytes.readUInt32BE(20), 1080);
     fs.writeFileSync(path.join(dest, String(i).padStart(5, "0") + ".png"), bytes);
+    if (fork && i === 210) {
+      const box = await p.locator("#pack-svg").boundingBox();
+      if (!box) throw Error("The wrapper is not visible");
+      await p.mouse.click(box.x + 0.5 * box.width, box.y + 0.45 * box.height);
+    }
     const info = await p.evaluate((n) => advance(n), Math.min(frames - i, step));
     if (i % 120 === 0) console.log(new Date().toISOString(), key, i, frames, info);
   }

@@ -26,13 +26,15 @@ const tag = "?v=" + require("../package.json").version;
 test("the hosted film, captions and chapter links follow the recorded runs", () => {
   const html = read("trailer/index.html");
   const { scenes } = require("../tools/record-trailer.js");
-  const chapters = [...html.matchAll(/data-start="(\d+)" data-seed="(\d+)"/g)];
+  const chapters = [...html.matchAll(/data-start="(\d+)" data-seed="(\d+)" data-night="(\d+)" data-at="(fork|\d+)"/g)];
   const cuts = Object.values(scenes);
   assert.equal(chapters.length, cuts.length);
   let duration = 0;
-  for (const [i, [seed, , , seconds]] of cuts.entries()) {
+  for (const [i, [seed, night, seek, seconds]] of cuts.entries()) {
     assert.equal(+chapters[i][1], duration);
     assert.equal(+chapters[i][2], seed);
+    assert.equal(+chapters[i][3], night);
+    assert.equal(chapters[i][4], seek ? String(Math.round(60*seek)) : "fork");
     duration += seconds;
   }
   for (const file of ["../trailer.mp4", "small.webm", "sounds.vtt", "grasp.png"]) {

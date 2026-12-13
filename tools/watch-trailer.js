@@ -74,7 +74,7 @@ async function check(browser) {
         document.documentElement.scrollHeight > innerHeight + 1
       )
         problems.push([document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
-      for (const el of document.querySelectorAll("video,button,footer a")) {
+      for (const el of document.querySelectorAll("video,button,footer a,.play")) {
         const b = el.getBoundingClientRect();
         const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
         if (
@@ -99,7 +99,7 @@ async function check(browser) {
   console.log("Player and controls fit", sizes.length, "viewports");
   await page.setViewportSize({ width: 390, height: 844 });
   let time = 0;
-  for (const [i, [seed, , , duration]] of Object.values(scenes).entries()) {
+  for (const [i, [seed, night, seek, duration]] of Object.values(scenes).entries()) {
     const chapter = page.locator("nav button").nth(i);
     await chapter.tap();
     await page.waitForFunction((t) => {
@@ -109,8 +109,15 @@ async function check(browser) {
     assert.equal(await chapter.getAttribute("aria-current"), "time");
     assert.equal(
       await page.locator(".seed").evaluate((a) => a.href),
-      new URL("../?seed=" + seed + "&mode=torment&horde=classic", url).href,
+      new URL("../?seed=" + seed + "&mode=torment", url).href,
     );
+    const link = new URL(await page.locator(".replay").evaluate((a) => a.href));
+    assert.equal(link.pathname, new URL("../road/index.html", url).pathname);
+    assert.equal(link.searchParams.get("mode"), "torment");
+    assert.equal(link.searchParams.get("seed"), String(seed));
+    assert.equal(link.searchParams.get("night"), String(night));
+    const tick = +link.searchParams.get("tick");
+    assert.ok(seek === 0 ? tick === 0 : tick >= seek * 60 && tick < (seek + duration) * 60);
     console.log("Playing from", time, "s on seed", seed);
     time += duration;
   }
@@ -122,10 +129,11 @@ async function check(browser) {
   await page.locator(".seed").tap();
   await page.waitForSelector("#title-screen:not([inert]) #btn-start:enabled");
   assert.equal(await page.locator("#diff-torment").getAttribute("aria-pressed"), "true");
-  assert.match(await page.locator("#diff-detail").innerText(), /seed 100$/);
-  assert.equal(await page.locator("#pack-name").textContent(),"Classic monsters");
+  assert.equal(await page.locator("#diff-detail").innerText(), "Road seed " + Object.values(scenes).at(-1)[0]);
+  assert.equal(await page.locator("#pack-name").textContent(), "The Bell Road");
   await page.locator("#btn-start").tap();
-  assert.equal(await page.locator("#app").getAttribute("data-horde"),"classic");
+  assert.equal(await page.locator("#app").getAttribute("data-horde"), "hunt");
+  await page.waitForSelector("#pilgrimage[open]");
   assert.deepEqual(errors, []);
   console.log("End, replay link and game menu OK");
 }

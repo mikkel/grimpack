@@ -26,7 +26,7 @@
     ][post];
     // All four choices share the same movement, bell, pack priorities
     // and reaction period. Change only the placement rule.
-    return Player.create("double", "careful", style);
+    return Player.create("double", "counsel", style);
   }
   function settings(o = {}) {
     return {

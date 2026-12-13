@@ -29,13 +29,17 @@
     catch { return { ...defaults }; }
   };
   const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* private browsing */ } };
-  const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false, hints:true, steps:false,
+  const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false, hints:true, steps:false, race:false,
     subdued: matchMedia("(prefers-reduced-motion: reduce)").matches,
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
   const settings = read("grimpack-settings", defaults);
   for (const [k, v] of Object.entries(defaults)) {
     if (typeof settings[k] !== typeof v || (typeof v === "number" && !(settings[k] >= 0 && settings[k] <= 1))) settings[k] = v;
   }
+  // A shared race link opts this tab in without changing the preference
+  // used on other journeys. Scores use the ordinary saved night results.
+  let racing = query.has("race") ? query.get("race") === "1" : settings.race;
+  const race = RoadRaceBoard();
   const records = read("grimpack-records", {});
   for (const id of Object.keys(G.DIFFS)) {
     if (!["attempts", "wins", "nights", "kills", "time"].every(k => Number.isFinite(records[id]?.[k]))) delete records[id];
@@ -191,6 +195,7 @@
             text("mode-name",run.diff.name);
             text("location",run.map.name+"  ·  "+run.seed);
             text("road-label","The Bell Road");
+            race.attach(run, racing);
             arena.reset(); arena.render(run,ui); updateHUD(); end.showModal(); music();
           }
           resume();
@@ -248,9 +253,21 @@
       if (!review) openPack();
     },
   });
+  function enterRace(enabled) {
+    racing = settings.race = !!enabled;
+    saveSettings();
+    const url = new URL(location.href);
+    if (url.searchParams.has("race")) {
+      url.searchParams.delete("race");
+      try { history.replaceState(null,"",url.href); } catch {}
+    }
+    if (!run) selectDiff(difficulty);
+    else if (!trial && !practice) race.attach(run, racing);
+  }
   function showRoad(review=false) {
     if (!run?.road || (review && run.phase !== "build")) return;
     clearInput(); atlas.open(run, arena.scenery, review); music();
+    race.attach(trial ? null : run, racing);
   }
   $("road-return").onclick = () => showRoad(true);
   // Menus and records ---------------------------------------------------
@@ -302,11 +319,12 @@
     document.querySelector(".tagline").textContent = onRoad ?
       "Take the road. Carry the fire. Silence the bells." : "One grave-knight. Ten nights. Four dying fires.";
     resumeButton();
-    text("pack-name", onRoad ? "The Bell Road" : horde === "classic" ? "Classic monsters" : "Choir of Teeth");
+    text("pack-name", onRoad ? (racing ? "Race the Double" : "The Bell Road") : horde === "classic" ? "Classic monsters" : "Choir of Teeth");
     for (const id of ["vigil", "torment"]) $("diff-" + id).setAttribute("aria-pressed", id === mode);
     text("diff-detail", startingSeed != null ? (onRoad ? "Road seed " : "Cathedral seed ") + startingSeed : mode === "vigil" ?
       (onRoad ? "Four fires. Ten nights. Choose your path." : "Ten nights. Four fires. One grave-knight.") : horde === "classic" ?
       "Armored thieves. Fallen elites fire a last volley." : "The pack learns your dodges. Thieves wear armor.");
+    if (onRoad && racing) text("diff-detail", startingSeed != null ? "Seed " + startingSeed + " · Win more nights" : "Win more nights. Survive Vesper.");
     $("btn-start").querySelector("span").textContent = mode === "vigil" ? "Begin the Vigil" : "Begin Torment";
   }
   // One local slot per difficulty. Losing, winning and deliberately
@@ -371,6 +389,7 @@
     ui.selected = null; ui.barrier = false; ui.chainPreview=null; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
+    race.clear();
     run = loaded || Engine.create({ seed, difficulty, horde, emit, campaign:onRoad });
     shades.arrive(trial ? null : run);
     if (loaded) {
@@ -391,7 +410,7 @@
     if (run.road && (!loaded || run.phase === "road" || !run.packsOpened)) showRoad();
   }
   function mainMenu() {
-    atlas.close(); trial = null;
+    atlas.close(); race.clear(); trial = null;
     run = null; echo = null; memories.clear(); showSteps(); returns?.clear(); clearInput(); music();
     if (end.open) end.close();
     if (menu.open) menu.close();
@@ -458,6 +477,7 @@
       ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
         '" type="range" min="0" max="1" step="0.05" value="' + Number(settings[k]) + '"></label>').join("") +
       (onRoad ? '<label>Tower, chain and card suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
+      (!trial && !practice ? '<label id="race-option"' + (onRoad ? '' : ' hidden') + '><span>Race the Double<small>Same seed, different choices. Save more fires, take less damage, then finish faster.</small></span><input id="setting-race" type="checkbox" ' + (racing ? 'checked' : '') + '></label>' : '') +
       (onRoad ? '<label><span>Show the Double’s next step · H<small>One arrow to move, two to dash. A blue ring marks the suggested skill.</small></span><input id="setting-steps" type="checkbox" ' + (settings.steps ? 'checked' : '') + '></label>' : '') +
       '<label>Quick packs<input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
@@ -706,6 +726,7 @@
         if (ev.target.id === "setting-journey" && ev.target.checked) $("setting-classic").checked = false;
         if (ev.target.id === "setting-classic" && ev.target.checked) $("setting-journey").checked = false;
         onRoad = $("setting-journey").checked;
+        if ($("race-option")) $("race-option").hidden = !onRoad;
         horde = $("setting-classic").checked ? "classic" : "hunt";
         const url = new URL(location.href);
         if (onRoad) url.searchParams.delete("journey");
@@ -715,6 +736,7 @@
         try { history.replaceState(null, "", url.href); } catch { /* Direct file playback. */ }
         selectDiff(difficulty);
       };
+      if ($("setting-race")) $("setting-race").onchange = ev => enterRace(ev.target.checked);
       if ($("setting-steps")) $("setting-steps").onchange = ev => setSteps(ev.target.checked);
       if ($("setting-hints")) $("setting-hints").onchange = ev => {
         settings.hints = ev.target.checked;
@@ -761,6 +783,7 @@
     const url = new URL(location.href);
     url.search = new URLSearchParams({seed:run.seed, mode:run.difficulty});
     if (!run.road) url.searchParams.set("journey","0");
+    else if (racing) url.searchParams.set("race","1");
     if (run.horde === "classic") url.searchParams.set("horde", "classic");
     url.hash = "";
     try {
@@ -1306,7 +1329,8 @@
     $("end-watch").setAttribute("aria-label", "Watch the ParticleGAN knight on this " +
       (run.road ? "route" : "seed") + " from Night " + run.wave);
     $("btn-share").hidden = location.protocol === "file:";
-    text("btn-share", "Copy seed link");
+    text("btn-share", (racing && run.road) ? "Copy race link" : "Copy seed link");
+    race.attach(run, racing);
     $("share-fallback").hidden = true;
     end.showModal();
   }
@@ -1521,7 +1545,7 @@
       if ((k === "p" || (k === "g" && (menuPage === "book" || menuPage === "folio")) || (k === "u" && menuPage === "forge")) && !ev.repeat) menu.close();
       return;
     }
-    if ($("bell-trial").open || $("rehearsal").open || $("other-roads").open || atlas.key(ev)) return;
+    if ($("race").open || $("bell-trial").open || $("rehearsal").open || $("other-roads").open || atlas.key(ev)) return;
     if (dawn.open && /^[123]$/.test(k) && !ev.repeat) { pickReward(Number(k) - 1); return; }
     if (run && k === "g" && !ev.repeat) { showMenu("book"); return; }
     if (!inGame()) return;
@@ -1761,6 +1785,7 @@
     e.style.animationDelay = -Math.random() * 4 + "s"; $("begin-wrap").appendChild(e);
   }
   const primer = RoadPrimer({settings,stage:cv,enter:enterPractice,emit,cross:startBridge,
+    racing:()=>racing,race:()=>{ enterRace(!racing); menu.close(); $("btn-start").focus({preventScroll:true}); },
     back:()=>showMenu("guide"),paint:()=>{preload(); arena.prepare(); return arena;}});
   selectDiff(difficulty); saveSettings();
   $("title-screen").removeAttribute("inert");

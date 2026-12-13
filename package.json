@@ -8,6 +8,7 @@
     "test": "node --test test/*.test.js",
     "test:previews": "node tools/check-previews.js",
     "test:decisions": "node tools/check-decisions.js",
+    "test:race": "node tools/check-race.js",
     "test:pair": "node tools/check-pair.js",
     "test:trial": "node tools/check-trial.js",
     "test:road": "node tools/check-road.js",

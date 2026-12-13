@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="road/forge.css?v=24.0.0">
 <link rel="stylesheet" href="road/echo.css?v=24.0.0">
 <link rel="stylesheet" href="road/shade.css?v=24.0.0">
+<link rel="stylesheet" href="road/race.css?v=24.0.0">
 <link rel="stylesheet" href="road/returns.css?v=24.0.0">
 <link rel="icon" href="assets/pack.jpg">
 <!-- Share the original spectator's finite-angle arithmetic with the
@@ -99,10 +100,13 @@
 <script defer src="road/bridge.js?v=24.0.0"></script>
 <script defer src="road/duels.js?v=24.0.0"></script>
 <script defer src="road/primer.js?v=24.0.0"></script>
+<script defer src="road/race.js?v=24.0.0"></script>
+<script defer src="road/race-board.js?v=24.0.0"></script>
 <script defer src="game.js?v=24.0.0"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4Q9 1 13 4T21 4L18 9L21 14Q17 17 13 14T5 14Z"/></symbol>
   <symbol id="i-fork" viewBox="0 0 24 24"><path d="M12 22v-6C12 10 5 12 5 6V2m0 0L1 6m4-4 4 4m3 10c0-6 7-4 7-10V2m0 0-4 4m4-4 4 4"/></symbol>
   <symbol id="i-skull" viewBox="0 0 24 24"><path d="M8 17H5l-2-3V9a9 8 0 0 1 18 0v5l-2 3h-3v4H8zM11 19v2m2-2v2"/><path fill="currentColor" stroke="none" d="M6 9l5 1.5q-1 4-4 2.2Q5.5 12 6 9m12 0-5 1.5q1 4 4 2.2Q18.5 12 18 9M12 13l-1.6 3h3.2z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.5 14A10 10 0 0 1 10 2.5 9.7 9.7 0 1 0 21.5 14Z"/><path d="m17 2 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="currentColor" stroke="none"/></symbol>
@@ -265,6 +269,7 @@
         <img id="ascent" alt=""><img id="valley" alt="">
         <div id="road-mist" aria-hidden="true"></div>
         <svg id="roads" viewBox="0 0 1024 2400" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg id="rival-line" viewBox="0 0 1024 2400" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
         <div id="stones"></div>
       </div>
     </div>
@@ -280,7 +285,8 @@
       </div>
     </div>
     <div id="road-footer">
-      <div><button id="show-mark" aria-label="Find my mark" hidden></button><div id="road-last"></div></div>
+      <div><button id="show-mark" aria-label="Find my mark" hidden></button><div id="road-last"></div>
+        <button id="race-open" aria-haspopup="dialog" aria-controls="race" hidden><svg aria-hidden="true"><use href="#i-flag"/></svg><span id="race-score"></span> ›</button></div>
       <div id="road-actions">
         <button class="text-btn" id="weigh" hidden aria-keyshortcuts="C" title="Compare both roads (C)"><svg><use href="#i-fork"/></svg>Compare</button>
         <button class="text-btn" id="find-me" aria-label="Center the map on your position"><svg><use href="#i-flame"/></svg>Find me</button></div>
@@ -431,11 +437,40 @@
     <button id="end-book" class="text-btn"><svg><use href="#i-book"/></svg>Review build <kbd>G</kbd></button>
     <button id="end-echo" class="text-btn" hidden></button>
     <button id="end-roads" class="text-btn" hidden>Roads untaken</button>
+    <button id="end-race" class="text-btn" aria-haspopup="dialog" aria-controls="race" hidden>Race the Double</button>
     <a id="end-watch" class="text-btn" aria-label="Watch the ParticleGAN knight play this seed">Watch this seed</a>
   </div>
   <button id="btn-again" class="primary">Another Vigil</button>
   <div class="end-links"><button id="btn-same" class="text-btn">Retry this seed</button><button id="btn-share" class="text-btn">Copy seed link</button><button id="btn-title" class="text-btn">Main menu</button></div>
   <input id="share-fallback" aria-label="Seed link" readonly hidden>
+</dialog>
+<dialog id="race" class="sheet" aria-labelledby="race-title">
+  <button id="race-close" class="icon-btn" aria-label="Close the race" autofocus><svg><use href="#i-close"/></svg></button>
+  <div class="race-banner">
+    <span class="eyebrow" id="race-mode"></span>
+    <h2 id="race-title">Race the Double</h2>
+    <div class="tally">
+      <span>You</span><b id="race-you">0</b><span aria-hidden="true">/</span><b id="race-them">0</b><span>Double</span>
+    </div>
+  </div>
+  <div class="race-wrap">
+    <p id="race-state" role="status"></p>
+    <div id="race-past" hidden>
+      <div id="race-nights" role="group" aria-label="Compare finished nights"></div>
+      <div id="race-moment">
+        <div id="race-reason"></div>
+        <div class="race-paths"><div id="race-gold"></div><div id="race-pale"></div></div>
+        <a id="race-watch" target="_blank" rel="noopener">Watch the Double ↗</a>
+      </div>
+    </div>
+    <div id="race-before" hidden>
+      <p>It has your face. It knows a different way through.</p>
+      <p>You start at the same gate. The Double chooses its own roads, towers and cards. Look for its silver trail after each night.</p>
+    </div>
+    <p id="race-rules">Stop the thief to win a night. Break ties with less damage before healing, then a faster finish. Beat Vesper with more points or after the Double falls.</p>
+    <button id="race-retry" class="text-btn" hidden>Retry the comparison</button>
+    <button id="race-back" class="primary">Return to the road</button>
+  </div>
 </dialog>
 <dialog id="other-roads" class="sheet" aria-labelledby="other-title" aria-describedby="other-about">
   <button class="icon-btn" id="other-close" aria-label="Back to results"><svg><use href="#i-close"/></svg></button>

@@ -41,6 +41,17 @@ with fewer stolen fires or less damage?
 
 ### Beat the Double
 
+[Race the Double from Cinder Gate](https://mikkel.github.io/grimpack/?race=1&mode=vigil&seed=6910011).
+You draw the same road. It picks its own turns, packs and posts. Follow
+the silver flag on the map. Tap the score to see where your paths parted
+and watch how it fought that night.
+
+Each night goes to the knight who kept the thief away. Tied? Take less
+damage before healing, then finish faster. An exact tie gives neither of
+you a point. To win the race, silence Vesper with more points or after the
+Double has fallen. Turn on **Race the Double** in Settings for any journey.
+Even if you play alone, you can compare at the end.
+
 Under **How to play**, open **Beat the Double**. Each challenge gives
 you the knight’s towers, cards and wounds just before a hard decision.
 Clear a path the Double lost. Try [The split bell](https://mikkel.github.io/grimpack/?challenge=split)
@@ -328,6 +339,7 @@ npm run test:previews
 npm run test:inference
 npm run test:witness
 GAME_URL=http://127.0.0.1:8000/ npm run test:decisions
+GAME_URL=http://127.0.0.1:8000/ npm run test:race
 npm run test:floors
 npm run test:echo
 npm run test:rescue

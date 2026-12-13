@@ -1,0 +1,4835 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "protocolSha256": "26565aa47a87244cf6d86f8017c4d87c2c6ec0a3528be88ff32c8d50628eb88d",
+  "sortedJsonlSha256": "4a19061e2a83e8024e989903a8079eae92985c922a00b833c0ca1becc6b6c2cc",
+  "campaigns": 4480,
+  "rules": "A clear beats a fall. For two clears, compare theft, then wounds before healing, then time in tenths. A draw gives neither a point. Stop counting after a fall. Win by reaching Vesper and clearing the tenth night with the Double fallen or fewer points than the player.",
+  "sampling": "Pair each arm with the independent Double on the same seed and mode from the player experiment. Include all seeds and resample whole pairs 2,000 times. A fallen player cannot win the race. The self-pair is a check.",
+  "difficulty": {
+    "torment": {
+      "firstSeed": 6910010,
+      "lastSeed": 6910169,
+      "doubleWins": 146,
+      "races": {
+        "blind": {
+          "seeds": 160,
+          "survived": 0,
+          "won": 0,
+          "draw": 0,
+          "both": 0,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 66,
+          "claimThree": 4,
+          "meanScore": [
+            0.55625,
+            4.825
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0.3375,
+              0.49375
+            ],
+            "three": [
+              0.00625,
+              0.05
+            ]
+          },
+          "nights": {
+            "total": 868,
+            "you": 89,
+            "double": 772,
+            "tied": 7,
+            "differentSite": 321,
+            "differentBell": 177,
+            "by": {
+              "hurt": 128,
+              "stolen": 470,
+              "survival": 160,
+              "tie": 7,
+              "time": 103
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 39,
+              "double": 114,
+              "tied": 7,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 19,
+                "stolen": 60,
+                "tie": 7,
+                "time": 74
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 6,
+              "double": 154,
+              "tied": 0,
+              "differentSite": 81,
+              "differentBell": 90,
+              "by": {
+                "hurt": 4,
+                "stolen": 147,
+                "time": 9
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 6,
+              "double": 154,
+              "tied": 0,
+              "differentSite": 98,
+              "differentBell": 37,
+              "by": {
+                "hurt": 8,
+                "stolen": 151,
+                "time": 1
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 4,
+              "double": 156,
+              "tied": 0,
+              "differentSite": 85,
+              "differentBell": 25,
+              "by": {
+                "hurt": 3,
+                "stolen": 98,
+                "survival": 55,
+                "time": 4
+              }
+            },
+            "5": {
+              "total": 105,
+              "you": 31,
+              "double": 74,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 91,
+                "survival": 2,
+                "time": 12
+              }
+            },
+            "6": {
+              "total": 103,
+              "you": 3,
+              "double": 100,
+              "tied": 0,
+              "differentSite": 47,
+              "differentBell": 22,
+              "by": {
+                "hurt": 2,
+                "stolen": 14,
+                "survival": 84,
+                "time": 3
+              }
+            },
+            "7": {
+              "total": 19,
+              "you": 0,
+              "double": 19,
+              "tied": 0,
+              "differentSite": 10,
+              "differentBell": 3,
+              "by": {
+                "hurt": 1,
+                "survival": 18
+              }
+            },
+            "8": {
+              "total": 1,
+              "you": 0,
+              "double": 1,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "survival": 1
+              }
+            }
+          }
+        },
+        "double": {
+          "seeds": 160,
+          "survived": 146,
+          "won": 0,
+          "draw": 146,
+          "both": 146,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 0,
+          "claimThree": 0,
+          "meanScore": [
+            0,
+            0
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0,
+              0
+            ],
+            "three": [
+              0,
+              0
+            ]
+          },
+          "nights": {
+            "total": 1589,
+            "you": 0,
+            "double": 0,
+            "tied": 1589,
+            "differentSite": 0,
+            "differentBell": 0,
+            "by": {
+              "fallen": 14,
+              "tie": 1575
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 3,
+                "tie": 157
+              }
+            },
+            "8": {
+              "total": 157,
+              "you": 0,
+              "double": 0,
+              "tied": 157,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 157
+              }
+            },
+            "9": {
+              "total": 157,
+              "you": 0,
+              "double": 0,
+              "tied": 157,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 2,
+                "tie": 155
+              }
+            },
+            "10": {
+              "total": 155,
+              "you": 0,
+              "double": 0,
+              "tied": 155,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 9,
+                "tie": 146
+              }
+            }
+          }
+        },
+        "easy": {
+          "seeds": 160,
+          "survived": 0,
+          "won": 0,
+          "draw": 0,
+          "both": 0,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 6,
+          "claimThree": 0,
+          "meanScore": [
+            0.0375,
+            3.94375
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0.0125,
+              0.06875
+            ],
+            "three": [
+              0,
+              0
+            ]
+          },
+          "nights": {
+            "total": 637,
+            "you": 6,
+            "double": 631,
+            "tied": 0,
+            "differentSite": 210,
+            "differentBell": 137,
+            "by": {
+              "hurt": 295,
+              "stolen": 178,
+              "survival": 160,
+              "time": 4
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 1,
+              "double": 159,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 151,
+                "stolen": 6,
+                "survival": 1,
+                "time": 2
+              }
+            },
+            "2": {
+              "total": 159,
+              "you": 1,
+              "double": 158,
+              "tied": 0,
+              "differentSite": 73,
+              "differentBell": 89,
+              "by": {
+                "hurt": 81,
+                "stolen": 57,
+                "survival": 19,
+                "time": 2
+              }
+            },
+            "3": {
+              "total": 140,
+              "you": 1,
+              "double": 139,
+              "tied": 0,
+              "differentSite": 88,
+              "differentBell": 28,
+              "by": {
+                "hurt": 33,
+                "stolen": 64,
+                "survival": 43
+              }
+            },
+            "4": {
+              "total": 97,
+              "you": 3,
+              "double": 94,
+              "tied": 0,
+              "differentSite": 40,
+              "differentBell": 17,
+              "by": {
+                "hurt": 15,
+                "stolen": 47,
+                "survival": 35
+              }
+            },
+            "5": {
+              "total": 62,
+              "you": 0,
+              "double": 62,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 14,
+                "survival": 48
+              }
+            },
+            "6": {
+              "total": 14,
+              "you": 0,
+              "double": 14,
+              "tied": 0,
+              "differentSite": 5,
+              "differentBell": 2,
+              "by": {
+                "hurt": 1,
+                "stolen": 4,
+                "survival": 9
+              }
+            },
+            "7": {
+              "total": 5,
+              "you": 0,
+              "double": 5,
+              "tied": 0,
+              "differentSite": 4,
+              "differentBell": 1,
+              "by": {
+                "survival": 5
+              }
+            }
+          }
+        },
+        "flame": {
+          "seeds": 160,
+          "survived": 111,
+          "won": 26,
+          "draw": 11,
+          "both": 104,
+          "beatOnPoints": 19,
+          "winAfterDoubleFell": 7,
+          "claimOne": 156,
+          "claimThree": 105,
+          "meanScore": [
+            3.34375,
+            5.96875
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.10625,
+              0.21875
+            ],
+            "one": [
+              0.95,
+              0.99375
+            ],
+            "three": [
+              0.58125,
+              0.73125
+            ]
+          },
+          "nights": {
+            "total": 1511,
+            "you": 535,
+            "double": 955,
+            "tied": 21,
+            "differentSite": 553,
+            "differentBell": 199,
+            "by": {
+              "hurt": 1040,
+              "stolen": 87,
+              "survival": 56,
+              "tie": 21,
+              "time": 307
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 58,
+              "double": 88,
+              "tied": 14,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 31,
+                "tie": 14,
+                "time": 115
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 79,
+              "double": 76,
+              "tied": 5,
+              "differentSite": 80,
+              "differentBell": 90,
+              "by": {
+                "hurt": 90,
+                "stolen": 2,
+                "tie": 5,
+                "time": 63
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 59,
+              "double": 100,
+              "tied": 1,
+              "differentSite": 91,
+              "differentBell": 37,
+              "by": {
+                "hurt": 116,
+                "stolen": 4,
+                "tie": 1,
+                "time": 39
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 59,
+              "double": 100,
+              "tied": 1,
+              "differentSite": 68,
+              "differentBell": 25,
+              "by": {
+                "hurt": 121,
+                "stolen": 6,
+                "tie": 1,
+                "time": 32
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 48,
+              "double": 112,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 143,
+                "survival": 6,
+                "time": 11
+              }
+            },
+            "6": {
+              "total": 154,
+              "you": 43,
+              "double": 111,
+              "tied": 0,
+              "differentSite": 70,
+              "differentBell": 29,
+              "by": {
+                "hurt": 121,
+                "stolen": 7,
+                "survival": 6,
+                "time": 20
+              }
+            },
+            "7": {
+              "total": 148,
+              "you": 61,
+              "double": 87,
+              "tied": 0,
+              "differentSite": 83,
+              "differentBell": 9,
+              "by": {
+                "hurt": 115,
+                "stolen": 21,
+                "survival": 5,
+                "time": 7
+              }
+            },
+            "8": {
+              "total": 143,
+              "you": 38,
+              "double": 105,
+              "tied": 0,
+              "differentSite": 91,
+              "differentBell": 4,
+              "by": {
+                "hurt": 114,
+                "stolen": 13,
+                "survival": 4,
+                "time": 12
+              }
+            },
+            "9": {
+              "total": 139,
+              "you": 46,
+              "double": 93,
+              "tied": 0,
+              "differentSite": 70,
+              "differentBell": 5,
+              "by": {
+                "hurt": 85,
+                "stolen": 34,
+                "survival": 12,
+                "time": 8
+              }
+            },
+            "10": {
+              "total": 127,
+              "you": 44,
+              "double": 83,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 104,
+                "survival": 23
+              }
+            }
+          }
+        },
+        "fullChoir": {
+          "seeds": 160,
+          "survived": 144,
+          "won": 55,
+          "draw": 27,
+          "both": 136,
+          "beatOnPoints": 47,
+          "winAfterDoubleFell": 8,
+          "claimOne": 133,
+          "claimThree": 106,
+          "meanScore": [
+            3.31875,
+            3.34375
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.26875,
+              0.41875
+            ],
+            "one": [
+              0.76875,
+              0.8875
+            ],
+            "three": [
+              0.5875,
+              0.7375
+            ]
+          },
+          "nights": {
+            "total": 1583,
+            "you": 531,
+            "double": 535,
+            "tied": 517,
+            "differentSite": 205,
+            "differentBell": 201,
+            "by": {
+              "fallen": 5,
+              "hurt": 765,
+              "stolen": 72,
+              "survival": 19,
+              "tie": 512,
+              "time": 210
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 50,
+              "double": 39,
+              "tied": 71,
+              "differentSite": 32,
+              "differentBell": 90,
+              "by": {
+                "hurt": 44,
+                "stolen": 3,
+                "tie": 71,
+                "time": 42
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 55,
+              "double": 47,
+              "tied": 58,
+              "differentSite": 40,
+              "differentBell": 37,
+              "by": {
+                "hurt": 61,
+                "stolen": 6,
+                "tie": 58,
+                "time": 35
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 58,
+              "double": 55,
+              "tied": 47,
+              "differentSite": 17,
+              "differentBell": 25,
+              "by": {
+                "hurt": 78,
+                "stolen": 4,
+                "tie": 47,
+                "time": 31
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 49,
+              "double": 71,
+              "tied": 40,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 96,
+                "survival": 1,
+                "tie": 40,
+                "time": 23
+              }
+            },
+            "6": {
+              "total": 159,
+              "you": 51,
+              "double": 73,
+              "tied": 35,
+              "differentSite": 21,
+              "differentBell": 28,
+              "by": {
+                "hurt": 90,
+                "stolen": 5,
+                "tie": 35,
+                "time": 29
+              }
+            },
+            "7": {
+              "total": 159,
+              "you": 77,
+              "double": 55,
+              "tied": 27,
+              "differentSite": 28,
+              "differentBell": 11,
+              "by": {
+                "hurt": 103,
+                "stolen": 17,
+                "survival": 3,
+                "tie": 27,
+                "time": 9
+              }
+            },
+            "8": {
+              "total": 156,
+              "you": 62,
+              "double": 65,
+              "tied": 29,
+              "differentSite": 41,
+              "differentBell": 5,
+              "by": {
+                "hurt": 87,
+                "stolen": 16,
+                "tie": 29,
+                "time": 24
+              }
+            },
+            "9": {
+              "total": 156,
+              "you": 67,
+              "double": 65,
+              "tied": 24,
+              "differentSite": 26,
+              "differentBell": 5,
+              "by": {
+                "hurt": 93,
+                "stolen": 21,
+                "survival": 3,
+                "tie": 24,
+                "time": 15
+              }
+            },
+            "10": {
+              "total": 153,
+              "you": 62,
+              "double": 65,
+              "tied": 26,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 5,
+                "hurt": 113,
+                "survival": 12,
+                "tie": 21,
+                "time": 2
+              }
+            }
+          }
+        },
+        "keep": {
+          "seeds": 160,
+          "survived": 88,
+          "won": 14,
+          "draw": 7,
+          "both": 80,
+          "beatOnPoints": 6,
+          "winAfterDoubleFell": 8,
+          "claimOne": 141,
+          "claimThree": 75,
+          "meanScore": [
+            2.425,
+            6.59375
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.04375,
+              0.13125
+            ],
+            "one": [
+              0.83125,
+              0.93125
+            ],
+            "three": [
+              0.3875,
+              0.54375
+            ]
+          },
+          "nights": {
+            "total": 1474,
+            "you": 388,
+            "double": 1055,
+            "tied": 31,
+            "differentSite": 560,
+            "differentBell": 196,
+            "by": {
+              "fallen": 2,
+              "hurt": 880,
+              "stolen": 220,
+              "survival": 78,
+              "tie": 29,
+              "time": 265
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 58,
+              "double": 81,
+              "tied": 21,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 27,
+                "tie": 21,
+                "time": 112
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 51,
+              "double": 107,
+              "tied": 2,
+              "differentSite": 79,
+              "differentBell": 90,
+              "by": {
+                "hurt": 80,
+                "stolen": 23,
+                "tie": 2,
+                "time": 55
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 37,
+              "double": 122,
+              "tied": 1,
+              "differentSite": 98,
+              "differentBell": 37,
+              "by": {
+                "hurt": 101,
+                "stolen": 25,
+                "tie": 1,
+                "time": 33
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 51,
+              "double": 106,
+              "tied": 3,
+              "differentSite": 77,
+              "differentBell": 25,
+              "by": {
+                "hurt": 103,
+                "stolen": 21,
+                "survival": 3,
+                "tie": 3,
+                "time": 30
+              }
+            },
+            "5": {
+              "total": 157,
+              "you": 34,
+              "double": 123,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 145,
+                "survival": 6,
+                "time": 6
+              }
+            },
+            "6": {
+              "total": 151,
+              "you": 44,
+              "double": 106,
+              "tied": 1,
+              "differentSite": 68,
+              "differentBell": 26,
+              "by": {
+                "hurt": 106,
+                "stolen": 22,
+                "survival": 5,
+                "tie": 1,
+                "time": 17
+              }
+            },
+            "7": {
+              "total": 146,
+              "you": 37,
+              "double": 108,
+              "tied": 1,
+              "differentSite": 90,
+              "differentBell": 9,
+              "by": {
+                "fallen": 1,
+                "hurt": 104,
+                "stolen": 30,
+                "survival": 8,
+                "time": 3
+              }
+            },
+            "8": {
+              "total": 137,
+              "you": 26,
+              "double": 110,
+              "tied": 1,
+              "differentSite": 81,
+              "differentBell": 4,
+              "by": {
+                "hurt": 75,
+                "stolen": 48,
+                "survival": 7,
+                "tie": 1,
+                "time": 6
+              }
+            },
+            "9": {
+              "total": 130,
+              "you": 26,
+              "double": 104,
+              "tied": 0,
+              "differentSite": 67,
+              "differentBell": 5,
+              "by": {
+                "hurt": 59,
+                "stolen": 51,
+                "survival": 17,
+                "time": 3
+              }
+            },
+            "10": {
+              "total": 113,
+              "you": 24,
+              "double": 88,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 1,
+                "hurt": 80,
+                "survival": 32
+              }
+            }
+          }
+        },
+        "mixed": {
+          "seeds": 160,
+          "survived": 110,
+          "won": 17,
+          "draw": 9,
+          "both": 102,
+          "beatOnPoints": 9,
+          "winAfterDoubleFell": 8,
+          "claimOne": 150,
+          "claimThree": 85,
+          "meanScore": [
+            2.875,
+            6.45625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.0625,
+              0.15625
+            ],
+            "one": [
+              0.9,
+              0.96875
+            ],
+            "three": [
+              0.45,
+              0.6125
+            ]
+          },
+          "nights": {
+            "total": 1520,
+            "you": 460,
+            "double": 1033,
+            "tied": 27,
+            "differentSite": 563,
+            "differentBell": 199,
+            "by": {
+              "fallen": 1,
+              "hurt": 951,
+              "stolen": 184,
+              "survival": 57,
+              "tie": 26,
+              "time": 301
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 58,
+              "double": 89,
+              "tied": 13,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 31,
+                "tie": 13,
+                "time": 116
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 80,
+              "double": 75,
+              "tied": 5,
+              "differentSite": 78,
+              "differentBell": 90,
+              "by": {
+                "hurt": 85,
+                "stolen": 3,
+                "tie": 5,
+                "time": 67
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 64,
+              "double": 91,
+              "tied": 5,
+              "differentSite": 89,
+              "differentBell": 37,
+              "by": {
+                "hurt": 114,
+                "stolen": 6,
+                "tie": 5,
+                "time": 35
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 56,
+              "double": 104,
+              "tied": 0,
+              "differentSite": 67,
+              "differentBell": 25,
+              "by": {
+                "hurt": 114,
+                "stolen": 15,
+                "time": 31
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 39,
+              "double": 121,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 149,
+                "survival": 3,
+                "time": 8
+              }
+            },
+            "6": {
+              "total": 157,
+              "you": 44,
+              "double": 111,
+              "tied": 2,
+              "differentSite": 79,
+              "differentBell": 28,
+              "by": {
+                "hurt": 122,
+                "stolen": 14,
+                "survival": 3,
+                "tie": 2,
+                "time": 16
+              }
+            },
+            "7": {
+              "total": 154,
+              "you": 33,
+              "double": 119,
+              "tied": 2,
+              "differentSite": 90,
+              "differentBell": 9,
+              "by": {
+                "fallen": 1,
+                "hurt": 83,
+                "stolen": 56,
+                "survival": 7,
+                "tie": 1,
+                "time": 6
+              }
+            },
+            "8": {
+              "total": 146,
+              "you": 35,
+              "double": 111,
+              "tied": 0,
+              "differentSite": 94,
+              "differentBell": 5,
+              "by": {
+                "hurt": 97,
+                "stolen": 31,
+                "survival": 8,
+                "time": 10
+              }
+            },
+            "9": {
+              "total": 138,
+              "you": 18,
+              "double": 120,
+              "tied": 0,
+              "differentSite": 66,
+              "differentBell": 5,
+              "by": {
+                "hurt": 54,
+                "stolen": 59,
+                "survival": 13,
+                "time": 12
+              }
+            },
+            "10": {
+              "total": 125,
+              "you": 33,
+              "double": 92,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 102,
+                "survival": 23
+              }
+            }
+          }
+        },
+        "oldShop": {
+          "seeds": 160,
+          "survived": 144,
+          "won": 65,
+          "draw": 31,
+          "both": 133,
+          "beatOnPoints": 54,
+          "winAfterDoubleFell": 11,
+          "claimOne": 144,
+          "claimThree": 82,
+          "meanScore": [
+            2.73125,
+            2.7625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.33125,
+              0.48125
+            ],
+            "one": [
+              0.85,
+              0.94375
+            ],
+            "three": [
+              0.43125,
+              0.59375
+            ]
+          },
+          "nights": {
+            "total": 1582,
+            "you": 437,
+            "double": 442,
+            "tied": 703,
+            "differentSite": 97,
+            "differentBell": 45,
+            "by": {
+              "fallen": 3,
+              "hurt": 646,
+              "stolen": 61,
+              "survival": 24,
+              "tie": 700,
+              "time": 148
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 1,
+              "double": 1,
+              "tied": 158,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 1,
+                "tie": 158,
+                "time": 1
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 22,
+              "double": 42,
+              "tied": 96,
+              "differentSite": 1,
+              "differentBell": 1,
+              "by": {
+                "hurt": 33,
+                "stolen": 1,
+                "tie": 96,
+                "time": 30
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 36,
+              "double": 39,
+              "tied": 85,
+              "differentSite": 7,
+              "differentBell": 9,
+              "by": {
+                "hurt": 46,
+                "stolen": 3,
+                "tie": 85,
+                "time": 26
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 47,
+              "double": 49,
+              "tied": 64,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 77,
+                "tie": 64,
+                "time": 19
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 48,
+              "double": 51,
+              "tied": 61,
+              "differentSite": 19,
+              "differentBell": 11,
+              "by": {
+                "hurt": 71,
+                "stolen": 5,
+                "tie": 61,
+                "time": 23
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 58,
+              "double": 57,
+              "tied": 45,
+              "differentSite": 20,
+              "differentBell": 8,
+              "by": {
+                "hurt": 85,
+                "stolen": 16,
+                "survival": 3,
+                "tie": 45,
+                "time": 11
+              }
+            },
+            "8": {
+              "total": 157,
+              "you": 59,
+              "double": 79,
+              "tied": 19,
+              "differentSite": 24,
+              "differentBell": 8,
+              "by": {
+                "hurt": 108,
+                "stolen": 11,
+                "survival": 3,
+                "tie": 19,
+                "time": 16
+              }
+            },
+            "9": {
+              "total": 154,
+              "you": 80,
+              "double": 66,
+              "tied": 8,
+              "differentSite": 26,
+              "differentBell": 8,
+              "by": {
+                "fallen": 1,
+                "hurt": 100,
+                "stolen": 25,
+                "survival": 2,
+                "tie": 7,
+                "time": 19
+              }
+            },
+            "10": {
+              "total": 151,
+              "you": 86,
+              "double": 58,
+              "tied": 7,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 2,
+                "hurt": 125,
+                "survival": 16,
+                "tie": 5,
+                "time": 3
+              }
+            }
+          }
+        },
+        "pilgrim": {
+          "seeds": 160,
+          "survived": 0,
+          "won": 0,
+          "draw": 0,
+          "both": 0,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 13,
+          "claimThree": 0,
+          "meanScore": [
+            0.08125,
+            3.8125
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0.04375,
+              0.13125
+            ],
+            "three": [
+              0,
+              0
+            ]
+          },
+          "nights": {
+            "total": 623,
+            "you": 13,
+            "double": 610,
+            "tied": 0,
+            "differentSite": 227,
+            "differentBell": 138,
+            "by": {
+              "hurt": 265,
+              "stolen": 176,
+              "survival": 160,
+              "time": 22
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 7,
+              "double": 153,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 130,
+                "stolen": 11,
+                "time": 19
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 4,
+              "double": 156,
+              "tied": 0,
+              "differentSite": 82,
+              "differentBell": 90,
+              "by": {
+                "hurt": 82,
+                "stolen": 62,
+                "survival": 14,
+                "time": 2
+              }
+            },
+            "3": {
+              "total": 146,
+              "you": 1,
+              "double": 145,
+              "tied": 0,
+              "differentSite": 102,
+              "differentBell": 31,
+              "by": {
+                "hurt": 37,
+                "stolen": 68,
+                "survival": 40,
+                "time": 1
+              }
+            },
+            "4": {
+              "total": 106,
+              "you": 1,
+              "double": 105,
+              "tied": 0,
+              "differentSite": 43,
+              "differentBell": 17,
+              "by": {
+                "hurt": 16,
+                "stolen": 35,
+                "survival": 55
+              }
+            },
+            "5": {
+              "total": 51,
+              "you": 0,
+              "double": 51,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "survival": 51
+              }
+            }
+          }
+        },
+        "reader": {
+          "seeds": 160,
+          "survived": 115,
+          "won": 29,
+          "draw": 17,
+          "both": 109,
+          "beatOnPoints": 23,
+          "winAfterDoubleFell": 6,
+          "claimOne": 156,
+          "claimThree": 103,
+          "meanScore": [
+            3.4875,
+            5.875
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.125,
+              0.24375
+            ],
+            "one": [
+              0.95,
+              0.99375
+            ],
+            "three": [
+              0.5625,
+              0.7125
+            ]
+          },
+          "nights": {
+            "total": 1540,
+            "you": 558,
+            "double": 940,
+            "tied": 42,
+            "differentSite": 593,
+            "differentBell": 199,
+            "by": {
+              "fallen": 5,
+              "hurt": 1024,
+              "stolen": 133,
+              "survival": 46,
+              "tie": 37,
+              "time": 295
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 58,
+              "double": 81,
+              "tied": 21,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 27,
+                "tie": 21,
+                "time": 112
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 78,
+              "double": 77,
+              "tied": 5,
+              "differentSite": 79,
+              "differentBell": 90,
+              "by": {
+                "hurt": 81,
+                "stolen": 8,
+                "tie": 5,
+                "time": 66
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 61,
+              "double": 92,
+              "tied": 7,
+              "differentSite": 95,
+              "differentBell": 37,
+              "by": {
+                "hurt": 114,
+                "stolen": 5,
+                "tie": 7,
+                "time": 34
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 60,
+              "double": 97,
+              "tied": 3,
+              "differentSite": 79,
+              "differentBell": 25,
+              "by": {
+                "hurt": 111,
+                "stolen": 16,
+                "tie": 3,
+                "time": 30
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 42,
+              "double": 118,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 148,
+                "survival": 1,
+                "time": 11
+              }
+            },
+            "6": {
+              "total": 159,
+              "you": 67,
+              "double": 92,
+              "tied": 0,
+              "differentSite": 79,
+              "differentBell": 29,
+              "by": {
+                "hurt": 126,
+                "stolen": 9,
+                "survival": 3,
+                "time": 21
+              }
+            },
+            "7": {
+              "total": 156,
+              "you": 56,
+              "double": 100,
+              "tied": 0,
+              "differentSite": 95,
+              "differentBell": 10,
+              "by": {
+                "hurt": 110,
+                "stolen": 32,
+                "survival": 11,
+                "time": 3
+              }
+            },
+            "8": {
+              "total": 145,
+              "you": 49,
+              "double": 95,
+              "tied": 1,
+              "differentSite": 94,
+              "differentBell": 4,
+              "by": {
+                "hurt": 108,
+                "stolen": 22,
+                "survival": 1,
+                "tie": 1,
+                "time": 13
+              }
+            },
+            "9": {
+              "total": 144,
+              "you": 39,
+              "double": 105,
+              "tied": 0,
+              "differentSite": 72,
+              "differentBell": 4,
+              "by": {
+                "hurt": 90,
+                "stolen": 41,
+                "survival": 8,
+                "time": 5
+              }
+            },
+            "10": {
+              "total": 136,
+              "you": 48,
+              "double": 83,
+              "tied": 5,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 5,
+                "hurt": 109,
+                "survival": 22
+              }
+            }
+          }
+        },
+        "silentRoad": {
+          "seeds": 160,
+          "survived": 107,
+          "won": 38,
+          "draw": 13,
+          "both": 97,
+          "beatOnPoints": 28,
+          "winAfterDoubleFell": 10,
+          "claimOne": 157,
+          "claimThree": 98,
+          "meanScore": [
+            3.05,
+            4.7
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.16875,
+              0.30625
+            ],
+            "one": [
+              0.95625,
+              1
+            ],
+            "three": [
+              0.5375,
+              0.6875
+            ]
+          },
+          "nights": {
+            "total": 1520,
+            "you": 488,
+            "double": 752,
+            "tied": 280,
+            "differentSite": 450,
+            "differentBell": 886,
+            "by": {
+              "fallen": 3,
+              "hurt": 910,
+              "stolen": 97,
+              "survival": 60,
+              "tie": 277,
+              "time": 173
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 19,
+              "double": 51,
+              "tied": 90,
+              "differentSite": 27,
+              "differentBell": 70,
+              "by": {
+                "hurt": 34,
+                "stolen": 3,
+                "tie": 90,
+                "time": 33
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 52,
+              "double": 88,
+              "tied": 20,
+              "differentSite": 61,
+              "differentBell": 123,
+              "by": {
+                "hurt": 95,
+                "stolen": 7,
+                "tie": 20,
+                "time": 38
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 63,
+              "double": 93,
+              "tied": 4,
+              "differentSite": 70,
+              "differentBell": 135,
+              "by": {
+                "hurt": 106,
+                "stolen": 11,
+                "tie": 4,
+                "time": 39
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 98,
+              "double": 60,
+              "tied": 2,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 127,
+                "tie": 2,
+                "time": 31
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 47,
+              "double": 113,
+              "tied": 0,
+              "differentSite": 50,
+              "differentBell": 131,
+              "by": {
+                "hurt": 135,
+                "stolen": 8,
+                "survival": 2,
+                "time": 15
+              }
+            },
+            "7": {
+              "total": 158,
+              "you": 50,
+              "double": 107,
+              "tied": 1,
+              "differentSite": 84,
+              "differentBell": 147,
+              "by": {
+                "fallen": 1,
+                "hurt": 112,
+                "stolen": 31,
+                "survival": 9,
+                "time": 5
+              }
+            },
+            "8": {
+              "total": 148,
+              "you": 41,
+              "double": 106,
+              "tied": 1,
+              "differentSite": 92,
+              "differentBell": 145,
+              "by": {
+                "hurt": 116,
+                "stolen": 17,
+                "survival": 9,
+                "tie": 1,
+                "time": 5
+              }
+            },
+            "9": {
+              "total": 139,
+              "you": 40,
+              "double": 98,
+              "tied": 1,
+              "differentSite": 66,
+              "differentBell": 135,
+              "by": {
+                "fallen": 1,
+                "hurt": 91,
+                "stolen": 20,
+                "survival": 23,
+                "time": 4
+              }
+            },
+            "10": {
+              "total": 115,
+              "you": 78,
+              "double": 36,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "fallen": 1,
+                "hurt": 94,
+                "survival": 17,
+                "time": 3
+              }
+            }
+          }
+        },
+        "skull": {
+          "seeds": 160,
+          "survived": 41,
+          "won": 4,
+          "draw": 3,
+          "both": 38,
+          "beatOnPoints": 1,
+          "winAfterDoubleFell": 3,
+          "claimOne": 139,
+          "claimThree": 41,
+          "meanScore": [
+            1.8125,
+            6.51875
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.00625,
+              0.05625
+            ],
+            "one": [
+              0.8125,
+              0.91875
+            ],
+            "three": [
+              0.1875,
+              0.325
+            ]
+          },
+          "nights": {
+            "total": 1352,
+            "you": 290,
+            "double": 1043,
+            "tied": 19,
+            "differentSite": 539,
+            "differentBell": 195,
+            "by": {
+              "fallen": 1,
+              "hurt": 633,
+              "stolen": 364,
+              "survival": 121,
+              "tie": 18,
+              "time": 215
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 54,
+              "double": 91,
+              "tied": 15,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 36,
+                "stolen": 1,
+                "tie": 15,
+                "time": 108
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 57,
+              "double": 102,
+              "tied": 1,
+              "differentSite": 82,
+              "differentBell": 90,
+              "by": {
+                "hurt": 83,
+                "stolen": 24,
+                "tie": 1,
+                "time": 52
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 30,
+              "double": 129,
+              "tied": 1,
+              "differentSite": 101,
+              "differentBell": 37,
+              "by": {
+                "hurt": 86,
+                "stolen": 54,
+                "tie": 1,
+                "time": 19
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 31,
+              "double": 129,
+              "tied": 0,
+              "differentSite": 71,
+              "differentBell": 25,
+              "by": {
+                "hurt": 83,
+                "stolen": 66,
+                "time": 11
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 40,
+              "double": 120,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 135,
+                "survival": 14,
+                "time": 11
+              }
+            },
+            "6": {
+              "total": 146,
+              "you": 26,
+              "double": 119,
+              "tied": 1,
+              "differentSite": 67,
+              "differentBell": 27,
+              "by": {
+                "hurt": 73,
+                "stolen": 59,
+                "survival": 6,
+                "tie": 1,
+                "time": 7
+              }
+            },
+            "7": {
+              "total": 140,
+              "you": 17,
+              "double": 122,
+              "tied": 1,
+              "differentSite": 88,
+              "differentBell": 9,
+              "by": {
+                "fallen": 1,
+                "hurt": 39,
+                "stolen": 76,
+                "survival": 21,
+                "time": 3
+              }
+            },
+            "8": {
+              "total": 118,
+              "you": 14,
+              "double": 104,
+              "tied": 0,
+              "differentSite": 77,
+              "differentBell": 5,
+              "by": {
+                "hurt": 41,
+                "stolen": 53,
+                "survival": 22,
+                "time": 2
+              }
+            },
+            "9": {
+              "total": 96,
+              "you": 7,
+              "double": 89,
+              "tied": 0,
+              "differentSite": 53,
+              "differentBell": 2,
+              "by": {
+                "hurt": 19,
+                "stolen": 31,
+                "survival": 44,
+                "time": 2
+              }
+            },
+            "10": {
+              "total": 52,
+              "you": 14,
+              "double": 38,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 38,
+                "survival": 14
+              }
+            }
+          }
+        },
+        "touch": {
+          "seeds": 160,
+          "survived": 98,
+          "won": 18,
+          "draw": 10,
+          "both": 91,
+          "beatOnPoints": 11,
+          "winAfterDoubleFell": 7,
+          "claimOne": 149,
+          "claimThree": 84,
+          "meanScore": [
+            2.89375,
+            6.325
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.06875,
+              0.1625
+            ],
+            "one": [
+              0.89375,
+              0.96875
+            ],
+            "three": [
+              0.44375,
+              0.6
+            ]
+          },
+          "nights": {
+            "total": 1494,
+            "you": 463,
+            "double": 1012,
+            "tied": 19,
+            "differentSite": 547,
+            "differentBell": 199,
+            "by": {
+              "fallen": 3,
+              "hurt": 993,
+              "stolen": 151,
+              "survival": 66,
+              "tie": 16,
+              "time": 265
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 52,
+              "double": 101,
+              "tied": 7,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 49,
+                "tie": 7,
+                "time": 104
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 61,
+              "double": 98,
+              "tied": 1,
+              "differentSite": 78,
+              "differentBell": 90,
+              "by": {
+                "hurt": 89,
+                "stolen": 12,
+                "tie": 1,
+                "time": 58
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 54,
+              "double": 105,
+              "tied": 1,
+              "differentSite": 95,
+              "differentBell": 37,
+              "by": {
+                "hurt": 107,
+                "stolen": 13,
+                "tie": 1,
+                "time": 39
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 52,
+              "double": 102,
+              "tied": 6,
+              "differentSite": 76,
+              "differentBell": 25,
+              "by": {
+                "hurt": 123,
+                "stolen": 13,
+                "tie": 6,
+                "time": 18
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 42,
+              "double": 118,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 145,
+                "survival": 6,
+                "time": 9
+              }
+            },
+            "6": {
+              "total": 154,
+              "you": 49,
+              "double": 105,
+              "tied": 0,
+              "differentSite": 72,
+              "differentBell": 27,
+              "by": {
+                "hurt": 121,
+                "stolen": 13,
+                "survival": 3,
+                "time": 17
+              }
+            },
+            "7": {
+              "total": 151,
+              "you": 41,
+              "double": 107,
+              "tied": 3,
+              "differentSite": 84,
+              "differentBell": 11,
+              "by": {
+                "fallen": 2,
+                "hurt": 91,
+                "stolen": 42,
+                "survival": 9,
+                "tie": 1,
+                "time": 6
+              }
+            },
+            "8": {
+              "total": 140,
+              "you": 38,
+              "double": 102,
+              "tied": 0,
+              "differentSite": 87,
+              "differentBell": 5,
+              "by": {
+                "hurt": 103,
+                "stolen": 21,
+                "survival": 7,
+                "time": 9
+              }
+            },
+            "9": {
+              "total": 133,
+              "you": 37,
+              "double": 95,
+              "tied": 1,
+              "differentSite": 55,
+              "differentBell": 4,
+              "by": {
+                "fallen": 1,
+                "hurt": 74,
+                "stolen": 37,
+                "survival": 16,
+                "time": 5
+              }
+            },
+            "10": {
+              "total": 116,
+              "you": 37,
+              "double": 79,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 91,
+                "survival": 25
+              }
+            }
+          }
+        },
+        "walker": {
+          "seeds": 160,
+          "survived": 0,
+          "won": 0,
+          "draw": 0,
+          "both": 0,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 13,
+          "claimThree": 0,
+          "meanScore": [
+            0.08125,
+            3.96875
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0.04375,
+              0.125
+            ],
+            "three": [
+              0,
+              0
+            ]
+          },
+          "nights": {
+            "total": 650,
+            "you": 13,
+            "double": 635,
+            "tied": 2,
+            "differentSite": 195,
+            "differentBell": 138,
+            "by": {
+              "hurt": 422,
+              "stolen": 52,
+              "survival": 160,
+              "tie": 2,
+              "time": 14
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 2,
+              "double": 157,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 148,
+                "stolen": 3,
+                "tie": 1,
+                "time": 8
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 2,
+              "double": 158,
+              "tied": 0,
+              "differentSite": 69,
+              "differentBell": 90,
+              "by": {
+                "hurt": 123,
+                "stolen": 22,
+                "survival": 15
+              }
+            },
+            "3": {
+              "total": 145,
+              "you": 4,
+              "double": 140,
+              "tied": 1,
+              "differentSite": 89,
+              "differentBell": 30,
+              "by": {
+                "hurt": 82,
+                "stolen": 18,
+                "survival": 39,
+                "tie": 1,
+                "time": 5
+              }
+            },
+            "4": {
+              "total": 106,
+              "you": 5,
+              "double": 101,
+              "tied": 0,
+              "differentSite": 35,
+              "differentBell": 17,
+              "by": {
+                "hurt": 65,
+                "stolen": 9,
+                "survival": 31,
+                "time": 1
+              }
+            },
+            "5": {
+              "total": 75,
+              "you": 0,
+              "double": 75,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 3,
+                "survival": 72
+              }
+            },
+            "6": {
+              "total": 3,
+              "you": 0,
+              "double": 3,
+              "tied": 0,
+              "differentSite": 1,
+              "differentBell": 1,
+              "by": {
+                "hurt": 1,
+                "survival": 2
+              }
+            },
+            "7": {
+              "total": 1,
+              "you": 0,
+              "double": 1,
+              "tied": 0,
+              "differentSite": 1,
+              "differentBell": 0,
+              "by": {
+                "survival": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "vigil": {
+      "firstSeed": 6910010,
+      "lastSeed": 6910169,
+      "doubleWins": 160,
+      "races": {
+        "blind": {
+          "seeds": 160,
+          "survived": 122,
+          "won": 2,
+          "draw": 4,
+          "both": 122,
+          "beatOnPoints": 2,
+          "winAfterDoubleFell": 0,
+          "claimOne": 139,
+          "claimThree": 58,
+          "meanScore": [
+            2.04375,
+            7.40625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0.03125
+            ],
+            "one": [
+              0.8125,
+              0.91875
+            ],
+            "three": [
+              0.2875,
+              0.4375
+            ]
+          },
+          "nights": {
+            "total": 1542,
+            "you": 327,
+            "double": 1185,
+            "tied": 30,
+            "differentSite": 582,
+            "differentBell": 729,
+            "by": {
+              "hurt": 268,
+              "stolen": 516,
+              "survival": 38,
+              "tie": 30,
+              "time": 690
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 55,
+              "double": 94,
+              "tied": 11,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 7,
+                "stolen": 1,
+                "tie": 11,
+                "time": 141
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 47,
+              "double": 106,
+              "tied": 7,
+              "differentSite": 83,
+              "differentBell": 134,
+              "by": {
+                "hurt": 17,
+                "stolen": 55,
+                "tie": 7,
+                "time": 81
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 23,
+              "double": 135,
+              "tied": 2,
+              "differentSite": 97,
+              "differentBell": 106,
+              "by": {
+                "hurt": 15,
+                "stolen": 67,
+                "tie": 2,
+                "time": 76
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 36,
+              "double": 121,
+              "tied": 3,
+              "differentSite": 68,
+              "differentBell": 104,
+              "by": {
+                "hurt": 13,
+                "stolen": 63,
+                "tie": 3,
+                "time": 81
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 40,
+              "double": 119,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 84,
+                "tie": 1,
+                "time": 75
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 20,
+              "double": 139,
+              "tied": 1,
+              "differentSite": 77,
+              "differentBell": 118,
+              "by": {
+                "hurt": 10,
+                "stolen": 86,
+                "tie": 1,
+                "time": 63
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 27,
+              "double": 132,
+              "tied": 1,
+              "differentSite": 84,
+              "differentBell": 99,
+              "by": {
+                "hurt": 16,
+                "stolen": 88,
+                "survival": 3,
+                "tie": 1,
+                "time": 52
+              }
+            },
+            "8": {
+              "total": 157,
+              "you": 19,
+              "double": 136,
+              "tied": 2,
+              "differentSite": 107,
+              "differentBell": 80,
+              "by": {
+                "hurt": 5,
+                "stolen": 79,
+                "survival": 14,
+                "tie": 2,
+                "time": 57
+              }
+            },
+            "9": {
+              "total": 143,
+              "you": 16,
+              "double": 125,
+              "tied": 2,
+              "differentSite": 66,
+              "differentBell": 88,
+              "by": {
+                "hurt": 7,
+                "stolen": 77,
+                "survival": 21,
+                "tie": 2,
+                "time": 36
+              }
+            },
+            "10": {
+              "total": 122,
+              "you": 44,
+              "double": 78,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 94,
+                "time": 28
+              }
+            }
+          }
+        },
+        "double": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 0,
+          "draw": 160,
+          "both": 160,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 0,
+          "claimThree": 0,
+          "meanScore": [
+            0,
+            0
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0,
+              0
+            ],
+            "three": [
+              0,
+              0
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 0,
+            "double": 0,
+            "tied": 1600,
+            "differentSite": 0,
+            "differentBell": 0,
+            "by": {
+              "tie": 1600
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            }
+          }
+        },
+        "easy": {
+          "seeds": 160,
+          "survived": 123,
+          "won": 0,
+          "draw": 0,
+          "both": 123,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 48,
+          "claimThree": 0,
+          "meanScore": [
+            0.34375,
+            8.9
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0.23125,
+              0.375
+            ],
+            "three": [
+              0,
+              0
+            ]
+          },
+          "nights": {
+            "total": 1485,
+            "you": 55,
+            "double": 1424,
+            "tied": 6,
+            "differentSite": 534,
+            "differentBell": 687,
+            "by": {
+              "hurt": 1138,
+              "stolen": 177,
+              "survival": 37,
+              "tie": 6,
+              "time": 127
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 3,
+              "double": 157,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 128,
+                "stolen": 6,
+                "time": 26
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 4,
+              "double": 156,
+              "tied": 0,
+              "differentSite": 78,
+              "differentBell": 134,
+              "by": {
+                "hurt": 129,
+                "stolen": 24,
+                "time": 7
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 8,
+              "double": 151,
+              "tied": 1,
+              "differentSite": 97,
+              "differentBell": 106,
+              "by": {
+                "hurt": 114,
+                "stolen": 32,
+                "survival": 2,
+                "tie": 1,
+                "time": 11
+              }
+            },
+            "4": {
+              "total": 158,
+              "you": 11,
+              "double": 145,
+              "tied": 2,
+              "differentSite": 69,
+              "differentBell": 103,
+              "by": {
+                "hurt": 107,
+                "stolen": 20,
+                "survival": 2,
+                "tie": 2,
+                "time": 27
+              }
+            },
+            "5": {
+              "total": 156,
+              "you": 1,
+              "double": 155,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 137,
+                "survival": 14,
+                "time": 5
+              }
+            },
+            "6": {
+              "total": 142,
+              "you": 5,
+              "double": 136,
+              "tied": 1,
+              "differentSite": 65,
+              "differentBell": 106,
+              "by": {
+                "hurt": 104,
+                "stolen": 20,
+                "survival": 3,
+                "tie": 1,
+                "time": 14
+              }
+            },
+            "7": {
+              "total": 139,
+              "you": 5,
+              "double": 134,
+              "tied": 0,
+              "differentSite": 73,
+              "differentBell": 84,
+              "by": {
+                "hurt": 106,
+                "stolen": 26,
+                "survival": 2,
+                "time": 5
+              }
+            },
+            "8": {
+              "total": 137,
+              "you": 8,
+              "double": 127,
+              "tied": 2,
+              "differentSite": 86,
+              "differentBell": 73,
+              "by": {
+                "hurt": 93,
+                "stolen": 20,
+                "tie": 2,
+                "time": 22
+              }
+            },
+            "9": {
+              "total": 137,
+              "you": 6,
+              "double": 131,
+              "tied": 0,
+              "differentSite": 66,
+              "differentBell": 81,
+              "by": {
+                "hurt": 97,
+                "stolen": 29,
+                "survival": 1,
+                "time": 10
+              }
+            },
+            "10": {
+              "total": 136,
+              "you": 4,
+              "double": 132,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 123,
+                "survival": 13
+              }
+            }
+          }
+        },
+        "flame": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 23,
+          "draw": 24,
+          "both": 160,
+          "beatOnPoints": 23,
+          "winAfterDoubleFell": 0,
+          "claimOne": 159,
+          "claimThree": 115,
+          "meanScore": [
+            3.575,
+            6.0125
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.09375,
+              0.2
+            ],
+            "one": [
+              0.98125,
+              1
+            ],
+            "three": [
+              0.64375,
+              0.7875
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 572,
+            "double": 962,
+            "tied": 66,
+            "differentSite": 600,
+            "differentBell": 739,
+            "by": {
+              "hurt": 488,
+              "tie": 66,
+              "time": 1046
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 56,
+              "double": 79,
+              "tied": 25,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 11,
+                "tie": 25,
+                "time": 124
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 79,
+              "double": 76,
+              "tied": 5,
+              "differentSite": 74,
+              "differentBell": 134,
+              "by": {
+                "hurt": 23,
+                "tie": 5,
+                "time": 132
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 67,
+              "double": 87,
+              "tied": 6,
+              "differentSite": 96,
+              "differentBell": 106,
+              "by": {
+                "hurt": 25,
+                "tie": 6,
+                "time": 129
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 58,
+              "double": 96,
+              "tied": 6,
+              "differentSite": 69,
+              "differentBell": 104,
+              "by": {
+                "hurt": 28,
+                "tie": 6,
+                "time": 126
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 37,
+              "double": 122,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 92,
+                "tie": 1,
+                "time": 67
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 56,
+              "double": 101,
+              "tied": 3,
+              "differentSite": 82,
+              "differentBell": 118,
+              "by": {
+                "hurt": 44,
+                "tie": 3,
+                "time": 113
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 55,
+              "double": 98,
+              "tied": 7,
+              "differentSite": 87,
+              "differentBell": 99,
+              "by": {
+                "hurt": 53,
+                "tie": 7,
+                "time": 100
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 61,
+              "double": 93,
+              "tied": 6,
+              "differentSite": 110,
+              "differentBell": 83,
+              "by": {
+                "hurt": 23,
+                "tie": 6,
+                "time": 131
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 53,
+              "double": 100,
+              "tied": 7,
+              "differentSite": 82,
+              "differentBell": 95,
+              "by": {
+                "hurt": 42,
+                "tie": 7,
+                "time": 111
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 50,
+              "double": 110,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 147,
+                "time": 13
+              }
+            }
+          }
+        },
+        "fullChoir": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 70,
+          "draw": 11,
+          "both": 160,
+          "beatOnPoints": 70,
+          "winAfterDoubleFell": 0,
+          "claimOne": 160,
+          "claimThree": 139,
+          "meanScore": [
+            4.10625,
+            4.20625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.3625,
+              0.51875
+            ],
+            "one": [
+              1,
+              1
+            ],
+            "three": [
+              0.81875,
+              0.91875
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 657,
+            "double": 673,
+            "tied": 270,
+            "differentSite": 445,
+            "differentBell": 739,
+            "by": {
+              "hurt": 384,
+              "tie": 270,
+              "time": 946
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 69,
+              "double": 53,
+              "tied": 38,
+              "differentSite": 61,
+              "differentBell": 134,
+              "by": {
+                "hurt": 14,
+                "tie": 38,
+                "time": 108
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 70,
+              "double": 67,
+              "tied": 23,
+              "differentSite": 87,
+              "differentBell": 106,
+              "by": {
+                "hurt": 20,
+                "tie": 23,
+                "time": 117
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 76,
+              "double": 69,
+              "tied": 15,
+              "differentSite": 55,
+              "differentBell": 104,
+              "by": {
+                "hurt": 31,
+                "tie": 15,
+                "time": 114
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 39,
+              "double": 115,
+              "tied": 6,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 80,
+                "tie": 6,
+                "time": 74
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 84,
+              "double": 66,
+              "tied": 10,
+              "differentSite": 53,
+              "differentBell": 118,
+              "by": {
+                "hurt": 27,
+                "tie": 10,
+                "time": 123
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 90,
+              "double": 65,
+              "tied": 5,
+              "differentSite": 65,
+              "differentBell": 99,
+              "by": {
+                "hurt": 48,
+                "tie": 5,
+                "time": 107
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 79,
+              "double": 71,
+              "tied": 10,
+              "differentSite": 79,
+              "differentBell": 83,
+              "by": {
+                "hurt": 16,
+                "tie": 10,
+                "time": 134
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 79,
+              "double": 79,
+              "tied": 2,
+              "differentSite": 45,
+              "differentBell": 95,
+              "by": {
+                "hurt": 27,
+                "tie": 2,
+                "time": 131
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 71,
+              "double": 88,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 121,
+                "tie": 1,
+                "time": 38
+              }
+            }
+          }
+        },
+        "keep": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 31,
+          "draw": 18,
+          "both": 160,
+          "beatOnPoints": 31,
+          "winAfterDoubleFell": 0,
+          "claimOne": 158,
+          "claimThree": 118,
+          "meanScore": [
+            3.6,
+            5.90625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.1375,
+              0.25625
+            ],
+            "one": [
+              0.96875,
+              1
+            ],
+            "three": [
+              0.66875,
+              0.80625
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 576,
+            "double": 945,
+            "tied": 79,
+            "differentSite": 602,
+            "differentBell": 739,
+            "by": {
+              "hurt": 533,
+              "tie": 79,
+              "time": 988
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 55,
+              "double": 60,
+              "tied": 45,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 6,
+                "tie": 45,
+                "time": 109
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 75,
+              "double": 78,
+              "tied": 7,
+              "differentSite": 75,
+              "differentBell": 134,
+              "by": {
+                "hurt": 30,
+                "tie": 7,
+                "time": 123
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 48,
+              "double": 105,
+              "tied": 7,
+              "differentSite": 99,
+              "differentBell": 106,
+              "by": {
+                "hurt": 46,
+                "tie": 7,
+                "time": 107
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 75,
+              "double": 81,
+              "tied": 4,
+              "differentSite": 69,
+              "differentBell": 104,
+              "by": {
+                "hurt": 34,
+                "tie": 4,
+                "time": 122
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 23,
+              "double": 136,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 90,
+                "tie": 1,
+                "time": 69
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 69,
+              "double": 88,
+              "tied": 3,
+              "differentSite": 87,
+              "differentBell": 118,
+              "by": {
+                "hurt": 45,
+                "tie": 3,
+                "time": 112
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 63,
+              "double": 94,
+              "tied": 3,
+              "differentSite": 90,
+              "differentBell": 99,
+              "by": {
+                "hurt": 69,
+                "tie": 3,
+                "time": 88
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 66,
+              "double": 91,
+              "tied": 3,
+              "differentSite": 104,
+              "differentBell": 83,
+              "by": {
+                "hurt": 32,
+                "tie": 3,
+                "time": 125
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 66,
+              "double": 89,
+              "tied": 5,
+              "differentSite": 78,
+              "differentBell": 95,
+              "by": {
+                "hurt": 35,
+                "tie": 5,
+                "time": 120
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 36,
+              "double": 123,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 146,
+                "tie": 1,
+                "time": 13
+              }
+            }
+          }
+        },
+        "mixed": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 34,
+          "draw": 24,
+          "both": 160,
+          "beatOnPoints": 34,
+          "winAfterDoubleFell": 0,
+          "claimOne": 160,
+          "claimThree": 128,
+          "meanScore": [
+            3.98125,
+            5.625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.15625,
+              0.28125
+            ],
+            "one": [
+              1,
+              1
+            ],
+            "three": [
+              0.74375,
+              0.85625
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 637,
+            "double": 900,
+            "tied": 63,
+            "differentSite": 608,
+            "differentBell": 739,
+            "by": {
+              "hurt": 505,
+              "stolen": 1,
+              "tie": 63,
+              "time": 1031
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 58,
+              "double": 77,
+              "tied": 25,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 11,
+                "tie": 25,
+                "time": 124
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 76,
+              "double": 79,
+              "tied": 5,
+              "differentSite": 74,
+              "differentBell": 134,
+              "by": {
+                "hurt": 27,
+                "tie": 5,
+                "time": 128
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 74,
+              "double": 83,
+              "tied": 3,
+              "differentSite": 98,
+              "differentBell": 106,
+              "by": {
+                "hurt": 35,
+                "tie": 3,
+                "time": 122
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 77,
+              "double": 75,
+              "tied": 8,
+              "differentSite": 73,
+              "differentBell": 104,
+              "by": {
+                "hurt": 30,
+                "tie": 8,
+                "time": 122
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 23,
+              "double": 137,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 90,
+                "time": 70
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 74,
+              "double": 81,
+              "tied": 5,
+              "differentSite": 84,
+              "differentBell": 118,
+              "by": {
+                "hurt": 43,
+                "tie": 5,
+                "time": 112
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 76,
+              "double": 78,
+              "tied": 6,
+              "differentSite": 88,
+              "differentBell": 99,
+              "by": {
+                "hurt": 64,
+                "tie": 6,
+                "time": 90
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 65,
+              "double": 89,
+              "tied": 6,
+              "differentSite": 110,
+              "differentBell": 83,
+              "by": {
+                "hurt": 24,
+                "stolen": 1,
+                "tie": 6,
+                "time": 129
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 66,
+              "double": 89,
+              "tied": 5,
+              "differentSite": 81,
+              "differentBell": 95,
+              "by": {
+                "hurt": 41,
+                "tie": 5,
+                "time": 114
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 48,
+              "double": 112,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 140,
+                "time": 20
+              }
+            }
+          }
+        },
+        "oldShop": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 64,
+          "draw": 37,
+          "both": 160,
+          "beatOnPoints": 64,
+          "winAfterDoubleFell": 0,
+          "claimOne": 152,
+          "claimThree": 103,
+          "meanScore": [
+            3.10625,
+            3.2625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.325,
+              0.475
+            ],
+            "one": [
+              0.9125,
+              0.98125
+            ],
+            "three": [
+              0.56875,
+              0.71875
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 497,
+            "double": 522,
+            "tied": 581,
+            "differentSite": 101,
+            "differentBell": 66,
+            "by": {
+              "hurt": 320,
+              "tie": 581,
+              "time": 699
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 46,
+              "double": 43,
+              "tied": 71,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 13,
+                "tie": 71,
+                "time": 76
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 53,
+              "double": 46,
+              "tied": 61,
+              "differentSite": 6,
+              "differentBell": 4,
+              "by": {
+                "hurt": 23,
+                "tie": 61,
+                "time": 76
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 44,
+              "double": 82,
+              "tied": 34,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 49,
+                "tie": 34,
+                "time": 77
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 61,
+              "double": 64,
+              "tied": 35,
+              "differentSite": 15,
+              "differentBell": 14,
+              "by": {
+                "hurt": 33,
+                "tie": 35,
+                "time": 92
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 58,
+              "double": 70,
+              "tied": 32,
+              "differentSite": 22,
+              "differentBell": 12,
+              "by": {
+                "hurt": 44,
+                "tie": 32,
+                "time": 84
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 76,
+              "double": 70,
+              "tied": 14,
+              "differentSite": 29,
+              "differentBell": 18,
+              "by": {
+                "hurt": 18,
+                "tie": 14,
+                "time": 128
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 72,
+              "double": 79,
+              "tied": 9,
+              "differentSite": 29,
+              "differentBell": 18,
+              "by": {
+                "hurt": 28,
+                "tie": 9,
+                "time": 123
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 87,
+              "double": 68,
+              "tied": 5,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 112,
+                "tie": 5,
+                "time": 43
+              }
+            }
+          }
+        },
+        "pilgrim": {
+          "seeds": 160,
+          "survived": 39,
+          "won": 0,
+          "draw": 0,
+          "both": 39,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 45,
+          "claimThree": 0,
+          "meanScore": [
+            0.3125,
+            7.8
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0.2125,
+              0.35
+            ],
+            "three": [
+              0,
+              0
+            ]
+          },
+          "nights": {
+            "total": 1301,
+            "you": 50,
+            "double": 1248,
+            "tied": 3,
+            "differentSite": 506,
+            "differentBell": 603,
+            "by": {
+              "hurt": 924,
+              "stolen": 141,
+              "survival": 121,
+              "tie": 3,
+              "time": 112
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 21,
+              "double": 137,
+              "tied": 2,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 111,
+                "stolen": 5,
+                "tie": 2,
+                "time": 42
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 7,
+              "double": 153,
+              "tied": 0,
+              "differentSite": 82,
+              "differentBell": 134,
+              "by": {
+                "hurt": 119,
+                "stolen": 31,
+                "time": 10
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 5,
+              "double": 155,
+              "tied": 0,
+              "differentSite": 104,
+              "differentBell": 106,
+              "by": {
+                "hurt": 112,
+                "stolen": 30,
+                "time": 18
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 10,
+              "double": 149,
+              "tied": 1,
+              "differentSite": 74,
+              "differentBell": 104,
+              "by": {
+                "hurt": 113,
+                "stolen": 19,
+                "survival": 2,
+                "tie": 1,
+                "time": 25
+              }
+            },
+            "5": {
+              "total": 158,
+              "you": 0,
+              "double": 158,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 114,
+                "survival": 41,
+                "time": 3
+              }
+            },
+            "6": {
+              "total": 117,
+              "you": 2,
+              "double": 115,
+              "tied": 0,
+              "differentSite": 63,
+              "differentBell": 87,
+              "by": {
+                "hurt": 87,
+                "stolen": 20,
+                "survival": 8,
+                "time": 2
+              }
+            },
+            "7": {
+              "total": 109,
+              "you": 1,
+              "double": 108,
+              "tied": 0,
+              "differentSite": 66,
+              "differentBell": 71,
+              "by": {
+                "hurt": 82,
+                "stolen": 14,
+                "survival": 9,
+                "time": 4
+              }
+            },
+            "8": {
+              "total": 100,
+              "you": 2,
+              "double": 98,
+              "tied": 0,
+              "differentSite": 71,
+              "differentBell": 52,
+              "by": {
+                "hurt": 81,
+                "stolen": 8,
+                "survival": 8,
+                "time": 3
+              }
+            },
+            "9": {
+              "total": 92,
+              "you": 2,
+              "double": 90,
+              "tied": 0,
+              "differentSite": 46,
+              "differentBell": 49,
+              "by": {
+                "hurt": 66,
+                "stolen": 14,
+                "survival": 7,
+                "time": 5
+              }
+            },
+            "10": {
+              "total": 85,
+              "you": 0,
+              "double": 85,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 39,
+                "survival": 46
+              }
+            }
+          }
+        },
+        "reader": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 45,
+          "draw": 23,
+          "both": 160,
+          "beatOnPoints": 45,
+          "winAfterDoubleFell": 0,
+          "claimOne": 157,
+          "claimThree": 133,
+          "meanScore": [
+            4.23125,
+            5.24375
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.2125,
+              0.35
+            ],
+            "one": [
+              0.95625,
+              1
+            ],
+            "three": [
+              0.775,
+              0.8875
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 677,
+            "double": 839,
+            "tied": 84,
+            "differentSite": 592,
+            "differentBell": 739,
+            "by": {
+              "hurt": 464,
+              "tie": 84,
+              "time": 1052
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 55,
+              "double": 60,
+              "tied": 45,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 6,
+                "tie": 45,
+                "time": 109
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 77,
+              "double": 78,
+              "tied": 5,
+              "differentSite": 75,
+              "differentBell": 134,
+              "by": {
+                "hurt": 25,
+                "tie": 5,
+                "time": 130
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 66,
+              "double": 86,
+              "tied": 8,
+              "differentSite": 95,
+              "differentBell": 106,
+              "by": {
+                "hurt": 30,
+                "tie": 8,
+                "time": 122
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 83,
+              "double": 69,
+              "tied": 8,
+              "differentSite": 67,
+              "differentBell": 104,
+              "by": {
+                "hurt": 29,
+                "tie": 8,
+                "time": 123
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 30,
+              "double": 128,
+              "tied": 2,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 94,
+                "tie": 2,
+                "time": 64
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 80,
+              "double": 77,
+              "tied": 3,
+              "differentSite": 81,
+              "differentBell": 118,
+              "by": {
+                "hurt": 30,
+                "tie": 3,
+                "time": 127
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 82,
+              "double": 77,
+              "tied": 1,
+              "differentSite": 82,
+              "differentBell": 99,
+              "by": {
+                "hurt": 52,
+                "tie": 1,
+                "time": 107
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 76,
+              "double": 78,
+              "tied": 6,
+              "differentSite": 104,
+              "differentBell": 83,
+              "by": {
+                "hurt": 24,
+                "tie": 6,
+                "time": 130
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 70,
+              "double": 84,
+              "tied": 6,
+              "differentSite": 88,
+              "differentBell": 95,
+              "by": {
+                "hurt": 40,
+                "tie": 6,
+                "time": 114
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 58,
+              "double": 102,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 134,
+                "time": 26
+              }
+            }
+          }
+        },
+        "silentRoad": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 38,
+          "draw": 25,
+          "both": 160,
+          "beatOnPoints": 38,
+          "winAfterDoubleFell": 0,
+          "claimOne": 143,
+          "claimThree": 70,
+          "meanScore": [
+            2.35625,
+            3.5125
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.175,
+              0.3125
+            ],
+            "one": [
+              0.84375,
+              0.9375
+            ],
+            "three": [
+              0.3625,
+              0.5125
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 377,
+            "double": 562,
+            "tied": 661,
+            "differentSite": 258,
+            "differentBell": 381,
+            "by": {
+              "hurt": 318,
+              "tie": 661,
+              "time": 621
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 0,
+              "double": 0,
+              "tied": 160,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "tie": 160
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 10,
+              "double": 15,
+              "tied": 135,
+              "differentSite": 9,
+              "differentBell": 26,
+              "by": {
+                "hurt": 2,
+                "tie": 135,
+                "time": 23
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 24,
+              "double": 39,
+              "tied": 97,
+              "differentSite": 34,
+              "differentBell": 54,
+              "by": {
+                "hurt": 7,
+                "tie": 97,
+                "time": 56
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 37,
+              "double": 58,
+              "tied": 65,
+              "differentSite": 32,
+              "differentBell": 56,
+              "by": {
+                "hurt": 18,
+                "tie": 65,
+                "time": 77
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 43,
+              "double": 53,
+              "tied": 64,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 38,
+                "tie": 64,
+                "time": 58
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 47,
+              "double": 62,
+              "tied": 51,
+              "differentSite": 31,
+              "differentBell": 42,
+              "by": {
+                "hurt": 28,
+                "tie": 51,
+                "time": 81
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 47,
+              "double": 75,
+              "tied": 38,
+              "differentSite": 45,
+              "differentBell": 61,
+              "by": {
+                "hurt": 54,
+                "tie": 38,
+                "time": 68
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 50,
+              "double": 84,
+              "tied": 26,
+              "differentSite": 61,
+              "differentBell": 77,
+              "by": {
+                "hurt": 20,
+                "tie": 26,
+                "time": 114
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 49,
+              "double": 97,
+              "tied": 14,
+              "differentSite": 46,
+              "differentBell": 65,
+              "by": {
+                "hurt": 34,
+                "tie": 14,
+                "time": 112
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 70,
+              "double": 79,
+              "tied": 11,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 117,
+                "tie": 11,
+                "time": 32
+              }
+            }
+          }
+        },
+        "skull": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 25,
+          "draw": 23,
+          "both": 160,
+          "beatOnPoints": 25,
+          "winAfterDoubleFell": 0,
+          "claimOne": 160,
+          "claimThree": 133,
+          "meanScore": [
+            3.8875,
+            5.7625
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.1,
+              0.2125
+            ],
+            "one": [
+              1,
+              1
+            ],
+            "three": [
+              0.76875,
+              0.8875
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 622,
+            "double": 922,
+            "tied": 56,
+            "differentSite": 613,
+            "differentBell": 739,
+            "by": {
+              "hurt": 545,
+              "stolen": 1,
+              "tie": 56,
+              "time": 998
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 68,
+              "double": 71,
+              "tied": 21,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 5,
+                "tie": 21,
+                "time": 134
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 68,
+              "double": 85,
+              "tied": 7,
+              "differentSite": 79,
+              "differentBell": 134,
+              "by": {
+                "hurt": 20,
+                "tie": 7,
+                "time": 133
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 75,
+              "double": 78,
+              "tied": 7,
+              "differentSite": 102,
+              "differentBell": 106,
+              "by": {
+                "hurt": 34,
+                "tie": 7,
+                "time": 119
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 79,
+              "double": 78,
+              "tied": 3,
+              "differentSite": 67,
+              "differentBell": 104,
+              "by": {
+                "hurt": 39,
+                "tie": 3,
+                "time": 118
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 23,
+              "double": 137,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 95,
+                "time": 65
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 59,
+              "double": 97,
+              "tied": 4,
+              "differentSite": 85,
+              "differentBell": 118,
+              "by": {
+                "hurt": 65,
+                "tie": 4,
+                "time": 91
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 77,
+              "double": 77,
+              "tied": 6,
+              "differentSite": 89,
+              "differentBell": 99,
+              "by": {
+                "hurt": 69,
+                "tie": 6,
+                "time": 85
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 57,
+              "double": 98,
+              "tied": 5,
+              "differentSite": 110,
+              "differentBell": 83,
+              "by": {
+                "hurt": 32,
+                "tie": 5,
+                "time": 123
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 70,
+              "double": 87,
+              "tied": 3,
+              "differentSite": 81,
+              "differentBell": 95,
+              "by": {
+                "hurt": 43,
+                "stolen": 1,
+                "tie": 3,
+                "time": 113
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 46,
+              "double": 114,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 143,
+                "time": 17
+              }
+            }
+          }
+        },
+        "touch": {
+          "seeds": 160,
+          "survived": 160,
+          "won": 30,
+          "draw": 23,
+          "both": 160,
+          "beatOnPoints": 30,
+          "winAfterDoubleFell": 0,
+          "claimOne": 159,
+          "claimThree": 135,
+          "meanScore": [
+            3.8875,
+            5.81875
+          ],
+          "bootstrap95": {
+            "beat": [
+              0.125,
+              0.25
+            ],
+            "one": [
+              0.98125,
+              1
+            ],
+            "three": [
+              0.7875,
+              0.9
+            ]
+          },
+          "nights": {
+            "total": 1600,
+            "you": 622,
+            "double": 931,
+            "tied": 47,
+            "differentSite": 579,
+            "differentBell": 739,
+            "by": {
+              "hurt": 515,
+              "stolen": 1,
+              "tie": 47,
+              "time": 1037
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 42,
+              "double": 106,
+              "tied": 12,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 14,
+                "tie": 12,
+                "time": 134
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 75,
+              "double": 77,
+              "tied": 8,
+              "differentSite": 76,
+              "differentBell": 134,
+              "by": {
+                "hurt": 28,
+                "tie": 8,
+                "time": 124
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 60,
+              "double": 95,
+              "tied": 5,
+              "differentSite": 94,
+              "differentBell": 106,
+              "by": {
+                "hurt": 41,
+                "tie": 5,
+                "time": 114
+              }
+            },
+            "4": {
+              "total": 160,
+              "you": 74,
+              "double": 81,
+              "tied": 5,
+              "differentSite": 65,
+              "differentBell": 104,
+              "by": {
+                "hurt": 41,
+                "tie": 5,
+                "time": 114
+              }
+            },
+            "5": {
+              "total": 160,
+              "you": 29,
+              "double": 130,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 98,
+                "tie": 1,
+                "time": 61
+              }
+            },
+            "6": {
+              "total": 160,
+              "you": 64,
+              "double": 92,
+              "tied": 4,
+              "differentSite": 78,
+              "differentBell": 118,
+              "by": {
+                "hurt": 38,
+                "tie": 4,
+                "time": 118
+              }
+            },
+            "7": {
+              "total": 160,
+              "you": 80,
+              "double": 79,
+              "tied": 1,
+              "differentSite": 81,
+              "differentBell": 99,
+              "by": {
+                "hurt": 49,
+                "tie": 1,
+                "time": 110
+              }
+            },
+            "8": {
+              "total": 160,
+              "you": 69,
+              "double": 87,
+              "tied": 4,
+              "differentSite": 103,
+              "differentBell": 83,
+              "by": {
+                "hurt": 28,
+                "tie": 4,
+                "time": 128
+              }
+            },
+            "9": {
+              "total": 160,
+              "you": 67,
+              "double": 87,
+              "tied": 6,
+              "differentSite": 82,
+              "differentBell": 95,
+              "by": {
+                "hurt": 39,
+                "stolen": 1,
+                "tie": 6,
+                "time": 114
+              }
+            },
+            "10": {
+              "total": 160,
+              "you": 62,
+              "double": 97,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 139,
+                "tie": 1,
+                "time": 20
+              }
+            }
+          }
+        },
+        "walker": {
+          "seeds": 160,
+          "survived": 108,
+          "won": 0,
+          "draw": 0,
+          "both": 108,
+          "beatOnPoints": 0,
+          "winAfterDoubleFell": 0,
+          "claimOne": 68,
+          "claimThree": 5,
+          "meanScore": [
+            0.575,
+            8.2875
+          ],
+          "bootstrap95": {
+            "beat": [
+              0,
+              0
+            ],
+            "one": [
+              0.35,
+              0.5
+            ],
+            "three": [
+              0.00625,
+              0.0625
+            ]
+          },
+          "nights": {
+            "total": 1429,
+            "you": 92,
+            "double": 1326,
+            "tied": 11,
+            "differentSite": 512,
+            "differentBell": 665,
+            "by": {
+              "hurt": 1166,
+              "stolen": 24,
+              "survival": 52,
+              "tie": 11,
+              "time": 176
+            }
+          },
+          "byNight": {
+            "1": {
+              "total": 160,
+              "you": 8,
+              "double": 151,
+              "tied": 1,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 124,
+                "stolen": 1,
+                "tie": 1,
+                "time": 34
+              }
+            },
+            "2": {
+              "total": 160,
+              "you": 10,
+              "double": 149,
+              "tied": 1,
+              "differentSite": 79,
+              "differentBell": 134,
+              "by": {
+                "hurt": 140,
+                "stolen": 2,
+                "tie": 1,
+                "time": 17
+              }
+            },
+            "3": {
+              "total": 160,
+              "you": 13,
+              "double": 145,
+              "tied": 2,
+              "differentSite": 95,
+              "differentBell": 106,
+              "by": {
+                "hurt": 123,
+                "stolen": 4,
+                "survival": 2,
+                "tie": 2,
+                "time": 29
+              }
+            },
+            "4": {
+              "total": 158,
+              "you": 20,
+              "double": 136,
+              "tied": 2,
+              "differentSite": 66,
+              "differentBell": 103,
+              "by": {
+                "hurt": 122,
+                "stolen": 2,
+                "survival": 1,
+                "tie": 2,
+                "time": 31
+              }
+            },
+            "5": {
+              "total": 157,
+              "you": 1,
+              "double": 156,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 129,
+                "survival": 28
+              }
+            },
+            "6": {
+              "total": 129,
+              "you": 9,
+              "double": 118,
+              "tied": 2,
+              "differentSite": 59,
+              "differentBell": 95,
+              "by": {
+                "hurt": 107,
+                "stolen": 1,
+                "survival": 1,
+                "tie": 2,
+                "time": 18
+              }
+            },
+            "7": {
+              "total": 128,
+              "you": 10,
+              "double": 117,
+              "tied": 1,
+              "differentSite": 74,
+              "differentBell": 80,
+              "by": {
+                "hurt": 104,
+                "stolen": 6,
+                "survival": 2,
+                "tie": 1,
+                "time": 15
+              }
+            },
+            "8": {
+              "total": 126,
+              "you": 8,
+              "double": 116,
+              "tied": 2,
+              "differentSite": 79,
+              "differentBell": 71,
+              "by": {
+                "hurt": 99,
+                "stolen": 4,
+                "tie": 2,
+                "time": 21
+              }
+            },
+            "9": {
+              "total": 126,
+              "you": 10,
+              "double": 116,
+              "tied": 0,
+              "differentSite": 60,
+              "differentBell": 76,
+              "by": {
+                "hurt": 110,
+                "stolen": 4,
+                "survival": 1,
+                "time": 11
+              }
+            },
+            "10": {
+              "total": 125,
+              "you": 3,
+              "double": 122,
+              "tied": 0,
+              "differentSite": 0,
+              "differentBell": 0,
+              "by": {
+                "hurt": 108,
+                "survival": 17
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

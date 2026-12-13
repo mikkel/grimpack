@@ -46,8 +46,8 @@ window.RoadPrimer = function (options) {
       const more = document.createElement("details");
       more.id = "challenge-list";
       more.innerHTML =
-        "<summary>Beat the Double <span>Torment</span></summary>" +
-        "<p>The Double tried four paths to Vesper. Survive one it lost.</p>";
+        "<summary>Beat the Double <span>Challenges</span></summary>" +
+        "<p>On Torment the Double tried four paths to Vesper. Survive one it lost. Or keep score against it on your next journey.</p>";
       for (const c of challenges) {
         const b = document.createElement("button");
         const victories = c.rows.filter((row) => row.cleared).length;
@@ -63,6 +63,15 @@ window.RoadPrimer = function (options) {
         b.onclick = () => options.cross(() => stamps.add(c.slug), c);
         more.append(b);
       }
+      const race = document.createElement("button");
+      race.type = "button";
+      race.id = "offer-race";
+      race.className = "action";
+      race.innerHTML =
+        "<span>" + (options.racing() ? "Stop racing" : "Race the Double") +
+        "</span><small>Ten nights · Either mode</small><b aria-hidden='true'>›</b>";
+      race.onclick = options.race;
+      more.append(race);
       group.after(more);
     }
   }

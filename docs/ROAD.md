@@ -309,6 +309,23 @@ first crack of a lantern and whether the fire survives. An early death
 can end the observation before the reading time. The study records that
 time and excludes those cases from the error on scheduled wall health.
 
+Across [832 unseen builds](run-reports/v24-models.json) from 288
+campaigns, the original post caught 4.47 enemies on average. The best
+predicted **Crowd** choice caught 7.13, but theft went up by 2.28
+percentage points. The Double now guards an uncovered route when it
+can and chooses for the crowd otherwise. Its posts caught 5.61
+enemies, up 1.14 over the original (95% interval 0.85 to 1.42).
+They caught the thief on 32.9% of the boards, up 6.1 points (4.1 to
+8.2). The change in actual theft was less certain, down 0.96 points
+(−2.01 to +0.09). Intervals account for repeated decisions per seed.
+
+The estimates are useful for choosing between posts. Individual walls
+can still do much better or worse. The average absolute miss across
+all 4,160 placements was 2.23 catches. The miss on wall health was
+16 percentage points where we could observe it. These trials cover
+the shortlists used by the Double. The player's Scout can search the
+whole floor, including positions beyond those studied.
+
 ### How far ahead to plan
 
 **Tonight** and **Last bell** use the same information in an open pack.

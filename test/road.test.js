@@ -818,3 +818,45 @@ test("the live thief evaluates all sixteen replies and locks its order before th
   pilot.build(s);
   assert.equal(JSON.stringify(Raid.events(s.road.current)), expected);
 });
+
+test("watching the last ParticleGAN evaluation leaves all live forward buffers alone", () => {
+  let calls = 0, last;
+  Nets.observe((model, input, output, weights) => {
+    calls++;
+    last = { model, input, output: Array.from(output), weights: weights && Array.from(weights) };
+  });
+  try {
+    const zero = (words) => Buffer.alloc(Buffer.from(words, "base64").length).toString("base64");
+    for (const [key, model] of Object.entries(models)) {
+      if (!model.encode) continue;
+      const { input } = reports[key].probe;
+      const before = calls;
+      const live = Nets.routed(model);
+      const y = live(input);
+      const snapshot = last;
+      assert.equal(snapshot.model, model);
+      assert.deepEqual(snapshot.input, input);
+      const probe = Nets.routed(model, true).inspect(input, true);
+      assert.deepEqual(snapshot.weights, probe.routing);
+      assert.deepEqual(snapshot.output, probe.output);
+      // Set every routing logit to zero in a second model. The decoder
+      // should see exactly the mean of all rows in the learned table.
+      const unweighted = { ...model, query: [...model.query], mass: zero(model.mass) };
+      unweighted.query[2] = zero(unweighted.query[2]);
+      const equal = Nets.routed(unweighted, true)(input);
+      equal.forEach((v, i) => close(v, probe.uniform[i], 1e-11));
+      assert.ok(snapshot.output.some((v,i) => v !== equal[i]), key);
+      assert.equal(calls, before + 1);
+      assert.deepEqual(Array.from(y), snapshot.output);
+      assert.deepEqual(Array.from(live(input)), snapshot.output);
+    }
+    const model = models.masonry;
+    const y = Nets.draw(model)(() => 0.25);
+    assert.equal(last.model, model);
+    assert.equal(last.weights, null);
+    assert.equal(last.input, model.rows / 4);
+    assert.deepEqual(last.output, Array.from(y));
+  } finally {
+    Nets.observe(null);
+  }
+});

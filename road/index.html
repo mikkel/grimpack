@@ -59,6 +59,7 @@
 <script defer src="tools/road/player.js?v=24.0.0"></script>
 <script defer src="road/timetable.js?v=24.0.0"></script>
 <script defer src="road/witness.js?v=24.0.0"></script>
+<script defer src="road/signals.js?v=24.0.0"></script>
 <script defer src="road/watch.js?v=24.0.0"></script>
 </head>
 <body>
@@ -127,7 +128,38 @@
       <h2 id="site"></h2>
     </section>
     <div id="nights" role="group" aria-label="Replay any night"></div>
-    <div class="choices">
+    <div id="lenses" role="group" aria-label="Choose side panel">
+      <button id="play-plan" aria-pressed="true" aria-controls="strategy timeline">Decisions</button>
+      <button id="live-particles" aria-pressed="false" aria-controls="signals" aria-keyshortcuts="I"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h4l3-7 4 14 4-12 3 5h4"/></svg>ParticleGAN</button>
+    </div>
+    <section id="signals" hidden aria-label="Live ParticleGAN readings">
+      <div id="shape">
+        <label for="policy">Live network</label>
+        <span id="family"></span>
+      </div>
+      <select id="policy"></select>
+      <p id="function"></p>
+      <div id="counts"><span id="passes"></span><span id="size"></span></div>
+      <div id="trained">
+        <div class="read-head"><b id="bank"></b><span id="heaviest"></span></div>
+        <canvas id="weights" width="720" height="218" aria-label="Latest particle weights" role="img"></canvas>
+        <div class="read-head"><b id="meaning"></b><span id="units"></span></div>
+        <div id="values">
+          <span><small id="actual-label">Live</small><b id="actual"></b></span>
+          <span><small id="reference-label">Equal weights</small><b id="flat"></b></span>
+        </div>
+        <p id="interpret"></p>
+      </div>
+      <p id="silent" hidden></p>
+      <details id="how-live">
+        <summary>What am I seeing?</summary>
+        <p>This is the last evaluation of this network, including candidates the game considered and passed over. Counts include seeking and replay. The four-way experiment runs separately.</p>
+        <p>Each E22 bar is a learned particle’s share of the mix. The dotted line marks equal weight. Both readings use the same inputs and decoder. Only the live mix can affect play.</p>
+        <p>The V17 map maker draws one particle at a time. The board shows every row. A bright square marks the last draw.</p>
+        <a id="model-origin" href="https://github.com/HyperGAN/ParticleGAN/tree/0ee34a042146c8cfda9e0200783870b6b33eee83" target="_blank" rel="noopener">ParticleGAN source ↗</a>
+      </details>
+    </section>
+    <div class="choices" id="strategy">
       <div id="offered" role="group" aria-labelledby="fork-title">
         <h3 id="fork-title">Choose a road</h3>
         <div id="paths"><button id="left"></button><button id="right"></button></div>
@@ -185,6 +217,7 @@
   <p><b>At a fork</b> the chosen road grants a blessing. The other company joins the next boss as elites. Ring early to fight both now and give up the blessing. Open the comparison to play four choices through the next bell.</p>
   <p><b>From a finished game</b> the knight follows the same turns you took. Its cards, defenses and enemy orders can differ. If it falls early, try a different turn.</p>
   <p>Tap the fight or use Space to pause. The arrows jump two seconds. Press the period key to advance a tick. M turns on sound at normal speed. The link button copies this instant.</p>
+  <p>Press I or choose ParticleGAN to see the latest readings. Pick a network to inspect. Its name travels with the link.</p>
   <p>All fights run here in your browser. Watching never changes your saved journey.</p>
 </dialog>
 <dialog id="share" aria-labelledby="share-heading">

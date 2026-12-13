@@ -13,6 +13,7 @@
     W = RoadWitness,
     E = GrimEngine;
   const params = new URLSearchParams(location.search);
+  const signals = RoadSignals(params.get("net"), () => link());
   const valid = (x) => /^\d{1,10}$/.test(x) && Number(x) <= 0xffffffff;
   const nightOf = (x) => (/^(?:[1-9]|10)$/.test(x) ? +x : 1);
   const start = {
@@ -93,6 +94,7 @@
     $("duel").href = duel.href;
     if (o.way) params.set("way", o.way);
     if (o.posts) params.set("posts", o.posts);
+    if (signals.active()) params.set("net", signals.active());
     const n = seeking ? seeking.night : game().wave;
     if (n > 1) params.set("night", n);
     const tick = seeking ? seeking.tick : game().tick;
@@ -372,10 +374,16 @@
       ];
     const order = s.hunt?.call;
     if (order) {
-      const intent = ["The pack spreads to close the exits.", "The pack breaks ranks and charges.",
-        "The hunters hold back to draw a dodge."][order.row];
-      const answer = ["The knight holds course.", "The knight looks for a gap through the pack.",
-        "The knight tries to draw them wide."][order.reply];
+      const intent = [
+        "The pack spreads to close the exits.",
+        "The pack breaks ranks and charges.",
+        "The hunters hold back to draw a dodge.",
+      ][order.row];
+      const answer = [
+        "The knight holds course.",
+        "The knight looks for a gap through the pack.",
+        "The knight tries to draw them wide.",
+      ][order.reply];
       return [order.name, intent + " " + answer];
     }
     const trace = s.hunt?.trace;
@@ -443,6 +451,7 @@
     text("continue", busy ? "Watch from here" : done ? "Start over" : "Next night →");
   }
   function status() {
+    signals.render();
     const s = game();
     if (!seeking && shown !== movie.view) prepare();
     const active = !paused && !seeking && !movie.ended();
@@ -527,6 +536,7 @@
   }
   function startMovie(o, n = 1, tick = 0, pause = paused) {
     seeking = { night: n, tick };
+    signals.clear();
     movie = W.create(o, emit);
     if (!tick && n === 1) seeking = null;
     paused = pause;
@@ -863,6 +873,8 @@
       ArrowRight: () => move(120),
       m: mute,
       M: mute,
+      i: signals.toggle,
+      I: signals.toggle,
     }[e.key];
     if (act) {
       e.preventDefault();

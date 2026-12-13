@@ -286,3 +286,43 @@ dialog b{color:#f6daa9}
  #message{padding-block:5px}
  #ring{margin-top:6px}
 }
+
+/* Optional live readings from the viewer's own game. */
+#lenses{display:grid;grid-template-columns:.92fr 1.08fr;border-bottom:1px solid var(--line);background:#0d0b0b}
+#lenses button{height:38px;font-weight:700;font-size:15px;color:var(--dim);border:0;border-radius:0;background:none;padding:0}
+#lenses button+button{border-left:1px solid var(--line)}
+#lenses button[aria-pressed=true]{background:linear-gradient(to top,#813e2252,transparent);color:#ffd190;box-shadow:inset 0 -2px #e8a264}
+#lenses button:hover{color:#ffe7b1;background-color:#47271555}
+#lenses svg{width:21px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+#signals{padding:15px 17px;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.25}
+#shape,#counts,.read-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#shape label,.read-head b{font-size:16px;color:#f4dec1}
+#family,#counts,.read-head span{color:#d4b994;font-size:14px}
+#counts{padding:10px 0 9px;border-bottom:1px solid var(--line);font-weight:700}
+#policy{width:100%;min-height:38px;font-size:17px;font-weight:700;color:#ffce8f;margin:6px 0 9px}
+#function,#interpret,#how-live p{color:#d6c7b6;text-wrap:pretty}
+#weights{display:block;width:100%;height:auto;margin:7px 0 12px;background:linear-gradient(#181312,#080708);border:1px solid #9976545c;padding:5px 3px}
+#trained{padding-top:10px}
+#heaviest{color:var(--gold);font-weight:700}
+#values{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0 9px}
+#values span{padding:7px 11px;font-size:14px;background:#0c0b0c;border:1px solid #947c624a}
+#values small,#values b{display:block;font-size:14px;color:var(--dim)}
+#values b{font-size:21px;line-height:1.16;color:var(--bone)}
+#values span:first-child{background:linear-gradient(140deg,#42271599,#170f0d);border-color:#edb46e85}
+#values span:first-child b{color:var(--gold)}
+#silent{padding:24px 12px;color:#e5b785}
+#how-live{border-top:1px solid var(--line);margin-top:12px}
+#how-live summary{padding:11px 0 2px;color:#ffce8f}
+#how-live p{margin:10px 0}
+#model-origin{text-decoration:underline;text-underline-offset:3px;color:#ffce8f}
+@media(max-width:1080px),(max-height:780px){
+ #signals{padding:11px 13px}
+ #lenses button{height:34px}
+ #weights{max-height:118px}
+ #shape label,.read-head b{font-size:15px}
+ #units{font-size:13px}
+}
+@media(max-width:760px),(max-width:960px) and (orientation:portrait){
+ #weights{max-height:135px}
+ #lenses button{height:40px}
+}

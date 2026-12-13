@@ -37,7 +37,14 @@
 
   // E22 RoutedRows. Use the learned log masses and EVERY row. Match
   // served_model().routed_forward(context), clean mode without noise.
-  function routed(model) {
+  // A spectator may listen to the existing decisions. No callbacks
+  // in the player, workers or offline study. Never spend a random draw
+  // or interleave these private copies with a gameplay prediction.
+  let listener;
+  function observe(handler) {
+    listener = handler;
+  }
+  function routed(model, silent = false) {
     if (model.format !== "f32le") throw Error("Unknown ParticleGAN export");
     const { encode, query, decode } = model;
     const n = query[0],
@@ -79,13 +86,28 @@
       }
       const y = output(hidden(mix));
       for (let i = 0; i < y.length; i++) y[i] = mu[i] + sd[i] * y[i];
+      if (listener && !silent) listener(model, input, y, weights);
       return y;
     }
+    let compareHidden, compareDecode;
     // Read the exact mix used on this call for the offline parity
     // audit. Gameplay doesn't allocate a copy on every shot.
-    forward.inspect = (input) => {
+    forward.inspect = (input, compare = false) => {
       const y = forward(input);
-      return { output: Array.from(y), routing: Array.from(weights), code: Array.from(mix.subarray(n)) };
+      const actual = { output: Array.from(y), routing: Array.from(weights), code: Array.from(mix.subarray(n)) };
+      if (compare) {
+        // Reuse this exact context, then substitute the average of
+        // the learned codes. The counterfactual has its own decoder
+        // scratch and cannot overwrite a shot or alter the next frame.
+        compareHidden ||= dense(decode[0], true);
+        compareDecode ||= dense(decode[1]);
+        const baseline = mix.slice();
+        baseline.fill(0, n);
+        for (let i = 0; i < table.length; i++) baseline[n + (i % k)] += table[i] / count;
+        const alt = compareDecode(compareHidden(baseline));
+        actual.uniform = Array.from(alt, (a, i) => mu[i] + sd[i] * a);
+      }
+      return actual;
     };
     return forward;
   }
@@ -110,7 +132,12 @@
     const count = table.length / width;
     if (!Number.isInteger(count) || count !== model.rows) throw Error("Invalid prior shape");
     const rows = Array.from({ length: count }, (_, i) => table.subarray(i * width, (i + 1) * width));
-    return (random) => forward(rows[Math.floor(count * random())]);
+    return (random) => {
+      const index = Math.floor(count * random());
+      const value = forward(rows[index]);
+      if (listener) listener(model, index, value, null);
+      return value;
+    };
   }
-  return { routed, generator, draw };
+  return { routed, generator, draw, observe };
 });

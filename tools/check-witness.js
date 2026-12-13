@@ -155,6 +155,33 @@ async function run(b) {
   await p.reload();
   await pause(2, 121);
   await verify(observed);
+  // A panel is a lens on the current replay. Toggling or sharing it must
+  // neither advance a tick nor count the reference decoder as a live pass.
+  await p.keyboard.press("i");
+  await p.waitForSelector("#signals");
+  assert.equal(new URL(p.url()).searchParams.get("net"), "pursuit");
+  const passes = await p.textContent("#passes");
+  assert.match(passes, /^[1-9][0-9,]* evaluations?$/);
+  assert.match(await p.textContent("#family"), /^E22/);
+  assert.match(await p.textContent("#actual"), / px$/);
+  await shot(p, "pursuit");
+  await p.selectOption("#policy", "masonry");
+  assert.match(await p.textContent("#family"), /^V17/);
+  assert.match(await p.textContent("#heaviest"), /^Row \d+ of 256$/);
+  await shot(p, "masonry");
+  await p.selectOption("#policy", "pursuit");
+  assert.equal(await p.textContent("#passes"), passes);
+  await verify(observed);
+  await p.selectOption("#policy", "pitch");
+  const decision = await p.textContent("#actual");
+  await p.reload();
+  await pause(2,121);
+  await p.waitForSelector("#signals");
+  assert.equal(await p.inputValue("#policy"), "pitch");
+  assert.equal(await p.textContent("#actual"), decision);
+  await p.tap("#play-plan");
+  assert.equal(new URL(p.url()).searchParams.has("net"), false);
+  await verify(observed);
   await p.tap("#eye");
   assert.equal(await p.getAttribute("#eye", "aria-pressed"), "false");
   await p.tap("#back");

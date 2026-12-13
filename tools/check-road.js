@@ -337,6 +337,75 @@ async function mobile(b) {
   assert.equal(await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil")), null);
   await p.close();
 }
+async function departures(p) {
+  const before = await p.evaluate(() => {
+    window.skipBattle = false;
+    window.lastKnight = window.live;
+    return JSON.stringify([
+      live.stats,
+      live.phase,
+      live.road.track,
+      localStorage.getItem("grimpack-road-v1-vigil"),
+      localStorage.getItem("grimpack-records"),
+    ]);
+  });
+  assert.equal(await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil-forks")), null);
+  await p.click("#end-roads");
+  await p.waitForSelector("#other-roads[open] .other-option");
+  assert.equal(await p.inputValue("#other-night"), "9");
+  assert.equal(await p.locator("#other-cards article").count(), 2);
+  assert.equal(await p.locator("#other-cards .other-option").count(), 4);
+  const active = await p.evaluate(() => +BellRoad.trace(lastKnight.road).slice(-1));
+  assert.equal(await p.getAttribute("#other-cards .yours", "data-index"), String(active));
+  const branches = await p.locator("#other-night option").count();
+  assert.equal(branches, 7);
+  await p.selectOption("#other-night", "8");
+  await p.waitForSelector("#other-roads[open] .other-option");
+  await p.selectOption("#other-night", "9");
+  await p.waitForFunction(
+    () => document.querySelectorAll("#other-roads .lives,#other-roads .lost").length === 4,
+    null,
+    { timeout: 180000 },
+  );
+  await shot(p, "untaken");
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [768, 1024],
+    [1380, 900],
+  ]) {
+    await p.setViewportSize({ width, height });
+    const out = await p.evaluate(() => {
+      const b = document.querySelector("#other-roads");
+      return [b.clientWidth, b.scrollWidth, b.clientHeight, b.scrollHeight];
+    });
+    assert.ok(out[0] >= out[1] - 1, out);
+    await shot(p, "untaken-" + width);
+  }
+  await p.click('#other-cards .other-option[data-index="' + (active ^ 1) + '"]');
+  await p.waitForSelector("#app[data-practice=watch]");
+  await p.waitForFunction(() => live.tick > 2);
+  await p.keyboard.press("ArrowDown");
+  await p.waitForSelector("#app[data-practice=play]");
+  await p.click("#btn-pause");
+  await p.click("#end-practice");
+  await p.waitForSelector("#other-roads[open]");
+  assert.equal(await p.locator("#other-roads .lives,#other-roads .lost").count(), 4);
+  await p.click("#other-finish");
+  await p.waitForSelector("#end-screen[open]");
+  const after = await p.evaluate(() => {
+    window.live = lastKnight;
+    return JSON.stringify([
+      live.stats,
+      live.phase,
+      live.road.track,
+      localStorage.getItem("grimpack-road-v1-vigil"),
+      localStorage.getItem("grimpack-records"),
+    ]);
+  });
+  assert.equal(after, before);
+}
 async function climb(b) {
   const p = await page(b, false);
   await p.click("#btn-start");
@@ -518,6 +587,7 @@ async function climb(b) {
     const way = await p.evaluate(() => BellRoad.trace(live.road));
     assert.match(way, /^[0-3]{7}$/);
     assert.equal(watch.searchParams.get("way"), way);
+    await departures(p);
     await p.click("#end-book");
     assert.equal(await p.locator(".leaf").count(), 10);
     await p.selectOption("#report-night", "0");

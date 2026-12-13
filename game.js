@@ -16,7 +16,7 @@
   let onRoad = query.get("journey") !== "0" && horde !== "classic";
   const pilgrimage = $("pilgrimage");
   let run = null, startingSeed = initialSeed, journal = [], keys = new Set();
-  let echo = null, practice = null, review = null;
+  let echo = null, practice = null, review = null, returns = null;
   const ui = { mouse: { x: 480, y: 240, inside: false }, selected: null, barrier: false, fps: 0 };
   const controls = { x: 0, y: 0, aim: null, dash: false, knell: false };
   // A press in the last eight frames of recovery gets the next dodge.
@@ -134,6 +134,7 @@
     travel(plan,review) {
       if (!run?.road) return;
       if (!review && run.phase === "road") {
+        returns.remember(run,plan);
         if (!run.travel(plan.site.id,!!plan.called)) { showRoad(); return; }
         saveRoad(); arena.reset();
       }
@@ -230,9 +231,18 @@
       const key = slot(run.difficulty);
       // A newer tab may now own this road. Do not erase its progress.
       if (localStorage.getItem(key) !== latest) { canSave = false; return; }
-      if (remove) { localStorage.removeItem(key); latest = null; canSave = false; return; }
+      if (remove) {
+        localStorage.removeItem(key); latest = null; canSave = false;
+        localStorage.removeItem(key+"-forks");
+        return;
+      }
       const data = run.checkpoint(formations);
-      if (data !== latest) { localStorage.setItem(key,data); latest = data; }
+      if (data !== latest) {
+        // Reserve the space for the real save before the optional replays.
+        localStorage.removeItem(key+"-forks");
+        localStorage.setItem(key,data); latest = data;
+        returns.archive(key,data);
+      }
     } catch { canSave = false; }
   }
   $("resume-road").onclick = () => {
@@ -253,6 +263,8 @@
     if (menu.open) menu.close();
     if (dawn.open) dawn.close();
     arena.reset(); journal = []; formations = []; echo = null; clearInput();
+    returns ||= RoadReturns(arena.scenery, enterPractice, emit);
+    returns.clear();
     ui.selected = null; ui.barrier = false; ui.mouse.inside = false;
     $("toast").classList.remove("show"); $("wave-banner").classList.remove("show");
     seed ??= crypto.getRandomValues(new Uint32Array(1))[0];
@@ -263,6 +275,7 @@
     }
     canSave = !!run.road;
     try { latest = localStorage.getItem(slot(run.difficulty)); } catch { canSave = false; }
+    if (loaded && run.road) returns.restore(slot(run.difficulty),latest,run);
     saveRoad();
     $("app").dataset.horde = run.horde;
     startingSeed = null;
@@ -274,7 +287,7 @@
   }
   function mainMenu() {
     atlas.close();
-    run = null; echo = null; clearInput(); music();
+    run = null; echo = null; returns?.clear(); clearInput(); music();
     if (end.open) end.close();
     if (menu.open) menu.close();
     $("app").hidden = true; $("title-screen").hidden = false;
@@ -1080,6 +1093,7 @@
     }
     text("btn-again", "New " + run.diff.name.toLowerCase() + " run");
     $("end-watch").href = watchSeed(run.seed, run.wave, run.horde, !!run.road, run.road ? BellRoad.trace(run.road) : "");
+    $("end-roads").hidden = !returns.available;
     $("end-echo").hidden = !echo?.first;
     text("end-echo","Practice night " + run.wave);
     text("end-watch", run.road ? "Watch this route" : "Watch the knight · Night " + run.wave);
@@ -1098,10 +1112,12 @@
     review.open(echo);
   }
   $("end-echo").onclick = openPractice;
-  function enterPractice(attempt,from) {
+  $("end-roads").onclick = () => returns.open();
+  function enterPractice(attempt,from,back=openPractice) {
     end.close();
-    practice = {attempt,source:run,journal,waiting:from>0};
+    practice = {attempt,source:run,journal,back,waiting:from>0};
     run = attempt.game;
+    text("location",run.map.name+"  ·  "+run.seed);
     journal = [];
     arena.reset();
     $("app").dataset.practice = attempt.watching ? "watch" : "play";
@@ -1132,7 +1148,9 @@
   function leavePractice() {
     if (!practice) return;
     if (menu.open) menu.close();
+    const back = practice.back;
     run = practice.source;
+    text("location",run.map.name+"  ·  "+run.seed);
     journal = practice.journal;
     practice = null;
     delete $("app").dataset.practice;
@@ -1142,7 +1160,7 @@
     text("mode-name",run.diff.name);
     clearInput(); resetClock(); ui.barrier = false;
     arena.reset(); arena.render(run,ui);
-    music(); updateHUD(); showEnd(); openPractice();
+    music(); updateHUD(); showEnd(); back();
   }
   function endCoda() {
     coda = 0;
@@ -1247,7 +1265,7 @@
       if ((k === "p" || (k === "g" && menuPage === "book") || (k === "u" && menuPage === "forge")) && !ev.repeat) menu.close();
       return;
     }
-    if ($("rehearsal").open || atlas.key(ev)) return;
+    if ($("rehearsal").open || $("other-roads").open || atlas.key(ev)) return;
     if (dawn.open && /^[123]$/.test(k) && !ev.repeat) { pickReward(Number(k) - 1); return; }
     if (run && k === "g" && !ev.repeat) { showMenu("book"); return; }
     if (!inGame()) return;

@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="road/table.css?v=24.0.0">
 <link rel="stylesheet" href="road/forge.css?v=24.0.0">
 <link rel="stylesheet" href="road/echo.css?v=24.0.0">
+<link rel="stylesheet" href="road/returns.css?v=24.0.0">
 <link rel="icon" href="assets/pack.jpg">
 <!-- Share the original spectator's finite-angle arithmetic with the
      playable road so a seed can cross browsers and the practice room. -->
@@ -72,6 +73,9 @@
 <script defer src="hunt/knight.js?v=24.0.0"></script>
 <script defer src="road/footwork.js?v=24.0.0"></script>
 <script defer src="tools/road/player.js?v=24.0.0"></script>
+<script defer src="road/witness.js?v=24.0.0"></script>
+<script defer src="road/comparison.js?v=24.0.0"></script>
+<script defer src="road/returns.js?v=24.0.0"></script>
 <script defer src="road/echo.js?v=24.0.0"></script>
 <script defer src="road/practice.js?v=24.0.0"></script>
 <script defer src="game.js?v=24.0.0"></script>
@@ -375,11 +379,26 @@
   <div class="run-review">
     <button id="end-book" class="text-btn"><svg><use href="#i-book"/></svg>Review build <kbd>G</kbd></button>
     <button id="end-echo" class="text-btn" hidden></button>
+    <button id="end-roads" class="text-btn" hidden>Roads untaken</button>
     <a id="end-watch" class="text-btn" aria-label="Watch the ParticleGAN knight play this seed">Watch this seed</a>
   </div>
   <button id="btn-again" class="primary">Another Vigil</button>
   <div class="end-links"><button id="btn-same" class="text-btn">Retry this seed</button><button id="btn-share" class="text-btn">Copy seed link</button><button id="btn-title" class="text-btn">Main menu</button></div>
   <input id="share-fallback" aria-label="Seed link" readonly hidden>
+</dialog>
+<dialog id="other-roads" class="sheet" aria-labelledby="other-title" aria-describedby="other-about">
+  <button class="icon-btn" id="other-close" aria-label="Back to results"><svg><use href="#i-close"/></svg></button>
+  <p class="eyebrow">The Ashen Double</p>
+  <h2 id="other-title">Roads untaken</h2>
+  <div class="other-head">
+    <select id="other-night" aria-label="Return to a fork"></select>
+    <span id="other-start"></span>
+  </div>
+  <p id="other-about"></p>
+  <div id="other-cards"></div>
+  <p id="other-status" role="status"></p>
+  <p id="other-play">Pick a fight to watch one night. Move to take control. Your run stays as it ended.</p>
+  <button class="text-btn" id="other-finish">Back to results</button>
 </dialog>
 <dialog id="rehearsal" class="sheet" aria-labelledby="echo-title" aria-describedby="echo-copy">
   <button class="icon-btn" id="echo-close" aria-label="Back to results"><svg><use href="#i-close"/></svg></button>

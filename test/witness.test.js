@@ -156,3 +156,49 @@ test("paired analysis attributes either kind of choice and preserves ties", () =
   assert.equal(result.bell.ringMinusGiftBlows, 10);
   assert.equal(result.bell.ringMinusGiftBossDamage, -1);
 });
+
+test("a fork inherits the player's actual costs and admits a separate human takeover", () => {
+  const w = W.create({ seed: 102, mode: "vigil" });
+  const s = end(w);
+  assert.equal(s.phase, "road");
+  // A measured expense on this run. The fork must preserve it.
+  s.player.hp = Math.max(1, s.player.hp - 14);
+  s.ashes += 6;
+  const stored = s.checkpoint();
+  const saved = W.remember(s, s.road.offers[1].early);
+  assert.equal(saved.night, 2);
+  assert.equal(saved.index, 3);
+  assert.equal(saved.dawn, stored);
+  assert.equal(W.remember(s, {}), undefined);
+  const a = W.rehearse(saved.dawn, saved.index);
+  assert.equal(a.game.wave, 2);
+  assert.ok(a.watching);
+  assert.equal(a.game.player.hp, s.player.hp);
+  assert.equal(a.game.map.name, saved.site);
+  assert.equal(a.game.road.current.gift, null);
+  assert.equal(a.game.road.current.band.length, 2);
+  const other = W.rehearse(saved.dawn, 0);
+  assert.notEqual(other.game.map.name, saved.site);
+  assert.ok(other.game.road.current.gift);
+  assert.equal(other.game.road.shadows.length, 1);
+  assert.equal(other.result, undefined);
+  assert.ok(other.takeOver());
+  assert.equal(other.takeOver(), false);
+  const x = other.game.player.x;
+  for (let i = 0; i < 7; i++) other.step({ x: 1, y: 0 });
+  assert.ok(other.game.player.x > x);
+  while (a.game.phase === "wave") a.step();
+  const roll = W.trial(saved.dawn, {}, "way", saved.index);
+  let first;
+  while (!first) {
+    const { value, done } = roll.next();
+    assert.ok(!done);
+    first = value.first;
+  }
+  assert.ok(a.result.watching);
+  assert.equal(a.result.cleared, first.cleared);
+  assert.equal(a.result.hurt, first.hurt);
+  assert.equal(a.result.loss, first.loss);
+  assert.equal(a.takeOver(), false);
+  assert.equal(s.checkpoint(), stored);
+});

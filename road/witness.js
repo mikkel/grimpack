@@ -220,5 +220,59 @@
       }
     }
   }
-  return { settings, orders, change, create, trial, batch };
+  // Save only quiet forks the player reached. Never put them in
+  // a seed link or recursively embed them in the engine checkpoint.
+  function remember(s, plan) {
+    if (s.phase !== "road" || s.road?.offers.length !== 2) return;
+    const index = ruling(s).indexOf(plan);
+    if (index < 0) return;
+    const dawn = s.checkpoint();
+    if (dawn) return { dawn, index, night: s.wave + 1, site: plan.site.name };
+  }
+
+  // One isolated fight from the end screen. Build from the same quiet
+  // dawn, with exactly the same draft and opening as the worker trial.
+  // A human may take the reins at any tick without touching the old run.
+  function rehearse(dawn, index, emit) {
+    let watching = true,
+      live = false;
+    const game = E.create({
+      checkpoint: dawn,
+      emit: (...args) => {
+        if (live && emit) emit(...args);
+      },
+    });
+    const o = change({}, game.wave + 1, "way", index);
+    const damage = harm(game),
+      stolen = game.stats.stolen;
+    const play = open(game, o);
+    live = true;
+    return {
+      game,
+      plan: play.plan,
+      get watching() {
+        return watching;
+      },
+      get result() {
+        if (game.phase === "wave") return;
+        return {
+          hurt: Math.round(harm(game) - damage),
+          loss: game.stats.stolen - stolen,
+          cleared: game.phase === "road" || game.phase === "win",
+          watching,
+        };
+      },
+      step(input = {}) {
+        if (game.phase !== "wave") return;
+        if (watching) step(game, play);
+        else game.step(input);
+      },
+      takeOver() {
+        if (!watching || game.phase !== "wave") return false;
+        watching = false;
+        return true;
+      },
+    };
+  }
+  return { settings, orders, change, create, trial, batch, remember, rehearse };
 });

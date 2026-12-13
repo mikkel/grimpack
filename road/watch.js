@@ -667,16 +667,10 @@
       ready();
     });
   }
-  const pool = [];
+  let halt;
   function stopTrials() {
-    for (const worker of pool) {
-      // A fast tab switch can interrupt importScripts. The closed
-      // worker must never restart a stale branch on the main thread.
-      worker.onerror = (e) => e.preventDefault();
-      worker.onmessage = null;
-      worker.terminate();
-    }
-    pool.length = 0;
+    halt?.();
+    halt = null;
   }
   function compare(key) {
     stopTrials();
@@ -737,7 +731,6 @@
       options = movie.options;
     const remaining = () => [0, 1, 2, 3].filter((i) => !records[i]);
     const valid = () => token === marker && $("experiment").open;
-    let slow = false;
     function summary() {
       const left = remaining().length;
       if (left) {
@@ -773,58 +766,13 @@
         }
       }
     }
-    // A local file or a browser with workers disabled can still play
-    // the comparison in slices without blocking the close button.
-    function fallback() {
-      if (slow || !valid()) return;
-      slow = true;
-      stopTrials();
-      const batch = W.batch({ dawn, options, key, indices: remaining() });
-      function slice() {
-        if (!valid()) return;
-        if (document.hidden) {
-          requestAnimationFrame(slice);
-          return;
-        }
-        try {
-          const start = performance.now();
-          do {
-            const { value, done } = batch.next();
-            if (done) return;
-            receive(value);
-          } while (performance.now() - start < 15);
-          requestAnimationFrame(slice);
-        } catch (err) {
-          text("working", "The comparison stopped. Close to resume the current fight.");
-          console.error(err);
-        }
-      }
-      requestAnimationFrame(slice);
-    }
     summary();
-    const pending = remaining();
-    if (!pending.length) return;
-    if (location.protocol === "file:" || !window.Worker) return fallback();
-    try {
-      const count = Math.min(pending.length, navigator.hardwareConcurrency >= 6 ? 2 : 1);
-      for (let i = 0; i < count; i++) {
-        const worker = new Worker(new URL("road/run-trials.js?v=24.0.0", document.baseURI));
-        pool.push(worker);
-        worker.onerror = (e) => {
-          e.preventDefault();
-          if (!valid() || slow || !pool.includes(worker)) return;
-          console.warn("Using local comparison", e.message);
-          fallback();
-        };
-        worker.onmessage = (e) => {
-          if (!slow) receive(e.data);
-        };
-        const indices = pending.filter((_, j) => j % count === i);
-        worker.postMessage({ dawn, options, key, indices });
-      }
-    } catch {
-      fallback();
-    }
+    if (!remaining().length) return;
+    halt = RoadComparison({ dawn, options, key, indices: remaining() }, receive, (err) => {
+      if (!valid()) return;
+      text("working", "The comparison stopped. Close to resume the current fight.");
+      console.error(err);
+    });
   }
   $("compare").onclick = () => {
     open("experiment");

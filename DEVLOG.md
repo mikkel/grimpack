@@ -906,3 +906,9 @@ the next roads after the fade so the last strike plays without a hitch.
 
 Reduced motion now holds the result on the board with the full ash
 total. The game still saves the reward on the winning hit.
+
+## v24.0.3 (2026-12-13) — Refresh the game files
+
+Some visits to the public site received empty scripts even though the
+download reported success. This release gives browsers fresh URLs for
+the game and its workers. The last-hit timing and saved runs are unchanged.

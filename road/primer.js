@@ -41,6 +41,30 @@ window.RoadPrimer = function (options) {
     group.querySelector("#lesson-fork").onclick = () => options.cross(() => stamps.add("fork"));
     group.querySelectorAll("[data-lesson]").forEach((b) => (b.onclick = () => open(+b.dataset.lesson)));
     body.querySelector("h3").before(group);
+    const challenges = window.RoadDuels?.cases;
+    if (challenges?.length) {
+      const more = document.createElement("details");
+      more.id = "challenge-list";
+      more.innerHTML =
+        "<summary>Beat the Double <span>Torment</span></summary>" +
+        "<p>The Double tried four paths to Vesper. Survive one it lost.</p>";
+      for (const c of challenges) {
+        const b = document.createElement("button");
+        const victories = c.rows.filter((row) => row.cleared).length;
+        b.className = "action";
+        b.dataset.challenge = c.slug;
+        b.innerHTML =
+          "<span>" +
+          c.title +
+          "</span><small>" +
+          (victories ? victories + " of 4 paths cleared" : "Fell on all four") +
+          "</small>" +
+          (stamps.has(c.slug) ? '<b aria-label="Completed">✓</b>' : '<b aria-hidden="true">›</b>');
+        b.onclick = () => options.cross(() => stamps.add(c.slug), c);
+        more.append(b);
+      }
+      group.after(more);
+    }
   }
   function show(i, html) {
     if (!menu.open) back();

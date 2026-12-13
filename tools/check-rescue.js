@@ -9,8 +9,8 @@ const { storage, shot, errors } = require("./check-echo.js");
 const browser = process.env.BROWSER || "chromium";
 const base = new URL(process.env.GAME_URL || pathToFileURL(path.resolve(__dirname, "../index.html")));
 const examples = {
-  saved: "?seed=0&mode=torment&posts=000000003&take=9&tick=100",
-  miss: "?seed=0&mode=torment&take=2&tick=100",
+  saved: "?seed=7825021&mode=torment&posts=000000003&take=9&tick=1048",
+  miss: "?seed=7825017&mode=torment&posts=01&take=2&tick=900",
 };
 
 async function check(b, success) {
@@ -54,7 +54,8 @@ async function check(b, success) {
     assert.match(await p.textContent("#echo-copy"), /alive at the moment/);
     const match = await p.textContent("#echo-summary");
     const saved = await p.textContent("#echo-health");
-    assert.match(saved, / → [1-9]\d* HP$/);
+    assert.match(saved, / → 7 HP$/);
+    assert.equal(tick, "1408");
     await shot(p, "post-found");
     await p.click("#echo-branch");
     await p.waitForSelector("#echo-ready");

@@ -50,6 +50,10 @@ async function fit(p, label) {
 async function guide(p) {
   await p.goto(new URL("?guide=bell&mode=vigil", base).href, { waitUntil: "domcontentloaded" });
   await fit(p, "due");
+  await pilot(p);
+  await lesson(p);
+}
+async function pilot(p) {
   await p.evaluate(() => {
     const create = GrimEngine.create;
     localStorage.setItem("grimpack-road-v1-vigil", RoadBridge.vigil);
@@ -85,6 +89,46 @@ async function guide(p) {
       return tape;
     };
   });
+}
+async function fight(p, before, n, crowd = false) {
+  await p.click("#road-travel");
+  await p.waitForSelector(".gcard:enabled");
+  await p.evaluate((crowd) => {
+    window.drafter = RoadPlayer.create(
+      "double",
+      "counsel",
+      crowd ? { suggest: RoadPlayer.profiles.skull.suggest, reconsider: null } : {},
+    );
+  }, crowd);
+  const at = await p.evaluate(() => {
+    let index;
+    try {
+      drafter.build(live, (cmd, i) => {
+        if (cmd !== "takeCard") throw Error(cmd);
+        index = i;
+        throw 1;
+      });
+    } catch (e) {
+      if (e !== 1) throw e;
+    }
+    return index;
+  });
+  await p.locator(".gcard").nth(at).click();
+  await p.waitForFunction(() => live.phase === "build");
+  await p.evaluate(() => {
+    drafter.build(live, (cmd, ...args) => {
+      if (cmd !== "begin" && !live[cmd](...args)) throw Error("Cannot " + cmd);
+    });
+    const b = document.getElementById("btn-barrier");
+    b.click();
+    b.click();
+  });
+  await p.click("#btn-begin");
+  await p.waitForSelector("#pilgrimage[open],#bell-trial[open]");
+  assert.equal(await p.evaluate(() => live.wave), n);
+  assert.deepEqual(await stored(p), before);
+}
+async function lesson(p) {
   const before = await stored(p);
   let dawn;
   for (const early of [false, true]) {
@@ -98,35 +142,7 @@ async function guide(p) {
     if (early) await p.click("#summon");
     await shot(p, "first-" + Number(early));
     for (const n of [4, 5]) {
-      await p.click("#road-travel");
-      await p.waitForSelector(".gcard:enabled");
-      const at = await p.evaluate(() => {
-        let index;
-        try {
-          RoadPlayer.create("double", "counsel").build(live, (cmd, i) => {
-            if (cmd !== "takeCard") throw Error(cmd);
-            index = i;
-            throw 1;
-          });
-        } catch (e) {
-          if (e !== 1) throw e;
-        }
-        return index;
-      });
-      await p.locator(".gcard").nth(at).click();
-      await p.waitForFunction(() => live.phase === "build");
-      await p.evaluate(() => {
-        RoadPlayer.create("double", "counsel").build(live, (cmd, ...args) => {
-          if (cmd !== "begin" && !live[cmd](...args)) throw Error("Cannot " + cmd);
-        });
-        const b = document.getElementById("btn-barrier");
-        b.click();
-        b.click();
-      });
-      await p.click("#btn-begin");
-      await p.waitForSelector("#pilgrimage[open],#bell-trial[open]");
-      assert.equal(await p.evaluate(() => live.wave), n);
-      assert.deepEqual(await stored(p), before);
+      await fight(p, before, n);
     }
     await p.waitForSelector("#bell-trial[open]");
     assert.equal(await p.locator("#bell-trial tbody tr").count(), 4);
@@ -191,15 +207,66 @@ async function spectator(p) {
   assert.equal(new URL(p.url()).searchParams.has("cross"), false);
   assert.deepEqual(await stored(p), before);
 }
+async function challenge(p) {
+  await p.goto(new URL("?challenge=graves", base).href, { waitUntil: "domcontentloaded" });
+  await fit(p, "graves");
+  assert.equal(await p.locator(".four-paths strong").count(), 4);
+  await pilot(p);
+  const before = await stored(p);
+  await p.click("#trial-go");
+  await p.waitForSelector("#pilgrimage[open]");
+  await p.locator("#fork button").nth(1).click();
+  assert.match(await p.textContent("#site-line"), /fell on Night 10/);
+  await shot(p, "sepulchre");
+  for (const n of [9, 10]) {
+    await fight(p, before, n, n === 9);
+  }
+  assert.match(await p.textContent("#trial-title"), /outlived/);
+  assert.equal(await p.evaluate(() => Math.ceil(live.player.hp)), 10);
+  await fit(p, "outlived");
+  const watch = await p.locator(".watch-clear").getAttribute("href");
+  assert.equal(watch, "compare/index.html?case=graves");
+  await p.click("#trial-match");
+  await p.waitForSelector("#bell-trial tbody tr:nth-child(2)");
+  assert.equal(await p.textContent("#trial-label"), "You lead");
+  const scores = await p
+    .locator("#bell-trial tbody tr")
+    .evaluateAll((items) => items.map((el) => Array.from(el.cells, (c) => c.innerText)));
+  assert.deepEqual(scores, [
+    ["You", "Clear", "1", "60", "154"],
+    ["Double", "Fell · 10", "0", "46", "162"],
+  ]);
+  await p.click("#trial-match");
+  assert.equal(await p.locator(".watch-clear").getAttribute("href"), watch);
+  await p.click("#trial-exit");
+  await p.waitForSelector('[data-challenge="graves"] [aria-label=Completed]');
+  await shot(p, "choice");
+  assert.equal(new URL(p.url()).searchParams.has("challenge"), false);
+  for (const [name, n] of [
+    ["narrow", 3],
+    ["split", 2],
+  ]) {
+    await p.click('[data-challenge="' + name + '"]');
+    await fit(p, name);
+    assert.equal(await p.locator(".four-paths strong").count(), n);
+    await p.click("#trial-exit");
+  }
+  assert.deepEqual(await stored(p), before);
+  console.log(engine, "saved the knight at Last Sepulchre with 10 health");
+}
 (async () => {
   const browser = await pw[engine].launch();
   try {
     const p = await browser.newPage({ viewport: { width: 1200, height: 820 } });
     await setup(p);
-    await guide(p);
-    await spectator(p);
+    if (!process.env.DUEL_ONLY) {
+      await guide(p);
+      await spectator(p);
+    }
+    await challenge(p);
     assert.deepEqual(errors, []);
-    console.log(engine, "replayed both bells to the Abbot and entered the spectator’s fork");
+    if (!process.env.DUEL_ONLY)
+      console.log(engine, "replayed both bells to the Abbot and entered the spectator’s fork");
   } finally {
     await browser.close();
   }

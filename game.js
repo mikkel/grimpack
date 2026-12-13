@@ -198,27 +198,38 @@
         }
         if (run) mainMenu();
         clean?.();
-        if (guide) showMenu("guide");
+        if (guide) {
+          showMenu("guide");
+          if(test.challenge) {
+            $("challenge-list").open=true;
+            $("challenge-list").querySelector('[data-challenge="'+test.challenge.slug+'"]').focus();
+          }
+        }
       },
     };
     RoadTrial.present(test,null,controls);
   }
   function finishTrial() {
     const result = trial.test.finish(run);
-    if (result.won) trial.stamp?.();
+    if (result.won && result.rescued !== false) trial.stamp?.();
     RoadTrial.present(trial.test,result,trial.controls);
   }
-  function startBridge(stamp) {
-    tryFork(RoadTrial.create(RoadBridge[difficulty]), () => {
+  function startBridge(stamp, challenge = null) {
+    tryFork(RoadTrial.create(challenge?.dawn || RoadBridge[difficulty],challenge), () => {
       const url = new URL(location.href);
-      if (url.searchParams.get("guide")!=="bell") return;
-      url.searchParams.delete("guide");
+      const key = challenge ? "challenge" : "guide";
+      if (url.searchParams.get(key)!==(challenge?.slug || "bell")) return;
+      url.searchParams.delete(key);
       try { history.replaceState(null,"",url.href); } catch {}
     },stamp);
   }
   const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
     shades, fmt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
+    rival: (s,plan) => {
+      if(!trial?.test.challenge || s.phase!=="road" || s.wave+1!==trial.test.night) return;
+      return trial.test.rival(plan);
+    },
     folio: at => showMenu("folio", { at }), rehearsing: () => !!(practice || trial),
     remember: () => saveRoad(),
     cue: data => soundtrack.cue(data),
@@ -410,7 +421,8 @@
     if (+legacy.nights) content += '<p class="muted">Earlier version · reached Night ' + (+legacy.nights) + ' · ' + (+legacy.wins) + ' wins</p>';
     return content + '<form id="seed-form"><label for="seed">Replay a seed</label><div><input id="seed" required inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Seed number" value="' +
       (startingSeed ?? (records[difficulty]?.lastSeed == null ? "" : records[difficulty].lastSeed >>> 0)) + '"><button class="action">Use seed</button></div></form>' +
-      (location.protocol === "file:" ? "" : '<a class="trials-link" href="strategy/?mode=' + difficulty + '">Compare tower strategies →</a>');
+      (onRoad ? '<a class="trials-link" href="compare/index.html">Two Fates · Compare tower orders →</a>' :
+        location.protocol === "file:" ? "" : '<a class="trials-link" href="strategy/?mode=' + difficulty + '">Compare tower strategies →</a>');
   }
   function guide() {
     return '<h2>Field guide</h2>' + (onRoad ?
@@ -1756,6 +1768,10 @@
     preload();
     arena.prepare();
     RoadEncounter(query,initialSeed,difficulty,emit,takeMoment,tryFork);
+  } else if (onRoad && window.RoadDuels?.cases.some(c=>c.slug===query.get("challenge"))) {
+    showMenu("guide");
+    $("challenge-list").open=true;
+    [...$("challenge-list").querySelectorAll("button")].find(b=>b.dataset.challenge===query.get("challenge")).click();
   } else if (onRoad && query.get("guide")==="bell") {
     showMenu("guide"); $("lesson-fork").click();
   } else if(onRoad && query.get("guide")==="posts") {

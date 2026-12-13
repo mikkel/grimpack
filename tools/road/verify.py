@@ -142,7 +142,7 @@ def verify(path=None, captured=None):
     return report
 
 
-def compare_clients(paths):
+def compare_clients(paths, *, exact=False):
     """Run one release across browser engines and a reference Node trace.
 
     Counters include repeated evaluations on alternative actions. Compare
@@ -167,6 +167,8 @@ def compare_clients(paths):
             if values["calls"] != ref["calls"]:
                 raise ValueError(f"Diverging {key} call count in {path.name}")
             np.testing.assert_allclose(item["inputs"], ref["inputs"], atol=1e-5, rtol=0)
+            if exact and (item["inputs"] != ref["inputs"] or item["observations"] != ref["observations"]):
+                raise ValueError(f"{path.name} differs from the release runtime for {key}")
             client["compared"] += values["samples"]
             for attr, field in (("maxOutputError","output"),("maxRoutingError","routing"),("maxCodeError","code")):
                 if field in values:
@@ -190,10 +192,14 @@ if __name__ == "__main__":
     parser.add_argument("--capture", type=Path, help="BROWSER_CAPTURE from tools/check-inference.js")
     parser.add_argument("--clients", nargs="+", type=Path,
                         help="Node capture followed by browser captures of the same release")
+    parser.add_argument("--exact", action="store_true",
+                        help="Require identical sampled inputs and readings across JavaScript clients")
     args = parser.parse_args()
+    if args.exact and not args.clients:
+        parser.error("--exact requires --clients")
     if args.clients:
         if not args.out or args.capture or len(args.clients)<2:
             parser.error("--clients expects a reference, browser captures and --out")
-        args.out.write_text(json.dumps(compare_clients(args.clients),indent=2,allow_nan=False)+"\n")
+        args.out.write_text(json.dumps(compare_clients(args.clients, exact=args.exact),indent=2,allow_nan=False)+"\n")
     else:
         verify(args.out, args.capture)

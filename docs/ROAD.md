@@ -66,6 +66,57 @@ only needs a seed, difficulty and starting night. Use `way` and
 `posts` if the Double needs to reach it by a particular path.
 Private forks stay in the game.
 
+## Three chances to beat the Double
+
+Play **How to play → Beat the Double**. Each Torment challenge begins
+before a draft. You get four choices. Survive through Vesper on a path
+the Double lost to earn a mark in the field guide for this visit.
+No setup, award or result replaces your own run.
+
+The examples come from [the fork study](run-reports/v24-forks.json).
+Across 144 campaigns, three controllers reached 986 forks. Replaying
+each fork four ways changed survival through the next boss at 205 of
+them. At 39 only one path worked. At 22 the knight needed the blessing
+on one road and the early bell on the other. At 33 the pilot failed
+every way. These counts describe choices at the start of the replay.
+The knight can change its mind at the following fork.
+
+[Two Fates](https://mikkel.github.io/grimpack/compare/) starts two copies
+of the Double at a public dawn. A reads the field. B changes its tower
+priority for the **first night only**. The knight controls each fight
+independently. Barricades, chains, raid orders, where the knight stands
+and every subsequent draft can change. Choose the floor and bell yourself
+with **Play the fork**.
+
+Tap a tower to compare its range and the portion of the opening thief or
+boss path within reach. Each card shows the damage credited by the engine
+to that tower type this night, A then B. Burns count when the engine
+credits them to the tower. Separate chain, knight and terrain damage
+stay out. The score above the floor counts damage the knight has taken
+over the *whole* trial, before healing.
+
+<details>
+<summary>Three orders that get the other knight home</summary>
+
+| Fight | First choice | Order for B | Opening damage taken, A / B | Health after Vesper, B |
+| --- | --- | --- | ---: | ---: |
+| [The split bell](https://mikkel.github.io/grimpack/compare/?case=split) | N8 · The Iron Vein · ring | Guard the fire | 77 / 11 | 91 |
+| [The narrow road](https://mikkel.github.io/grimpack/compare/?case=narrow) | N9 · Last Sepulchre · ring | Hold position | 117 / 57 | 63 |
+| [Four graves](https://mikkel.github.io/grimpack/compare/?case=graves) | N9 · Last Sepulchre · blessing | Hunt the crowd | 46 / 60 | 10 |
+
+In Four graves, A protects all four fires, suffers less damage on Night 9
+and dies in the belfry. B loses a fire and survives. At five seconds the
+Gallows Tree alone has already dealt 312 damage for A and 208 for B.
+Judging that first post by its own damage would have led you astray.
+
+</details>
+
+Run `node tools/road/duels.js --check` to reproduce the public dawns,
+twelve baseline fights and three rescues. [The replay test](../test/match.test.js)
+checks the outcomes through Vesper. [The browser test](../tools/check-pair.js)
+hands both knights to Practice and checks the live state against each
+point of departure.
+
 ## Decisions you can undo
 
 | Moment | Still open | Already committed |
@@ -103,6 +154,13 @@ that keeps you alive through that moment or clears the night sooner.
 After a stolen fire on a clear, it requires another clear by that time
 with fewer thefts. The search can miss better positions. A surviving
 knight may still have a long fight ahead.
+
+[Try the rescue at Last Sepulchre](https://mikkel.github.io/grimpack/?seed=7825021&mode=torment&posts=000000003&take=9&tick=1048).
+Pause, end Practice and choose **Find a rescue**. The original Double
+is dead at tick 1,408. One move leaves the knight alive with 7 health.
+Take over there. In [the Bell Kiln](https://mikkel.github.io/grimpack/?seed=7825017&mode=torment&posts=01&take=2&tick=900),
+the Double clears with a fire stolen. **Save another fire** tests three
+placements without finding a better clear.
 
 Tap the next boss for the company roll and a tally of your
 [seven decisions](../road/bells.js). A round blue seal marks an early
@@ -758,7 +816,7 @@ for browser in chromium firefox webkit
 do
   BROWSER=$browser BROWSER_CAPTURE="$work/$browser.json" node tools/check-inference.js
 done
-python tools/road/verify.py --out "$work/live.json" --clients \
+python tools/road/verify.py --out "$work/live.json" --exact --clients \
   "$work/node.json" "$work/chromium.json" "$work/firefox.json" "$work/webkit.json"
 ```
 
@@ -775,7 +833,21 @@ in 28 nights per client. The three browsers and Node reached the same
 dawns. An independent check of 96 observations per model on each client
 found maximum absolute differences from PyTorch of 4.45 × 10⁻⁷ in
 routing weights, 2.51 × 10⁻⁶ in mixed codes and 5.40 × 10⁻⁷ in outputs.
-Those are rounded upper bounds on this sample.
+Those are rounded upper bounds on this sample. The sampled inputs,
+routing weights, mixed codes and outputs agreed exactly across all four
+JavaScript runtimes. `--exact` checks that separately from the error
+tolerance for the PyTorch comparison.
+
+For a replay, a tiny numerical difference can matter. On seed 7825021,
+the native exponential in two browsers changed a particle weight.
+One brute’s position differed by about 6 × 10⁻¹⁴ pixels on tick 830.
+By tick 1,213 the knight chose a different direction, and the recorded
+fight ended 23 ticks early. The [road’s arithmetic](../road/math.js)
+uses the same evaluation order as Node 24.22.1 for those exponentials,
+map controls, tower scoring, angles and distances. It runs in both the
+page and the comparison worker. The [arithmetic test](../test/road-math.test.js)
+checks a reference digest. The [browser test](../tools/check-rescue.js)
+checks the 7-health outcome on the original night.
 
 Run `PACE=pace.json npm run test:pace` to measure the simulation on your
 machine. [Two paired runs](../tools/check-pace.js) count live forwards and

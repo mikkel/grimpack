@@ -297,7 +297,7 @@
       "maxOutputError": 5.395735338531438e-07,
       "maxRoutingError": 4.4478722127649917e-07,
       "maxCodeError": 2.504465863362171e-06,
-      "maxDifferenceFromNode": 1.7763568394002505e-15
+      "maxDifferenceFromNode": 0.0
     },
     {
       "runtime": "firefox 162.0",
@@ -315,7 +315,7 @@
       "maxOutputError": 5.395735338531438e-07,
       "maxRoutingError": 4.4478722127649917e-07,
       "maxCodeError": 2.504465863362171e-06,
-      "maxDifferenceFromNode": 1.7763568394002505e-15
+      "maxDifferenceFromNode": 0.0
     }
   ],
   "models": {

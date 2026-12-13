@@ -39,6 +39,22 @@ the other road from the very same dawn. **Compare Double** asks the
 knight to take your first choice and play the rest. Can you beat it
 with fewer stolen fires or less damage?
 
+### Beat the Double
+
+Under **How to play**, open **Beat the Double**. Each challenge gives
+you the knight’s towers, cards and wounds just before a hard decision.
+Clear a path the Double lost. Try [The split bell](https://mikkel.github.io/grimpack/?challenge=split)
+to see why the same toll can backfire across the river. In
+[The narrow road](https://mikkel.github.io/grimpack/?challenge=narrow) the
+Double knows one way through. In [Four graves](https://mikkel.github.io/grimpack/?challenge=graves)
+it lost all four.
+
+[Watch two defenses at once](https://mikkel.github.io/grimpack/compare/).
+Tap a tower to compare its reach. Change the first order and press
+**Play**. **First hit** takes you to the moment before the first wound.
+**Step in** hands you that knight with the fight still in motion.
+To try the whole decision yourself, choose **Play the fork**.
+
 ## Two roads and one bell
 
 At Cinder Gate, learn the shape of a fight. Place a tower near the red
@@ -127,7 +143,7 @@ Afterward the gold line shows the Double’s run and the blue one shows
 yours. Pick any moment in the spectator and use **Step in** or **T**
 to do this again. Practice leaves your current journey intact.
 
-[Play out a fork](https://mikkel.github.io/grimpack/road/?seed=199&mode=torment&night=2&tick=0&compare=roads).
+[Play out a fork](https://mikkel.github.io/grimpack/road/?seed=7261018&mode=torment&night=8&tick=0&compare=roads).
 The knight makes two guesses before the draft. One tries to avoid wounds
 tonight. The other looks through the next boss. Watch all four results,
 then tap a row to follow that choice. **Copy comparison** lets someone
@@ -311,6 +327,7 @@ npm run test:odds
 npm run test:steps
 npm run test:lessons
 npm run test:trial
+npm run test:pair
 npm run test:shade
 npm run test:bells
 npm run test:browser
@@ -356,6 +373,7 @@ engine.
 | File | Responsibility |
 | --- | --- |
 | [road](road/) | The overworld, sites, tower forecasts, adversary decisions, saves, practice and spectator |
+| [compare](compare/) | Two live defenses with synchronized replay and takeover |
 | [road/nets.js](road/nets.js), [road/trained.js](road/trained.js) | ParticleGAN inference and the original served weights |
 | [tools/road](tools/road/) | Seeded experiments, direct ParticleGAN training and browser parity checks |
 | [balance.js](balance.js) | Night budgets, enemies, omens, economy, cards and synergies |
@@ -390,6 +408,6 @@ The game bundles [Matter.js](https://github.com/liabru/matter-js) under
 the [MIT license](assets/matter-LICENSE.txt). Cinzel, Cinzel Decorative and Source Sans 3 are served
 locally under the [SIL Open Font License](assets/fonts/).
 
-The road and spectator’s [angle calculations](hunt/math.js) adapt
+The [Bell Road](road/math.js) and the [Hunt replay](hunt/math.js) adapt
 [fdlibm code in V8](https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/base/ieee754.cc)
 to JavaScript. The source includes the Sun and V8 notices and terms.

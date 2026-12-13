@@ -539,7 +539,12 @@ window.BellAtlas = function (controls) {
       pair = plans.length === 2;
     $("road-night").textContent = "Night " + site.night + " of 10";
     $("site-name").textContent = site.name;
-    $("site-line").textContent = site.line;
+    const rival = controls.rival(s, plan);
+    $("site-line").textContent = rival
+      ? rival.cleared
+        ? "The Double survived this path. Try one it lost."
+        : "The Double fell on Night " + rival.end + ". Beat Vesper to win the challenge."
+      : site.line;
     for (let i = 0; i < fork.children.length; i++) {
       fork.children[i].setAttribute("aria-pressed", String(selected === i));
       fork.children[i].setAttribute("aria-label", plans[i].site.name + offerLabel(plans[i]));
@@ -640,6 +645,10 @@ window.BellAtlas = function (controls) {
           : early
             ? "Call both here"
             : "Take this road";
+    if (rival) {
+      go.querySelector("span").textContent = rival.cleared ? "Try its winning path" : "Beat the Double";
+      go.setAttribute("aria-description", $("site-line").textContent);
+    } else go.removeAttribute("aria-description");
     const ahead = site.exits.map((j) => s.road.sites[site.night][j]);
     $("carry").textContent = review
       ? "Move towers for free before the fight."

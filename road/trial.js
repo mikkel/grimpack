@@ -8,7 +8,7 @@
 })(globalThis, function (Engine, Road) {
   "use strict";
   const wounds = (s) => Object.values(s.stats.received).reduce((a, b) => a + b, 0);
-  function create(dawn) {
+  function create(dawn, challenge = null) {
     const first = Engine.create({ checkpoint: dawn });
     const night = first.wave + 1,
       stop = night < 6 ? 5 : 10;
@@ -24,6 +24,13 @@
         called: p.called,
       })),
     );
+    if (
+      challenge &&
+      (challenge.dawn !== dawn ||
+        challenge.rows.length !== options.length ||
+        options.some((p, i) => p.site !== challenge.rows[i].site || p.early !== challenge.rows[i].called))
+    )
+      throw Error("Challenge does not match the opening");
     const initial = wounds(first),
       baseline = first.stats.stolen,
       scores = options.map(() => null);
@@ -33,6 +40,14 @@
       night,
       stop,
       options,
+      challenge,
+      // The first choice sets the challenge. Later drafts, posts and
+      // forks stay open. There is never a penalty for trying a clear.
+      rival(plan) {
+        if (!challenge) return;
+        const at = options.findIndex((p) => p.id === plan.site.id && p.early === !!plan.called);
+        return challenge.rows[at];
+      },
       scores,
       seed: first.seed,
       mode: first.diff.name,
@@ -103,6 +118,7 @@
           opening,
           cause: s.stats.cause,
         };
+        if (challenge) last.rescued = won && !challenge.rows[index].cleared;
         const previous = scores[index];
         if (!previous || better(last, previous)) scores[index] = last;
         return last;
@@ -125,7 +141,7 @@
     const head = table.querySelector("thead");
     const label = panel.querySelector("#trial-label");
     const switcher = panel.querySelector("#trial-match");
-    const original = [body.innerHTML, head.innerHTML, note.textContent];
+    const original = [body.innerHTML, head.innerHTML, note.innerHTML];
     let running,
       duel = false;
     const cancel = () => {
@@ -137,7 +153,7 @@
       duel = !duel;
       switcher.setAttribute("aria-pressed", String(duel));
       if (!duel) {
-        [body.innerHTML, head.innerHTML, note.textContent] = original;
+        [body.innerHTML, head.innerHTML, note.innerHTML] = original;
         label.textContent = "Best tries this visit";
         switcher.textContent = "Compare Double";
         return;
@@ -179,21 +195,52 @@
   function present(test, result, { go, leave, guide, returnTo }) {
     const panel = document.getElementById("bell-trial");
     const icon = (k) => '<svg aria-hidden="true"><use href="#i-' + k + '"/></svg>';
-    const { night, stop, boss, options, elites } = test;
+    const { night, stop, boss, options, elites, challenge } = test;
     const journey = stop - night + 1;
-    const title = !result
-      ? stop === 5
-        ? "The Abbot’s due"
-        : "Vesper’s due"
-      : result.won
-        ? result.lost === 0
-          ? "Every flame held"
-          : "Through the bell"
-        : result.cause === "Last light"
-          ? "The last fire died"
-          : "Fallen on Night " + result.wave;
+    const title = result?.rescued
+      ? "You outlived the Double"
+      : !result
+        ? challenge
+          ? challenge.title
+          : stop === 5
+            ? "The Abbot’s due"
+            : "Vesper’s due"
+        : result.won
+          ? result.lost === 0
+            ? "Every flame held"
+            : "Through the bell"
+          : result.cause === "Last light"
+            ? "The last fire died"
+            : "Fallen on Night " + result.wave;
     const charge = (amount) => amount + (amount === 1 ? " elite" : " elites");
     function intro() {
+      if (challenge) {
+        const cell = (r) => (r.cleared ? "Clear" : "<strong>Fell · " + r.end + "</strong>");
+        const road = (i) =>
+          '<tr><th scope="row">' +
+          options[i].site +
+          "</th><td>" +
+          cell(challenge.rows[i]) +
+          "</td><td>" +
+          cell(challenge.rows[i + 1]) +
+          "</td></tr>";
+        return (
+          "<p>Beat Vesper on a path where the Double fell. Pick a place and a toll, then make the rest of the journey yours.</p>" +
+          '<table class="four-paths"><caption>The Double’s four attempts</caption>' +
+          '<thead><tr><th scope="col">First road</th><th scope="col">Blessing</th><th scope="col">Ring early</th></tr></thead>' +
+          "<tbody>" +
+          road(0) +
+          road(2) +
+          "</tbody></table>" +
+          '<p class="trial-note">' +
+          test.hp +
+          " health · " +
+          test.fires +
+          " fires · " +
+          charge(elites) +
+          " at the bell. Practice leaves your journey untouched.</p>"
+        );
+      }
       return `<p>Choose a road and defeat ${boss} with at least one fire lit.</p>
       <div class="trial-rules">
       <div>${icon("cards")}<p><strong>Take the blessing</strong>The company you pass joins ${boss} as elites.</p></div>
@@ -222,12 +269,22 @@
           " marched on to join " +
           boss +
           ".";
+      const note = challenge
+        ? (result.rescued
+            ? "You cleared a path the Double lost."
+            : "Win a path marked Fell to beat the Double.") +
+          ' <a class="watch-clear" href="' +
+          "compare/index.html?case=" + encodeURIComponent(challenge.slug) +
+          '" target="_blank" rel="noopener">Watch both fights ↗</a>'
+        : "Elites sent by the first choice alone. " +
+          (journey > 2 ? "Later choices can change. " : "") +
+          "Try again from the same dawn.";
       return `<p>${effect}</p>
         <p class="trial-current">${result.fires} lit · ${result.lost} stolen · ${result.damage} damage taken</p>
         <table><caption><span id="trial-label" aria-live="polite">Best tries this visit</span> <button type="button" class="text-btn" aria-pressed="false" id="trial-match">Compare Double</button></caption>
          <thead><tr><th scope="col">First choice</th><th scope="col">Elites</th><th scope="col">Result</th><th scope="col">Stolen</th><th scope="col">Damage</th></tr></thead>
          <tbody>${rows}</tbody></table>
-        <p class="trial-note">Elites sent by the first choice alone. ${journey > 2 ? "Later choices can change. " : ""}Try again from the same dawn.</p>`;
+        <p class="trial-note">${note}</p>`;
     }
     panel.dataset.side = stop === 5 ? "vale" : "ascent";
     panel.innerHTML = `<div class="eyebrow">Practice · ${test.mode} · <span class="trial-nights">Nights </span>${night}–${stop}</div>

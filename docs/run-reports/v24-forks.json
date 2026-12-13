@@ -1,0 +1,2464 @@
+{
+  "source": "d491ef5cb6ce3ffe89154ec8eb1a6fbc77f6d652",
+  "revision": {
+    "simulationSha256": "999e0e9fa3348ae3d7eedac1a538ec92cd96b6347fbedaeb7074317498dc16f7",
+    "modelsSha256": "a514a8ad5f765988a853bbb0d595e981ff2f4fa03cc621588d72b6d5fc8158d4"
+  },
+  "sortedJsonlSha256": "95e9f2317c97c921da412a90f0468a584c6163079fac32897924e680a156e9ac",
+  "firstSeed": 7261000,
+  "lastSeed": 7261143,
+  "campaigns": 144,
+  "actionOrder": [
+    "left",
+    "left + ring",
+    "right",
+    "right + ring"
+  ],
+  "won": 117,
+  "site": {
+    "forks": 986,
+    "choices": 3944,
+    "anySurvivor": 953,
+    "allSurvive": 748,
+    "mix": 205,
+    "survivalPatterns": {
+      "1000": 13,
+      "1001": 13,
+      "1010": 8,
+      "1011": 30,
+      "1100": 15,
+      "1101": 18,
+      "1110": 32,
+      "1111": 748,
+      "0000": 33,
+      "0001": 7,
+      "0010": 12,
+      "0011": 12,
+      "0100": 7,
+      "0101": 4,
+      "0110": 9,
+      "0111": 25
+    },
+    "strictReversals": 22,
+    "onlyOneClear": 39,
+    "clearsWithTonightHealth": 953,
+    "clearCostsTenHealthTonight": 35,
+    "clearsWithFinalHealth": 953,
+    "fewestTheftsCostsTenHealth": 126,
+    "siteChanges": 193,
+    "bellChanges": 178,
+    "differentFireLoss": 438,
+    "meanWoundRange": 39.06795,
+    "tonight": 3838,
+    "chosen": 891,
+    "uniform": 867,
+    "misses": 62,
+    "switchOnlySite": 860,
+    "switchOnlyBell": 861,
+    "byActionClears": [
+      877,
+      858,
+      876,
+      857
+    ],
+    "byActionPicks": [
+      438,
+      80,
+      362,
+      106
+    ]
+  },
+  "bell": {
+    "pairs": 1972,
+    "onlyRing": 87,
+    "onlyGift": 125,
+    "both": 1628,
+    "neither": 132,
+    "onlyRingTonight": 17,
+    "onlyGiftTonight": 49,
+    "ringMinusGiftBlows": 7.99239,
+    "ringMinusGiftFiresLost": 0.0213,
+    "bothReachedBoss": 1790,
+    "ringMinusGiftBossDamage": -6.37486,
+    "sampledCampaigns": 144,
+    "ringMinusGift": {
+      "throughBoss": -0.01927,
+      "tonight": -0.01623,
+      "blows": 7.99239,
+      "lostFires": 0.0213
+    },
+    "bootstrap95": {
+      "throughBoss": [
+        -0.03455,
+        -0.00253
+      ],
+      "tonight": [
+        -0.02467,
+        -0.00851
+      ],
+      "blows": [
+        6.76127,
+        9.24522
+      ],
+      "lostFires": [
+        -0.00302,
+        0.04541
+      ],
+      "bossDamageIfBothReach": [
+        -8.84231,
+        -3.92129
+      ]
+    }
+  },
+  "guidance": {
+    "forks": 986,
+    "seeds": 144,
+    "different": 385,
+    "tonightOnly": 18,
+    "climbOnly": 29,
+    "differences": {
+      "damageVsUniform": -5.73758,
+      "tonightClearVsUniform": 0.00659,
+      "chapterCostVsUniform": -0.0226,
+      "bossClearVsUniform": 0.02434,
+      "damageVsClimb": -2.03854,
+      "bossClearVsTonight": 0.01116
+    },
+    "bootstrap95": {
+      "damageVsUniform": [
+        -7.00384,
+        -4.50602
+      ],
+      "tonightClearVsUniform": [
+        0.00051,
+        0.01297
+      ],
+      "chapterCostVsUniform": [
+        -0.03799,
+        -0.00647
+      ],
+      "bossClearVsUniform": [
+        0.00128,
+        0.04607
+      ],
+      "damageVsClimb": [
+        -3.17629,
+        -0.95556
+      ],
+      "bossClearVsTonight": [
+        -0.00511,
+        0.02897
+      ]
+    },
+    "examples": {
+      "crossover": {
+        "seed": 7261018,
+        "night": 8,
+        "mode": "torment",
+        "href": "road/?seed=7261018&mode=torment&night=8&tick=0&compare=roads",
+        "tonight": 1,
+        "climb": 3,
+        "rows": [
+          {
+            "site": "Frost Reliquary",
+            "early": false,
+            "damage": 26,
+            "fires": 0,
+            "cleared": false
+          },
+          {
+            "site": "The Iron Vein",
+            "early": false,
+            "damage": 59,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "Frost Reliquary",
+            "early": true,
+            "damage": 99,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "The Iron Vein",
+            "early": true,
+            "damage": 77,
+            "fires": 0,
+            "cleared": false
+          }
+        ]
+      },
+      "oneSurvivor": {
+        "seed": 7261051,
+        "night": 6,
+        "mode": "torment",
+        "href": "road/?seed=7261051&mode=torment&night=6&tick=0&compare=roads",
+        "tonight": 0,
+        "climb": 0,
+        "rows": [
+          {
+            "site": "The White Stair",
+            "early": false,
+            "damage": 27,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "Red Quarry",
+            "early": false,
+            "damage": 0,
+            "fires": 0,
+            "cleared": false
+          },
+          {
+            "site": "The White Stair",
+            "early": true,
+            "damage": 46,
+            "fires": 0,
+            "cleared": false
+          },
+          {
+            "site": "Red Quarry",
+            "early": true,
+            "damage": 75,
+            "fires": 0,
+            "cleared": false
+          }
+        ]
+      },
+      "costlyClear": {
+        "seed": 7261018,
+        "night": 8,
+        "mode": "torment",
+        "href": "road/?seed=7261018&mode=torment&night=8&tick=0&compare=roads",
+        "tonight": 1,
+        "climb": 3,
+        "rows": [
+          {
+            "site": "Frost Reliquary",
+            "early": false,
+            "damage": 26,
+            "fires": 0,
+            "cleared": false
+          },
+          {
+            "site": "The Iron Vein",
+            "early": false,
+            "damage": 59,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "Frost Reliquary",
+            "early": true,
+            "damage": 99,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "The Iron Vein",
+            "early": true,
+            "damage": 77,
+            "fires": 0,
+            "cleared": false
+          }
+        ]
+      },
+      "horizon": {
+        "seed": 7261114,
+        "night": 7,
+        "mode": "torment",
+        "href": "road/?seed=7261114&mode=torment&night=7&tick=0&compare=roads",
+        "tonight": 0,
+        "climb": 2,
+        "rows": [
+          {
+            "site": "Ossuary of Snow",
+            "early": false,
+            "damage": 49,
+            "fires": 0,
+            "cleared": false
+          },
+          {
+            "site": "The Blind Choir",
+            "early": false,
+            "damage": 30,
+            "fires": 1,
+            "cleared": true
+          },
+          {
+            "site": "Ossuary of Snow",
+            "early": true,
+            "damage": 71,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "The Blind Choir",
+            "early": true,
+            "damage": 52,
+            "fires": 1,
+            "cleared": true
+          }
+        ]
+      },
+      "missed": {
+        "seed": 7261018,
+        "night": 7,
+        "mode": "torment",
+        "href": "road/?seed=7261018&mode=torment&night=7&tick=0&compare=roads",
+        "tonight": 0,
+        "climb": 2,
+        "rows": [
+          {
+            "site": "Ossuary of Snow",
+            "early": false,
+            "damage": 0,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "The Blind Choir",
+            "early": false,
+            "damage": 75,
+            "fires": 0,
+            "cleared": true
+          },
+          {
+            "site": "Ossuary of Snow",
+            "early": true,
+            "damage": 27,
+            "fires": 0,
+            "cleared": false
+          },
+          {
+            "site": "The Blind Choir",
+            "early": true,
+            "damage": 34,
+            "fires": 0,
+            "cleared": true
+          }
+        ]
+      }
+    }
+  },
+  "bootstrap95": {
+    "pivotal": [
+      0.17533,
+      0.24291
+    ],
+    "chosenMinusUniform": [
+      0.00128,
+      0.04607
+    ],
+    "bestMinusChosen": [
+      0.03815,
+      0.08932
+    ],
+    "strictReversals": [
+      0.01332,
+      0.03206
+    ],
+    "onlyOneClear": [
+      0.02442,
+      0.05657
+    ],
+    "ringMinusGift": [
+      -0.03455,
+      -0.00253
+    ]
+  },
+  "replicates": 2000,
+  "difficulty": {
+    "torment": {
+      "site": {
+        "forks": 986,
+        "choices": 3944,
+        "anySurvivor": 953,
+        "allSurvive": 748,
+        "mix": 205,
+        "survivalPatterns": {
+          "1000": 13,
+          "1001": 13,
+          "1010": 8,
+          "1011": 30,
+          "1100": 15,
+          "1101": 18,
+          "1110": 32,
+          "1111": 748,
+          "0000": 33,
+          "0001": 7,
+          "0010": 12,
+          "0011": 12,
+          "0100": 7,
+          "0101": 4,
+          "0110": 9,
+          "0111": 25
+        },
+        "strictReversals": 22,
+        "onlyOneClear": 39,
+        "clearsWithTonightHealth": 953,
+        "clearCostsTenHealthTonight": 35,
+        "clearsWithFinalHealth": 953,
+        "fewestTheftsCostsTenHealth": 126,
+        "siteChanges": 193,
+        "bellChanges": 178,
+        "differentFireLoss": 438,
+        "meanWoundRange": 39.06795,
+        "tonight": 3838,
+        "chosen": 891,
+        "uniform": 867,
+        "misses": 62,
+        "switchOnlySite": 860,
+        "switchOnlyBell": 861,
+        "byActionClears": [
+          877,
+          858,
+          876,
+          857
+        ],
+        "byActionPicks": [
+          438,
+          80,
+          362,
+          106
+        ]
+      },
+      "bell": {
+        "pairs": 1972,
+        "onlyRing": 87,
+        "onlyGift": 125,
+        "both": 1628,
+        "neither": 132,
+        "onlyRingTonight": 17,
+        "onlyGiftTonight": 49,
+        "ringMinusGiftBlows": 7.99239,
+        "ringMinusGiftFiresLost": 0.0213,
+        "bothReachedBoss": 1790,
+        "ringMinusGiftBossDamage": -6.37486,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.01927,
+          "tonight": -0.01623,
+          "blows": 7.99239,
+          "lostFires": 0.0213
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.03455,
+            -0.00253
+          ],
+          "tonight": [
+            -0.02467,
+            -0.00851
+          ],
+          "blows": [
+            6.76127,
+            9.24522
+          ],
+          "lostFires": [
+            -0.00302,
+            0.04541
+          ],
+          "bossDamageIfBothReach": [
+            -8.84231,
+            -3.92129
+          ]
+        }
+      }
+    }
+  },
+  "byAct": {
+    "1": {
+      "site": {
+        "forks": 432,
+        "choices": 1728,
+        "anySurvivor": 432,
+        "allSurvive": 410,
+        "mix": 22,
+        "survivalPatterns": {
+          "1001": 1,
+          "1010": 1,
+          "1011": 6,
+          "1100": 2,
+          "1101": 3,
+          "1110": 4,
+          "1111": 410,
+          "0011": 2,
+          "0100": 1,
+          "0111": 2
+        },
+        "strictReversals": 1,
+        "onlyOneClear": 1,
+        "clearsWithTonightHealth": 432,
+        "clearCostsTenHealthTonight": 1,
+        "clearsWithFinalHealth": 432,
+        "fewestTheftsCostsTenHealth": 24,
+        "siteChanges": 21,
+        "bellChanges": 18,
+        "differentFireLoss": 96,
+        "meanWoundRange": 23.00463,
+        "tonight": 1722,
+        "chosen": 423,
+        "uniform": 424.5,
+        "misses": 9,
+        "switchOnlySite": 428,
+        "switchOnlyBell": 423,
+        "byActionClears": [
+          427,
+          422,
+          425,
+          424
+        ],
+        "byActionPicks": [
+          169,
+          58,
+          125,
+          80
+        ]
+      },
+      "bell": {
+        "pairs": 864,
+        "onlyRing": 7,
+        "onlyGift": 13,
+        "both": 839,
+        "neither": 5,
+        "onlyRingTonight": 1,
+        "onlyGiftTonight": 5,
+        "ringMinusGiftBlows": 5.8206,
+        "ringMinusGiftFiresLost": 0.01968,
+        "bothReachedBoss": 854,
+        "ringMinusGiftBossDamage": -7.78689,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.00694,
+          "tonight": -0.00463,
+          "blows": 5.8206,
+          "lostFires": 0.01968
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.01852,
+            0.00347
+          ],
+          "tonight": [
+            -0.00926,
+            -0.00116
+          ],
+          "blows": [
+            4.72222,
+            6.875
+          ],
+          "lostFires": [
+            0.00116,
+            0.03935
+          ],
+          "bossDamageIfBothReach": [
+            -10.15302,
+            -5.55349
+          ]
+        }
+      }
+    },
+    "2": {
+      "site": {
+        "forks": 554,
+        "choices": 2216,
+        "anySurvivor": 521,
+        "allSurvive": 338,
+        "mix": 183,
+        "survivalPatterns": {
+          "1000": 13,
+          "1001": 12,
+          "1010": 7,
+          "1011": 24,
+          "1100": 13,
+          "1101": 15,
+          "1110": 28,
+          "1111": 338,
+          "0000": 33,
+          "0001": 7,
+          "0010": 12,
+          "0011": 10,
+          "0100": 6,
+          "0101": 4,
+          "0110": 9,
+          "0111": 23
+        },
+        "strictReversals": 21,
+        "onlyOneClear": 38,
+        "clearsWithTonightHealth": 521,
+        "clearCostsTenHealthTonight": 34,
+        "clearsWithFinalHealth": 521,
+        "fewestTheftsCostsTenHealth": 102,
+        "siteChanges": 172,
+        "bellChanges": 160,
+        "differentFireLoss": 342,
+        "meanWoundRange": 51.59386,
+        "tonight": 2116,
+        "chosen": 468,
+        "uniform": 442.5,
+        "misses": 53,
+        "switchOnlySite": 432,
+        "switchOnlyBell": 438,
+        "byActionClears": [
+          450,
+          436,
+          451,
+          433
+        ],
+        "byActionPicks": [
+          269,
+          22,
+          237,
+          26
+        ]
+      },
+      "bell": {
+        "pairs": 1108,
+        "onlyRing": 80,
+        "onlyGift": 112,
+        "both": 789,
+        "neither": 127,
+        "onlyRingTonight": 16,
+        "onlyGiftTonight": 44,
+        "ringMinusGiftBlows": 9.68592,
+        "ringMinusGiftFiresLost": 0.02256,
+        "bothReachedBoss": 936,
+        "ringMinusGiftBossDamage": -5.08654,
+        "sampledCampaigns": 141,
+        "ringMinusGift": {
+          "throughBoss": -0.02888,
+          "tonight": -0.02527,
+          "blows": 9.68592,
+          "lostFires": 0.02256
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.05556,
+            -0.00091
+          ],
+          "tonight": [
+            -0.0395,
+            -0.01241
+          ],
+          "blows": [
+            7.69475,
+            11.78442
+          ],
+          "lostFires": [
+            -0.01596,
+            0.06204
+          ],
+          "bossDamageIfBothReach": [
+            -9.53462,
+            -0.49688
+          ]
+        }
+      }
+    }
+  },
+  "byNight": {
+    "2": {
+      "site": {
+        "forks": 144,
+        "choices": 576,
+        "anySurvivor": 144,
+        "allSurvive": 139,
+        "mix": 5,
+        "survivalPatterns": {
+          "1101": 1,
+          "1110": 2,
+          "1111": 139,
+          "0011": 2
+        },
+        "strictReversals": 0,
+        "onlyOneClear": 0,
+        "clearsWithTonightHealth": 144,
+        "clearCostsTenHealthTonight": 1,
+        "clearsWithFinalHealth": 144,
+        "fewestTheftsCostsTenHealth": 12,
+        "siteChanges": 5,
+        "bellChanges": 3,
+        "differentFireLoss": 43,
+        "meanWoundRange": 13.75694,
+        "tonight": 576,
+        "chosen": 141,
+        "uniform": 142.25,
+        "misses": 3,
+        "switchOnlySite": 144,
+        "switchOnlyBell": 141,
+        "byActionClears": [
+          142,
+          142,
+          143,
+          142
+        ],
+        "byActionPicks": [
+          31,
+          38,
+          34,
+          41
+        ]
+      },
+      "bell": {
+        "pairs": 288,
+        "onlyRing": 1,
+        "onlyGift": 2,
+        "both": 283,
+        "neither": 2,
+        "onlyRingTonight": 0,
+        "onlyGiftTonight": 0,
+        "ringMinusGiftBlows": 3.26736,
+        "ringMinusGiftFiresLost": 0.02083,
+        "bothReachedBoss": 287,
+        "ringMinusGiftBossDamage": -6.41463,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.00347,
+          "tonight": 0,
+          "blows": 3.26736,
+          "lostFires": 0.02083
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.01736,
+            0.00694
+          ],
+          "tonight": [
+            0,
+            0
+          ],
+          "blows": [
+            2.14583,
+            4.47917
+          ],
+          "lostFires": [
+            -0.01736,
+            0.05903
+          ],
+          "bossDamageIfBothReach": [
+            -10.56944,
+            -2.21603
+          ]
+        }
+      }
+    },
+    "3": {
+      "site": {
+        "forks": 144,
+        "choices": 576,
+        "anySurvivor": 144,
+        "allSurvive": 135,
+        "mix": 9,
+        "survivalPatterns": {
+          "1011": 4,
+          "1100": 1,
+          "1101": 1,
+          "1110": 1,
+          "1111": 135,
+          "0111": 2
+        },
+        "strictReversals": 0,
+        "onlyOneClear": 0,
+        "clearsWithTonightHealth": 144,
+        "clearCostsTenHealthTonight": 0,
+        "clearsWithFinalHealth": 144,
+        "fewestTheftsCostsTenHealth": 11,
+        "siteChanges": 9,
+        "bellChanges": 8,
+        "differentFireLoss": 35,
+        "meanWoundRange": 24.77083,
+        "tonight": 576,
+        "chosen": 141,
+        "uniform": 141.5,
+        "misses": 3,
+        "switchOnlySite": 142,
+        "switchOnlyBell": 141,
+        "byActionClears": [
+          142,
+          140,
+          142,
+          142
+        ],
+        "byActionPicks": [
+          58,
+          15,
+          43,
+          28
+        ]
+      },
+      "bell": {
+        "pairs": 288,
+        "onlyRing": 3,
+        "onlyGift": 5,
+        "both": 279,
+        "neither": 1,
+        "onlyRingTonight": 0,
+        "onlyGiftTonight": 0,
+        "ringMinusGiftBlows": 5.99653,
+        "ringMinusGiftFiresLost": 0.03125,
+        "bothReachedBoss": 285,
+        "ringMinusGiftBossDamage": -10.84912,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.00694,
+          "tonight": 0,
+          "blows": 5.99653,
+          "lostFires": 0.03125
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.02778,
+            0.01389
+          ],
+          "tonight": [
+            0,
+            0
+          ],
+          "blows": [
+            4.0625,
+            7.86458
+          ],
+          "lostFires": [
+            -0.01042,
+            0.07639
+          ],
+          "bossDamageIfBothReach": [
+            -15.15357,
+            -6.87719
+          ]
+        }
+      }
+    },
+    "4": {
+      "site": {
+        "forks": 144,
+        "choices": 576,
+        "anySurvivor": 144,
+        "allSurvive": 136,
+        "mix": 8,
+        "survivalPatterns": {
+          "1001": 1,
+          "1010": 1,
+          "1011": 2,
+          "1100": 1,
+          "1101": 1,
+          "1110": 1,
+          "1111": 136,
+          "0100": 1
+        },
+        "strictReversals": 1,
+        "onlyOneClear": 1,
+        "clearsWithTonightHealth": 144,
+        "clearCostsTenHealthTonight": 0,
+        "clearsWithFinalHealth": 144,
+        "fewestTheftsCostsTenHealth": 1,
+        "siteChanges": 7,
+        "bellChanges": 7,
+        "differentFireLoss": 18,
+        "meanWoundRange": 30.48611,
+        "tonight": 570,
+        "chosen": 141,
+        "uniform": 140.75,
+        "misses": 3,
+        "switchOnlySite": 142,
+        "switchOnlyBell": 141,
+        "byActionClears": [
+          143,
+          140,
+          140,
+          140
+        ],
+        "byActionPicks": [
+          80,
+          5,
+          48,
+          11
+        ]
+      },
+      "bell": {
+        "pairs": 288,
+        "onlyRing": 3,
+        "onlyGift": 6,
+        "both": 277,
+        "neither": 2,
+        "onlyRingTonight": 1,
+        "onlyGiftTonight": 5,
+        "ringMinusGiftBlows": 8.19792,
+        "ringMinusGiftFiresLost": 0.00694,
+        "bothReachedBoss": 282,
+        "ringMinusGiftBossDamage": -6.08865,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.01042,
+          "tonight": -0.01389,
+          "blows": 8.19792,
+          "lostFires": 0.00694
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.03125,
+            0.00694
+          ],
+          "tonight": [
+            -0.02778,
+            -0.00347
+          ],
+          "blows": [
+            6.0625,
+            10.36458
+          ],
+          "lostFires": [
+            -0.02083,
+            0.03472
+          ],
+          "bossDamageIfBothReach": [
+            -9.51418,
+            -2.64057
+          ]
+        }
+      }
+    },
+    "6": {
+      "site": {
+        "forks": 141,
+        "choices": 564,
+        "anySurvivor": 132,
+        "allSurvive": 72,
+        "mix": 60,
+        "survivalPatterns": {
+          "1000": 6,
+          "1001": 4,
+          "1010": 2,
+          "1011": 5,
+          "1100": 4,
+          "1101": 8,
+          "1110": 12,
+          "1111": 72,
+          "0000": 9,
+          "0001": 2,
+          "0010": 2,
+          "0011": 5,
+          "0100": 1,
+          "0101": 1,
+          "0111": 8
+        },
+        "strictReversals": 4,
+        "onlyOneClear": 11,
+        "clearsWithTonightHealth": 132,
+        "clearCostsTenHealthTonight": 12,
+        "clearsWithFinalHealth": 132,
+        "fewestTheftsCostsTenHealth": 33,
+        "siteChanges": 57,
+        "bellChanges": 51,
+        "differentFireLoss": 101,
+        "meanWoundRange": 45.14894,
+        "tonight": 551,
+        "chosen": 117,
+        "uniform": 107.5,
+        "misses": 15,
+        "switchOnlySite": 101,
+        "switchOnlyBell": 109,
+        "byActionClears": [
+          113,
+          106,
+          106,
+          105
+        ],
+        "byActionPicks": [
+          77,
+          8,
+          41,
+          15
+        ]
+      },
+      "bell": {
+        "pairs": 282,
+        "onlyRing": 25,
+        "onlyGift": 33,
+        "both": 186,
+        "neither": 38,
+        "onlyRingTonight": 2,
+        "onlyGiftTonight": 7,
+        "ringMinusGiftBlows": 11.92908,
+        "ringMinusGiftFiresLost": 0.02837,
+        "bothReachedBoss": 230,
+        "ringMinusGiftBossDamage": 0.77826,
+        "sampledCampaigns": 141,
+        "ringMinusGift": {
+          "throughBoss": -0.02837,
+          "tonight": -0.01773,
+          "blows": 11.92908,
+          "lostFires": 0.02837
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.08042,
+            0.02482
+          ],
+          "tonight": [
+            -0.03571,
+            0
+          ],
+          "blows": [
+            8.5922,
+            15.22857
+          ],
+          "lostFires": [
+            -0.0625,
+            0.11268
+          ],
+          "bossDamageIfBothReach": [
+            -6.71008,
+            8.99578
+          ]
+        }
+      }
+    },
+    "7": {
+      "site": {
+        "forks": 141,
+        "choices": 564,
+        "anySurvivor": 134,
+        "allSurvive": 84,
+        "mix": 50,
+        "survivalPatterns": {
+          "1000": 3,
+          "1001": 1,
+          "1010": 1,
+          "1011": 10,
+          "1100": 2,
+          "1101": 1,
+          "1110": 10,
+          "1111": 84,
+          "0000": 7,
+          "0001": 3,
+          "0010": 6,
+          "0011": 1,
+          "0100": 3,
+          "0101": 1,
+          "0110": 4,
+          "0111": 4
+        },
+        "strictReversals": 5,
+        "onlyOneClear": 15,
+        "clearsWithTonightHealth": 134,
+        "clearCostsTenHealthTonight": 14,
+        "clearsWithFinalHealth": 134,
+        "fewestTheftsCostsTenHealth": 28,
+        "siteChanges": 48,
+        "bellChanges": 47,
+        "differentFireLoss": 98,
+        "meanWoundRange": 54.87943,
+        "tonight": 536,
+        "chosen": 117,
+        "uniform": 111.5,
+        "misses": 17,
+        "switchOnlySite": 114,
+        "switchOnlyBell": 110,
+        "byActionClears": [
+          112,
+          109,
+          120,
+          105
+        ],
+        "byActionPicks": [
+          59,
+          8,
+          71,
+          3
+        ]
+      },
+      "bell": {
+        "pairs": 282,
+        "onlyRing": 18,
+        "onlyGift": 36,
+        "both": 196,
+        "neither": 32,
+        "onlyRingTonight": 5,
+        "onlyGiftTonight": 13,
+        "ringMinusGiftBlows": 8.45745,
+        "ringMinusGiftFiresLost": 0.01773,
+        "bothReachedBoss": 230,
+        "ringMinusGiftBossDamage": -11.29565,
+        "sampledCampaigns": 141,
+        "ringMinusGift": {
+          "throughBoss": -0.06383,
+          "tonight": -0.02837,
+          "blows": 8.45745,
+          "lostFires": 0.01773
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.10993,
+            -0.01773
+          ],
+          "tonight": [
+            -0.05986,
+            0
+          ],
+          "blows": [
+            4.85069,
+            12.17883
+          ],
+          "lostFires": [
+            -0.04965,
+            0.08929
+          ],
+          "bossDamageIfBothReach": [
+            -17.60494,
+            -4.26033
+          ]
+        }
+      }
+    },
+    "8": {
+      "site": {
+        "forks": 137,
+        "choices": 548,
+        "anySurvivor": 127,
+        "allSurvive": 90,
+        "mix": 37,
+        "survivalPatterns": {
+          "1000": 3,
+          "1001": 3,
+          "1010": 3,
+          "1011": 4,
+          "1100": 3,
+          "1101": 3,
+          "1110": 4,
+          "1111": 90,
+          "0000": 10,
+          "0001": 1,
+          "0010": 1,
+          "0011": 1,
+          "0100": 2,
+          "0101": 1,
+          "0110": 3,
+          "0111": 5
+        },
+        "strictReversals": 6,
+        "onlyOneClear": 7,
+        "clearsWithTonightHealth": 127,
+        "clearCostsTenHealthTonight": 5,
+        "clearsWithFinalHealth": 127,
+        "fewestTheftsCostsTenHealth": 21,
+        "siteChanges": 33,
+        "bellChanges": 33,
+        "differentFireLoss": 78,
+        "meanWoundRange": 49.86861,
+        "tonight": 532,
+        "chosen": 117,
+        "uniform": 110.75,
+        "misses": 10,
+        "switchOnlySite": 107,
+        "switchOnlyBell": 111,
+        "byActionClears": [
+          113,
+          111,
+          111,
+          108
+        ],
+        "byActionPicks": [
+          74,
+          3,
+          54,
+          6
+        ]
+      },
+      "bell": {
+        "pairs": 274,
+        "onlyRing": 19,
+        "onlyGift": 24,
+        "both": 200,
+        "neither": 31,
+        "onlyRingTonight": 1,
+        "onlyGiftTonight": 11,
+        "ringMinusGiftBlows": 9.37956,
+        "ringMinusGiftFiresLost": -0.0219,
+        "bothReachedBoss": 238,
+        "ringMinusGiftBossDamage": -4.97059,
+        "sampledCampaigns": 137,
+        "ringMinusGift": {
+          "throughBoss": -0.01825,
+          "tonight": -0.0365,
+          "blows": 9.37956,
+          "lostFires": -0.0219
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.06204,
+            0.02574
+          ],
+          "tonight": [
+            -0.0625,
+            -0.01103
+          ],
+          "blows": [
+            5.92045,
+            12.78731
+          ],
+          "lostFires": [
+            -0.08214,
+            0.04412
+          ],
+          "bossDamageIfBothReach": [
+            -12.25328,
+            3.06667
+          ]
+        }
+      }
+    },
+    "9": {
+      "site": {
+        "forks": 135,
+        "choices": 540,
+        "anySurvivor": 128,
+        "allSurvive": 92,
+        "mix": 36,
+        "survivalPatterns": {
+          "1000": 1,
+          "1001": 4,
+          "1010": 1,
+          "1011": 5,
+          "1100": 4,
+          "1101": 3,
+          "1110": 2,
+          "1111": 92,
+          "0000": 7,
+          "0001": 1,
+          "0010": 3,
+          "0011": 3,
+          "0101": 1,
+          "0110": 2,
+          "0111": 6
+        },
+        "strictReversals": 6,
+        "onlyOneClear": 5,
+        "clearsWithTonightHealth": 128,
+        "clearCostsTenHealthTonight": 3,
+        "clearsWithFinalHealth": 128,
+        "fewestTheftsCostsTenHealth": 20,
+        "siteChanges": 34,
+        "bellChanges": 29,
+        "differentFireLoss": 65,
+        "meanWoundRange": 56.64444,
+        "tonight": 497,
+        "chosen": 117,
+        "uniform": 112.75,
+        "misses": 11,
+        "switchOnlySite": 110,
+        "switchOnlyBell": 108,
+        "byActionClears": [
+          112,
+          110,
+          114,
+          115
+        ],
+        "byActionPicks": [
+          59,
+          3,
+          71,
+          2
+        ]
+      },
+      "bell": {
+        "pairs": 270,
+        "onlyRing": 18,
+        "onlyGift": 19,
+        "both": 207,
+        "neither": 26,
+        "onlyRingTonight": 8,
+        "onlyGiftTonight": 13,
+        "ringMinusGiftBlows": 8.93704,
+        "ringMinusGiftFiresLost": 0.06667,
+        "bothReachedBoss": 238,
+        "ringMinusGiftBossDamage": -4.86975,
+        "sampledCampaigns": 135,
+        "ringMinusGift": {
+          "throughBoss": -0.0037,
+          "tonight": -0.01852,
+          "blows": 8.93704,
+          "lostFires": 0.06667
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.04348,
+            0.03309
+          ],
+          "tonight": [
+            -0.05263,
+            0.01128
+          ],
+          "blows": [
+            4.86296,
+            12.84351
+          ],
+          "lostFires": [
+            0.02158,
+            0.1124
+          ],
+          "bossDamageIfBothReach": [
+            -11.89157,
+            2.26556
+          ]
+        }
+      }
+    }
+  },
+  "defense": {
+    "double": {
+      "site": {
+        "forks": 336,
+        "choices": 1344,
+        "anySurvivor": 331,
+        "allSurvive": 277,
+        "mix": 54,
+        "survivalPatterns": {
+          "1000": 2,
+          "1001": 5,
+          "1010": 2,
+          "1011": 6,
+          "1100": 2,
+          "1101": 6,
+          "1110": 7,
+          "1111": 277,
+          "0000": 5,
+          "0001": 1,
+          "0010": 2,
+          "0011": 3,
+          "0100": 1,
+          "0101": 2,
+          "0110": 2,
+          "0111": 13
+        },
+        "strictReversals": 7,
+        "onlyOneClear": 6,
+        "clearsWithTonightHealth": 331,
+        "clearCostsTenHealthTonight": 7,
+        "clearsWithFinalHealth": 331,
+        "fewestTheftsCostsTenHealth": 26,
+        "siteChanges": 50,
+        "bellChanges": 49,
+        "differentFireLoss": 113,
+        "meanWoundRange": 34.42262,
+        "tonight": 1328,
+        "chosen": 312,
+        "uniform": 310.5,
+        "misses": 19,
+        "switchOnlySite": 306,
+        "switchOnlyBell": 312,
+        "byActionClears": [
+          307,
+          310,
+          312,
+          313
+        ],
+        "byActionPicks": [
+          150,
+          30,
+          112,
+          44
+        ]
+      },
+      "bell": {
+        "pairs": 672,
+        "onlyRing": 32,
+        "onlyGift": 28,
+        "both": 591,
+        "neither": 21,
+        "onlyRingTonight": 4,
+        "onlyGiftTonight": 6,
+        "ringMinusGiftBlows": 6.21577,
+        "ringMinusGiftFiresLost": 0.01488,
+        "bothReachedBoss": 647,
+        "ringMinusGiftBossDamage": -7.4745,
+        "sampledCampaigns": 48,
+        "ringMinusGift": {
+          "throughBoss": 0.00595,
+          "tonight": -0.00298,
+          "blows": 6.21577,
+          "lostFires": 0.01488
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.02101,
+            0.03488
+          ],
+          "tonight": [
+            -0.01465,
+            0.00772
+          ],
+          "blows": [
+            4.6087,
+            7.92063
+          ],
+          "lostFires": [
+            -0.01887,
+            0.04847
+          ],
+          "bossDamageIfBothReach": [
+            -11.47016,
+            -3.48504
+          ]
+        }
+      }
+    },
+    "reader": {
+      "site": {
+        "forks": 329,
+        "choices": 1316,
+        "anySurvivor": 313,
+        "allSurvive": 243,
+        "mix": 70,
+        "survivalPatterns": {
+          "1000": 4,
+          "1001": 2,
+          "1010": 3,
+          "1011": 13,
+          "1100": 4,
+          "1101": 3,
+          "1110": 15,
+          "1111": 243,
+          "0000": 16,
+          "0001": 4,
+          "0010": 4,
+          "0011": 3,
+          "0100": 3,
+          "0101": 2,
+          "0110": 3,
+          "0111": 7
+        },
+        "strictReversals": 5,
+        "onlyOneClear": 15,
+        "clearsWithTonightHealth": 313,
+        "clearCostsTenHealthTonight": 12,
+        "clearsWithFinalHealth": 313,
+        "fewestTheftsCostsTenHealth": 48,
+        "siteChanges": 65,
+        "bellChanges": 63,
+        "differentFireLoss": 159,
+        "meanWoundRange": 40.26748,
+        "tonight": 1284,
+        "chosen": 293,
+        "uniform": 283.75,
+        "misses": 20,
+        "switchOnlySite": 285,
+        "switchOnlyBell": 278,
+        "byActionClears": [
+          287,
+          280,
+          291,
+          277
+        ],
+        "byActionPicks": [
+          143,
+          23,
+          132,
+          31
+        ]
+      },
+      "bell": {
+        "pairs": 658,
+        "onlyRing": 26,
+        "onlyGift": 47,
+        "both": 531,
+        "neither": 54,
+        "onlyRingTonight": 5,
+        "onlyGiftTonight": 17,
+        "ringMinusGiftBlows": 8.67781,
+        "ringMinusGiftFiresLost": 0.03495,
+        "bothReachedBoss": 591,
+        "ringMinusGiftBossDamage": -4.84095,
+        "sampledCampaigns": 48,
+        "ringMinusGift": {
+          "throughBoss": -0.03191,
+          "tonight": -0.01824,
+          "blows": 8.67781,
+          "lostFires": 0.03495
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.05763,
+            -0.00598
+          ],
+          "tonight": [
+            -0.032,
+            -0.00528
+          ],
+          "blows": [
+            6.46277,
+            10.88436
+          ],
+          "lostFires": [
+            -0.00475,
+            0.07606
+          ],
+          "bossDamageIfBothReach": [
+            -8.81132,
+            -1.02773
+          ]
+        }
+      }
+    },
+    "touch": {
+      "site": {
+        "forks": 321,
+        "choices": 1284,
+        "anySurvivor": 309,
+        "allSurvive": 228,
+        "mix": 81,
+        "survivalPatterns": {
+          "1000": 7,
+          "1001": 6,
+          "1010": 3,
+          "1011": 11,
+          "1100": 9,
+          "1101": 9,
+          "1110": 10,
+          "1111": 228,
+          "0000": 12,
+          "0001": 2,
+          "0010": 6,
+          "0011": 6,
+          "0100": 3,
+          "0110": 4,
+          "0111": 5
+        },
+        "strictReversals": 10,
+        "onlyOneClear": 18,
+        "clearsWithTonightHealth": 309,
+        "clearCostsTenHealthTonight": 16,
+        "clearsWithFinalHealth": 309,
+        "fewestTheftsCostsTenHealth": 52,
+        "siteChanges": 78,
+        "bellChanges": 66,
+        "differentFireLoss": 166,
+        "meanWoundRange": 42.70093,
+        "tonight": 1226,
+        "chosen": 286,
+        "uniform": 272.75,
+        "misses": 23,
+        "switchOnlySite": 269,
+        "switchOnlyBell": 271,
+        "byActionClears": [
+          283,
+          268,
+          273,
+          267
+        ],
+        "byActionPicks": [
+          145,
+          27,
+          118,
+          31
+        ]
+      },
+      "bell": {
+        "pairs": 642,
+        "onlyRing": 29,
+        "onlyGift": 50,
+        "both": 506,
+        "neither": 57,
+        "onlyRingTonight": 8,
+        "onlyGiftTonight": 26,
+        "ringMinusGiftBlows": 9.14953,
+        "ringMinusGiftFiresLost": 0.01402,
+        "bothReachedBoss": 552,
+        "ringMinusGiftBossDamage": -6.72826,
+        "sampledCampaigns": 48,
+        "ringMinusGift": {
+          "throughBoss": -0.03271,
+          "tonight": -0.02804,
+          "blows": 9.14953,
+          "lostFires": 0.01402
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.06231,
+            -0.00517
+          ],
+          "tonight": [
+            -0.04587,
+            -0.01254
+          ],
+          "blows": [
+            6.78066,
+            11.67117
+          ],
+          "lostFires": [
+            -0.03538,
+            0.06443
+          ],
+          "bossDamageIfBothReach": [
+            -11.66117,
+            -1.49914
+          ]
+        }
+      }
+    }
+  },
+  "route": {
+    "counsel": {
+      "site": {
+        "forks": 986,
+        "choices": 3944,
+        "anySurvivor": 953,
+        "allSurvive": 748,
+        "mix": 205,
+        "survivalPatterns": {
+          "1000": 13,
+          "1001": 13,
+          "1010": 8,
+          "1011": 30,
+          "1100": 15,
+          "1101": 18,
+          "1110": 32,
+          "1111": 748,
+          "0000": 33,
+          "0001": 7,
+          "0010": 12,
+          "0011": 12,
+          "0100": 7,
+          "0101": 4,
+          "0110": 9,
+          "0111": 25
+        },
+        "strictReversals": 22,
+        "onlyOneClear": 39,
+        "clearsWithTonightHealth": 953,
+        "clearCostsTenHealthTonight": 35,
+        "clearsWithFinalHealth": 953,
+        "fewestTheftsCostsTenHealth": 126,
+        "siteChanges": 193,
+        "bellChanges": 178,
+        "differentFireLoss": 438,
+        "meanWoundRange": 39.06795,
+        "tonight": 3838,
+        "chosen": 891,
+        "uniform": 867,
+        "misses": 62,
+        "switchOnlySite": 860,
+        "switchOnlyBell": 861,
+        "byActionClears": [
+          877,
+          858,
+          876,
+          857
+        ],
+        "byActionPicks": [
+          438,
+          80,
+          362,
+          106
+        ]
+      },
+      "bell": {
+        "pairs": 1972,
+        "onlyRing": 87,
+        "onlyGift": 125,
+        "both": 1628,
+        "neither": 132,
+        "onlyRingTonight": 17,
+        "onlyGiftTonight": 49,
+        "ringMinusGiftBlows": 7.99239,
+        "ringMinusGiftFiresLost": 0.0213,
+        "bothReachedBoss": 1790,
+        "ringMinusGiftBossDamage": -6.37486,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.01927,
+          "tonight": -0.01623,
+          "blows": 7.99239,
+          "lostFires": 0.0213
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.03455,
+            -0.00253
+          ],
+          "tonight": [
+            -0.02467,
+            -0.00851
+          ],
+          "blows": [
+            6.76127,
+            9.24522
+          ],
+          "lostFires": [
+            -0.00302,
+            0.04541
+          ],
+          "bossDamageIfBothReach": [
+            -8.84231,
+            -3.92129
+          ]
+        }
+      }
+    }
+  },
+  "byGift": {
+    "coin": {
+      "pairs": 238,
+      "onlyRing": 10,
+      "onlyGift": 10,
+      "both": 203,
+      "neither": 15,
+      "onlyRingTonight": 5,
+      "onlyGiftTonight": 2,
+      "ringMinusGiftBlows": 6.36975,
+      "ringMinusGiftFiresLost": 0.05462,
+      "bothReachedBoss": 218,
+      "ringMinusGiftBossDamage": -4.93578,
+      "sampledCampaigns": 120,
+      "ringMinusGift": {
+        "throughBoss": 0,
+        "tonight": 0.01261,
+        "blows": 6.36975,
+        "lostFires": 0.05462
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.03865,
+          0.04091
+        ],
+        "tonight": [
+          -0.00855,
+          0.03586
+        ],
+        "blows": [
+          3.23944,
+          9.56897
+        ],
+        "lostFires": [
+          0.00781,
+          0.11211
+        ],
+        "bossDamageIfBothReach": [
+          -11.82231,
+          1.82727
+        ]
+      }
+    },
+    "forge": {
+      "pairs": 238,
+      "onlyRing": 6,
+      "onlyGift": 17,
+      "both": 208,
+      "neither": 7,
+      "onlyRingTonight": 1,
+      "onlyGiftTonight": 7,
+      "ringMinusGiftBlows": 14.38655,
+      "ringMinusGiftFiresLost": 0.04622,
+      "bothReachedBoss": 222,
+      "ringMinusGiftBossDamage": 5.51351,
+      "sampledCampaigns": 118,
+      "ringMinusGift": {
+        "throughBoss": -0.04622,
+        "tonight": -0.02521,
+        "blows": 14.38655,
+        "lostFires": 0.04622
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.08796,
+          -0.0042
+        ],
+        "tonight": [
+          -0.04661,
+          -0.00813
+        ],
+        "blows": [
+          10.70782,
+          18.04365
+        ],
+        "lostFires": [
+          -0.02632,
+          0.12322
+        ],
+        "bossDamageIfBothReach": [
+          -1.77178,
+          12.36726
+        ]
+      }
+    },
+    "guard": {
+      "pairs": 134,
+      "onlyRing": 8,
+      "onlyGift": 28,
+      "both": 65,
+      "neither": 33,
+      "onlyRingTonight": 1,
+      "onlyGiftTonight": 19,
+      "ringMinusGiftBlows": 5.56716,
+      "ringMinusGiftFiresLost": 0,
+      "bothReachedBoss": 88,
+      "ringMinusGiftBossDamage": -15.46591,
+      "sampledCampaigns": 77,
+      "ringMinusGift": {
+        "throughBoss": -0.14925,
+        "tonight": -0.13433,
+        "blows": 5.56716,
+        "lostFires": 0
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.23387,
+          -0.06542
+        ],
+        "tonight": [
+          -0.1962,
+          -0.07563
+        ],
+        "blows": [
+          0.96063,
+          10.38053
+        ],
+        "lostFires": [
+          -0.11511,
+          0.11189
+        ],
+        "bossDamageIfBothReach": [
+          -26.67391,
+          -4.03659
+        ]
+      }
+    },
+    "hush": {
+      "pairs": 228,
+      "onlyRing": 5,
+      "onlyGift": 13,
+      "both": 198,
+      "neither": 12,
+      "onlyRingTonight": 0,
+      "onlyGiftTonight": 4,
+      "ringMinusGiftBlows": 8.46491,
+      "ringMinusGiftFiresLost": 0.09211,
+      "bothReachedBoss": 214,
+      "ringMinusGiftBossDamage": -4.26168,
+      "sampledCampaigns": 120,
+      "ringMinusGift": {
+        "throughBoss": -0.03509,
+        "tonight": -0.01754,
+        "blows": 8.46491,
+        "lostFires": 0.09211
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.07203,
+          0.0045
+        ],
+        "tonight": [
+          -0.03493,
+          -0.00422
+        ],
+        "blows": [
+          5.25431,
+          11.87137
+        ],
+        "lostFires": [
+          0.03756,
+          0.15278
+        ],
+        "bossDamageIfBothReach": [
+          -10.46632,
+          2.14159
+        ]
+      }
+    },
+    "power": {
+      "pairs": 240,
+      "onlyRing": 14,
+      "onlyGift": 12,
+      "both": 204,
+      "neither": 10,
+      "onlyRingTonight": 2,
+      "onlyGiftTonight": 1,
+      "ringMinusGiftBlows": 6.19167,
+      "ringMinusGiftFiresLost": -0.05833,
+      "bothReachedBoss": 226,
+      "ringMinusGiftBossDamage": -10.03982,
+      "sampledCampaigns": 127,
+      "ringMinusGift": {
+        "throughBoss": 0.00833,
+        "tonight": 0.00417,
+        "blows": 6.19167,
+        "lostFires": -0.05833
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.02846,
+          0.04412
+        ],
+        "tonight": [
+          -0.00885,
+          0.01794
+        ],
+        "blows": [
+          2.48333,
+          9.85057
+        ],
+        "lostFires": [
+          -0.12054,
+          0
+        ],
+        "bossDamageIfBothReach": [
+          -16.19565,
+          -3.98701
+        ]
+      }
+    },
+    "rampart": {
+      "pairs": 216,
+      "onlyRing": 11,
+      "onlyGift": 13,
+      "both": 181,
+      "neither": 11,
+      "onlyRingTonight": 3,
+      "onlyGiftTonight": 1,
+      "ringMinusGiftBlows": 7.92593,
+      "ringMinusGiftFiresLost": 0.00926,
+      "bothReachedBoss": 202,
+      "ringMinusGiftBossDamage": -3.65842,
+      "sampledCampaigns": 114,
+      "ringMinusGift": {
+        "throughBoss": -0.00926,
+        "tonight": 0.00926,
+        "blows": 7.92593,
+        "lostFires": 0.00926
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.05,
+          0.03382
+        ],
+        "tonight": [
+          -0.00855,
+          0.02941
+        ],
+        "blows": [
+          4.64039,
+          11.335
+        ],
+        "lostFires": [
+          -0.05932,
+          0.07882
+        ],
+        "bossDamageIfBothReach": [
+          -9.47032,
+          2.10553
+        ]
+      }
+    },
+    "relic": {
+      "pairs": 223,
+      "onlyRing": 12,
+      "onlyGift": 7,
+      "both": 195,
+      "neither": 9,
+      "onlyRingTonight": 3,
+      "onlyGiftTonight": 3,
+      "ringMinusGiftBlows": 5.91031,
+      "ringMinusGiftFiresLost": -0.03139,
+      "bothReachedBoss": 209,
+      "ringMinusGiftBossDamage": -10.77512,
+      "sampledCampaigns": 114,
+      "ringMinusGift": {
+        "throughBoss": 0.02242,
+        "tonight": 0,
+        "blows": 5.91031,
+        "lostFires": -0.03139
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.01277,
+          0.06122
+        ],
+        "tonight": [
+          -0.02174,
+          0.02283
+        ],
+        "blows": [
+          2.59825,
+          9.20673
+        ],
+        "lostFires": [
+          -0.09135,
+          0.02655
+        ],
+        "bossDamageIfBothReach": [
+          -16.40394,
+          -4.80465
+        ]
+      }
+    },
+    "steel": {
+      "pairs": 245,
+      "onlyRing": 10,
+      "onlyGift": 15,
+      "both": 201,
+      "neither": 19,
+      "onlyRingTonight": 1,
+      "onlyGiftTonight": 9,
+      "ringMinusGiftBlows": 6.23673,
+      "ringMinusGiftFiresLost": 0.00408,
+      "bothReachedBoss": 224,
+      "ringMinusGiftBossDamage": -5.5,
+      "sampledCampaigns": 124,
+      "ringMinusGift": {
+        "throughBoss": -0.02041,
+        "tonight": -0.03265,
+        "blows": 6.23673,
+        "lostFires": 0.00408
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.05439,
+          0.01277
+        ],
+        "tonight": [
+          -0.05809,
+          -0.01136
+        ],
+        "blows": [
+          3.06939,
+          9.56809
+        ],
+        "lostFires": [
+          -0.05668,
+          0.06667
+        ],
+        "bossDamageIfBothReach": [
+          -11.20098,
+          1.25417
+        ]
+      }
+    },
+    "storm": {
+      "pairs": 210,
+      "onlyRing": 11,
+      "onlyGift": 10,
+      "both": 173,
+      "neither": 16,
+      "onlyRingTonight": 1,
+      "onlyGiftTonight": 3,
+      "ringMinusGiftBlows": 10.00476,
+      "ringMinusGiftFiresLost": 0.07143,
+      "bothReachedBoss": 187,
+      "ringMinusGiftBossDamage": -14.94118,
+      "sampledCampaigns": 118,
+      "ringMinusGift": {
+        "throughBoss": 0.00476,
+        "tonight": -0.00952,
+        "blows": 10.00476,
+        "lostFires": 0.07143
+      },
+      "bootstrap95": {
+        "throughBoss": [
+          -0.03704,
+          0.04717
+        ],
+        "tonight": [
+          -0.02488,
+          0
+        ],
+        "blows": [
+          6.37712,
+          13.6278
+        ],
+        "lostFires": [
+          0,
+          0.14973
+        ],
+        "bossDamageIfBothReach": [
+          -21.08523,
+          -8.4798
+        ]
+      }
+    }
+  },
+  "byHealth": {
+    "atLeast60": {
+      "site": {
+        "forks": 870,
+        "choices": 3480,
+        "anySurvivor": 857,
+        "allSurvive": 709,
+        "mix": 148,
+        "survivalPatterns": {
+          "1000": 7,
+          "1001": 9,
+          "1010": 4,
+          "1011": 25,
+          "1100": 8,
+          "1101": 14,
+          "1110": 27,
+          "1111": 709,
+          "0000": 13,
+          "0001": 5,
+          "0010": 7,
+          "0011": 9,
+          "0100": 5,
+          "0101": 4,
+          "0110": 4,
+          "0111": 20
+        },
+        "strictReversals": 13,
+        "onlyOneClear": 24,
+        "clearsWithTonightHealth": 857,
+        "clearCostsTenHealthTonight": 22,
+        "clearsWithFinalHealth": 857,
+        "fewestTheftsCostsTenHealth": 112,
+        "siteChanges": 140,
+        "bellChanges": 131,
+        "differentFireLoss": 360,
+        "meanWoundRange": 38.09195,
+        "tonight": 3438,
+        "chosen": 807,
+        "uniform": 798.5,
+        "misses": 50,
+        "switchOnlySite": 799,
+        "switchOnlyBell": 797,
+        "byActionClears": [
+          803,
+          791,
+          805,
+          795
+        ],
+        "byActionPicks": [
+          383,
+          80,
+          301,
+          106
+        ]
+      },
+      "bell": {
+        "pairs": 1740,
+        "onlyRing": 65,
+        "onlyGift": 87,
+        "both": 1521,
+        "neither": 67,
+        "onlyRingTonight": 9,
+        "onlyGiftTonight": 21,
+        "ringMinusGiftBlows": 8.14828,
+        "ringMinusGiftFiresLost": 0.01954,
+        "bothReachedBoss": 1645,
+        "ringMinusGiftBossDamage": -6.08693,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.01264,
+          "tonight": -0.0069,
+          "blows": 8.14828,
+          "lostFires": 0.01954
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.02781,
+            0.00288
+          ],
+          "tonight": [
+            -0.01225,
+            -0.00172
+          ],
+          "blows": [
+            6.87674,
+            9.48785
+          ],
+          "lostFires": [
+            -0.00511,
+            0.04417
+          ],
+          "bossDamageIfBothReach": [
+            -8.65517,
+            -3.51412
+          ]
+        }
+      }
+    },
+    "below60": {
+      "site": {
+        "forks": 116,
+        "choices": 464,
+        "anySurvivor": 96,
+        "allSurvive": 39,
+        "mix": 57,
+        "survivalPatterns": {
+          "1000": 6,
+          "1001": 4,
+          "1010": 4,
+          "1011": 5,
+          "1100": 7,
+          "1101": 4,
+          "1110": 5,
+          "1111": 39,
+          "0000": 20,
+          "0001": 2,
+          "0010": 5,
+          "0011": 3,
+          "0100": 2,
+          "0110": 5,
+          "0111": 5
+        },
+        "strictReversals": 9,
+        "onlyOneClear": 15,
+        "clearsWithTonightHealth": 96,
+        "clearCostsTenHealthTonight": 13,
+        "clearsWithFinalHealth": 96,
+        "fewestTheftsCostsTenHealth": 14,
+        "siteChanges": 53,
+        "bellChanges": 47,
+        "differentFireLoss": 78,
+        "meanWoundRange": 46.38793,
+        "tonight": 400,
+        "chosen": 84,
+        "uniform": 68.5,
+        "misses": 12,
+        "switchOnlySite": 61,
+        "switchOnlyBell": 64,
+        "byActionClears": [
+          74,
+          67,
+          71,
+          62
+        ],
+        "byActionPicks": [
+          55,
+          0,
+          61,
+          0
+        ]
+      },
+      "bell": {
+        "pairs": 232,
+        "onlyRing": 22,
+        "onlyGift": 38,
+        "both": 107,
+        "neither": 65,
+        "onlyRingTonight": 8,
+        "onlyGiftTonight": 28,
+        "ringMinusGiftBlows": 6.82328,
+        "ringMinusGiftFiresLost": 0.03448,
+        "bothReachedBoss": 145,
+        "ringMinusGiftBossDamage": -9.64138,
+        "sampledCampaigns": 63,
+        "ringMinusGift": {
+          "throughBoss": -0.06897,
+          "tonight": -0.08621,
+          "blows": 6.82328,
+          "lostFires": 0.03448
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.12992,
+            -0.01
+          ],
+          "tonight": [
+            -0.1369,
+            -0.03689
+          ],
+          "blows": [
+            3.32051,
+            10.5431
+          ],
+          "lostFires": [
+            -0.04301,
+            0.11792
+          ],
+          "bossDamageIfBothReach": [
+            -18.39098,
+            -1.39855
+          ]
+        }
+      }
+    }
+  },
+  "byTiming": {
+    "afterNight3": {
+      "site": {
+        "forks": 698,
+        "choices": 2792,
+        "anySurvivor": 665,
+        "allSurvive": 474,
+        "mix": 191,
+        "survivalPatterns": {
+          "1000": 13,
+          "1001": 13,
+          "1010": 8,
+          "1011": 26,
+          "1100": 14,
+          "1101": 16,
+          "1110": 29,
+          "1111": 474,
+          "0000": 33,
+          "0001": 7,
+          "0010": 12,
+          "0011": 10,
+          "0100": 7,
+          "0101": 4,
+          "0110": 9,
+          "0111": 23
+        },
+        "strictReversals": 22,
+        "onlyOneClear": 39,
+        "clearsWithTonightHealth": 665,
+        "clearCostsTenHealthTonight": 34,
+        "clearsWithFinalHealth": 665,
+        "fewestTheftsCostsTenHealth": 103,
+        "siteChanges": 179,
+        "bellChanges": 167,
+        "differentFireLoss": 360,
+        "meanWoundRange": 47.23926,
+        "tonight": 2686,
+        "chosen": 609,
+        "uniform": 583.25,
+        "misses": 56,
+        "switchOnlySite": 574,
+        "switchOnlyBell": 579,
+        "byActionClears": [
+          593,
+          576,
+          591,
+          573
+        ],
+        "byActionPicks": [
+          349,
+          27,
+          285,
+          37
+        ]
+      },
+      "bell": {
+        "pairs": 1396,
+        "onlyRing": 83,
+        "onlyGift": 118,
+        "both": 1066,
+        "neither": 129,
+        "onlyRingTonight": 17,
+        "onlyGiftTonight": 49,
+        "ringMinusGiftBlows": 9.37894,
+        "ringMinusGiftFiresLost": 0.01934,
+        "bothReachedBoss": 1218,
+        "ringMinusGiftBossDamage": -5.31856,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.02507,
+          "tonight": -0.02292,
+          "blows": 9.37894,
+          "lostFires": 0.01934
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.04578,
+            -0.00213
+          ],
+          "tonight": [
+            -0.03475,
+            -0.01195
+          ],
+          "blows": [
+            7.72103,
+            11.11752
+          ],
+          "lostFires": [
+            -0.01228,
+            0.05185
+          ],
+          "bossDamageIfBothReach": [
+            -8.785,
+            -1.82913
+          ]
+        }
+      }
+    },
+    "nights2to3": {
+      "site": {
+        "forks": 288,
+        "choices": 1152,
+        "anySurvivor": 288,
+        "allSurvive": 274,
+        "mix": 14,
+        "survivalPatterns": {
+          "1011": 4,
+          "1100": 1,
+          "1101": 2,
+          "1110": 3,
+          "1111": 274,
+          "0011": 2,
+          "0111": 2
+        },
+        "strictReversals": 0,
+        "onlyOneClear": 0,
+        "clearsWithTonightHealth": 288,
+        "clearCostsTenHealthTonight": 1,
+        "clearsWithFinalHealth": 288,
+        "fewestTheftsCostsTenHealth": 23,
+        "siteChanges": 14,
+        "bellChanges": 11,
+        "differentFireLoss": 78,
+        "meanWoundRange": 19.26389,
+        "tonight": 1152,
+        "chosen": 282,
+        "uniform": 283.75,
+        "misses": 6,
+        "switchOnlySite": 286,
+        "switchOnlyBell": 282,
+        "byActionClears": [
+          284,
+          282,
+          285,
+          284
+        ],
+        "byActionPicks": [
+          89,
+          53,
+          77,
+          69
+        ]
+      },
+      "bell": {
+        "pairs": 576,
+        "onlyRing": 4,
+        "onlyGift": 7,
+        "both": 562,
+        "neither": 3,
+        "onlyRingTonight": 0,
+        "onlyGiftTonight": 0,
+        "ringMinusGiftBlows": 4.63194,
+        "ringMinusGiftFiresLost": 0.02604,
+        "bothReachedBoss": 572,
+        "ringMinusGiftBossDamage": -8.62413,
+        "sampledCampaigns": 144,
+        "ringMinusGift": {
+          "throughBoss": -0.00521,
+          "tonight": 0,
+          "blows": 4.63194,
+          "lostFires": 0.02604
+        },
+        "bootstrap95": {
+          "throughBoss": [
+            -0.01563,
+            0.00521
+          ],
+          "tonight": [
+            0,
+            0
+          ],
+          "blows": [
+            3.47743,
+            5.7309
+          ],
+          "lostFires": [
+            0,
+            0.05382
+          ],
+          "bossDamageIfBothReach": [
+            -11.44328,
+            -5.91243
+          ]
+        }
+      }
+    }
+  }
+}

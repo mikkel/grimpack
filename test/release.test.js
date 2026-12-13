@@ -148,8 +148,8 @@ test("the viewer loads the same versioned renderer and game as the main page", (
     assert.ok(scripts.includes(file), file);
   const game = read("index.html");
   assert.equal(scripts[0].endsWith(".css") ? scripts[1] : scripts[0], "hunt/math.js");
-  assert.ok(game.includes("hunt/math.js"+tag));
-  assert.ok(game.indexOf("hunt/math.js")<game.indexOf("balance.js"));
+  assert.ok(game.includes("road/math.js"+tag));
+  assert.ok(game.indexOf("road/math.js")<game.indexOf("balance.js"));
   assert.ok(game.includes("hunt/index.html" + tag));
   // Only the optional Ashen Double and the separate spectator are
   // allowed to drive the knight. Normal play uses player commands.
@@ -524,9 +524,12 @@ test("the Bell Road viewer and background comparisons run the same campaign as t
     assert.ok(fs.existsSync(path.join(root,file)),file);
     return file;
   });
+  const twin=linked(read("compare/index.html")).filter(x=>x.endsWith(".js"));
   const main=linked(game).filter(x=>x.endsWith(".js"));
   const view=linked(movie).filter(x=>x.endsWith(".js"));
-  assert.equal(view[0],"hunt/math.js");
+  assert.deepEqual(twin,[...view.slice(0,view.indexOf("road/comparison.js")),"road/duels.js","compare/match.js","compare/watch.js"]);
+  assert.ok(main.includes("road/duels.js"));
+  assert.equal(view[0],"road/math.js");
   assert.equal(main[0],view[0]);
   const engine=main.slice(0,main.indexOf("engine.js")+1);
   const visible=main.slice(0,main.indexOf("arena.js")+1);

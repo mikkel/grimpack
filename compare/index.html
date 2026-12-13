@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100c0b">
+<title>Two Fates · Grimpack</title>
+<meta name="description" content="Watch two Ashen Doubles defend the same road. Change a tower order and see where the two lives part. Step into either fight.">
+<meta property="og:image" content="https://mikkel.github.io/grimpack/assets/road/cover.webp">
+<link rel="icon" href="assets/pack.jpg">
+<link rel="stylesheet" href="compare/style.css?v=24.0.0">
+<script defer src="road/math.js?v=24.0.0"></script>
+<script defer src="balance.js?v=24.0.0"></script>
+<script defer src="cards.js?v=24.0.0"></script>
+<script defer src="assets/matter.min.js?v=1"></script>
+<script defer src="cathedral.js?v=24.0.0"></script>
+<script defer src="physics.js?v=24.0.0"></script>
+<script defer src="ritual.js?v=24.0.0"></script>
+<script defer src="procession.js?v=24.0.0"></script>
+<script defer src="tracking.js?v=24.0.0"></script>
+<script defer src="hunt-tracker.js?v=24.0.0"></script>
+<script defer src="hunt-policy.js?v=24.0.0"></script>
+<script defer src="hunt.js?v=24.0.0"></script>
+<script defer src="road/nets.js?v=24.0.0"></script>
+<script defer src="road/trained.js?v=24.0.0"></script>
+<script defer src="road/sight.js?v=24.0.0"></script>
+<script defer src="road/volley.js?v=24.0.0"></script>
+<script defer src="road/pilgrimage.js?v=24.0.0"></script>
+<script defer src="road/masonry.js?v=24.0.0"></script>
+<script defer src="road/survey.js?v=24.0.0"></script>
+<script defer src="road/seer.js?v=24.0.0"></script>
+<script defer src="road/council.js?v=24.0.0"></script>
+<script defer src="road/garrison.js?v=24.0.0"></script>
+<script defer src="road/chains.js?v=24.0.0"></script>
+<script defer src="road/prospect.js?v=24.0.0"></script>
+<script defer src="road/embers.js?v=24.0.0"></script>
+<script defer src="road/raid.js?v=24.0.0"></script>
+<script defer src="road/stratagem.js?v=24.0.0"></script>
+<script defer src="road/fates.js?v=24.0.0"></script>
+<script defer src="road/grounds.js?v=24.0.0"></script>
+<script defer src="road/chapter.js?v=24.0.0"></script>
+<script defer src="road/calls.js?v=24.0.0"></script>
+<script defer src="road/stalker.js?v=24.0.0"></script>
+<script defer src="road/ledger.js?v=24.0.0"></script>
+<script defer src="road/cords.js?v=24.0.0"></script>
+<script defer src="road/campaign.js?v=24.0.0"></script>
+<script defer src="engine.js?v=24.0.0"></script>
+<script defer src="road/premonition.js?v=24.0.0"></script>
+<script defer src="score.js?v=24.0.0"></script>
+<script defer src="audio.js?v=24.0.0"></script>
+<script defer src="grasp.js?v=24.0.0"></script>
+<script defer src="impact.js?v=24.0.0"></script>
+<script defer src="paint.js?v=24.0.0"></script>
+<script defer src="crossing.js?v=24.0.0"></script>
+<script defer src="road/scenery.js?v=24.0.0"></script>
+<script defer src="arena.js?v=24.0.0"></script>
+<script defer src="road/sketches.js?v=24.0.0"></script>
+<script defer src="tools/bot.js?v=24.0.0"></script>
+<script defer src="tools/tactician.js?v=24.0.0"></script>
+<script defer src="hunt/knight.js?v=24.0.0"></script>
+<script defer src="road/footwork.js?v=24.0.0"></script>
+<script defer src="tools/road/player.js?v=24.0.0"></script>
+<script defer src="road/timetable.js?v=24.0.0"></script>
+<script defer src="road/witness.js?v=24.0.0"></script>
+<script defer src="road/passage.js?v=24.0.0"></script>
+<script defer src="road/duels.js?v=24.0.0"></script>
+<script defer src="compare/match.js?v=24.0.0"></script>
+<script defer src="compare/watch.js?v=24.0.0"></script>
+</head>
+<body>
+<header>
+  <a href="index.html" class="brand" aria-label="Back to Grimpack">Grim<span>pack</span></a>
+  <h1>Two Fates</h1>
+  <button id="help" aria-label="How does this work?" title="How does this work?">?</button>
+  <a id="trial" class="gold" href="index.html?challenge=graves">Play the fork <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+  <div class="choice">
+    <label class="kicker" for="challenge">Torment</label>
+    <select id="challenge" aria-label="Choose a Torment challenge"></select>
+    <div class="headline">
+      <h2 id="place">The Bell Road</h2>
+      <span id="toll"></span>
+    </div>
+    <label for="change">Opening order</label>
+    <select id="change" aria-label="Change B’s opening tower order"></select>
+  </div>
+  <div id="controls">
+    <button id="restart" title="See the tower placements (Home)" aria-label="Return to opening positions"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+    <button id="back" title="Back five seconds (←)" aria-label="Back five seconds">−5s</button>
+    <button id="run" class="gold" aria-keyshortcuts="Space" disabled>Wait</button>
+    <button id="next" title="Forward five seconds (→)" aria-label="Forward five seconds">+5s</button>
+    <button id="speed" aria-label="Playback speed" title="Playback speed">1×</button>
+    <span id="time" aria-label="Fight clock">0:00</span>
+    <div class="jump">
+      <select id="night" aria-label="Return to the start of a night"></select>
+      <button id="thief" title="Two seconds before the thief reaches the fire">Thief</button>
+      <button id="hit" title="Two seconds before the first wound">First hit</button>
+      <button id="end" title="Simulate to the end of this night">Result</button>
+      <button id="audio" title="Sound follows A, then B if A falls. Only at 1× speed." aria-label="Sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M4 9h4l6-5v16l-6-5H4Z"/><path id="waves" d="M17 8q4 4 0 8m3-11q6 7 0 14"/><path id="mute" d="m3 3 18 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="stages">
+    <article id="stage-A" aria-labelledby="order-A">
+      <div class="top">
+        <span class="mark" aria-hidden="true"><b>A</b></span>
+        <h2 id="order-A"></h2>
+        <span id="state-A" class="state"></span>
+        <button id="take-A" aria-label="Step into fight A">Step in</button>
+      </div>
+      <div class="score">
+        <strong id="hp-A"></strong>
+        <div id="fires-A" class="fires" role="img"></div>
+        <span id="wounds-A"></span>
+        <span id="lost-A"></span>
+        <span class="tally" id="kills-A"></span>
+      </div>
+      <div class="field">
+        <canvas id="floor-A" width="960" height="640" role="img" aria-label="Knight A protecting the four fires"></canvas>
+        <div class="shade" id="shade-A" hidden></div>
+      </div>
+      <div class="read"><b id="card-A"></b><span id="effect-A"></span></div>
+    </article>
+    <article id="stage-B" aria-labelledby="order-B">
+      <div class="top">
+        <span class="mark" aria-hidden="true"><b>B</b></span>
+        <h2 id="order-B"></h2>
+        <span id="state-B" class="state"></span>
+        <button id="take-B" aria-label="Step into fight B">Step in</button>
+      </div>
+      <div class="score">
+        <strong id="hp-B"></strong>
+        <div id="fires-B" class="fires" role="img"></div>
+        <span id="wounds-B"></span>
+        <span id="lost-B"></span>
+        <span class="tally" id="kills-B"></span>
+      </div>
+      <div class="field">
+        <canvas id="floor-B" width="960" height="640" role="img" aria-label="Knight B protecting the four fires"></canvas>
+        <div class="shade" id="shade-B" hidden></div>
+      </div>
+      <div class="read"><b id="card-B"></b><span id="effect-B"></span></div>
+    </article>
+  </div>
+  <section class="posts" aria-label="Tower comparison">
+    <div class="report">
+      <h2 id="moved">Compare towers</h2>
+      <p id="line" role="status">Two knights are preparing their defense…</p>
+    </div>
+    <div id="towers"></div>
+  </section>
+</main>
+<footer>
+  <p>Two Ashen Doubles on one road. Only the first tower order changes. <span>Choose a tower to compare it.</span></p>
+  <a href="road/" id="solo">Watch B alone ↗</a>
+</footer>
+<p role="alert" id="fatal" hidden>Could not load this pair. <a href="compare/">Retry</a></p>
+<noscript>Enable JavaScript to watch the two defenses.</noscript>
+<dialog id="rules" aria-labelledby="legend">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <p class="kicker">Grimpack · Torment</p>
+  <h2 id="legend">Which knight would you save?</h2>
+  <p>Two Ashen Doubles face the same night with the same pack. A reads the field. Choose B’s first tower order. Each knight then reacts to its own fight, including what happens at the next dawn.</p>
+  <p>At the opening, tap a tower on either floor to show its reach on both. The percentage estimates how much of the marked path it covers. Moving enemies and broken walls can change that path.</p>
+  <p>During battle, the cards count this night’s damage by tower type. A Blood Font heals nearby knights. Wounds and thefts above the floor add up from the first night shown, even if a knight heals.</p>
+  <p><b>Space</b> plays or pauses. The arrows move five seconds. <b>Home</b> returns to the posts. First hit jumps to just before either knight takes a wound. Result runs the current night to its end.</p>
+  <p><b>Step in</b> hands you that knight. If the fight is already over you get the last four seconds back. <b>Play the fork</b> gives you both roads and all four choices. Your journey stays safe.</p>
+</dialog>
+</body>
+</html>

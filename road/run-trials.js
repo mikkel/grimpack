@@ -3,7 +3,7 @@
    state from this tab and is discarded when the comparison closes. */
 "use strict";
 importScripts(
-  "../hunt/math.js?v=24.0.0",
+  "../road/math.js?v=24.0.0",
   "../balance.js?v=24.0.0",
   "../cards.js?v=24.0.0",
   "../assets/matter.min.js?v=1",

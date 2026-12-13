@@ -85,7 +85,10 @@ async function crossing(b, width, height, exit) {
           lastHit.reveal ??= performance.now() - lastHit.at;
           tally.push(+document.getElementById("hud-ashes").textContent);
           const opacity = +document.getElementById("curtain").style.opacity;
-          if (opacity > 0 && opacity < 1) fades.push(opacity);
+          if (opacity > 0 && opacity < 1) {
+            lastHit.fadeFrame ??= tally.length;
+            fades.push(opacity);
+          }
         }
         if (!document.getElementById("pilgrimage").open) requestAnimationFrame(sample);
       });
@@ -120,6 +123,13 @@ async function crossing(b, width, height, exit) {
       await p.click("#resume-road");
     } else {
       await p.waitForFunction(() => document.getElementById("context").textContent.includes("to continue"));
+      // A late tap can still skip the hold after the last coal arrives.
+      // Record delivery in the page so driver latency doesn't count as game time.
+      if (exit === "prompt")
+        await p.waitForFunction(() => +document.getElementById("hud-ashes").textContent === live.ashes);
+      await p.evaluate((type) => {
+        addEventListener(type, () => { lastHit.pressFrame = tally.length; }, { capture: true, once: true });
+      }, exit === "skip" ? "keydown" : "pointerdown");
       if (exit === "skip") await p.keyboard.press("Space");
       else await p.tap(exit === "tap" ? "#game" : "#context");
     }
@@ -140,7 +150,10 @@ async function crossing(b, width, height, exit) {
       assert.equal(lastHit.cover, "1", "map generation must wait for the fade to finish");
       assert(fades.length && fades.every((v, i) => !i || v >= fades[i - 1]), "missing or interrupted fade");
       if (reduced) assert.deepEqual([...new Set(tally)], [total], "show the full reward without counting up");
-      else if (exit !== "wait") assert(tally.at(-1) < total, "a deliberate skip should shorten the tally");
+      else if (exit !== "wait") {
+        const frames = lastHit.fadeFrame - lastHit.pressFrame;
+        assert(frames === 1 || frames === 2, "a deliberate skip should start fading within two frames");
+      }
       if (exit === "wait") {
         assert.equal(tally[0], total - result.swept - (result.perfect ? 5 : 0));
         assert(tally.every((v, i) => !i || tally[i - 1] <= v));

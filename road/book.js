@@ -200,7 +200,7 @@ window.RoadBook = (() => {
   }
   function guide() {
     return (
-      "<h3>The Bell Road</h3><p>Take one road and its blessing. The other company joins the next boss as elites. Or ring early with B to fight both here while they’re mortal. The blessing pays the toll.</p>" +
+      "<h3>The Bell Road</h3><p>Take one road and its blessing. The other company joins the next boss as elites. Or ring early with B to fight both here while they’re mortal. The blessing pays the toll. Tap the boss to see who’s waiting. Change roads or ring early to see who would join them.</p>" +
       "<p>Scroll or tap the region name to scout the climb. Mark a future place to trace every path to it in blue. A blessing can turn into a rest if you’re wounded, or ash if you’ve collected every card of its kind. Tap the little book by the night’s score to read the inscription you found.</p>" +
       "<p>Press C to compare two roads. A dashed red thread shows who will march to the boss. A solid thread means they’re on their way. Tap the battlefield to see who arrives, where and when.</p>" +
       "<h3>Break the red cord</h3><p>Each company tries to silence one tower. Walk across the red cord, or touch the tower, to cut it and ready another shot. You can do this before the bell closes. The spell from a returning company lasts longer.</p>" +

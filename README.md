@@ -37,6 +37,11 @@ dead return as elites with the Abbot. Ring early to fight both companies
 now. They’re mortal, but you give up the blessing. Your choice of ground
 still matters. You can call the same enemies into either fight.
 
+Tap the Abbot or Vesper to count the waiting elites. The top row shows
+who would join them from this fork. Switch roads with **1** and **2** or
+try **B** to see how the toll changes. Nothing leaves until you choose
+**Take this road**.
+
 Press **C** to compare the floors. Try a position with your own towers
 before committing. Is there a long clear shot along the gold path? Can
 you reach your best tower in time to cut the red cord? The evening’s

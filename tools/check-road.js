@@ -48,8 +48,9 @@ async function page(b, touch) {
     hasTouch: touch,
     viewport: touch ? { width: 390, height: 844 } : { width: 1380, height: 900 },
   });
-  p.setDefaultTimeout(30000);
-  p.setDefaultNavigationTimeout(60000);
+  const timeout = +process.env.PW_TIMEOUT || 30000;
+  p.setDefaultTimeout(timeout);
+  p.setDefaultNavigationTimeout(Math.max(timeout, 60000));
   p.on("pageerror", (e) => {
     errors.push(e.stack);
     console.error(e.message);
@@ -178,7 +179,11 @@ async function consult(p, touch) {
     await shot(p, touch ? "touch-long" : "pack-long");
     if (touch) {
       const viewport = p.viewportSize();
-      for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+      for (const [width, height] of [
+        [320, 568],
+        [568, 320],
+        [844, 390],
+      ]) {
         await p.setViewportSize({ width, height });
         const outside = await p.evaluate(async () => {
           await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
@@ -471,6 +476,32 @@ async function departures(p) {
   });
   assert.equal(after, before);
 }
+// Switch between the elite reinforcements without committing a route
+// or revealing the next card. The choice of boss stays pinned.
+async function inspectGuard(p, n) {
+  const before = await p.evaluate(() => live.checkpoint());
+  const waiting = await p.evaluate(() => live.road.shadows.length);
+  const pending = await p.evaluate(() => live.road.offers.map((p) => p.passed.home));
+  await p.click("#inspect-guard");
+  await p.waitForSelector("#scouting.guard");
+  assert.equal(await p.locator(".roll-call .bound").count(), waiting);
+  assert.equal(await p.locator("#stones .debt-count").count(), waiting);
+  assert.equal(await p.textContent(".roll-call .possible small"), "Would join from " + pending[0]);
+  await p.keyboard.press("2");
+  assert.equal(await p.textContent(".roll-call .possible small"), "Would join from " + pending[1]);
+  await p.click("#muster-bell");
+  assert.equal(await p.getAttribute("#summon", "aria-pressed"), "true");
+  assert.equal(await p.locator(".roll-call .possible").count(), 0);
+  assert.equal(await p.textContent(".roll-call .spared small"), "Called now from " + pending[1]);
+  assert.equal(await p.locator(".bloodline.proposed").count(), 0);
+  await p.keyboard.press("b");
+  await p.keyboard.press("1");
+  await shot(p, "guard-" + n);
+  assert.equal(await p.locator(".bloodline.proposed").count(), 1);
+  assert.equal(await p.evaluate(() => live.checkpoint()), before);
+  await p.click("#close-scout");
+  await p.click("#find-me");
+}
 async function climb(b) {
   const p = await page(b, false);
   await p.click("#btn-start");
@@ -510,6 +541,7 @@ async function climb(b) {
       await p.keyboard.press("1");
       await p.waitForSelector('#fork button:first-child[aria-pressed="true"]');
       const before = await p.evaluate(() => live.checkpoint());
+      await inspectGuard(p, n);
       if (n === 2) await p.click("#weigh");
       else await p.keyboard.press("c");
       await p.waitForSelector("#crossroads");

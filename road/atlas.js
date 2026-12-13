@@ -57,11 +57,79 @@ window.BellAtlas = function (controls) {
     center(s.road.sites[opposite() === 1 ? 1 : 7][1]);
     cue({ name: "scout", x: 480 });
   };
+  const nextBell = () => s.road.sites[act === 1 ? 4 : 9][0];
+  const summon = $("muster-bell");
+  function muster(site) {
+    const plan = inView();
+    const { waiting, joining, called, present, total } = J.reinforcements(s.road, plan);
+    // Called troops stay visible in this preview so the player sees
+    // exactly which ranks the bell would remove from the boss.
+    const row = (band, k) => {
+      const portrait = settings.subdued ? "" : '<img alt="" src="assets/spr/spr-' + band.type + '.webp">';
+      const status = k === "bound" ? "From " : k === "possible" ? "Would join from " : "Called now from ";
+      return (
+        '<li class="' +
+        k +
+        '">' +
+        portrait +
+        "<span><strong>" +
+        company([band]) +
+        "</strong><small>" +
+        status +
+        band.home +
+        "</small><span>" +
+        band.hint +
+        "</span></span></li>"
+      );
+    };
+    const list = waiting.map((b) => row(b, "bound"));
+    if (joining) list.unshift(row(joining, "possible"));
+    if (called) list.unshift(row(called, "spared"));
+    const name = site.night === 5 ? "The Abbot" : "Vesper";
+    const text = joining
+      ? present + " → " + total + " elites"
+      : total
+        ? total + " elite reinforcements"
+        : "No reinforcements";
+    const detail = total
+      ? "Elites have double health." + (s.diff.vengeance ? " Their remains fire six shots." : "")
+      : plan.chief
+        ? "Every company fell before the bell."
+        : called
+          ? "Both companies fight here at ordinary strength."
+          : "No company has reached the bell yet.";
+    const label = joining ? ' aria-label="' + present + " waiting, " + total + ' if you take this road"' : "";
+    const heading =
+      '<span class="eyebrow">Night ' +
+      site.night +
+      " · " +
+      name +
+      "</span><b" +
+      label +
+      ">" +
+      text +
+      "</b><p>" +
+      detail +
+      "</p>";
+    const preview = !!(joining || called);
+    if (preview) {
+      summon.hidden = false;
+      summon.setAttribute("aria-pressed", String(!!called));
+      const gift = J.gifts[available().gift];
+      summon.innerHTML =
+        icon("bell") +
+        "<span>" +
+        (called ? "Take " + gift.name + " instead" : "Ring early · Give up " + gift.name) +
+        "</span>";
+    }
+    const tip = plan.chief ? '<p class="bell-tell">' + G.waveSpec(site.night).tip + "</p>" : "";
+    return heading + '<ul class="roll-call">' + list.join("") + "</ul>" + tip;
+  }
   $("pursuers").onclick = () => {
-    const boss = s.road.sites[act === 1 ? 4 : 9][0];
-    markScout(null);
-    center(boss);
-    cue({ name: "scout", x: boss.x });
+    const boss = nextBell();
+    const open = scout !== boss;
+    markScout(boss);
+    if (open) center(boss);
   };
   // Break up the lines with short spurs. A fixed seed, not fresh jitter
   // on each selection, gives them a stable place in the painting.
@@ -96,6 +164,10 @@ window.BellAtlas = function (controls) {
     hills.scrollTo({ top, behavior: settings.reduced || !smooth ? "instant" : "smooth" });
   }
   function markScout(site) {
+    panel.classList.remove("guard");
+    $("pursuers").setAttribute("aria-expanded", "false");
+    $("inspect-guard")?.setAttribute("aria-expanded", "false");
+    summon.hidden = true;
     if (!site) {
       scout = null;
       panel.hidden = true;
@@ -141,6 +213,14 @@ window.BellAtlas = function (controls) {
     if (RoadBook.held.has(site.id)) context += "<br><i>" + RoadBook.fragment(site.id) + "</i>";
     $("landmark").innerHTML =
       '<span class="eyebrow">Night ' + site.night + "</span><b>" + site.name + "</b><p>" + context + "</p>";
+    if (!first && site === nextBell()) {
+      $("landmark").innerHTML = muster(site);
+      $("landmark").scrollTop = 0;
+      pinned.hidden = true;
+      panel.classList.add("guard");
+      $("pursuers").setAttribute("aria-expanded", "true");
+      $("inspect-guard")?.setAttribute("aria-expanded", "true");
+    }
     for (const pin of stones.children) pin.classList.toggle("examined", pin.dataset.point === site.id);
     panel.hidden = false;
     panel.scrollTop = 0;
@@ -194,6 +274,7 @@ window.BellAtlas = function (controls) {
       if (leads) el.setAttribute("aria-description", "Leads to " + route.goal.name);
       else el.removeAttribute("aria-description");
     }
+    const debt = J.reinforcements(s.road, inView()).waiting;
     const covered = s.road.track;
     const reached = new Set(covered.map((o) => o.id));
     const seen = new Set(covered.map((o) => o.passed).filter(Boolean));
@@ -253,10 +334,12 @@ window.BellAtlas = function (controls) {
         if (RoadBook.held.has(id) && !past) pin.classList.add("familiar");
         if (pt.x < 190) pin.classList.add("near-west");
         if (pt.x > 834) pin.classList.add("near-east");
-        if (label) pin.setAttribute("aria-pressed", String(hot));
+        const guard = !first && site === nextBell();
+        if (guard) pin.setAttribute("aria-controls", "scouting");
+        if (label && !guard) pin.setAttribute("aria-pressed", String(hot));
         pin.setAttribute(
           "aria-label",
-          (label ? "Choose " : "Scout ") +
+          (guard ? "Inspect reinforcements at " : label ? "Choose " : "Scout ") +
             site.name +
             " · Night " +
             night +
@@ -264,6 +347,13 @@ window.BellAtlas = function (controls) {
             (route?.goal === site ? " · Marked" : ""),
         );
         pin.title = site.name + (site.gift && night > ink.night ? " · " + watch : "");
+        if (guard) pin.title = "Inspect reinforcements at " + site.name;
+        const pledged = missed && debt.some((b) => b.id === id);
+        if (pledged) {
+          const title = company([site.company]) + " from " + site.name + " · Joining " + J.bossName(night);
+          pin.title = title;
+          pin.setAttribute("aria-label", "Scout " + title);
+        }
         const fire = (hot && early && firstChoice) || (skipped && early);
         // Keep a single traveller on the road. The seat is still
         // clickable when the miniature projects beyond its edge.
@@ -278,14 +368,17 @@ window.BellAtlas = function (controls) {
         const direction = current && ink.x < pt.x ? " west" : "";
         pin.innerHTML =
           '<span class="focus-beacon"></span><span class="glyph">' +
-          (fire ? icon("bell") : glyph) +
+          (pledged ? '<span class="debt-count">' + site.company.count + "</span>" : fire ? icon("bell") : glyph) +
           "</span>" +
+          (pledged && !settings.subdued
+            ? '<img alt="" class="pale-guard" src="assets/spr/spr-' + site.company.type + '.webp">'
+            : "") +
           (presence ? '<span aria-hidden="true" class="wayfarer ' + presence + direction + '"></span>' : "") +
           (tag ? '<span class="site-label">' + tag + "</span>" : "") +
           (tomorrow ? '<span class="signpost">' + watch + "</span>" : "") +
           (route?.goal === site ? '<span class="pennant">' + flag + "</span>" : "");
         if (label) pin.querySelector(".glyph").dataset.number = pos + 1;
-        pin.onclick = () => (label ? choose(pos) : markScout(site));
+        pin.onclick = () => (label && !guard ? choose(pos) : markScout(site));
         pins.push(pin);
         if (night === 10) continue;
         for (const j of site.exits) {
@@ -320,8 +413,7 @@ window.BellAtlas = function (controls) {
     // Carry the same red silk into battle. A dashed thread is only a
     // warning. Ringing now removes it. Solid threads are already pledged.
     const plan = inView();
-    const debt = plan.chief ? plan.band : s.road.shadows;
-    const boss = s.road.sites[act === 1 ? 4 : 9][0];
+    const boss = nextBell();
     const procession = new Set(debt.map((o) => o.id));
     if (plans.length === 2 && plan.passed) procession.add(plan.passed.id);
     const goal = coord(boss);
@@ -405,6 +497,14 @@ window.BellAtlas = function (controls) {
     paint.survey(survey, s, plan);
     $("ground-notes").innerHTML =
       "<b>" + weather.name + "</b><span>" + weather.desc + "</span><small>" + threat + "</small>";
+    const inspectGuard = (title) =>
+      '<button type="button" id="inspect-guard" aria-controls="scouting" aria-expanded="' +
+      panel.classList.contains("guard") +
+      '" aria-label="Inspect reinforcements for ' +
+      boss +
+      '">' +
+      title +
+      "</button>";
     let words = "";
     const display = (key, title, fine, cls = "") =>
       '<div class="' +
@@ -428,7 +528,7 @@ window.BellAtlas = function (controls) {
       words =
         display(
           "bell",
-          plan.band.length ? "Answering the bell" : "No reinforcements",
+          plan.band.length ? inspectGuard("Answering the bell") : "No reinforcements",
           plan.band.length
             ? "Returning as elites · " + company(plan.band)
             : "You called them all early. The boss fights with its own guard.",
@@ -436,8 +536,12 @@ window.BellAtlas = function (controls) {
         ) + display(giftIcons[plan.gift], gift.name, gift.desc, "blessing");
     } else if (early || plan.called) {
       words =
-        display("bell", "Fight both here", company(plan.band) + ". Neither group joins " + boss + ".", "rivals") +
-        display("moon", "Forgo the blessing", "You still get the free pack at dawn.");
+        display(
+          "bell",
+          "Fight both here",
+          company(plan.band) + ". Neither group joins " + inspectGuard(boss) + ".",
+          "rivals",
+        ) + display("moon", "Forgo the blessing", "You still get the free pack at dawn.");
     } else {
       const foe = plan.band[0];
       words =
@@ -445,11 +549,16 @@ window.BellAtlas = function (controls) {
         display(
           "skull",
           "Fight " + company([foe]) + " here",
-          company([plan.passed]) + " join " + boss + " as elites.",
+          company([plan.passed]) + " join " + inspectGuard(boss) + " as elites.",
           "rivals",
         );
     }
+    const linked = document.activeElement?.id === "inspect-guard";
     $("road-price").innerHTML = words;
+    if ($("inspect-guard")) {
+      $("inspect-guard").onclick = $("pursuers").onclick;
+      if (linked) $("inspect-guard").focus({ preventScroll: true });
+    }
     $("weigh").hidden = $("also-weigh").hidden = ring.hidden = !pair;
     ring.setAttribute("aria-pressed", String(early));
     $("summon-words").innerHTML = early
@@ -459,7 +568,8 @@ window.BellAtlas = function (controls) {
     const count = waiting.reduce((n, b) => n + b.count, 0);
     const spectators = $("pursuers");
     spectators.hidden = !!plan.chief || first || !count;
-    spectators.innerHTML = "<b>" + count + " already with " + boss + "</b> · " + company(waiting);
+    spectators.innerHTML =
+      "<b>" + count + " already with " + boss + "</b> · " + company(waiting) + " " + icon("arrow");
     go.querySelector("span").textContent = review
       ? "Back to building"
       : first
@@ -515,19 +625,25 @@ window.BellAtlas = function (controls) {
         : G.waveSpec(site.night).tip) +
       "</p></section></div>";
     markers();
+    if (scout && panel.classList.contains("guard")) {
+      $("landmark").innerHTML = muster(scout);
+      $("landmark").scrollTop = 0;
+      for (const p of stones.children) p.classList.toggle("examined", p.dataset.point === scout.id);
+    }
   }
   function choose(pos) {
     if (closing || !plans[pos]) return;
-    markScout(null);
+    const inspecting = panel.classList.contains("guard");
+    if (!inspecting) markScout(null);
     selected = pos;
     cue({ name: "scout", x: available().site.x });
     readout();
-    center();
+    if (!inspecting) center();
   }
   function toggle() {
     if (closing || !available().early || plans.length < 2) return;
     early = !early;
-    markScout(null);
+    if (!panel.classList.contains("guard")) markScout(null);
     cue({ name: early ? "summon" : "scout", x: available().site.x });
     readout();
   }
@@ -841,7 +957,7 @@ window.BellAtlas = function (controls) {
   $("road-book").onclick = book;
   $("road-options").onclick = options;
   go.onclick = commit;
-  ring.onclick = toggle;
+  ring.onclick = summon.onclick = toggle;
   $("floor-preview").onclick = () => {
     if (closing) return;
     cue({ name: RoadTimetable.tell(inView()) ? "remembered" : "scout", x: 480 });

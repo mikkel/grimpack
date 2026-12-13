@@ -268,6 +268,7 @@
       <button class="icon-btn" id="close-scout" aria-label="Close landmark"><svg><use href="#i-close"/></svg></button>
       <div id="landmark" aria-live="polite"></div>
       <button class="text-btn" id="pin-road" hidden></button>
+      <button class="text-btn" id="muster-bell" aria-keyshortcuts="B" aria-pressed="false" hidden></button>
     </div>
   </div>
   <div id="road-side">
@@ -288,7 +289,7 @@
         </div>
         <div id="road-price" aria-live="polite" aria-atomic="true"></div>
         <button id="summon" aria-pressed="false"><span class="seal-ring"><svg><use href="#i-bell"/></svg></span><span id="summon-words"></span><kbd>B</kbd></button>
-        <button id="pursuers" title="Find the next boss"></button>
+        <button id="pursuers" title="Inspect the next boss’s reinforcements" aria-controls="scouting" aria-expanded="false"></button>
       </div>
       <div class="walk">
         <button id="road-travel" class="primary"><span></span><svg><use href="#i-arrow"/></svg></button>

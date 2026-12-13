@@ -232,6 +232,11 @@ test("a dawn is a genuine commitment and the early bell never rerolls the floor 
       const s = resume(initial);
       const plan = early ? fork.early : fork;
       const skipped = fork.passed;
+      const inspected=Pilgrimage.reinforcements(initial.road,plan);
+      assert.equal(inspected.present,0);
+      assert.equal(inspected.total,early?0:skipped.count);
+      assert.equal(inspected.joining,early?null:skipped);
+      assert.equal(inspected.called,early?skipped:null);
       assert.equal(fork.early.map, fork.map);
       assert.deepEqual(fork.early.forecast.watch, fork.forecast.watch);
       assert.deepEqual(
@@ -243,6 +248,11 @@ test("a dawn is a genuine commitment and the early bell never rerolls the floor 
       assert.equal(s.travel(fork.site.id, !early), false);
       assert.deepEqual(s.forecast, plan.forecast);
       assert.equal(s.road.shadows.length, early ? 0 : 1);
+      const locked=Pilgrimage.reinforcements(s.road,s.road.current);
+      assert.equal(locked.total,inspected.total);
+      assert.equal(locked.total,locked.present);
+      assert.equal(locked.joining,null);
+      assert.equal(locked.called,null);
       assert.equal(s.road.current.gift, early ? null : fork.gift);
       assert.ok(s.forecast.tickets.filter((t) => t.company).every((t) => !t.elite));
       assert.equal(s.road.current.band.length, early ? 2 : 1);
@@ -295,7 +305,12 @@ test("reload at every fork, before every fight and after a tower is placed gives
           s.towers.map((t) => [t.type, t.level]),
           before,
         );
-        if (boss) assert.equal(s.road.shadows.length, 0);
+        if (boss) {
+          assert.equal(s.road.shadows.length, 0);
+          const ranks = Pilgrimage.reinforcements(s.road,s.road.current);
+          assert.deepEqual(ranks.waiting.map(o=>o.id), shadows);
+          assert.equal(ranks.total, s.forecast.tickets.filter(t=>t.company).length);
+        }
       }
       swap();
       const plan = s.road.current;

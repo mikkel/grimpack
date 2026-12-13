@@ -223,6 +223,23 @@
     road.current = offer;
     if (road.mark && !trail(road)) delete road.mark;
   }
+  // Count only the companies left on this side of the bridge. A preview
+  // can add one group to the guard. Coming back to the road after travel
+  // must not count it twice. At the bell, enter() has cleared shadows.
+  function reinforcements(road, plan) {
+    const waiting = plan.chief ? plan.band : road.shadows;
+    const open = road.offers.some((p) => p === plan || p.early === plan);
+    const joining = open ? plan.passed || null : null;
+    const called = open ? plan.called || null : null;
+    const present = waiting.reduce((n, group) => n + group.count, 0);
+    return {
+      waiting,
+      joining,
+      called,
+      present,
+      total: present + (joining?.count || 0),
+    };
+  }
   function collect(s, offer) {
     const { gift } = offer;
     if (!gift) return;
@@ -255,6 +272,7 @@
     trail,
     options,
     enter,
+    reinforcements,
     collect,
     fields,
     gifts,

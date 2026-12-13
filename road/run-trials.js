@@ -25,6 +25,7 @@ importScripts(
   "../road/seer.js?v=24.0.0",
   "../road/council.js?v=24.0.0",
   "../road/garrison.js?v=24.0.0",
+  "../road/chains.js?v=24.0.0",
   "../road/prospect.js?v=24.0.0",
   "../road/embers.js?v=24.0.0",
   "../road/raid.js?v=24.0.0",

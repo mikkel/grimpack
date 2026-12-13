@@ -1,0 +1,53 @@
+{
+  "shots": {
+    "opportunity-65600.f32": "04c36055917757b4f6a647eddec66db22977be191dab3eae5b734c225bb931a1",
+    "stride-65600.f32": "2fdcc75bfc8c5f3cc41c773c026d29eacd7405fa108a2cd7e46b22811f000183"
+  },
+  "masonry": {
+    "stone.f32": "64f80dd46b0b8d843d1517e2d54837e2c28512cf1a5ff2aea88441acbcc58568"
+  },
+  "campaign": {
+    "director-735200.f32": "a5ad7fd51617565a82bc8fe11b43bea99d7394d53f785b4cb03b9b81141961e1",
+    "pursuit-735200.f32": "7978a8f60961c99d913164f1025ad0124c10ba4087a7cec2ca59a9829d37cbe4"
+  },
+  "reading": {
+    "cord-862200.f32": "86871ec6fee3fbf4d7ce2c397920dde7c64e9112b8f4891c3a936e32597728b5",
+    "pitch-862200.f32": "eabe1941da2bbd91d5cbbd0e4895b548853d3bb4dbb11c612ea0ccb70ab3abf5"
+  },
+  "habit": {
+    "habit-794400.f32": "9c6347ac9341918f49f301c82df378d95a4d001c5ad6148508b66f0ccd911c1d"
+  },
+  "raid": {
+    "raid-713200.f32": "05dd28483bfed57baf80054b87cc994249b902be1971f3c6123cbcd32c83a5b0"
+  },
+  "pulse1": {
+    "pulse-758100.f32": "15ad9cf91e194fd87663e3a607cb4685e5c2cc030b2263a2107bb55fbe6905d3"
+  },
+  "pulse2": {
+    "pulse-758420.f32": "c4522674de42c032cb329a52059901eb0c14a6c9d63519665b712d709754b459"
+  },
+  "fate1": {
+    "fates-914400.f32": "572f5a23d45a2114bb9f9bf6f7e8f386bd6eca11d99fcccd09171e88572601e6"
+  },
+  "fate2": {
+    "fates-914976.f32": "59ba3ae86622d5cdaba8bac25b752e57b0080a17f9d59aebc10bc3be25e83513"
+  },
+  "plots": {
+    "grounds-1804300.f32": "d4dac694e42a1bc6a5689c737afe8ab82937e5e78aad308d389477ef6d27d766"
+  },
+  "embers1": {
+    "embers-2735200.f32": "3f9ee0efb16a0b4c2962abaf804b64356ee23720632e19943c7cf80d87ebd020"
+  },
+  "embers2": {
+    "embers-2735848.f32": "28669baee24f3265aede4c3fc5acd97e9b2ac64db3010685162494d3989890e2"
+  },
+  "calls": {
+    "calls-2210058.f32": "32c6eb66fb69aa143f2b5e2ca551f7f07f533c85b5736265155e5076e1e5cde1"
+  },
+  "steps": {
+    "footwork-3821900.f32": "eee41922c1639704d0eea6d57e420a9713bad125d2ea69eada2efa76aa7639b5"
+  },
+  "defense": {
+    "defense-1804300.f32": "2cea5e43ccdc57208750c7deef18698838302051166b2973d427726b575fbb06"
+  }
+}

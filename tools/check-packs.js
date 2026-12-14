@@ -180,7 +180,7 @@ async function repeated(b) {
 async function bypass(b, settings) {
   const p = await page(b, 320, 568, settings);
   await p.tap("#btn-pack");
-  if (!settings.fast && !settings.reduced) await p.tap("#quick-reveal");
+  if (settings.packAnimation !== false) await p.tap("#quick-reveal");
   await p.waitForSelector(".instant .gcard:enabled");
   assert.ok(await p.isHidden("#pack-closed"));
   assert.ok(await p.isHidden("#pack-fx"));
@@ -191,14 +191,39 @@ async function bypass(b, settings) {
   await p.close();
 }
 
+async function skipAuto(b) {
+  const p = await page(b, 390, 844, { autoOpen: true, pace: .75, packSounds: false });
+  // Skip before the automatic tear starts, then let the next pack run.
+  await p.evaluate(() => {
+    live.freePacks = 2;
+    document.getElementById("btn-pack").click();
+    document.getElementById("quick-reveal").click();
+  });
+  await p.tap(".instant .gcard");
+  await p.waitForSelector("#pack-modal", { state: "hidden" });
+  await p.tap("#btn-pack");
+  await p.waitForSelector("#pack-modal[data-auto][data-state=sealed]");
+  const duration = await p.locator(".seal-art").evaluate(el => parseFloat(getComputedStyle(el).animationDuration));
+  assert.ok(Math.abs(duration - .64) < .001);
+  await p.waitForSelector("#pack-modal[data-state=dealing]");
+  await p.tap(".gcard:enabled");
+  await p.waitForSelector("#pack-modal", { state: "hidden" });
+  assert.deepEqual(await p.evaluate(() => [live.collection.length, live.freePacks, live.packsOpened]), [2, 0, 2]);
+  assert.deepEqual(await p.evaluate(() => sounds.filter(s =>
+    ["seal", "crinkle", "unsealPack", "turn", "face", "flip", "toll"].includes(s.name))), []);
+  await p.close();
+  console.log(browser, "skipping the first auto-open preserves the next slow, silent deal");
+}
+
 (async () => {
   const b = await pw[browser].launch();
   try {
     await legendary(b);
     await repeated(b);
-    for (const settings of [{ fast: true }, { reduced: true }, {}]) await bypass(b, settings);
+    await skipAuto(b);
+    for (const settings of [{ packAnimation: false }, { packAnimation: false, autoOpen: true }, { reduced: true }, {}]) await bypass(b, settings);
     assert.deepEqual(errors, []);
-    console.log(browser, "Quick packs, Reduce motion and Skip OK");
+    console.log(browser, "Instant cards, auto-open override, reduced combat motion and Skip OK");
   } finally {
     await b.close();
   }

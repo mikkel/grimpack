@@ -62,7 +62,7 @@ async function page(b, touch) {
     if (m.type() === "error") errors.push(m.text());
   });
   await p.addInitScript(() =>
-    localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, fast: true, reduced: true })),
+    localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, mapAnimation: false, packAnimation: false, reduced: true })),
   );
   await open(p);
   return p;

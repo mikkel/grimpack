@@ -9,7 +9,7 @@ const url = process.env.GAME_URL || pathToFileURL(path.resolve(__dirname, "../in
 const engine = process.env.BROWSER || "chromium";
 
 function monitor(mode) {
-  const info = window.monitor = { sounds: [], cues: [], decoded: [], levels: [], frames: [] };
+  const info = window.monitor = { sounds: [], cues: [], decoded: [], levels: [], frames: [], instruments: {} };
   function frame() {
     info.frames.push([performance.now(), info.context?.currentTime]);
     requestAnimationFrame(frame);
@@ -18,9 +18,11 @@ function monitor(mode) {
   const banks = window.GrimSounds = [];
   banks.push = bank => {
     if (bank[1].bell) info.bell = bank[1].bell[0];
+    for (const key of ["harp", "bell", "choir"])
+      if (bank[1][key]) info.instruments[key] = bank[1][key][0];
     return Array.prototype.push.call(banks,bank);
   };
-  try { localStorage.setItem("grimpack-settings", JSON.stringify({fast:true, music:1, effects:1})); } catch {}
+  try { localStorage.setItem("grimpack-settings", JSON.stringify({packAnimation:false, music:1, effects:1})); } catch {}
   if (mode === "silent") {
     Object.defineProperty(window, "AudioContext", {value:undefined});
     Object.defineProperty(window, "webkitAudioContext", {value:undefined});
@@ -240,9 +242,35 @@ async function stems(browser) {
 }
 
 
+async function settings(browser) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await p.addInitScript(monitor, "full");
+  await p.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await p.tap("#title-settings");
+  await p.tap("#tab-audio");
+  await p.waitForFunction(() => monitor.decoded.length === 2);
+  assert.equal(await p.evaluate(() => monitor.sounds.length), 0, "opening the tab must be silent");
+  for (const key of ["choir", "bell", "harp"]) {
+    await p.tap(`input[name="instrument"][value="${key}"]`);
+    await p.keyboard.press("m");
+    assert.ok(await p.isDisabled("#listen-chord"));
+    assert.ok(await p.isChecked("#setting-mute"));
+    await p.keyboard.press("m");
+    await p.evaluate(() => { monitor.sounds.length = monitor.levels.length = 0; });
+    await p.tap("#listen-chord");
+    await p.waitForFunction(() => monitor.levels.some(([,peak]) => peak > .001));
+    const notes = await p.evaluate(k => monitor.sounds.map(s =>
+      [Math.abs(s.offset - monitor.instruments[k]) < .06, Math.round(Math.log2(s.rate) * 12)]), key);
+    assert.deepEqual(notes, [[true, 0], [true, 3], [true, 7]]);
+  }
+  console.log(engine, "Audio tab, mute shortcut and three recorded reveal chords OK");
+  await p.close();
+}
+
 async function main() {
   const b = await browsers[engine].launch({executablePath: engine === "chromium" ? process.env.CHROMIUM_PATH : undefined});
   try {
+    await settings(b);
     await stems(b);
     for (const mode of ["full","fallback","silent"]) await trial(b, mode);
   } finally { await b.close(); }

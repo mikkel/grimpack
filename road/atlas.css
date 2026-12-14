@@ -5,7 +5,7 @@
   overflow:hidden;background:var(--tar);color:#fff3d9;isolation:isolate;
   grid-template-columns:minmax(0,1fr) clamp(428px,39vw,690px);grid-template-rows:100%;
 }
-#pilgrimage[open]{display:grid;animation:unveil .38s ease-out}
+#pilgrimage[open]{display:grid;animation:unveil calc(.38s * var(--scene-time)) ease-out}
 #pilgrimage::backdrop{background:#090908;backdrop-filter:none}
 #pilgrimage.walking {pointer-events:none}
 #pilgrimage.walking * {pointer-events:none!important}
@@ -57,7 +57,8 @@
 .road-path.toward path:first-child,.road-path.passed path:first-child{stroke:#300b01ec;stroke-width:9}
 .road-path.toward path:nth-child(2),.road-path.passed path:nth-child(2){stroke:#ff7415;stroke-width:5;stroke-dasharray:none}
 .road-path.toward path:last-child,.road-path.passed path:last-child{stroke:#ffe7a8;stroke-width:2}
-.road-path.toward path:last-child{stroke-width:3.5;stroke-dasharray:16 31;animation:lead 1.6s linear infinite}
+.road-path.toward path:nth-child(2){stroke:var(--spark-glow)}
+.road-path.toward path:last-child{stroke:var(--spark-light);stroke-width:3.5;stroke-dasharray:16 31;animation:lead 1.6s linear infinite}
 #pilgrimage.walking .road-path.toward path:last-child{stroke-width:7;animation-duration:.4s}
 #stones .milestone {
   --size:clamp(25px,2.32vw,42px);--seal:#ecd1a1;--shadow:#2c1c16;
@@ -84,7 +85,7 @@
 #stones .chosen,#stones .offer{--size:clamp(45px,4.52vw,75px);--seal:#fff1bb;--shadow:#49301c;z-index:2}
 #stones .chosen{--seal:#ffe49c;--shadow:#932302;z-index:3}
 #stones .offer .glyph:before,#stones .chosen .glyph:before{border-width:2px;box-shadow:inset 0 0 0 3px #241108,inset 0 0 0 4px #eab44688,0 0 0 2px #0c0304,0 0 18px #300b06}
-#stones .chosen .glyph:before{box-shadow:0 0 17px #ff880e,0 0 0 2px #301002,inset 0 0 0 3px #371105,inset 0 0 0 4px #f8c17893}
+#stones .chosen .glyph:before{box-shadow:0 0 17px var(--spark),0 0 0 2px #301002,inset 0 0 0 3px #371105,inset 0 0 0 4px #f8c17893}
 .milestone.chosen .glyph svg{stroke:#fff9d8;filter:drop-shadow(0 0 5px #ffbd3a9e)}
 .chosen .focus-beacon,.current .focus-beacon,.great.distant .focus-beacon,.great.ahead .focus-beacon {
  width:calc(var(--size)*2.8);height:calc(var(--size)*2.8);
@@ -423,18 +424,18 @@
 /* One moving coal per member of the company that was actually passed. */
 .bloodline path.marchers:last-child{stroke-width:5;stroke:#ffab80;stroke-dasharray:.012 .988;animation:company-climb 3.8s linear infinite}
 @keyframes company-climb{to{stroke-dashoffset:-1}}
-.gold-thread{fill:none;stroke:#ffe59d;stroke-width:5;stroke-linecap:round;
-  filter:drop-shadow(0 0 5px #ff8c20) drop-shadow(0 0 12px #f84105)}
-.lantern{filter:drop-shadow(0 0 10px #fe6c17)}
-.arrival{fill:none;stroke:currentColor;color:#ffd78b;stroke-width:4;
-  filter:drop-shadow(0 0 4px #ff951b) drop-shadow(0 0 14px #ff6108)}
+.gold-thread{fill:none;stroke:var(--spark-light);stroke-width:5;stroke-linecap:round;
+  filter:drop-shadow(0 0 5px var(--spark)) drop-shadow(0 0 12px var(--spark-glow))}
+.lantern{filter:drop-shadow(0 0 10px var(--spark-glow))}
+.arrival{fill:none;stroke:currentColor;color:var(--spark-light);stroke-width:4;
+  filter:drop-shadow(0 0 4px var(--spark)) drop-shadow(0 0 14px var(--spark-glow))}
 .procession{filter:drop-shadow(0 0 5px #dd2013)}
 .procession image{filter:sepia(.66) saturate(1.6) brightness(1.34)}
 #pilgrimage.walking .bloodline.proposed path:nth-child(2){stroke-dasharray:none}
 #pilgrimage.walking .current.with-figure{z-index:4}
 #pilgrimage.walking .current .site-label{visibility:hidden}
-#pilgrimage.walking .itinerary{animation:fold-itinerary .47s ease-in both}
-#pilgrimage.walking .milestone.chosen .focus-beacon{animation:kindle-gate .64s ease-out both}
+#pilgrimage.walking .itinerary{animation:fold-itinerary calc(.47s * var(--scene-time)) ease-in both}
+#pilgrimage.walking .milestone.chosen .focus-beacon{animation:kindle-gate calc(.64s * var(--scene-time)) ease-out both}
 @keyframes fold-itinerary{to{opacity:.3}}
 @keyframes kindle-gate{to{scale:1.58;filter:brightness(1.6)}}
 @media(max-width:720px) {
@@ -654,3 +655,11 @@
   .folio-place {padding-inline:2px}
   #read-living span {font-size:16px}
 }
+
+/* Color only the torch. The knight keeps the red cloak on every road. */
+body:not([data-flame=ember]) .wayfarer.pilgrim:after {
+  content:"";position:absolute;inset:0;background:inherit;
+  clip-path:ellipse(22% 19% at 78% 12%);filter:hue-rotate(var(--flame-shift))}
+body:not([data-flame=ember]) .wayfarer.pilgrim:before,
+body:not([data-flame=ember]) .chosen .focus-beacon {
+  filter:hue-rotate(var(--flame-shift))}

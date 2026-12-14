@@ -473,6 +473,7 @@ async function check(b) {
   await p.reload();
   await p.waitForSelector("#title-screen:not([inert]) #btn-start:enabled");
   await p.tap("#title-settings");
+  await p.click("#tab-game");
   assert.ok(await p.isChecked("#setting-classic"));
   await p.uncheck("#setting-classic");
   assert.equal((await watchURL()).get("horde"), null);

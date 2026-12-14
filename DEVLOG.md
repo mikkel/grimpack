@@ -934,3 +934,14 @@ Quick packs now skips only the pack. If either animation is off, a
 button on the title screen turns it back on without changing combat
 motion. New visits follow the device’s motion preference until you
 choose a setting. The game keeps existing choices and saved runs.
+
+## v24.1.0 (2026-12-14) — Choose your flame
+
+Map travel and pack openings start on, including for returning players.
+Each has a switch in Settings. Old Quick packs and reduced motion choices
+no longer skip these scenes. Combat keeps its own motion preference.
+
+Try four flame colors and three speeds in the animated preview. Auto-open
+can start the tear for you. Choose harp, bells or choir for the reveal,
+or mute the packs while keeping battle sounds. None of these choices
+change the draw, the price or the pace of combat.

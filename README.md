@@ -286,20 +286,25 @@ and press H before moving. The knight still waits for your hand.
 | Pause or cancel placement | P to pause, Esc to cancel or pause | Pause or Cancel |
 | Mute | M | Speaker icon or settings |
 
-The game includes blood, sudden apparitions, screen shake and monster cries.
-Use **Soften horror effects** for a quieter, less bloody cathedral and
-**Reduce motion** to cut shake and fast animation. Both start on when your
-device requests reduced motion. **Quick packs** skips the seal and deal.
-The knight still travels on the map. **Reduce motion** skips both sequences
-unless you turn on **Keep map and pack animations** in Settings.
+### Settings
 
-If an animation is off, the title screen offers a button to enable it.
-You can also [play with both animations for this visit](https://mikkel.github.io/grimpack/?animations=1).
-Choose **Keep animations on** if you want to save that choice.
-Combat keeps its own motion setting. Watch the knight enter
-Cinder Gate, then choose **Open your first pack** and tap or drag the seal.
-At a fork, choosing a stage lights the path. **Take this road** sends the
-knight along it.
+Open the gear on the title screen or map, or pause during a run.
+
+- **Animations** starts with both **Stage select animation** and **Pack
+  opening animation** on. Turn off either one, or turn on **Auto-open
+  packs** to see the full reveal without tapping the seal. Try Slow,
+  Normal or Fast and choose Ember, Frost, Wisp or Void. Tap the illustration
+  to replay a preview. It costs no ash and draws no cards.
+- **Game** includes **Reduce combat motion** for shake and hit effects and
+  **Soften horror effects** for less blood, fewer apparitions and quieter
+  monster cries. Both default to your device’s motion preference. Set the
+  map and pack separately under Animations.
+- **Audio** lets you hear the reveal chord on harp, bells or choir.
+  You can silence pack sounds while keeping combat warnings.
+
+[Try a fork and open a pack](https://mikkel.github.io/grimpack/?seed=398&mode=vigil&cross=2)
+in practice. Choose **Drowned Parish**, take the road and open the seal.
+Your saved campaign stays untouched.
 
 The game draws the cards before the seal breaks.
 If you draw a Rare or better, the highest rarity turns over last. The
@@ -471,6 +476,7 @@ engine.
 | [procession.js](procession.js), [crossing.js](crossing.js) | Gate schedules, fires, chains, tower coverage, route previews and cover |
 | [paint.js](paint.js), [arena.js](arena.js), [grasp.js](grasp.js), [impact.js](impact.js) | Painted creatures, attack warnings, motion and hit effects |
 | [score.js](score.js), [audio.js](audio.js) | Score, sound design, scheduling and mixing |
+| [settings.js](settings.js), [settings.css](settings.css) | Preferences, animation preview and sound controls |
 | [game.js](game.js), [pack.js](pack.js), [index.html](index.html), [style.css](style.css) | Controls, pack tearing, menus, HUD and local records |
 | [tools](tools), [test](test) | Test players, simulations, browser checks, regression tests and art tools |
 | [DESIGN.md](DESIGN.md), [DEVLOG.md](DEVLOG.md) | The original design and the history of the game |

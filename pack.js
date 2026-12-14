@@ -1,6 +1,6 @@
 /* One draw per pack. The engine owns the draft, price and choice. The
    opening only ever moves the wrapper and the buttons for that draft. */
-window.GrimPack = function (settings, sound, onTake) {
+window.GrimPack = function (settings, play, onTake) {
   "use strict";
   const G = window.GRIM, Cards = window.GrimCards;
   const $ = id => document.getElementById(id);
@@ -31,7 +31,8 @@ window.GrimPack = function (settings, sound, onTake) {
   // drops behind the sparks. Keep its resolution bounded on dense screens.
   const canvas = $("pack-fx"), ctx = canvas.getContext("2d");
   const sparks = [], lights = [], glows = new Map();
-  const amber = "#ff882c";
+  const sound = (name, details) => { if (settings.packSounds) play(name, details); };
+  let spark;
   function light(x, y, radius, color, alpha) {
     if (alpha <= 0) return;
     if (!glows.has(color)) {
@@ -140,7 +141,7 @@ window.GrimPack = function (settings, sound, onTake) {
     if (amount >= rip.next) {
       rip.next = Math.floor(amount) + 1;
       const r = svg.getBoundingClientRect();
-      burst(r.x + r.width * x / 443, r.y + r.height * y / 598, r.width * .17, 7, amber, true);
+      burst(r.x + r.width * x / 443, r.y + r.height * y / 598, r.width * .17, 7, spark, true);
       sound("crinkle", { x: x * 2.1 });
       if (tooth === 3 || tooth === 7) sound("rip", { x: x * 2.1 });
     }
@@ -149,7 +150,8 @@ window.GrimPack = function (settings, sound, onTake) {
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(advance); }
   }
   function advance(now) {
-    const ms = Math.max(0, Math.min(84, now - last));
+    // Dragging stays tied to the pointer. Only timed movement changes speed.
+    const ms = Math.max(0, Math.min(84, (now - last) * (rip?.drag ? 1 : settings.pace)));
     last = now;
     if (!modal.open) { frame = 0; return; }
     if (deal) spread(ms);
@@ -187,6 +189,7 @@ window.GrimPack = function (settings, sound, onTake) {
   wrapper.onpointerdown = ev => {
     if (!rip || rip.auto || rip.drag || ev.button !== 0) return;
     wrapper.setPointerCapture(ev.pointerId);
+    modal.removeAttribute("data-auto");
     rip.rest = 0;
     rip.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, start: rip.target, moved: 0 };
     ev.preventDefault();
@@ -207,7 +210,7 @@ window.GrimPack = function (settings, sound, onTake) {
     if (tap || rip.target >= .42) finishPull();
     // Leave time to regrip a short pull, then carry it through. A tap
     // with some finger drift should never strand a half-open wrapper.
-    else if (rip.target > 0) { rip.rest = 480; schedule(); }
+    else if (rip.target > 0 || settings.autoOpen) { rip.rest = 480; schedule(); }
   };
   wrapper.onclick = ev => { if (ev.detail === 0) finishPull(); };
 
@@ -330,7 +333,7 @@ window.GrimPack = function (settings, sound, onTake) {
     }
     deal = { hand, x, y, prize, size: pack.width, elapsed: 0, end: Math.max(...hand.map(c => c.turn)) + 490 };
     sound("unsealPack");
-    burst(x, y, pack.width * .78, 54, amber, true);
+    burst(x, y, pack.width * .78, 54, spark, true);
     spread(0);
   }
   function spread(ms) {
@@ -424,7 +427,7 @@ window.GrimPack = function (settings, sound, onTake) {
     modal.dataset.state = "taking";
     caption.inert = true;
     stop();
-    const instant = settings.reduced || settings.fast;
+    const instant = !settings.packAnimation;
     for (const [index, el] of [...tray.children].entries()) {
       el.disabled = true;
       el.classList.remove("favored");
@@ -432,7 +435,7 @@ window.GrimPack = function (settings, sound, onTake) {
       el.classList.add(i === index ? "chosen" : "burning");
       if (!instant) {
         const r = el.getBoundingClientRect();
-        const color = i === index ? G.RARITIES[run.pack[i].rarityIdx].color : amber;
+        const color = i === index ? G.RARITIES[run.pack[i].rarityIdx].color : spark;
         burst(r.x + r.width / 2, r.y + r.height * .66, Math.min(r.width, r.height) * .48, 15, color);
       }
     }
@@ -443,7 +446,7 @@ window.GrimPack = function (settings, sound, onTake) {
       modal.close();
       const pull = run.takeCard(i);
       onTake(pull);
-    }, instant ? 80 : 490);
+    }, instant ? 80 : 490 / settings.pace);
   }
   function open(s) {
     if (modal.open || !s.openPack()) return false;
@@ -472,8 +475,10 @@ window.GrimPack = function (settings, sound, onTake) {
     $("foil-note").textContent = foil ? "Foil pack  ·  +1 rarity" :
       s.packsOpened === 1 ? "The founding pack" : "Grimpack  ·  " + s.pack.length + " cards";
     modal.dataset.state = "sealed";
+    modal.toggleAttribute("data-auto", settings.autoOpen && settings.packAnimation);
+    spark = GrimSettings.flames[settings.flame].spark;
     modal.showModal(); modal.scrollTop = 0;
-    if (settings.fast || settings.reduced) reveal();
+    if (!settings.packAnimation) reveal();
     else {
       rip = { target: 0, progress: 0, next: 1 };
       $("pack-flap").removeAttribute("transform");
@@ -481,6 +486,9 @@ window.GrimPack = function (settings, sound, onTake) {
       $("pack-light").style.opacity = "";
       peel(0);
       sound("seal");
+      // Use the same cancellable clock as a partial pull. Skip, a manual
+      // grip and a new pack can never inherit a pending automatic tear.
+      if (settings.autoOpen) { rip.rest = 680; schedule(); }
     }
     return true;
   }

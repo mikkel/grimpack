@@ -112,12 +112,17 @@ panel. The alternate cover, cast and tower sheets from 21.0 are archived.
 | [visions.webp](../assets/choir/visions.webp) | 1536×1024 | Choir, Abbot, Vesper and knight portraits. |
 | [judgement.webp](../assets/choir/judgement.webp) | 1056×704 | Defeat in the top panel and dawn in the bottom panel. |
 
-The two controls in Settings serve different purposes. **Reduce motion**
+In **Settings → Game**, **Reduce combat motion**
 cuts camera impulses, moving trails and the end-of-night hold. **Soften
 horror effects** removes the spectral overlays, blood pools, reaching hand
 image and staring eyes at death, and tones down vocal effects. The marked
 floor attack remains playable with either option. The game uses the
 system motion preference for both defaults on first use.
+
+**Settings → Animations** controls stage travel and pack openings
+independently. Both default to on. The flame color tints the route,
+the knight’s torch, the wrapper and the sparks. Rarity colors stay
+fixed so that a Rare card is recognizable with any flame.
 
 ## Generation prompts
 

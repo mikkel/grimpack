@@ -11,7 +11,7 @@ window.GrimAudio = function (settings, options) {
   const between = (lo, hi) => lo + (hi - lo) * Math.random();
   const banks = window.GrimSounds ||= [];
   let deferred = !!options?.deferSamples;
-  let ctx, master, score, detail, hook, off = true, loading = false, unavailable = !Audio;
+  let ctx, master, score, detail, hook, audition, off = true, loading = false, unavailable = !Audio;
   let mode = "", origin = 0, cursor = 0, ashStep = 0, killStep = 0, bowStep = 0;
   let lastTime = -1, threat = 0, crowd = 0;
   const muted = () => settings.muted || document.hidden || !(settings.music || settings.effects);
@@ -100,6 +100,7 @@ window.GrimAudio = function (settings, options) {
         limit.attack.value = .002; limit.release.value = .17;
         limit.connect(ctx.destination);
         master = bus(limit, .9);
+        audition = bus(limit, 0);
         score = bus(master, 0); detail = bus(master, 0); hook = bus(score);
         room();
         fallback();
@@ -125,7 +126,8 @@ window.GrimAudio = function (settings, options) {
   function fallback() {
     for (const [key, f, secs, noise] of [
       ["drum", 62, .55, .2], ["low", 73.42, .52, .11], ["harp", 293.66, 1.3, .025],
-      ["bell", 293.66, 1.4, .02], ["bolt", 157, .14, .77], ["dash", 91, .28, .96],
+      ["bell", 293.66, 1.4, .02], ["choir", 293.66, 1.65, 0],
+      ["bolt", 157, .14, .77], ["dash", 91, .28, .96],
       ["punch", 53, .3, .6], ["flip", 220, .09, .78], ["set", 126, .19, .13],
     ]) {
       const hz = Math.min(ctx.sampleRate, 16000);
@@ -133,7 +135,15 @@ window.GrimAudio = function (settings, options) {
       const a = buffer.getChannelData(0);
       for (let i = 0; i < a.length; i++) {
         const t = i / hz, b = 2 * Math.PI * t * f;
-        const tone = Math.sin(b) + .35 * Math.sin(2.002 * b) + .17 * Math.sin(4.06 * b);
+        // Keep each instrument distinct while the recordings are loading.
+        if (key === "choir") {
+          const notes = Math.sin(.995 * b) + Math.sin(1.004 * b) + .55 * Math.sin(3 * b);
+          a[i] = .12 * notes * Math.min(1, 12 * t) * Math.exp(-t * 2.7);
+          continue;
+        }
+        const tone = key === "bell"
+          ? Math.sin(b) + .36 * Math.sin(2.76 * b) + .17 * Math.sin(5.43 * b)
+          : Math.sin(b) + .35 * Math.sin(2.002 * b) + .17 * Math.sin(4.06 * b);
         a[i] = (.29 * tone * (1 - noise) + noise * between(-.49, .49)) *
           Math.min(1, 200 * t) * Math.exp(-t * 6.5 / secs);
       }
@@ -174,7 +184,7 @@ window.GrimAudio = function (settings, options) {
 
   // Priority 0 is score, 1 is ambient action, 2 is player feedback, 3 is
   // a vital warning or turning point. Never queue up dropped impacts.
-  function play(key, at, pitch, amp, pan, length, priority) {
+  function play(key, at, pitch, amp, pan, length, priority, output) {
     const sample = clip.get(key);
     if (!sample || amp <= 0 || (priority ? !settings.effects : !settings.music)) return;
     const limit = priority === 1 ? 32 : priority === 0 ? 39 : priority === 2 ? 44 : 46;
@@ -192,7 +202,7 @@ window.GrimAudio = function (settings, options) {
     const dur = Math.min(sample.length / speed, length || 10);
     at = Math.max(ctx.currentTime, at);
     const end = at + dur;
-    const out = priority ? detail : hook;
+    const out = output || (priority ? detail : hook);
     const panner = pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     if (panner) { panner.pan.value = clamp(pan, -1, 1); panner.connect(out); }
     const level = bus(panner || out, priority === 1 ? amp * (1 - .43 * crowd) : amp);
@@ -267,6 +277,7 @@ window.GrimAudio = function (settings, options) {
       run.phase === "pack" || run.phase === "build" ? "altar" : "end";
     const quiet = paused || muted() || !run;
     if (!ctx || unavailable) return;
+    fade(audition.gain, 0, .007);
     volume(quiet);
     if (mode === next && quiet === off) return;
     cancelBells();
@@ -332,6 +343,24 @@ window.GrimAudio = function (settings, options) {
     }
   }
 
+  // Play the same chord in Settings and in a pack. The audition bypasses
+  // the paused score, but still goes through the limiter and effects mix.
+  function revealNote(order, at, pan, output) {
+    const voice = settings.instrument;
+    const key = voice === "bell" || voice === "choir" ? voice : "harp";
+    const pitch = [0, 3, 7, 12, 15][order] ?? 12;
+    play(key, at, pitch, key === "bell" ? .22 : .36, pan, 1.45, 2, output);
+    return pitch;
+  }
+  function previewChord() {
+    if (!off || muted() || !settings.effects || !settings.packSounds) return;
+    open();
+    if (!ctx || unavailable) return;
+    release(true);
+    fade(audition.gain, .75 * settings.effects, .007);
+    for (let i = 0; i < 3; i++)
+      revealNote(i, ctx.currentTime + .03 + i * .186 / settings.pace, (i - 1) * .3, audition);
+  }
   function cue(data) {
     if (!ctx || unavailable || off || settings.muted || !settings.effects || document.hidden) return;
     const { name, type } = data, now = ctx.currentTime;
@@ -396,9 +425,8 @@ window.GrimAudio = function (settings, options) {
       // chord, in reveal order, panned to the card that actually turns.
       case "turn": hit("flip", .34, -2 + data.order * 1.5, .42); break;
       case "face": {
-        const pitch = [0, 3, 7, 12, 15][data.order] ?? 12;
+        const pitch = revealNote(data.order, now + .018, pan);
         hit("set", .23, pitch - 4, .18);
-        hit("harp", .36, pitch, 1.45, .018);
         if (data.foil || data.rarity >= 1) hit("spark", .14, pitch - 7, .69);
         if (data.rarity >= 2) hit("chime", .24, 0, 1.3, .044);
         if (data.rarity >= 3) hit("bell", .26, -5, 2);
@@ -411,6 +439,7 @@ window.GrimAudio = function (settings, options) {
       case "boom": hit("drum", .47, -1); hit("gong", .1, 0); break;
       case "toll": hit("bell", .35, -5); hit("spark", .17, 0); break;
       case "take":
+        if (settings.packSounds === false) break;
         hit("set", .39); hit("harp", .44, [0, 3, 7, 8, 12][data.rarity] || 0);
         if (data.rarity >= 2) hit("chime", .205, -5, 1.3, .12);
         break;
@@ -629,5 +658,5 @@ window.GrimAudio = function (settings, options) {
   // Opening the device and loading recordings are independent. If a
   // player starts on a slow connection the synthesizer can play at once.
   function preload() { deferred = false; load(); }
-  return { sync, tick, cue, open, preload };
+  return { sync, tick, cue, open, preload, previewChord };
 };

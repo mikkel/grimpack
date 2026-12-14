@@ -27,7 +27,7 @@ async function test(b, slug, desktop, stamp, from, goal, hp) {
   await page.addInitScript(() => {
     localStorage.setItem("grimpack-road-v1-torment", "another tab's journey");
     localStorage.setItem("grimpack-road-v1-vigil", "another tab's journey");
-    localStorage.setItem("grimpack-settings", JSON.stringify({ fast: true, muted: true, reduced: true }));
+    localStorage.setItem("grimpack-settings", JSON.stringify({ mapAnimation: false, packAnimation: false, muted: true, reduced: true }));
   });
   await page.goto(new URL("?escape=" + slug, root).href, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#app[data-practice=play] #echo-ready");

@@ -53,6 +53,7 @@ async function check(b, action, result, touch) {
   assert.equal(await p.locator(".double-cue").count(), 0);
   if (touch) {
     await p.tap("#btn-pause");
+    await p.click("#tab-game");
     await p.check("#setting-steps");
     await p.tap("#resume");
   } else await p.keyboard.press("h");
@@ -69,6 +70,7 @@ async function check(b, action, result, touch) {
   assert.equal(await p.locator(".double-cue").count(), 0);
   assert.ok(await p.isVisible("#echo-ready"));
   await p.click("#btn-pause");
+  await p.click("#tab-game");
   assert.equal(await p.isChecked("#setting-steps"), false);
   await p.click("#end-practice");
   await p.waitForSelector("#rehearsal[open]");

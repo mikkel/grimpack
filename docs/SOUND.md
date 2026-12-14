@@ -20,6 +20,15 @@ answer from the choir. This is a prediction. It can be wrong. The
 [score](../score.js) leaves space for boss warnings and gives each place
 its own sound. Listen for steel in the Kiln and plucked strings in the wood.
 
+## The reveal chord
+
+In **Settings → Audio**, choose harp, bells or choir. **Play reveal chord**
+plays three notes at the selected animation speed through the effects mixer
+while the game stays paused. During the deal, each note follows its card
+as it turns. Rare cards add a chime and the strongest pull turns last.
+Turn off **Pack sounds** to silence the wrapper and cards independently
+of combat cues.
+
 ## Choir of Teeth
 
 The knight's Knell plays like an instrument. Ring it during a fight. The

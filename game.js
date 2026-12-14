@@ -29,43 +29,9 @@
     catch { return { ...defaults }; }
   };
   const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* private browsing */ } };
-  const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false, hints:true, steps:false, race:false,
-    subdued: systemMotion.matches, reduced: systemMotion.matches, openings: false };
   const savedSettings = read("grimpack-settings", {});
   let motionChosen = typeof savedSettings.reduced === "boolean";
-  const settings = { ...defaults, ...savedSettings };
-  for (const [k, v] of Object.entries(defaults)) {
-    if (typeof settings[k] !== typeof v || (typeof v === "number" && !(settings[k] >= 0 && settings[k] <= 1))) settings[k] = v;
-  }
-  // An opt-in link is local to this visit. Both it and the title control
-  // can show the road and the pack without turning combat shake back on.
-  let previewOpenings = query.get("animations") === "1";
-  const scenes = Object.create(settings);
-  function endPreview() {
-    if (!previewOpenings) return;
-    previewOpenings = false;
-    const url = new URL(location.href);
-    url.searchParams.delete("animations");
-    try { history.replaceState(null, "", url.href); } catch { /* Direct file playback. */ }
-  }
-  function syncOpenings() {
-    const skipBoth = settings.reduced && !settings.openings;
-    scenes.fast = settings.fast && !previewOpenings;
-    scenes.reduced = skipBoth && !previewOpenings;
-    for (const dialog of [pilgrimage, $("pack-modal")])
-      dialog.classList.toggle("animate-opening", !scenes.reduced);
-    $("enable-openings").hidden = !settings.fast && !skipBoth;
-    text("opening-label", previewOpenings ? "Keep animations on" :
-      onRoad && skipBoth ? "Enable map & pack animations" : "Enable pack animations");
-  }
-  $("enable-openings").onclick = () => {
-    endPreview();
-    settings.fast = false;
-    settings.openings = settings.reduced;
-    saveSettings();
-    $("btn-start").focus({ preventScroll: true });
-  };
+  const settings = GrimSettings.load(savedSettings, matchMedia("(prefers-reduced-motion: reduce)").matches);
   // A shared race link opts this tab in without changing the preference
   // used on other journeys. Scores use the ordinary saved night results.
   let racing = query.has("race") ? query.get("race") === "1" : settings.race;
@@ -119,8 +85,7 @@
     cover.addEventListener("error", preload, { once: true });
   }
   function saveSettings() {
-    document.body.classList.toggle("reduced", settings.reduced);
-    syncOpenings();
+    GrimSettings.apply(settings);
     for (const b of document.querySelectorAll(".sound-toggle")) {
       b.innerHTML = icon(settings.muted ? "muted" : "audio");
       b.title = settings.muted ? "Unmute (M)" : "Mute (M)";
@@ -134,9 +99,8 @@
   }
   function mute() {
     settings.muted = !settings.muted;
-    if (run && !settings.muted) soundtrack.open();
+    if ((run || (menu.open && menuPage === "settings")) && !settings.muted) soundtrack.open();
     saveSettings();
-    if ($("setting-mute")) $("setting-mute").checked = settings.muted;
     if (!settings.muted) sound("place");
   }
   function toast(message) {
@@ -201,7 +165,7 @@
       clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $("wave-banner").classList.remove("show"), 1600);
     } else arena.event(type, data);
   }
-  const pack = GrimPack(scenes, sound, pull => {
+  const pack = GrimPack(settings, sound, pull => {
     if (!run || !pull) return;
     const tower = Cards.item(run, pull.id);
     if (tower && !tower.body) ui.selected = tower;
@@ -277,7 +241,7 @@
   }
   const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
-    shades, fmt, ashReceipt, enter:enterPractice, emit, settings:scenes, icon, book: () => showMenu("book"), options: () => showMenu(),
+    shades, fmt, ashReceipt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
     rival: (s,plan) => {
       if(!trial?.test.challenge || s.phase!=="road" || s.wave+1!==trial.test.night) return;
       return trial.test.rival(plan);
@@ -357,7 +321,6 @@
   }
   function selectDiff(mode) {
     difficulty = mode;
-    syncOpenings();
     $("btn-hunt").href = watchSeed(startingSeed, onRoad && startingSeed == null ? 2 : 1);
     $("btn-hunt").querySelector("span").lastChild.nodeValue = onRoad ? "knight" : "hunt";
     $("btn-hunt").setAttribute("aria-label", onRoad ? "Watch the ParticleGAN knight take the Bell Road" : "Watch the hunt against the ParticleGAN knight");
@@ -518,20 +481,10 @@
       '<p class="muted">'+(onRoad?'R reviews the road · U compares upgrades or buys a level for the selected tower · ':'')+'F opens a pack · B places barricades · G opens your grimoire · M toggles sound · P pauses · Esc cancels placement</p>';
   }
   function settingsContent() {
-    return '<h2>' + (run ? 'Paused' : 'Settings') + '</h2><div class="setting-list">' +
-      (run ? '' : '<label>The Bell Road<input id="setting-journey" type="checkbox" ' + (onRoad ? 'checked' : '') + '></label>') +
-      (run ? '' : '<label>Classic monsters<input id="setting-classic" type="checkbox" ' + (horde === "classic" ? 'checked' : '') + '></label>') +
-      '<label>Mute all<input id="setting-mute" type="checkbox" ' + (settings.muted ? 'checked' : '') + '></label>' +
-      ['music','effects'].map(k => '<label>' + (k === "music" ? "Music" : "Effects") + '<input id="setting-' + k +
-        '" type="range" min="0" max="1" step="0.05" value="' + Number(settings[k]) + '"></label>').join("") +
-      (onRoad ? '<label>Tower, chain and card suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
-      (!trial && !practice ? '<label id="race-option"' + (onRoad ? '' : ' hidden') + '><span>Race the Double<small>Same seed, different choices. Save more fires, take less damage, then finish faster.</small></span><input id="setting-race" type="checkbox" ' + (racing ? 'checked' : '') + '></label>' : '') +
-      (onRoad ? '<label><span>Show the Double’s next step · H<small>One arrow to move, two to dash. A blue ring marks the suggested skill.</small></span><input id="setting-steps" type="checkbox" ' + (settings.steps ? 'checked' : '') + '></label>' : '') +
-      '<label><span>Quick packs<small>Show the cards immediately.</small></span><input id="setting-fast" type="checkbox" ' + (scenes.fast ? 'checked' : '') + '></label>' +
-      '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
-      '<label id="opening-option"' + (settings.reduced ? '' : ' hidden') + '><span>Keep map and pack animations<small>Combat motion stays reduced. Turn on Quick packs to skip just the seal and deal.</small></span><input id="setting-openings" type="checkbox" ' + (!scenes.reduced ? 'checked' : '') + '></label>' +
-      '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
-      (run?.road && canSave && !practice ? '<p class="muted">Saved on this device. If you leave during battle, resume from the start of this night.</p>' : '') +
+    return GrimSettings.render(settings, {
+      playing: !!run, onRoad, classic: horde === "classic", canRace: !trial && !practice, racing, icon,
+      saved: run?.road && canSave && !practice,
+    }) +
       (run ? '<div class="menu-links">' +
         (run.road && !pilgrimage.open && run.phase==="build" ? '<button class="text-btn" id="see-atlas">View road</button>' : '') +
         (run.road && canSave && !practice ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
@@ -539,8 +492,7 @@
         (practice ? '<button class="text-btn" id="end-practice">' +
           (practice.attempt.lesson ? "Leave lesson" : !practice.fromBook && ["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
           trial ? '<button class="text-btn" id="exit-fork">Leave road practice</button>' :
-          '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' :
-        '<p class="muted">A game by Mikkel Garcia. Original art and sound made with Nanoodle and NanoGPT. Choir of Teeth features new artwork, a live score and instruments from Versilian Studios.</p>');
+          '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' : '');
   }
   function battleStats() {
     const r = run.stats;
@@ -775,7 +727,7 @@
         if (ev.target.id === "setting-journey" && ev.target.checked) $("setting-classic").checked = false;
         if (ev.target.id === "setting-classic" && ev.target.checked) $("setting-journey").checked = false;
         onRoad = $("setting-journey").checked;
-        if ($("race-option")) $("race-option").hidden = !onRoad;
+        $("road-settings").hidden = !onRoad;
         horde = $("setting-classic").checked ? "classic" : "hunt";
         const url = new URL(location.href);
         if (onRoad) url.searchParams.delete("journey");
@@ -792,25 +744,11 @@
         saveSettings();
         if (run?.phase==="build") buildPanel();
       };
-      for (const k of ["mute","music","effects","fast","reduced","openings","subdued"]) {
-        const input = $("setting-" + k);
-        input.oninput = () => {
-          if (k === "fast" || k === "reduced" || k === "openings") {
-            endPreview();
-            settings.fast = $("setting-fast").checked;
-            if (k === "reduced") {
-              motionChosen = true;
-              $("opening-option").hidden = !input.checked;
-              $("setting-openings").checked = false;
-            }
-            settings.openings = $("setting-openings").checked && $("setting-reduced").checked;
-            if (k === "openings" && input.checked) settings.fast = $("setting-fast").checked = false;
-          }
-          settings[k === "mute" ? "muted" : k] = input.type === "checkbox" ? input.checked : Number(input.value);
-          if (run) soundtrack.open();
-          saveSettings();
-        };
-      }
+      GrimSettings.bind(settings, key => {
+        if (key === "reduced") motionChosen = true;
+        if (run || !$("options-audio").inert) soundtrack.open();
+        saveSettings();
+      }, soundtrack);
       for (const btn of body.querySelectorAll("button[data-page]")) btn.onclick = () => showMenu(btn.dataset.page);
     } else if (page === "records") {
       $("seed-form").onsubmit = e => {
@@ -1728,7 +1666,7 @@
     updateHUD();
   }
   addEventListener("keydown", ev => {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.matches?.("input:not(#keep-toll)")) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.matches?.("input:not(#keep-toll, .setting-list input)")) return;
     const k = ev.key.toLowerCase();
     if (k === "m" && !ev.repeat) { mute(); return; }
     if (coda) {

@@ -248,6 +248,7 @@ async function motion(browser) {
   await p.click("#btn-start");
   assert.ok(await p.locator("body.reduced").count());
   await p.keyboard.press("f");
+  await p.click("#pack-closed");
   await p.waitForSelector(".gcard:enabled");
   await p.keyboard.press("2");
   await p.waitForSelector("#pack-modal", {state:"hidden"});
@@ -255,6 +256,7 @@ async function motion(browser) {
   await p.click("#btn-begin");
   await p.waitForFunction(()=>runForTest.tick > 5 && posesForTest.still > 0);
   await p.keyboard.press("p");
+  await p.click("#tab-game");
   assert.ok(await p.isChecked("#setting-subdued"));
   assert.ok(await p.isChecked("#setting-reduced"));
   const first = await p.evaluate(() => posesForTest);
@@ -294,7 +296,8 @@ async function fullRun(browser, style, outcome, seed=100) {
   const p = await page(browser, 1600, 960, false, "seed="+seed);
   await p.addScriptTag({ path: path.join(__dirname, "bot.js") });
   await p.click("#title-settings");
-  await p.check("#setting-fast");
+  await p.uncheck("#setting-packAnimation");
+  await p.click("#tab-audio");
   await p.check("#setting-mute");
   await p.click("#resume");
   await p.click("#btn-start");

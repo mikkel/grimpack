@@ -46,7 +46,7 @@ async function makePage(browser, touch) {
       if (cmd !== "begin" && !s[cmd](...args)) throw Error(cmd);
     });
     localStorage.setItem("grimpack-road-v1-torment", s.checkpoint());
-    localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: true, fast: true }));
+    localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: true, mapAnimation: false, packAnimation: false }));
   });
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.evaluate(() => document.fonts.ready);

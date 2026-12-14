@@ -143,7 +143,7 @@ async function check(b) {
   await p.evaluate(
     ([k, v]) => {
       localStorage.setItem(k, v);
-      localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: false, fast: true }));
+      localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: false, packAnimation: false }));
     },
     [key, past],
   );

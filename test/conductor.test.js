@@ -168,3 +168,36 @@ test("after a frozen picture, realign only the strokes which are still silent", 
   assert.deepEqual(audible,[500,1330,1830]);
   assert.equal(bells().length,5);
 });
+
+test("auditioning a reveal uses the chosen instrument without unpausing the score", async () => {
+  for (const instrument of ["harp", "bell", "choir"]) {
+    const {audio, run, sources, settings, gains} = theatre();
+    await Promise.resolve();
+    Object.assign(settings, {instrument, packSounds: true, pace: 1.6});
+    audio.sync(run, true);
+    audio.previewChord();
+    assert.equal(gains[0].gain.value, 0, "the paused score must stay silent");
+    assert.deepEqual(sources.map(s => s.key), [instrument, instrument, instrument]);
+    assert.deepEqual(sources.map(s => Math.round(s.at * 1000)), [30, 146, 262]);
+    const pitches = sources.map(s => s.playbackRate.value);
+    audio.sync(run, false);
+    audio.previewChord();
+    assert.equal(sources.length, 3, "preview during play");
+    for (let order = 0; order < 3; order++) {
+      const start = sources.length;
+      audio.cue({name:"face", order, rarity:0});
+      const voice = sources.slice(start).find(s => s.key === instrument);
+      assert.equal(voice.playbackRate.value, pitches[order]);
+    }
+    audio.sync(run, true);
+    const before = sources.length;
+    settings.muted = true;
+    audio.previewChord();
+    settings.muted = false;
+    settings.packSounds = false;
+    audio.previewChord();
+    audio.sync(run, false);
+    audio.cue({name:"take", rarity:1});
+    assert.equal(sources.length, before, "muted packs must stay silent");
+  }
+});

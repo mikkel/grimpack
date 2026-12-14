@@ -24,7 +24,7 @@ async function setup(p) {
     console.error(String(e));
   });
   await p.addInitScript(() => {
-    localStorage.setItem("grimpack-settings", JSON.stringify({ fast: true, reduced: true, muted: true }));
+    localStorage.setItem("grimpack-settings", JSON.stringify({ mapAnimation: false, packAnimation: false, reduced: true, muted: true }));
   });
 }
 async function fit(p, label) {

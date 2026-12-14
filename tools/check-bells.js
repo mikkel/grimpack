@@ -76,7 +76,7 @@ async function run(b, rows) {
   await p.goto(new URL("?mode=vigil&seed=100", base).href);
   async function resume(text) {
     await p.evaluate((data) => {
-      localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: true, fast: true }));
+      localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: true, mapAnimation: false, packAnimation: false }));
       localStorage.setItem("grimpack-road-v1-vigil", data);
     }, text);
     await p.reload({ waitUntil: "domcontentloaded" });

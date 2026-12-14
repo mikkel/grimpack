@@ -205,7 +205,7 @@ async function run(b, game) {
   });
   await p.addInitScript((fallback) => {
     if (!localStorage.getItem("grimpack-settings"))
-      localStorage.setItem("grimpack-settings", JSON.stringify({ fast: true, muted: true, reduced: true }));
+      localStorage.setItem("grimpack-settings", JSON.stringify({ mapAnimation: false, packAnimation: false, muted: true, reduced: true }));
     window.sent = [];
     if (fallback) window.Worker = undefined;
     else
@@ -246,6 +246,7 @@ async function run(b, game) {
     await shot(p, "final-" + seed);
     await p.click("#btn-title");
     await p.click("#title-settings");
+    await p.click("#tab-game");
     assert.ok(await p.isChecked("#setting-race"));
     await p.uncheck("#setting-race");
     await p.click("#close-menu");

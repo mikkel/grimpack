@@ -169,7 +169,7 @@ window.BellAtlas = function (controls) {
   function center(target = available().site, smooth = true) {
     if (!box.open) return;
     const top = land.offsetHeight * (coord(target).y / J.extent) - hills.clientHeight * 0.48;
-    hills.scrollTo({ top, behavior: settings.reduced || !smooth ? "instant" : "smooth" });
+    hills.scrollTo({ top, behavior: !settings.mapAnimation || !smooth ? "instant" : "smooth" });
   }
   function markScout(site) {
     panel.classList.remove("guard");
@@ -745,7 +745,7 @@ window.BellAtlas = function (controls) {
   }
   function lightRoad(destination, finish, start = 0) {
     clearScene();
-    if (review || settings.reduced) return finish?.();
+    if (review || !settings.mapAnimation) return finish?.();
     const { x, y } = coord(destination.site);
     const path = first
       ? `M${x-330} ${y+42} q72 -60 161 -26 Q${x-75} ${y+55} ${x} ${y}`
@@ -761,8 +761,8 @@ window.BellAtlas = function (controls) {
       length = trace.getTotalLength();
       trace.setAttribute("stroke-dasharray", length);
       ember = svg(layer, "g", { class: "lantern" });
-      for (const [r, fill] of [[42, "#ff65022b"], [24, "#ff8a145e"], [12, "#ffc154"], [6, "#fffada"]])
-        svg(ember, "circle", { r, fill });
+      for (const [r, fill, opacity] of [[42, "var(--spark-glow)", .17], [24, "var(--spark)", .38],
+        [12, "var(--spark-light)", 1], [6, "#fffef5", 1]]) svg(ember, "circle", { r, fill, opacity });
     }
     const seal = svg(layer, "g", { class: "arrival" });
     svg(seal, "use", { href: "#seal-dial" });
@@ -780,7 +780,7 @@ window.BellAtlas = function (controls) {
         return;
       }
       // Let the arrival land even on a cold phone or after a background tab.
-      time += Math.min(70, Math.max(0, now - last));
+      time += Math.min(70, Math.max(0, now - last) * settings.pace);
       last = now;
       if (trace) {
         const t = unit(time / pace);
@@ -802,7 +802,7 @@ window.BellAtlas = function (controls) {
       seal.style.opacity = Math.sin(Math.PI * arrival);
       if (finish) box.style.opacity = 1 - ease(unit((time - pace - tail + 255) / 255));
       else layer.style.opacity = 1 - ease(unit((time - pace) / tail));
-      if (time < pace + tail && !settings.reduced) light.frame = requestAnimationFrame(draw);
+      if (time < pace + tail && settings.mapAnimation) light.frame = requestAnimationFrame(draw);
       else {
         clearScene();
         finish?.();
@@ -842,7 +842,7 @@ window.BellAtlas = function (controls) {
     const destination = inView();
     closing = true;
     markScout(null);
-    if (!review && !settings.reduced) {
+    if (!review && settings.mapAnimation) {
       cue({ name: "travel", x: destination.site.x });
       center();
       box.classList.add("walking");

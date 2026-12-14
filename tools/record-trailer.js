@@ -21,7 +21,7 @@ const root = path.resolve(__dirname, "..");
 // Installed only in the recording tab. Do not put the renderer, combat
 // engine or controller on different clocks. Run the real RAF callback.
 function offlineClock({ rate, seconds, fork = false }) {
-  localStorage.setItem("grimpack-settings", JSON.stringify({ fast: !fork }));
+  localStorage.setItem("grimpack-settings", JSON.stringify({ packAnimation: fork }));
   const rawRAF = requestAnimationFrame.bind(window),
     rawNow = performance.now.bind(performance);
   const rawSet = window.setTimeout.bind(window),

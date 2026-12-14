@@ -42,7 +42,7 @@ async function prepare(b, { seed, diff, n, profile, phone }) {
   await p.evaluate(
     ({ diff, seal }) => {
       localStorage.setItem("grimpack-road-v1-" + diff, seal);
-      localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: true, fast: true }));
+      localStorage.setItem("grimpack-settings", JSON.stringify({ muted: true, reduced: true, mapAnimation: false, packAnimation: false }));
     },
     { diff, seal },
   );

@@ -59,9 +59,9 @@ async function watch(p) {
   });
 }
 
-async function openPack(p, quick = false) {
+async function openPack(p, quick = false, auto = false) {
   await p.waitForSelector("#pack-modal[open]");
-  if (!quick) {
+  if (!quick && !auto) {
     assert.equal(await p.getAttribute("#pack-modal", "data-state"), "sealed");
     assert.equal(await p.locator(".seal-art").evaluate(el => getComputedStyle(el).animationName), "seal-arrive");
     await p.click("#pack-closed");
@@ -85,78 +85,108 @@ function travel(frames) {
   assert.ok(frames.some(f => f.walking && f.bright > 0 && f.bright < .95), "the map should fade out");
 }
 
-async function gate(b, fast) {
-  const p = await visit(b, { saved: fast ? { fast } : undefined });
-  assert.equal(await p.isVisible("#enable-openings"), fast);
-  await watch(p);
-  await p.tap("#btn-start");
-  if (fast) await p.waitForFunction(() => journey.some(f => f.ring > .5));
-  // A tap as soon as the map appears should still allow the knight to arrive.
-  await p.tap("#road-travel");
-  travel(await openPack(p, fast));
-  await p.close();
-}
-
-async function system(b) {
-  const p = await visit(b, { reduce: true });
-  assert.ok(await p.isVisible("#enable-openings"));
-  await p.tap("#title-screen .sound-toggle");
-  assert.equal((await prefs(p)).reduced, undefined);
-  await watch(p);
-  await p.tap("#btn-start");
-  await p.tap("#road-travel");
-  const still = await openPack(p, true);
-  assert.ok(still.length && still.every(f => !f.walking && !f.route && !f.ring));
-  await p.emulateMedia({ reducedMotion: "no-preference" });
-  await p.reload({ waitUntil: "domcontentloaded" });
-  await p.waitForSelector("#title-screen:not([inert])");
-  assert.ok(await p.isHidden("#enable-openings"));
-  assert.ok(await p.isHidden("body.reduced"));
-  await p.close();
-}
-
-async function restore(b, preview) {
-  const saved = { reduced: true, fast: true, subdued: true };
-  const p = await visit(b, { saved, preview, desktop: preview });
-  if (!preview) {
-    await shot(p, "openings-choice");
-    await p.tap("#enable-openings");
-    await p.reload({ waitUntil: "domcontentloaded" });
-    await p.waitForSelector("#title-screen:not([inert])");
+async function gate(b, {saved, reduce, desktop} = {}) {
+  const p = await visit(b, {saved, reduce, desktop});
+  assert.equal(await p.locator("#enable-openings").count(), 0);
+  const options = await prefs(p);
+  assert.ok(options.packAnimation && options.mapAnimation);
+  assert.ok(!options.autoOpen);
+  assert.equal(options.reduced, saved?.reduced);
+  if (saved) {
+    assert.ok(!("fast" in options) && !("openings" in options));
+    assert.equal(options.music, saved.music);
+    assert.equal(options.subdued, saved.subdued);
   }
-  assert.equal(await p.isVisible("#enable-openings"), preview);
-  if (preview) assert.match(await p.innerText("#enable-openings"), /Keep animations on/i);
-  assert.ok(await p.isVisible("body.reduced"));
-  const settings = await prefs(p);
-  assert.equal(settings.reduced, true);
-  assert.equal(settings.fast, preview);
-  assert.equal(settings.openings, !preview);
+  assert.equal(await p.isVisible("body.reduced"), !!(saved?.reduced ?? reduce));
   await watch(p);
-  await p.click("#btn-start");
-  await p.waitForFunction(() => journey.some(f => f.ring > .5));
-  await p.click("#road-travel");
+  if (desktop) {
+    await p.click("#btn-start");
+    await p.waitForFunction(() => journey.some(f => f.ring > .5));
+    await p.click("#road-travel");
+  } else {
+    // A tap as soon as the map appears should still allow the knight to arrive.
+    await p.tap("#btn-start");
+    await p.tap("#road-travel");
+  }
   travel(await openPack(p));
-  if (preview) {
-    await p.goto(base.href);
-    await p.click("#title-settings");
-    assert.ok(await p.isChecked("#setting-fast"));
-    assert.ok(await p.isChecked("#setting-reduced"));
-    assert.ok(!await p.isChecked("#setting-openings"));
-    await p.goto(new URL("?animations=1", base).href);
-    await p.click("#enable-openings");
-    assert.ok(!new URL(p.url()).searchParams.has("animations"));
-    await p.reload({ waitUntil: "domcontentloaded" });
-    await p.click("#title-settings");
-    assert.ok(await p.isChecked("#setting-reduced"));
-    assert.ok(await p.isChecked("#setting-openings"));
-    assert.ok(!await p.isChecked("#setting-fast"));
-    await p.uncheck("#setting-openings");
-    await p.check("#setting-fast");
-    await p.check("#setting-openings");
-    assert.ok(!await p.isChecked("#setting-fast"));
-    await p.click("#close-menu");
-    assert.ok(await p.isHidden("#enable-openings"));
-  }
+  await p.close();
+}
+
+async function switches(b, map, pack) {
+  // The old shared link must also respect choices made on this device.
+  const p = await visit(b, {preview: true, reduce: true});
+  await p.tap("#title-settings");
+  await shot(p, "animation-settings");
+  assert.ok(await p.isChecked("#setting-mapAnimation"));
+  assert.ok(await p.isChecked("#setting-packAnimation"));
+  await p.setChecked("#setting-mapAnimation", map);
+  await p.setChecked("#setting-packAnimation", pack);
+  assert.equal(await p.isEnabled("#setting-autoOpen"), pack);
+  assert.equal(await p.isEnabled("#effect-preview"), map || pack);
+  await p.tap("#resume");
+  await p.reload({waitUntil: "domcontentloaded"});
+  await p.waitForSelector("#title-screen:not([inert])");
+  const options = await prefs(p);
+  assert.equal(options.mapAnimation, map);
+  assert.equal(options.packAnimation, pack);
+  assert.equal(options.reduced, undefined);
+  await watch(p);
+  await p.tap("#btn-start");
+  await p.waitForFunction(() => journey.length > 1);
+  assert.equal(await p.locator("#pilgrimage").evaluate(el => getComputedStyle(el).animationName), map ? "unveil" : "none");
+  await p.tap("#road-travel");
+  const frames = await openPack(p, !pack);
+  if (map) travel(frames);
+  else assert.ok(frames.length && frames.every(f => !f.walking && !f.route && !f.ring));
+  await p.close();
+}
+
+async function personalize(b) {
+  const p = await visit(b, {reduce:true});
+  const night = retrieve(398, 2, "vigil")[1];
+  await p.evaluate(dawn => {
+    localStorage.setItem("grimpack-road-v1-vigil", dawn);
+    dispatchEvent(new Event("storage"));
+  }, night.dawn);
+  await p.tap("#title-settings");
+  await p.tap("#setting-autoOpen");
+  await p.tap('input[name="pace"][value="1.6"]');
+  await p.tap('input[name="flame"][value="frost"]');
+  await p.tap("#effect-preview");
+  assert.equal(await p.locator(".sample-line").evaluate(el => getComputedStyle(el).animationName), "thread-road");
+  await p.focus("#tab-animations");
+  await p.keyboard.press("ArrowRight");
+  assert.ok(await p.isVisible("#setting-reduced"));
+  assert.ok(await p.isChecked("#setting-reduced"));
+  await p.keyboard.press("ArrowRight");
+  await p.tap('input[name="instrument"][value="bell"]');
+  await p.tap("#listen-chord");
+  await p.tap("#setting-packSounds");
+  assert.ok(await p.isDisabled("#listen-chord"));
+  await p.tap("#resume");
+  assert.equal(await p.evaluate(() => localStorage.getItem("grimpack-road-v1-vigil")), night.dawn);
+  await p.reload({waitUntil:"domcontentloaded"});
+  const options = await prefs(p);
+  assert.ok(options.autoOpen && !options.packSounds);
+  assert.deepEqual([options.pace, options.flame, options.instrument], [1.6, "frost", "bell"]);
+  await p.tap("#resume-road");
+  await p.locator("#fork button").nth(night.fork).tap();
+  assert.equal(await p.locator("#roads .toward path").last().evaluate(el => getComputedStyle(el).stroke),
+    "rgb(193, 246, 255)");
+  await watch(p);
+  await p.tap("#road-travel");
+  // Leave the wrapper entirely alone. The saved choice must do the work.
+  const moving = (await openPack(p, false, true)).filter(f => f.walking);
+  travel(moving);
+  assert.deepEqual(await p.locator(".cname").allTextContents(), ["Hellfire Rounds", "Bone Spire", "Piercing Sigil"]);
+  assert.match(await p.locator(".crar").nth(1).textContent(), /Legendary/i);
+  await p.tap(".gcard:nth-child(2)");
+  await p.waitForSelector("#pack-modal", {state:"hidden"});
+  await p.tap("#btn-pause");
+  await p.tap("#reset-animations");
+  const reset = await prefs(p);
+  assert.ok(reset.mapAnimation && reset.packAnimation && !reset.autoOpen);
+  assert.deepEqual([reset.flame, reset.pace, reset.packSounds, reset.instrument], ["ember", 1, false, "bell"]);
   await p.close();
 }
 
@@ -187,13 +217,16 @@ async function fork(b) {
 (async () => {
   const b = await pw[browser].launch();
   try {
-    await gate(b, false);
-    await gate(b, true);
-    console.log(browser, "Cinder Gate, early tap and Quick packs OK");
-    await system(b);
-    await restore(b, false);
-    await restore(b, true);
-    console.log(browser, "device preference, saved options, title control and one-visit link OK");
+    await gate(b);
+    await gate(b, {reduce: true});
+    await gate(b, {desktop: true, saved: {fast: true, reduced: true, openings: false, subdued: true, music: .3}});
+    console.log(browser, "both animations on by default for new, reduced-motion and returning players");
+    await switches(b, true, false);
+    await switches(b, false, true);
+    await switches(b, false, false);
+    console.log(browser, "independent map and pack choices survive reload");
+    await personalize(b);
+    console.log(browser, "preview, color, speed, sound, automatic Legendary deal and reset OK");
     await fork(b);
     assert.deepEqual(errors, []);
     console.log(browser, "fork preview, knight, company, fade and pack OK");

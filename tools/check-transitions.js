@@ -14,6 +14,7 @@ async function crossing(b, width, height, exit) {
     await p.setViewportSize({ width, height });
     if (!reduced) {
       await p.click("#title-settings");
+      await p.click("#tab-game");
       await p.uncheck("#setting-reduced");
       await p.click("#close-menu");
     }

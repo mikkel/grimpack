@@ -17,7 +17,7 @@ bell are available for production. The [gallery](../ashglass/) and
 [live fight](../index.html?art=ashglass&fight=knell&impact=1&layers=1)
 project the same compressed `.agz` geometry. The first pass uses 120
 cuts. The fine volumes and four hand poses have 240. The live knight
-and shroud use the fine volumes as soon as they are available. `company-play.agz`
+uses the fine volumes when motion and data settings allow. `company-play.agz`
 and `company.agz` contain the shallow reliefs. `anchors.json` stores the
 mask and lantern pins. `company.webp` also supplies the masonry pieces.
 The [art sheet](ashglass/art-sheet.png) uses the same renderer and the
@@ -39,6 +39,9 @@ The [first night comparison](../ashglass/#campaign) pairs the earlier
 `night-before` take with `night` in MP4 and WebM. Each includes thirteen
 seconds of the campaign HUD and in-game audio. Run `npm run art:night`
 to capture the current game from the same key presses and refresh its poster.
+[The rescue](../ashglass/turn.html) records seed 255 from the title screen
+through a counter and three aimed echoes. Run `npm run art:turn` to capture
+the 20-second film with its original game audio.
 
 Successful calls cost $3.17274 across both editions. Two failed Tripo
 jobs reported $0.30 each, for $3.77274 including attempts before any refunds. No key is used in play.

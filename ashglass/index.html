@@ -10,7 +10,7 @@
 <link rel="preload" as="image" href="../assets/ashglass/west.webp">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/cinzel-decorative-700.woff2">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="folio.mjs"></script>
+<script type="module" src="folio.mjs?v=25.1.0"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -52,7 +52,7 @@
       </nav>
       <div class="options">
         <button id="sound" aria-label="Bell sound" aria-pressed="false" title="Enable bell sound"><svg><use href="#quiet"/></svg></button>
-        <a href="../?art=ashglass&amp;night=1" class="play" aria-label="Enter the first night"><span>Enter<span class="extra"> the night</span></span><svg><use href="#arrow"/></svg></a>
+        <a href="../?v=25.1.0" class="play" aria-label="Play Grimpack"><span>Play<span class="extra"> Grimpack</span></span><svg><use href="#arrow"/></svg></a>
       </div>
     </header>
     <div class="description">
@@ -124,8 +124,8 @@
       <div class="floor" id="campaign">
         <div class="scale-test">
           <div class="night-take">
-            <video id="floorView" playsinline preload="none" poster="../assets/ashglass/fights/night.webp" width="1440" height="1080" aria-label="First night in Cinder Gate. The knight turns, breaks the Grasp and rings the bell."></video>
-            <a id="runNight" href="../assets/ashglass/fights/night.mp4" aria-controls="floorView"><span><svg><use href="#motion"/></svg>Play fight</span></a>
+            <video id="floorView" playsinline preload="none" poster="../assets/ashglass/fights/night.webp?v=25.1.0" width="1440" height="1080" aria-label="First night in Cinder Gate. The knight turns, breaks the Grasp and rings the bell."></video>
+            <a id="runNight" href="../assets/ashglass/fights/night.mp4?v=25.1.0" aria-controls="floorView"><span><svg><use href="#motion"/></svg>Play fight</span></a>
           </div>
           <div class="versions" role="group" aria-label="Compare the same fight">
             <button data-night="night-before" aria-pressed="false" aria-controls="floorView">Before</button>
@@ -135,11 +135,11 @@
         </div>
         <div>
           <div class="eyebrow">In play</div>
-          <h3>He turns his back.</h3>
-          <p>The face in the iron keeps looking at you. Watch the first night through the turn, the dash and the three replies of the bell.</p>
+          <h3>Keep the fire.</h3>
+          <p>Watch the grave-knight cut the hand and ring the Knell. The water marks the shove. Three gold seams in his armor go dark as each echo strikes.</p>
           <p>Switch between <b>Before</b> and <b>Now</b> at any point. Both runs use the same keys on the same ticks.</p>
-          <a class="text-link" href="../?art=ashglass&amp;night=1&amp;turn=1">Play The Turn <svg><use href="#arrow"/></svg></a>
-          <a class="text-link" href="turn.html">Compare the walk · 8 s <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="../?v=25.1.0">Play Grimpack <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="turn.html">Watch a run from the first pack <svg><use href="#arrow"/></svg></a>
           <a class="text-link" href="../?art=ashglass&amp;fight=knell&amp;impact=1&amp;layers=1">Turn the layers <svg><use href="#arrow"/></svg></a>
           <a class="text-link" href="layers.html">Layers in motion · 15 s <svg><use href="#motion"/></svg></a>
           <a class="text-link" href="compare.html#cast">Compare the cast and the hand <svg><use href="#arrow"/></svg></a>

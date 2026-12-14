@@ -1,8 +1,8 @@
-import {volume,shapeNames} from './living.mjs';
-import {makeRenderer,vigilPose} from './relief.mjs';
+import {volume,shapeNames} from './living.mjs?v=25.1.0';
+import {makeRenderer,vigilPose} from './relief.mjs?v=25.1.0';
 import {undertow} from './undertow.mjs';
 
-// Let the smallest cast turn in the gallery while the other poses arrive.
+// The knight watches the gate while the other poses arrive.
 // Use the same volume promises and room plates as the live renderer.
 export async function approach(scene) {
   if(!scene.isConnected)return;
@@ -37,24 +37,14 @@ export async function approach(scene) {
   const draw=makeRenderer(512,2),reflect=undertow(water);
   const brush=figure.getContext('2d');
   const start=performance.now();
-  let last=-Infinity,settled=0;
+  let last=-Infinity;
   function turn(now){
     if(!scene.isConnected)return;
     if(!quiet)requestAnimationFrame(turn);
     if(now-last<38)return;
-    const dt=Number.isFinite(last)?Math.min(.15,(now-last)/1000):0;
     last=now;
     const t=quiet?0:(now-start)/1000;
-    // Keep the face intact on first sight. As the iron turns away,
-    // the ribs part, then settle towards the opening combat angle.
-    const progress=count/(surfaces.length+cuts.length);
-    settled+=Math.min(.245*dt,(progress-settled)*(1-Math.exp(-dt*2)));
-    const u=quiet?1:Math.min(1,settled*.62+Math.min(1,t/5)*.38);
-    const drift=13*Math.sin(1.8*t)*(1-settled);
-    const yaw=54+334*u*u*(3-2*u)+drift;
-    const split=quiet?0:.198*Math.sin(Math.PI*u)**4;
-    const pose=vigilPose('knight',yaw,split);
-    pose.arrange=(basis,i)=>{if(i<2||i>7)basis.u*=.18};
+    const pose=vigilPose('knight',40+9*Math.sin(t*.86),0);
     const pixels=draw(model,pose);
     brush.putImageData(new ImageData(pixels,512,512),0,0);
     figure.dataset.cuts=String(model.factor*120);

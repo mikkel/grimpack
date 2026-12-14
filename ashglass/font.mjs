@@ -1,5 +1,5 @@
-// Looking down through the buff circle reveals the flooded gallery. Keep
-// its iron rim at the exact gameplay radius, even as the bell contracts.
+// The consecrated circle is a flooded stone dial. Its iron rim marks
+// the buff radius and the four inlays point to the fires still in play.
 const tau=Math.PI*2;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const size=800, R=360;
@@ -7,7 +7,21 @@ export function createFont(ctx,surface,west,glow){
   const well=surface(size),rim=surface(size);
   const glass=well.getContext('2d'),g=rim.getContext('2d');
   glass.translate(size/2,size/2);
-  glass.drawImage(west,-557,-416,1114,776);
+  // Sample only the water below the horizon. A few broken glints from
+  // the nave stay in the flagstones instead of a second room in the floor.
+  for(let y=-R;y<R;y+=2){
+    const d=Math.sin(y*.036)*8+Math.cos(y*.24)*4;
+    glass.drawImage(west,465+d,735+(R+y)*.43,990,1.2,-R,y,R*2,2);
+  }
+  glass.save();
+  glass.lineWidth=2;glass.strokeStyle='#aca08999';
+  for(let i=0;i<8;i++){
+    glass.rotate(tau/8);
+    glass.beginPath();glass.moveTo(0,-312);glass.quadraticCurveTo(72,-240,0,-85);
+    glass.quadraticCurveTo(-72,-240,0,-312);glass.stroke();
+    glass.beginPath();glass.moveTo(0,-317);glass.lineTo(0,-45);glass.stroke();
+  }
+  glass.restore();
   const mask=glass.createRadialGradient(0,0,R*.44,0,0,R);
   mask.addColorStop(0,'#000');mask.addColorStop(.80,'#000e');mask.addColorStop(1,'#0000');
   glass.globalCompositeOperation='destination-in';
@@ -51,15 +65,30 @@ export function createFont(ctx,surface,west,glow){
     stud(arch?7:3.8,arch?16:9,-R,'#120f0e','#d0ab72');
     stud(arch?3.1:1.4,arch?7.8:3.8,-R,'#b19470','#f0dcb9');
   }
-  return function font(x,y,radius,lit,beat,accent,ring,subdued){
+  return function font(run,lit,beat,accent,ring,subdued){
+    const {x,y}=run.map.circle,radius=run.radius;
     const side=size*radius/R;
     ctx.save();ctx.translate(x,y);
     if(!subdued){
-      ctx.globalAlpha=(lit?.73:.40)+.13*clamp(ring);
+      ctx.globalAlpha=(lit?.38:.13)+.14*clamp(ring);
       ctx.drawImage(well,-side/2,-side/2,side,side);
     }
     ctx.globalAlpha=lit?.93:.65;
     ctx.drawImage(rim,-side/2,-side/2,side,side);
+    const alert=run.beacon?.id??(run.thief?run.forecast?.watch?.id:null);
+    for(const [i,fire] of run.map.fires.entries()){
+      const on=run.lights[i],urgent=on&&alert===i;
+      ctx.save();
+      ctx.rotate(Math.atan2(fire.y-y,fire.x-x));
+      ctx.translate(radius,0);ctx.globalAlpha=1;
+      if(on&&!subdued)glow(0,0,urgent?20+accent*6:11,urgent?'#ff7900e8':'#f199516b');
+      const r=urgent?7+accent:4.5;
+      ctx.beginPath();ctx.moveTo(r+1,0);ctx.lineTo(0,-r*.65);
+      ctx.lineTo(-r,0);ctx.lineTo(0,r*.65);ctx.closePath();
+      ctx.fillStyle=urgent?'#fff4ac':on?'#f6ac65':'#090609';ctx.fill();
+      ctx.lineWidth=1.24;ctx.strokeStyle=on?'#351817':'#847569';ctx.stroke();
+      ctx.restore();
+    }
     if(accent>.01){
       ctx.rotate(beat*tau/12);
       for(let i=0;i<3;i++){

@@ -74,7 +74,7 @@ async function live(){
   },value);
   // Wait for the actual fine volume before comparing the return pixel for pixel.
   await p.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/walk-fine.agz')));
-  await p.evaluate(async()=>{const m=await import('./ashglass/living.mjs');await m.volume('walk-fine')});
+  await p.evaluate(async()=>{const m=await import('./ashglass/living.mjs?v=25.1.0');await m.volume('walk-fine')});
   await input('split',0);
   await p.waitForFunction(()=>+latest.walk.dataset.open===0);
   const snapshot=()=>p.evaluate(()=>latest.walk.toDataURL());
@@ -104,25 +104,24 @@ async function live(){
   assert.equal(await canvas.getAttribute('data-layers'),'open');
   await p.evaluate(()=>exposures.length=0);
   await p.keyboard.down('d');
-  await p.waitForFunction(()=>exposures.some(e=>e.name==='walk'&&e.z>1.1&&e.cuts===240)&&
-    exposures.some(e=>e.k<.24));
+  await p.waitForFunction(()=>exposures.some(e=>e.name==='walk'&&Math.abs(e.z-1)<.001&&e.cuts===240&&e.k<.15));
   await p.keyboard.up('d');
   assert(await p.locator('#layer-lens').isHidden());
   assert.equal(await canvas.getAttribute('data-layers'),'live');
-  assert.equal(await p.locator('#btn-layers span').textContent(),'Wide');
+  assert(await p.locator('#btn-layers').isHidden());
   assert(await p.evaluate(()=>new Set(exposures.map(e=>e.yaw)).size>4));
   await p.keyboard.press('l');
-  await p.waitForFunction(()=>Math.abs(exposures.at(-1)?.z-1)<.001 && +latest.idle?.dataset.open<.21);
-  assert.equal(await p.locator('#btn-layers').getAttribute('aria-pressed'),'true');
-  await p.tap('#btn-layers');
-  await p.waitForFunction(()=>exposures.at(-1)?.z>1.1);
+  await p.waitForFunction(()=>Math.abs(exposures.at(-1)?.z-1)<.001 && +latest.idle?.dataset.open<.05);
+  assert.equal(await p.locator('#btn-layers').getAttribute('aria-pressed'),'false');
   await p.evaluate(()=>{seen.idle.top=0;seen.bell.top=0});
   await p.keyboard.press('e');
-  await p.waitForFunction(()=>seen.idle.top>.91 && seen.bell.top>.88);
+  await p.waitForFunction(()=>seen.idle.top>.12 && seen.tongue);
+  assert(await p.evaluate(()=>seen.idle.top<=.24&&seen.bell.top<.16&&!seen.witness));
   await p.setViewportSize({width:390,height:844});
   await p.goto(scene('grasp'));
   await p.waitForFunction(()=>latest.hand && latest.hand.width===384);
   await input('split',0);
+  await p.waitForFunction(()=>+latest.hand.dataset.open===0);
   await p.tap('#touch-dash');
   await p.waitForFunction(()=>seen.hand?.top>.95 && document.getElementById('layer-lens').hidden);
   await p.goto(scene('vesper'));
@@ -135,7 +134,7 @@ async function live(){
   await p.tap('#echo-ready');
   await p.waitForFunction(()=>seen.vesper?.top>.96 && latest.vesper.dataset.open==='0');
   assert(await p.evaluate(()=>!Object.keys(localStorage).some(k=>/^grimpack-(nave|impact|road)-v1-/.test(k))));
-  console.log(engine,'live turn, split, exact return, hand, Vesper, moving handoff, wide camera, keyboard and touch passed without old atlases');
+  console.log(engine,'live turn, split, exact return, hand, Vesper, moving handoff, full arena, keyboard and touch passed without old atlases');
   await p.close();
 }
 async function comparisons(){

@@ -962,3 +962,20 @@ The armor keeps turning through shots, steps and changes of direction.
 The [gallery](https://mikkel.github.io/grimpack/ashglass/) and the game
 draw the same Nanoodle cuts. Ashglass keeps separate saves on both
 difficulties. Existing Bell Road journeys still open from the main menu.
+
+## v25.1.0 (2026-12-14) — The southwest fire
+
+**Begin the Vigil** takes the same grave-knight from the title to the road,
+through the first pack and into the fight. The camera keeps all four fires
+and your towers in view. His steps follow your movement. The helmet tracks
+his target even while he retreats. Only the gallery lets you spin the armor
+or take it apart by hand.
+
+[Watch the first rescue](https://mikkel.github.io/grimpack/ashglass/turn.html).
+The knight dashes across the Grasp. The fingers part where he crosses the
+lane. He rings the Knell and aims at the thief. A gold seam goes dark with
+each echo. The third saves the southwest fire.
+
+The Bell Road keeps its existing saves. Classic art remains available at
+[`?art=classic`](https://mikkel.github.io/grimpack/?art=classic).
+Old `/play` bookmarks lead to the regular menu.

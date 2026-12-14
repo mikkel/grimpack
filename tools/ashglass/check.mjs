@@ -60,7 +60,7 @@ async function study(){
   await page.waitForSelector('#walk[aria-pressed=true]');
   await page.waitForFunction(()=>+document.querySelector('#figure').getAttribute('aria-valuenow')>120);
   await at('#walk').click();
-  // Walking now turns the same shell as combat. Return to the exact
+  // The gallery can orbit freely. Return to the exact
   // reference angle for the closed / open / closed pixel comparison.
   await at('#reset').click();await at('#figure').press('ArrowRight');
   // Let the last pointer and button actions reach an animation tick.
@@ -252,7 +252,7 @@ async function night(touch,quiet=false) {
       const volume=image?.dataset?.volume;
       if(volume){
         window.drawn[volume]=true;
-        if(+image.dataset.open>.72)window.drawn[volume+'-open']=true;
+        if(+image.dataset.open>.11)window.drawn[volume+'-open']=true;
         if(this.canvas.id==='game'&&['idle','walk'].includes(volume)&&args[6]===args[7]){
           window.played=image;
           turns.push({a:+image.dataset.yaw,k:+image.dataset.open,cuts:+image.dataset.cuts,
@@ -273,7 +273,7 @@ async function night(touch,quiet=false) {
     if (!localStorage.getItem('grimpack-road-v1-vigil')) localStorage.setItem('grimpack-road-v1-vigil','original');
   });
   if (!touch&&!quiet) {
-    await page.goto(server ? base.href : path('?art=classic'));
+    await page.goto(path('?art=classic'));
     await page.waitForSelector('#title-screen:visible');
     assert.equal(await page.locator('body.ashglass').count(),0);
     assert.equal(assets.size,0);
@@ -284,6 +284,8 @@ async function night(touch,quiet=false) {
     await page.tap('#open');
     await page.waitForFunction(()=>document.querySelector('.stage').dataset.visit==='1');
     await page.tap('.play');
+    await page.waitForSelector('#title-screen:not([inert]) #btn-start');
+    await page.goto(path('?art=ashglass&night=1'));
   }else {
     // Stall the very first pose. The small 3D knight should already be
     // turning, but combat must not consume a tick behind the doorway.
@@ -321,28 +323,27 @@ async function night(touch,quiet=false) {
     window.drawn['company.webp'] && window.drawn['choir-cuts.webp'],quiet);
   if(quiet)assert.equal(await page.evaluate(()=>!!window.drawn['pools.webp']),false);
   if(!quiet){
-    await page.waitForFunction(()=>turns.some(v=>v.z>1.5&&v.cuts===240));
+    await page.waitForFunction(()=>turns.some(v=>Math.abs(v.z-1)<.001&&v.cuts===240));
     if(touch){
       await page.waitForFunction(()=>new Set(portraits.map(q=>q.angle)).size>=6);
       assert(await page.evaluate(()=>played===portraitSheet),'The close-up did not use the knight from play');
       assert(await page.locator('#living-portrait').isVisible());
     }
     if(!touch){
-      await page.waitForFunction(()=>turns.some(v=>v.a>250&&v.a<326)&&turns.some(v=>v.k>.47));
-      const range=await page.evaluate(()=>new Set(turns.map(v=>Math.floor(v.a/15))).size);
-      assert(range>=11,'Idle returned to two fixed directions');
+      await page.waitForFunction(()=>new Set(turns.map(v=>Math.floor(v.a/10))).size>=5);
+      assert(await page.evaluate(()=>turns.every(v=>v.k===0)),'Idle armor opened without a cue');
       const rect=await page.locator('#game').boundingBox();
       await page.mouse.move(rect.x+.71*rect.width,rect.y+.51*rect.height);
       await page.mouse.down();
       await page.keyboard.down('d');
-      await page.waitForFunction(()=>targets.length>=12&&Math.abs(targets[0].x-targets.at(-1).x)>12);
+      await page.waitForFunction(()=>targets.length>=12);
       await page.keyboard.up('d');
       await page.mouse.up();
       assert(await page.evaluate(()=>targets.every(t=>t.error<.01)),'Held aim slipped with the camera');
       await page.keyboard.press('b');
       await page.waitForFunction(()=>Math.abs(turns.at(-1).z-1)<.001);
       await page.keyboard.press('Escape');
-      await page.waitForFunction(()=>turns.at(-1).z>1.12);
+      assert(await page.evaluate(()=>turns.every(v=>Math.abs(v.z-1)<.001)));
     }
   }else {
     assert(await page.locator('#btn-layers').isHidden());
@@ -353,7 +354,8 @@ async function night(touch,quiet=false) {
   if (touch) await page.tap('#touch-knell');
   else await page.keyboard.press('e');
   if (!quiet) {
-    await page.waitForFunction(()=>window.drawn.witness && window.drawn['bell-open'] && window.drawn['idle-open']);
+    await page.waitForFunction(()=>window.drawn.tongue && window.drawn['idle-open']);
+    assert(await page.evaluate(()=>!window.drawn.witness&&turns.every(v=>v.k<=.24)));
     await page.keyboard.down('a');
     await page.waitForFunction(()=>window.drawn.walk);
     await page.keyboard.up('a');

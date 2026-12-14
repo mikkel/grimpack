@@ -169,8 +169,9 @@ async function openScene({ seed, wave, seek, pre, seconds, fps, shot, fork }) {
   byID("resume-road").click();
   if (!s) throw Error("The recorded dawn could not be loaded");
   const start = performance.now();
-  while (decoded.length < 2 && performance.now() - start < 40000) await new Promise((ok) => rawSet(ok, 25));
-  if (decoded.length !== 2) throw Error("Sound banks missing");
+  const banks = document.body.classList.contains("ashglass") ? 3 : 2;
+  while (decoded.length < banks && performance.now() - start < 40000) await new Promise((ok) => rawSet(ok, 25));
+  if (decoded.length !== banks) throw Error("Sound banks missing");
   await Promise.all(decoded);
   await new Promise((ok) => rawRAF(() => rawRAF(ok)));
   window.scout = s;
@@ -323,8 +324,26 @@ async function shoot(browser, key, options) {
     if (r.status() >= 400) errors.push(r.url());
   });
   await p.addInitScript(offlineClock, { rate, seconds: pre + seconds, fork });
+  await p.addInitScript(() => {
+    let make;
+    Object.defineProperty(window, "GrimArena", { get: () => make, set: (create) => {
+      make = (...args) => {
+        const arena = create(...args);
+        if (args[0].id === "game") window.castReady = arena.studyReady;
+        return arena;
+      };
+    }});
+  });
   await p.goto(options.url + "?seed=" + seed + "&mode=torment", { waitUntil: "networkidle", timeout: 90000 });
   await p.waitForFunction(() => window.RoadPlayer && !document.getElementById("title-screen").inert);
+  await p.evaluate(async () => {
+    await window.castReady;
+    if (document.body.classList.contains("nave")) {
+      if (document.getElementById("game").dataset.layers !== "live") throw Error("Missing Nanoodle layers");
+      const {volume} = await import("./ashglass/living.mjs?v=25.1.0");
+      await Promise.all([volume("walk-fine"), volume("idle-fine")]);
+    }
+  });
   const opening = await p.evaluate(openScene, { ...spec, shot });
   console.log(new Date().toISOString(), spec, opening);
   if (!fork)

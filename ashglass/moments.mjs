@@ -4,8 +4,8 @@ export const scenes = [
   {
     id:'knell', title:'The Knell', setting:'Night I · Cinder Gate', first:363, length:180, take:401,
     crop:[411,393,1.64], poster:409,
-    line:'For a moment, you see who’s wearing the armor.',
-    direction:'Five enemies reel. A wave marks the shove. The clapper comes down on each target in turn. Watch the reflection after the knight moves away.',
+    line:'A single toll buys you three strikes.',
+    direction:'The ring of water throws five enemies back. Watch the gold sight move from one target to the next. Hold your aim to choose where each echo lands.',
     moments:[
       [402,'The shove',400,366],
       [420,'First answer',287,312],

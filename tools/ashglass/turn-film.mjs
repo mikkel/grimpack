@@ -1,150 +1,165 @@
-// Match the previous close camera and the moving armor in two builds.
-// BEFORE_URL and ART_URL point to the two Grimpack preview servers.
-// No save data is read. Only the two game canvases feed the comparison.
+// A legal Bell Road opening, including the pack, placement and rescue.
+// Capture the live page and soundtrack on one clock, at one picture per
+// two game ticks. Nothing is cropped or added to the recording.
 import {chromium} from 'playwright';
 import {resolve} from 'node:path';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {once} from 'node:events';
 import {offlineClock} from '../record-trailer.js';
+import {preview} from './serve.mjs';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 
-const root=resolve('runs/ashglass/turn');
+const root=resolve('runs/ashglass/road-film');
 const target=resolve('assets/ashglass/fights/turn');
-const rate=48000,seconds=8,count=60*seconds;
-const keys=[[1,84,'d'],[85,226,'a'],[226,340,'d'],[348,349,'e'],[405,456,'a']];
-if(!process.argv.includes('--encode'))await record([process.env.BEFORE_URL,process.env.ART_URL]);
-async function record(links){
-  assert(links.every(Boolean),'Specify BEFORE_URL and ART_URL');
+const proof=process.argv.includes('--proof');
+const rate=48000,seconds=20,count=60*seconds;
+const shots=[0,40,102,152,216,246,286,348,386,426,454,484,510,544,576,622,788,882,918,928,994,1040,1050,1076,1106,1154,1190];
+mkdirSync(root,{recursive:true});
+if(!process.argv.includes('--encode')){
+  const server=preview().listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port+'/';
   const errors=[];
-  const browser=await chromium.launch({args:['--disable-dev-shm-usage']});
+  const browser=await chromium.launch({args:['--disable-dev-shm-usage','--disable-gpu']});
   try{
-    const runs=await Promise.all(links.map(async(url,side)=>{
-      const dir=resolve(root,side?'now':'before');
-      mkdirSync(dir,{recursive:true});
-      const p=await browser.newPage({viewport:{width:1440,height:1080},deviceScaleFactor:1.25});
-      p.on('pageerror',e=>errors.push(e.message));
-      await p.addInitScript(offlineClock,{rate,seconds:seconds+1});
-      await p.addInitScript(()=>{
-        let make;
-        Object.defineProperty(window,'GrimArena',{get:()=>make,set:create=>{
-          make=(...args)=>{
-            // The campaign's deterministic Math inherits random from the
-            // native object. Set the parent, never the frozen game math.
-            window.Math.random=GRIM.rng(2181);
-            const a=create(...args),paint=a.render;
-            a.render=(s,...rest)=>{
-              // Keep random water particles and camera shake aligned, even
-              // if audio decoding consumed a different number of samples.
-              window.Math.random=GRIM.rng(8745+s.tick);
-              window.run=s;
-              return paint(s,...rest);
+    const page=await browser.newPage({viewport:{width:1440,height:900}});
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+    const cdp=await page.context().newCDPSession(page);
+    await page.addInitScript(offlineClock,{rate,seconds:seconds+1,fork:true});
+    await page.addInitScript(()=>{
+      let make;
+      window.events=[];
+      Object.defineProperty(window,'GrimArena',{get:()=>make,set:factory=>{
+        make=(...args)=>{
+          const arena=factory(...args),paint=arena.render,notify=arena.event;
+          if(args[0].id==='game'){
+            window.ready=arena.studyReady;
+            arena.render=(s,...rest)=>{window.run=s;return paint(s,...rest)};
+            arena.event=(type,d,...rest)=>{
+              if(type==='cue'&&['sever','counter','knell','answer','tower','saved','hurt'].includes(d.name))
+                window.events.push({frame:window.at,tick:d.tick,name:d.name,x:d.x,y:d.y});
+              return notify(type,d,...rest);
             };
-            window.arena=a;
-            return a;
-          };
-        }});
-        const draw=CanvasRenderingContext2D.prototype.drawImage;
-        CanvasRenderingContext2D.prototype.drawImage=function(sheet,...args){
-          if(this.canvas.id==='game' && args[6]===args[7] && ['idle','walk'].includes(sheet?.dataset?.volume))
-            window.pose={...sheet.dataset};
-          return draw.call(this,sheet,...args);
-        };
-      });
-      await p.goto(new URL('?art=ashglass&night=1',url).href,{waitUntil:'networkidle'});
-      await p.waitForSelector('#app[data-phase="wave"]');
-      await p.keyboard.press('Enter');
-      await p.waitForFunction(()=>offline.decoded.length>=3 && window.gameFrame);
-      await p.evaluate(async({keys,side})=>{
-        const {ctx,draw}=offline,game=document.getElementById('game');
-        await Promise.all([arena.studyReady,...offline.decoded,document.fonts.ready,document.fonts.load('700 32px Cinzel')]);
-        const w=640,h=720;
-        const plate=document.createElement('canvas');
-        plate.width=w;plate.height=h;
-        const c=plate.getContext('2d');
-        c.imageSmoothingQuality='high';
-        draw(1000);
-        if(run.tick!==0||run.seed!==2)throw Error('Incorrect first wave');
-        const at=ctx.suspend(1/60),full=ctx.startRendering();
-        await at;
-        window.simulation=[];window.poses=[];
-        window.frameAt=async n=>{
-          if(n){
-            window.Math.random=GRIM.rng(9013+n);
-            for(const [a,b,key] of keys)if(a===n||b===n)
-              game.dispatchEvent(new KeyboardEvent(a===n?'keydown':'keyup',{key,bubbles:true,cancelable:true}));
-            draw(1000+n*1000/60+.002);
-            const stop=ctx.suspend((n+1)/60);await ctx.resume();await stop;
           }
-          if(run.tick!==n || run.phase!=='wave')throw Error('The clock slipped at '+n);
-          const p=run.player,a=arena.toWorld(0,0),b=arena.toWorld(960,640);
-          const scale=game.width/(b.x-a.x);
-          // A matched crop around the player. The source rectangles have
-          // identical world coordinates in both recordings on every tick.
-          const span=200;
-          const x=(p.x-a.x-span/2)*scale,y=(p.y-a.y-48-span/2)*scale;
-          if(x<0||y<0||x+span*scale>game.width||y+span*scale>game.height)throw Error('Clipped crop at '+n);
-          const yaw=Math.round(+pose.yaw)%360;
-          poses.push([n,pose.volume,yaw,+pose.open,+pose.cuts]);
-          simulation.push([n,p.x,p.y,p.hp,run.kills,run.knell.left,run.enemies.map(e=>[e.x,e.y,e.hp]),run.ebolts.length,x,y,scale]);
-          c.fillStyle='#07090e';c.fillRect(0,0,w,h);
-          c.drawImage(game,x,y,span*scale,span*scale,0,80,w,w);
-          const shade=c.createLinearGradient(0,h-114,0,h);
-          shade.addColorStop(0,'#05060900');shade.addColorStop(1,'#050709eb');
-          c.fillStyle=shade;c.fillRect(0,h-114,w,114);
-          c.fillStyle=side?'#e6c39d':'#b6bfc7';c.font='700 32px Cinzel';c.textAlign='left';
-          c.fillText(side?'Now':'Before',28,54);
-          c.fillStyle=side?'#d5b89b':'#9ba6ac';c.font='500 28px Source';c.textAlign='right';
-          c.fillText(yaw+'°',w-28,52);
-          const bar=c.createLinearGradient(0,0,w,0);
-          bar.addColorStop(0,'#a3835f00');bar.addColorStop(.5,side?'#dab184':'#86939e');bar.addColorStop(1,'#a3835f00');
-          c.fillStyle=bar;c.fillRect(0,78,w,2);
-          c.fillStyle='#cfb09065';c.fillRect(side?0:w-1,0,1,h);
-          const key=keys.find(([start,end,id])=>n>=start&&n<(id==='e'?start+57:end))?.[2];
-          const label=key==='e'?'E   ·   Knell':key==='a'?'A   ·   Move left':key==='d'?'D   ·   Move right':'';
-          c.fillStyle='#ecddc9';c.textAlign='center';c.font='700 24px Source';
-          c.fillText(label,w/2,h-26);
-          return plate.toDataURL('image/jpeg',.98).split(',')[1];
+          return arena;
         };
-        window.finish=async ticks=>{
-          await ctx.resume();
-          const sound=await full;
-          const pcm=new Float32Array(ticks*800*2);
-          for(let ch=0;ch<2;ch++){
-            const channel=sound.getChannelData(ch);
-            for(let i=0;i<ticks*800;i++)pcm[i*2+ch]=channel[i];
+      }});
+    });
+    await page.goto(base+'?mode=vigil&seed=255',{waitUntil:'networkidle'});
+    await page.waitForSelector('canvas.nave-portrait');
+    await page.waitForFunction(()=>window.gameFrame&&window.ready);
+    await page.evaluate(async()=>{
+      const {ctx,draw,decoded}=offline;
+      await Promise.all([window.ready,document.fonts.ready,...decoded]);
+      const board=document.getElementById('game');
+      const press=selector=>{
+        const el=document.querySelector(selector);
+        if(!el||!el.getClientRects().length||el.disabled)throw Error('No '+selector+' at frame '+window.at);
+        el.click();
+      };
+      const cursor=(x,y,place=false)=>{
+        const b=board.getBoundingClientRect();
+        const opts={clientX:b.x+b.width*x/960,clientY:b.y+b.height*y/640,pointerType:'mouse',bubbles:true};
+        board.dispatchEvent(new PointerEvent('pointermove',opts));
+        if(place)board.dispatchEvent(new MouseEvent('click',opts));
+      };
+      const start=performance.now()+24;
+      let tick=0;
+      window.at=0;
+      draw(start);
+      const head=ctx.suspend(1/60),full=ctx.startRendering();
+      await head;
+      const keys=[[80,112,'d'],[137,170,'a'],[219,252,'w'],[322,342,'s'],[330,331,' '],
+        [357,397,'w'],[381,432,'a'],[440,441,'e']];
+      window.advance=async n=>{
+        while(tick<n){
+          const i=window.at=++tick;
+          Math.random=GRIM.rng(i+2093);
+          if(i===58){
+            press('#btn-start');
+            const end=Date.now()+12000;
+            while(decoded.length<3&&Date.now()<end)await new Promise(done=>offline.rawSet(done,25));
+            if(decoded.length<3)throw Error('Missing game audio');
+            await Promise.all(decoded);
           }
-          const bytes=new Uint8Array(pcm.buffer);
-          let out='';
-          if(side)for(let i=0;i<bytes.length;i+=24576)out+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
-          return {out,simulation,poses};
-        };
-      },{keys,side});
-      for(let i=0;i<count;i++){
-        const data=await p.evaluate(n=>frameAt(n),i);
-        writeFileSync(resolve(dir,i+'.jpg'),Buffer.from(data,'base64'));
+          if(i===166)press('#road-travel');
+          if(i===249)press('#pack-closed');
+          if(i===403)press('#pack-ask');
+          if(i===448)press('.gcard.favored');
+          if(i>=477&&i<=531){
+            const f=Math.min(1,(i-477)/42);
+            cursor(480-220*f,355+25*f,i===531);
+          }
+          if(i===590){
+            const tower=run.towers[0];
+            if(tower?.type!=='pyre'||tower.x!==260||tower.y!==380)throw Error('Wrong post '+tower?.x+' / '+tower?.y);
+            press('#btn-begin');
+          }
+          if(i>590){
+            const t=run.tick+1;
+            for(const [a,b,key] of keys)if(t===a||t===b)
+              board.dispatchEvent(new KeyboardEvent(t===a?'keydown':'keyup',{key,bubbles:true,cancelable:true}));
+            if(t===434)window.holdAim=true;
+            if(t===529)window.holdAim=false;
+          }
+          draw(start+tick*1000/60+.002);
+          if(i>600&&(run.phase!=='wave'||run.tick<i-593||run.tick>i-590))throw Error('Clock slipped at '+i+' / '+run.tick);
+          const next=ctx.suspend((tick+1)/60);
+          await ctx.resume();await next;
+        }
+        return [window.holdAim,window.run?.tick];
+      };
+      window.finish=async count=>{
+        await ctx.resume();
+        const sound=await full,pcm=new Float32Array(count*800*2);
+        for(let ch=0;ch<2;ch++){
+          const mono=sound.getChannelData(ch);
+          for(let i=0;i<count*800;i++)pcm[i*2+ch]=mono[i];
+        }
+        const data=new Uint8Array(pcm.buffer);
+        let bytes='';
+        for(let i=0;i<data.length;i+=24576)bytes+=btoa(String.fromCharCode(...data.subarray(i,i+24576)));
+        return {bytes,events,fires:run.lights.filter(Boolean).length,hp:run.player.hp};
+      };
+    });
+    let pressed=false;
+    for(let i=0;i<count;i+=2){
+      const sample=!proof||shots.includes(i);
+      if(!sample&&(i<1018||i>1128))continue;
+      const [hold]=await page.evaluate(n=>window.advance(n),i);
+      if(hold&&!pressed){
+        const rect=await page.locator('#game').boundingBox();
+        await page.mouse.move(rect.x+100/960*rect.width,rect.y+455/640*rect.height);
+        await page.mouse.down();pressed=true;
+      }else if(pressed&&!hold){
+        await page.mouse.up();pressed=false;
       }
-      const {out,simulation,poses}=await p.evaluate(n=>finish(n),count);
-      if(side)writeFileSync(resolve(root,'sound.f32'),Buffer.from(out,'base64'));
-      writeFileSync(resolve(dir,'poses.json'),JSON.stringify(poses));
-      writeFileSync(resolve(dir,'simulation.json'),JSON.stringify(simulation));
-      return {simulation,poses};
-    }));
+      if(!sample)continue;
+      const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:97,fromSurface:true});
+      writeFileSync(resolve(root,(i/2)+'.jpg'),Buffer.from(data,'base64'));
+      if(i%240===0||proof)console.log('Campaign',i);
+    }
+    await page.evaluate(n=>window.advance(n),count);
+    const {bytes,events,hp,fires}=await page.evaluate(n=>window.finish(n),count);
+    writeFileSync(resolve(root,'events.json'),JSON.stringify(events));
+    console.log(events.map(e=>e.name+'@'+e.tick+' ('+e.frame+')').join(' '));
     assert.deepEqual(errors,[]);
-    const mismatch=runs[0].simulation.findIndex((s,i)=>JSON.stringify(runs[1].simulation[i])!==JSON.stringify(s));
-    assert.equal(mismatch,-1,'Game or crop changed at '+mismatch);
-    const sectors=runs.map(({poses})=>new Set(poses.slice(0,300).map(p=>Math.floor(p[2]/30))).size);
-    assert.equal(sectors[1],12);
-    assert(runs[1].simulation.some(row=>row[5]>0));
-    console.log(count,'identical game and crop states. Sectors in first 5 s',sectors);
-  }finally{await browser.close()}
+    assert.equal(fires,4);assert.equal(hp,100);
+    for(const [key,tick] of [['counter',330],['sever',330],['knell',440],['answer',450],['answer',480],['answer',510],['saved',510]])
+      assert(events.some(c=>c.name===key&&c.tick===tick&&c.frame===tick+592),'Missing '+key+' at '+tick);
+    writeFileSync(resolve(root,'sound.f32'),Buffer.from(bytes,'base64'));
+  }finally{await browser.close();server.close()}
 }
-const inputs=['-y','-loglevel','error',...['before','now'].flatMap(id=>['-framerate','60','-i',resolve(root,id,'%d.jpg')]),
-  '-f','f32le','-ar',String(rate),'-ac','2','-i',resolve(root,'sound.f32'),
-  '-filter_complex','[0:v][1:v]hstack=inputs=2,format=yuv420p[image]','-map','[image]','-map','2:a',
-  '-af','afade=t=in:d=0.05,afade=t=out:d=0.2:st=7.8','-threads','5','-g','30'];
-execFileSync('ffmpeg',[...inputs,'-c:v','libx264','-preset','medium','-crf','18','-movflags','+faststart','-c:a','aac','-b:a','160k',target+'.mp4']);
-execFileSync('ffmpeg',[...inputs,'-c:v','libvpx-vp9','-row-mt','1','-speed','4','-crf','26','-b:v','0',
-  '-c:a','libopus','-b:a','128k',target+'.webm']);
-execFileSync('ffmpeg',['-y','-loglevel','error','-ss','2.90','-i',target+'.mp4',
-  '-frames:v','1','-c:v','libwebp','-quality','94',target+'.webp']);
-console.log('Encoded the eight-second matched walk and poster');
+if(!proof){
+  await sharp(resolve(root,'459.jpg')).webp({quality:92}).toFile(target+'.webp');
+  const args=['-y','-loglevel','error','-framerate','30','-i',root+'/%d.jpg','-f','f32le','-ar',String(rate),
+    '-ac','2','-i',root+'/sound.f32','-t',String(seconds),'-af','afade=out:d=0.36:st=19.64',
+    '-threads','5','-g','30','-pix_fmt','yuv420p'];
+  execFileSync('ffmpeg',[...args,'-c:v','libx264','-crf','19','-preset','medium','-movflags','+faststart',
+    '-c:a','aac','-b:a','160k',target+'.mp4']);
+  execFileSync('ffmpeg',[...args,'-vf','scale=1152:720:flags=lanczos','-c:v','libvpx-vp9','-row-mt','1','-speed','4',
+    '-crf','28','-b:v','0','-c:a','libopus','-b:a','128k',target+'.webm']);
+}

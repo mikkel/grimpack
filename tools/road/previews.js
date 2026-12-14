@@ -46,6 +46,7 @@ const lines = [
   ".title-art{--ink:" +
     background("assets/road/cover.webp", 240) +
     ";background:var(--ink) 50% 13%/cover no-repeat}",
+  "body.ashglass .title-art{--ink:" + background("assets/ashglass/cover.webp", 240) + "}",
   "@media(orientation:portrait),(max-width:650px) and (min-height:491px){.title-art{background-position:51% 18%}}",
   ...["valley", "ascent"].map(
     (k) =>
@@ -69,6 +70,7 @@ function include(file, width, size, alpha = false) {
   sketches[file] = { url: preview(file, width, alpha), size };
 }
 for (const id of Object.keys(G.TOWERS)) include(G.CARD[id].art, 96, 640);
+for (const id of Object.keys(G.TOWERS)) include("assets/ashglass/card-" + id + ".webp", 96, undefined, true);
 for (const id of ["husk", "cultist", "brute", "plague", "wraith"]) include("assets/" + id + ".jpg", 80, 640);
 for (const id of ["abbot", "boss"]) include("assets/" + id + ".jpg", 112, 768);
 include("assets/wall.jpg", 48, 256);

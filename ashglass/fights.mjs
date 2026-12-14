@@ -1,4 +1,4 @@
-import {scenes} from './moments.mjs';
+import {scenes} from './moments.mjs?v=25.1.0';
 
 const $=selector=>document.querySelector(selector);
 const field=$('#toggle'), track=$('#position'), quiet=matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,15 +10,15 @@ const frameCount=n=>String(n).padStart(3,'0');
 const seconds=n=>(n/60).toFixed(2)+' s';
 const paths=['mp4','webm'];
 if (!master.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'))paths.reverse();
-$('#all-fights').href=root+'ashglass-fights.'+paths[0];
+$('#all-fights').href=root+'ashglass-fights.'+paths[0]+'?v=25.1.0';
 const views=[...document.querySelectorAll('nav a')];
 const speeds=[1,.5,.25];
 let scene, version=new URLSearchParams(location.search).get('cut')==='a'?'current':'proposed';
 let index=0, frame=0, clip=clips[version];
 master.hidden=clip!==master;other.hidden=clip!==other;
 let sound=false, speed=0, playing=!quiet.matches, timer=0, animation=0, revision=0;
-const source=(id,key,ext=paths[0])=>root+id+'-'+key+'.'+ext;
-const still=(key,part)=>root+scene.id+(key==='current'?'-current':'')+'-'+part+'.webp';
+const source=(id,key,ext=paths[0])=>root+id+'-'+key+'.'+ext+'?v=25.1.0';
+const still=(key,part)=>root+scene.id+(key==='current'?'-current':'')+'-'+part+'.webp?v=25.1.0';
 const current=()=>!document.hidden && playing;
 
 function controls() {
@@ -59,10 +59,26 @@ function waiting(on){
   $('#loading').hidden=true;
   if(on)timer=setTimeout(()=>{$('#loading').hidden=false},340);
 }
+let confirmSeek;
 function place(el,n) {
-  // Seek inside the frame, away from exact timestamp rounding at 60 Hz.
-  if (el.readyState>=1) el.currentTime=(n+.24)/60;
-  else el.dataset.pending=String(n);
+  clearTimeout(confirmSeek);
+  if(el.readyState<1){el.dataset.pending=String(n);return}
+  delete el.dataset.pending;
+  // A hidden WebKit decoder can finish seeking the *previous* version
+  // just after a switch. Check the visible paused frame after it settles.
+  // New input cancels this request, including a change of scene.
+  const at=(n+.24)/60,selected=scene;
+  el.currentTime=at;
+  let remaining=6;
+  function verify(){
+    if(playing||el!==clip||selected!==scene||n!==frame||el.error)return;
+    if(!el.seeking&&el.readyState>=1){
+      if(Math.floor(el.currentTime*60)===n)return;
+      el.currentTime=at;
+    }
+    if(--remaining)confirmSeek=setTimeout(verify,220);
+  }
+  if(!playing)confirmSeek=setTimeout(verify,100);
 }
 function run(){
   cancelAnimationFrame(animation);

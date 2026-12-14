@@ -41,7 +41,10 @@ async function run(b, touch) {
     console.error(e.stack);
     errors.push(e.stack);
   });
-  p.on("worker", (w) => workers.push(w.url()));
+  // Rendering the knight's strides is independent of replaying a dawn.
+  p.on("worker", (w) => {
+    if (!new URL(w.url()).pathname.endsWith("/ashglass/strides.mjs")) workers.push(w.url());
+  });
   p.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.status() + " " + r.url());
   });

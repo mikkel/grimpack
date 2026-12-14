@@ -45,7 +45,7 @@ export function siteFiles(root) {
   return paths;
 }
 
-export function preview(root=process.cwd(),{playAtRoot=false}={}) {
+export function preview(root=process.cwd()) {
   const files=siteFiles(root);
   return http.createServer(async(req,res)=>{
     const reject=code=>{res.writeHead(code,{'Content-Length':0});res.end()};
@@ -53,10 +53,9 @@ export function preview(root=process.cwd(),{playAtRoot=false}={}) {
     let route;
     const path=req.url.split('?')[0];
     try{route=decodeURIComponent(path)}catch{return reject(400)}
-    // This host is the Ashglass preview. Keep explicit game links (seeds,
-    // replays, the original game) and normal development servers intact.
-    if(route==='/play/'||playAtRoot && (route==='/'||route==='/index.html') && !req.url.includes('?')){
-      res.writeHead(302,{Location:'/play'+req.url.slice(path.length),'Cache-Control':'no-store'});
+    // Old Tailscale bookmarks return to the ordinary campaign.
+    if(route==='/play/'){
+      res.writeHead(302,{Location:'/'+req.url.slice(path.length),'Cache-Control':'no-store'});
       return res.end();
     }
     // A file-style URL keeps every relative game asset at its normal URL.
@@ -103,6 +102,6 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     execFileSync('tailscale',['ip','-4'],{encoding:'utf8'}).trim():'127.0.0.1';
   if(host!=='127.0.0.1'&&!/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+$/.test(host))
     throw Error('Could not identify this device on Tailscale.');
-  const server=preview(process.cwd(),{playAtRoot:process.argv.includes('--tailscale')});
+  const server=preview(process.cwd());
   server.listen(+process.env.PORT||8412,host,()=>console.log('http://'+host+':'+server.address().port+'/ashglass/'));
 }

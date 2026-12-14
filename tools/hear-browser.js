@@ -7,6 +7,10 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const url = process.env.GAME_URL || pathToFileURL(path.resolve(__dirname, "../index.html")).href;
 const engine = process.env.BROWSER || "chromium";
+const hosted = /^https?:/.test(url);
+const art = new URL(url).searchParams.get("art");
+const nave = art === "ashglass" || (hosted && art === null);
+const bankCount = hosted && nave ? 3 : 2;
 
 function monitor(mode) {
   const info = window.monitor = { sounds: [], cues: [], decoded: [], levels: [], frames: [], instruments: {} };
@@ -75,7 +79,8 @@ async function trial(browser, mode) {
   page.on("pageerror", e => failures.push(e.message));
   page.setDefaultTimeout(20000);
   if (offline) {
-    // Intercept just the two banks. Ordinary images and game code still load.
+    // Intercept the banks and the extra recorded toll on the hosted game.
+    await page.route(/\/ashglass\/toll\.mp3/, route => route.abort());
     await page.route(/\/choir\/(foley|orchestra)\.js/, route =>
       route.fulfill({status:200,contentType:"text/javascript",body:"/* offline */"}));
   }
@@ -104,8 +109,8 @@ async function trial(browser, mode) {
   });
   await page.click("#btn-start");
   if (mode === "full") {
-    await page.waitForFunction(() => monitor.decoded.length === 2 &&
-      monitor.sounds.some(n => n.length > 5) && monitor.levels.some(([,peak]) => peak > .001));
+    await page.waitForFunction(count => monitor.decoded.length === count &&
+      monitor.sounds.some(n => n.length > 5) && monitor.levels.some(([,peak]) => peak > .001), bankCount);
   }
   await page.click("#btn-begin");
   await page.waitForSelector("#btn-knell:enabled");
@@ -123,12 +128,14 @@ async function trial(browser, mode) {
   else {
     assert.equal(readings.state, "running");
     assert.ok(peak > .001 && peak < .999, "output peak " + peak);
-    assert.equal(readings.decoded.length, offline ? 0 : 2);
+    assert.equal(readings.decoded.length, offline ? 0 : bankCount);
     assert.ok(readings.sounds.every(n => n.offset >= 0 && n.offset < n.length && n.rate > 0));
     const phrase = readings.sounds.filter(n=>n.bell && n.at>readings.cues[0].when &&
-      ((n.cue === "answer") || !n.cue) && n.rate>=1);
+      ((n.cue === "answer") || !n.cue));
     const answers = phrase.filter(n=>n.end>n.at).sort((a,b)=>a.at-b.at);
     assert.equal(answers.length,3,"exactly one bell per echo");
+    assert.deepEqual(answers.map(n=>Math.round(Math.log2(n.rate)*12)),
+      nave && new URL(url).searchParams.get("impact") !== "0" ? [0,-1,-7] : [7,8,0], "echo melody");
     const planned = phrase.slice(1,3).map((n,i)=>Math.round(1000*(n.at-phrase[i].at)));
     assert.deepEqual(planned,[500,500],"the three-stroke phrase lost time");
     const gaps = answers.slice(1).map((n,i)=>Math.round(1000*(n.at-answers[i].at)));
@@ -248,7 +255,7 @@ async function settings(browser) {
   await p.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   await p.tap("#title-settings");
   await p.tap("#tab-audio");
-  await p.waitForFunction(() => monitor.decoded.length === 2);
+  await p.waitForFunction(count => monitor.decoded.length === count, bankCount);
   assert.equal(await p.evaluate(() => monitor.sounds.length), 0, "opening the tab must be silent");
   for (const key of ["choir", "bell", "harp"]) {
     await p.tap(`input[name="instrument"][value="${key}"]`);

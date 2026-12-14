@@ -1,11 +1,11 @@
 // Project the Nanoodle volumes in the arena itself. A pose cache only
 // remembers a particular camera, part transform and step. It has no fixed
 // directions and stores no source images. The same z-buffer powers the nave.
-import {readPlates,makeRenderer,projectPins,vigilPose,transforms} from './relief.mjs';
+import {readPlates,makeRenderer,projectPins,vigilPose,transforms} from './relief.mjs?v=25.1.0';
 import {order,pose,rigPose,handPose,handLength,swing} from './rig.mjs';
-import {createGesture,vestment,createThreads} from './haunt.mjs';
-export {createDolly} from './dolly.mjs';
-export {createFont} from './font.mjs';
+import {createGesture,vestment,createThreads,echoTarget} from './haunt.mjs?v=25.1.0';
+export {createDolly} from './dolly.mjs?v=25.1.0';
+export {createFont} from './font.mjs?v=25.1.0';
 const tau=2*Math.PI, rad=Math.PI/180;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=(v,a,b)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
@@ -60,32 +60,24 @@ export function galleryPose(id,yaw,k,frame=0){
   const scale=hero?1.245-.29*k:bell?1.245-.335*k:ghost?1.34:v?1.15-.39*k:1.15;
   return {yaw,pitch:hero?7+k*5:bell?8+5*k:6+k*5,open:k,scale,frame,hero,bell};
 }
-export function layerPulse(age,answers){
-  if(!Number.isFinite(age)||age<0)return 0;
-  // Keep the shell apart through the first echo. The next answers travel
-  // back through the armor. The player never loses control.
-  const initial=ease(age,-.055,.114)*(1-ease(age,.53,1.05));
-  const reply=answers>=0?(1-ease(answers,.07,.43))*.42:0;
-  return Math.max(initial,reply);
-}
 export function createLayers(body,settings,{surface,fine=new Map()}){
   const draw=makeRenderer(192,1),cache=new Map();
   const gesture=createGesture(),threads=createThreads(),film=new Map();
-  const veils=new Map();
-  let pass=0,lastHurt=-10;
+  let pass=0,lastHurt=-10,hurtAngle=-Math.PI/2,lastCut=-10,lastCounter=-10;
   let closeup, vigil, relic=null,depart=null;
-  let time=0,lastBell=-10,lastReply=-10,cut=-10,lastTower=-10,release=-10,held=false;
+  let time=0,lastBell=-10,lastReply=-10,cut=-10,release=-10,held=false;
   let heading=43,stage=null,turn=0,apart=null;
   function reset(){
-    time=0;lastBell=lastReply=cut=lastTower=release=-10;heading=43;stage=null;turn=0;apart=null;relic=null;
+    time=0;lastBell=lastReply=cut=lastCut=lastCounter=release=-10;heading=43;stage=null;turn=0;apart=null;relic=null;
     lastHurt=-10;depart=null;gesture.reset();threads.reset();
   }
   function cue(d){
     if(d.name==='knell')lastBell=time;
     if(d.name==='answer')lastReply=time;
-    if(d.name==='hurt')lastHurt=time;
+    if(d.name==='hurt'){lastHurt=time;hurtAngle=d.angle??-Math.PI/2}
+    if(d.name==='cut')lastCut=time;
+    if(d.name==='counter')lastCounter=time;
     if(d.name==='dash')cut=time;
-    if(d.name==='tower'&&d.type==='bell')lastTower=time;
     if(d.name==='volley'&&d.type==='vesper')release=time;
   }
   function tick(dt){time+=dt}
@@ -115,7 +107,7 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     worker?.terminate();
     strides.clear();
     try{
-      const work=worker=new Worker(new URL('./strides.mjs',import.meta.url),{type:'module'});
+      const work=worker=new Worker(new URL('./strides.mjs?v=25.1.0',import.meta.url),{type:'module'});
       work.onerror=e=>{e.preventDefault();work.terminate()};
       work.onmessage=({data})=>{
         if(work!==worker)return;
@@ -197,7 +189,7 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
         piece.u=piece.w=0;piece.v=16*k;
       };
       return image(id,model||body[id],options,key,
-        ['knight','walk','idle','vesper','bell'].includes(id),large,null,
+        id==='vesper',large,null,
         fromVigil&&model?vigilPose(id,yaw,k,f):null);
     },large?lens:cache);
   }
@@ -227,11 +219,12 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     },large?lens:steady?strides:reliefs);
   }
   function hand(ctx,frame,left,width,elapsed){
-    if(!body.hand || (apart===null && elapsed==null))return false;
+    if(!body.hand)return false;
     const large=apart!==null;
-    const k=large?quant(apart*.72,36):quant(ease(elapsed,0,.42),24);
-    if(k===0 && (!large || !turn))return false;
-    const yaw=large?Math.round(35*Math.sin(turn*rad)):Math.round(21*k+12*Math.sin(4*elapsed));
+    // Draw the registered volume throughout the wind-up. A successful
+    // counter peels this very pose away, including on the first cut tick.
+    const k=large?quant(apart*.72,36):quant(ease(elapsed??0,0,.42),24);
+    const yaw=large?Math.round(35*Math.sin(turn*rad)):Math.round(21*k+12*Math.sin(4*(elapsed??0)));
     const key=keyOf('hand',yaw,k,frame,large?'fine':'');
     const palm=remember(key,()=>image('hand',body.hand,handPose(frame,yaw,k),key,false,true),lens);
     const size=width/handLength;
@@ -240,22 +233,7 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     ctx.rotate(Math.PI/2);
     ctx.drawImage(palm.sheet,-size/2,-size/2,size,size);
     ctx.restore();
-    return true;
-  }
-  function interior(motion,model){
-    if(motion.open<=.21||settings.subdued)return null;
-    const size=model.factor===2?256:192;
-    const witness=fine.get('witness')||body.witness;
-    const yaw=67+Math.round(4*Math.sin(time*.58));
-    const key=[size,witness.factor,yaw].join('-');
-    if(!veils.has(key)){
-      const view=makeRenderer(size,1);
-      const pixels=view(witness,{yaw,pitch:3,scale:.98*size/192});
-      if(veils.size>=8)veils.delete(veils.keys().next().value);
-      veils.set(key,{pixels,depth:view.depth});
-    }
-    const opacity=ease(motion.open,.21,.56)*(1-.67*motion.surge*(1-motion.peal));
-    return {...veils.get(key),bias:128*(-26+20*ease(motion.open,.43,.8)),opacity};
+    return palm;
   }
   function actor(run,facing,moving,dash,dying){
     const p=run.player;
@@ -263,14 +241,17 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     const walk=(moving||dash)&&!dying;
     const frame=still||dying?0:walk?Math.floor(p.walkPh*frames/tau)%frames:Math.floor(time*5)%frames;
     const charged=run.knell.charge===GRIM.KNELL.cost;
-    if(!still&&!dying&&apart===null&&run.phase==='wave'){
-      const motion=gesture.pose({time,p,moving,dash,charged,fired:(run.tick-(p.firedAt??-100))/60,
-        hurt:time-lastHurt,bell:time-lastBell,reply:time-lastReply,cut:time-cut});
+    if(!still&&!dying&&apart===null){
+      const echoes=run.knell.left;
+      const aim=echoes?echoTarget(run)??run.aim:run.aim;
+      const motion=gesture.pose({time,p,moving,dash,charged,aim,echoes,
+        fired:p.firedAt>=0?(run.tick-p.firedAt)/60:9,hurt:time-lastHurt,hurtAngle,
+        bell:time-lastBell,reply:time-lastReply,cut:time-cut,impact:time-lastCut,counter:time-lastCounter});
       const kind=walk?'walk':'idle';
-      const zoom=ease(motion.open,.24,1);
-      let scale=1.30-.32*zoom;
+      let scale=1.30;
       const model=fine.get(kind)||body[kind];
       const options=vestment(motion,scale);
+      options.iron.field=true;
       options.frame=frame;
       // Move out of the inspection by interpolating the ten original
       // bases, before any sampling. Taking a step still works on tick one.
@@ -290,24 +271,14 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
         };
       }
       if(!motion.exposure)depart=null;
-      options.interior=interior(motion,model);
+      heading=motion.angle;
       const sprite=image(kind,model,options,null);
-      stage={sprite,time,zoom,motion,scale,model,frame,options,entry,start};
+      sprite.sheet.dataset.echoes=String(motion.echoes);
+      stage={sprite,time,zoom:0,motion,scale,model,frame,options,entry,start};
       return stage;
     }
-    const direction=dash?Math.atan2(p.dashDy,p.dashDx):Math.atan2(p.vy,p.vx);
-    const target=walk?direction/rad-47:facing<0?76:19;
-    // Always take the shorter arc, even across the 360 degree seam.
-    const arc=((target-heading+180)%360+360)%360-180;
-    const delta=Math.max(0,time-(stage?.time??time));
-    heading=still?52:stage?heading+Math.sign(arc)*Math.min(Math.abs(arc),delta*580):target;
-    const age=time-lastBell,since=time-cut;
-    const peal=layerPulse(age,time-lastReply);
-    const dodge=ease(since,-.04,.085)*(1-ease(since,.19,.55));
-    const step=walk?.035*Math.cos(frame*tau/12):0;
-    const rest=(charged?.105:.047)+step*.65+.021*Math.sin(time*2.6);
-    const k=dying?0:separation(still?0:Math.max(rest,peal,dodge*.78));
-    const yaw=apart!==null?51+turn:still?52:heading+32*Math.sin(age*3.74)*peal+24*dodge*Math.sin(since*7);
+    const k=dying?0:separation(0);
+    const yaw=apart!==null?51+turn:still?facing<0?80:16:heading;
     const kind=relic?.id==='knight'||relic?.id==='walk'?relic.id:dying?'knight':walk?'walk':'idle';
     const sprite=print(kind,Math.round(yaw/3)*3,k,frame);
     const zoom=ease(sprite.open,.10,1);
@@ -315,12 +286,10 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     return stage;
   }
   function bell(t){
-    const step=t?.tollAnim||0;
-    const peak=layerPulse(time-lastBell,time-lastReply);
-    const swing=1-ease(time-lastTower,.08,.8);
-    const active=Math.max(step,swing*.72,peak);
-    const k=separation(settings.reduced?0:Math.max(.155+.036*Math.sin(time*2.2),.91*active));
-    const angle=settings.reduced?102:102+Math.round((8*Math.sin(time*1.4)+active*32+Math.sin(time*5)*active*17)/4)*4;
+    // A Grave Bell is a placed tower. Only its own attack swings it.
+    const active=settings.reduced?0:clamp(t?.tollAnim||0);
+    const k=separation(active*.14);
+    const angle=102+Math.round(Math.sin(active*4.1)*active*23);
     return print('bell',angle+(held?turn:0),k);
   }
   function mother(e,p){
@@ -331,11 +300,10 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     return print('vesper',a+(held?turn:0),open,0,apart===null);
   }
   function eventPart(id,t=0,k=0,i=0){
-    if(id==='bell')return print('bell',102+k*24+t*5,k);
     if(id==='tongue')return print('tongue',104+t*62);
     if(id==='witness')return print('witness',68);
     if(id==='fall')return print('fall'+i,90+t*(i%2?1:-1)*(i>=8?27:104));
   }
-  return {actor,bell,mother,eventPart,reset,cue,tick,setHeld,inspect,print,relief,hand,prepare,threads,
+  return {actor,bell,mother,echoTarget,eventPart,reset,cue,tick,setHeld,inspect,print,relief,hand,prepare,threads,
     get latest(){return stage},get held(){return held},get subject(){return relic?.id}};
 }

@@ -1,8 +1,8 @@
 # GRIMPACK · The Bell Road
 
-**[Play Ashglass](https://mikkel.github.io/grimpack/play/)** · [Play the Bell Road](https://mikkel.github.io/grimpack/) · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Follow the Ashen Double](https://mikkel.github.io/grimpack/road/) · [How the game learns](docs/ROAD.md)
+**[Play Grimpack](https://mikkel.github.io/grimpack/)** · [Watch the first rescue](https://mikkel.github.io/grimpack/ashglass/turn.html) · [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) · [Follow the Ashen Double](https://mikkel.github.io/grimpack/road/) · [How the game learns](docs/ROAD.md)
 
-![The grave-knight looks out over the Bell Road.](assets/road/cover.webp)
+![The grave-knight at the threshold of the flooded nave.](assets/ashglass/cover.webp)
 
 *Crack the seal. Raise your towers. Silence the bells.*
 
@@ -24,22 +24,29 @@ the beat, and you can steer each strike.
 
 ### Ashglass · The Drowned Nave
 
-[Open The Turn](https://mikkel.github.io/grimpack/play/). Watch the knight's
-back come around and the helmet slip off his shoulders. The first enemies
-wait for your input. Strafe with **WASD** and the iron keeps turning.
-Dash with **Space**, ring with **E** and press **L** for the whole arena.
-[Play or resume the campaign](https://mikkel.github.io/grimpack/?art=ashglass&night=1) for the
-ordinary start. You can also select **Play Ashglass** on the main menu
-after choosing Vigil or Torment. Each difficulty has its own Ashglass save.
-The Tailscale preview opens The Turn at `/play` and keeps the original game at `/?art=classic`.
-[Compare the walk side by side](https://mikkel.github.io/grimpack/ashglass/turn.html),
-[watch the full fight comparison](ashglass/#campaign), [ring the bell in
-the gallery](ashglass/) or [watch the film](assets/ashglass/the-drowned-nave.mp4).
+Choose **Begin the Vigil** to take the grave-knight down the Bell Road.
+Open your first pack, put a tower near the threatened fire and begin the
+night. The knight turns to fire while his feet follow your movement.
+Dash across a turquoise lane with **Space** to tear the hand apart.
+Press **E** to push enemies back. Hold a target to steer the three echoes.
+Each one spends a gold seam on the armor.
+
+[Watch the first rescue](https://mikkel.github.io/grimpack/ashglass/turn.html)
+or [compare two recordings of the same fight](ashglass/#campaign).
+You can also [inspect the casts](ashglass/) and [watch the wordless
+film](assets/ashglass/the-drowned-nave.mp4). The game keeps existing Bell
+Road saves. Old gallery links still have separate practice saves.
+Use [Classic art](https://mikkel.github.io/grimpack/?art=classic) to play
+the same campaign with the original illustrations.
+
 The [art guide](docs/ASHGLASS.md) covers the cast, the 36 colors, the
 Nanoodle graphs and the local build. Serve this folder or run `npm run art:preview`.
 
+<details>
+<summary>Inspect the Nanoodle layers in the art gallery</summary>
+
 [Watch the layers in motion](ashglass/layers.html) or
-[turn them in a live fight](index.html?art=ashglass&fight=knell&impact=1&layers=1).
+[inspect a paused fight](index.html?art=ashglass&fight=knell&impact=1&layers=1).
 Before moving, use **Layers** or **L** to inspect the figure. Drag sideways
 to turn and up to separate the armor. Ring with **E** to take control.
 To check a particular view,
@@ -49,6 +56,8 @@ The fight links leave all saves alone.
 [Compare the cast](ashglass/compare.html), [trace the hand](ashglass/compare.html#hand),
 [compare four fights](ashglass/fights.html) or read the [combat direction](ashglass/fights.md).
 Run `npm run test:layers` and `npm run test:fights` to check the controls and live projections.
+
+</details>
 
 ### Try one decision
 

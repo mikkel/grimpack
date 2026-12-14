@@ -55,9 +55,9 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
         ctx.strokeStyle = i % 2 ? "#463341ea" : "#695257a2"; ctx.lineWidth = i % 2 ? 2.6 : 1.31; ctx.stroke();
       }
     }
-    const parted = layers?.(ctx, pose, left, width, release);
-    if (!parted) ctx.drawImage(sheet, x * iw, y * ih, w * iw, h * ih, left, -height * .5, width, height);
-    if (!parted && (pose === 1 || pose === 2)) {
+    const projected = layers?.(ctx, pose, left, width, release);
+    if (!projected) ctx.drawImage(sheet, x * iw, y * ih, w * iw, h * ih, left, -height * .5, width, height);
+    if ((!projected || release == null && !projected.open) && (pose === 1 || pose === 2)) {
       const cx = left + width * eye, cy = height * (pose === 1 ? -.055 : -.072);
       glow(cx, cy, 26 * scale, light + "9e");
       ctx.fillStyle = "#0a0306";

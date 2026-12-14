@@ -5,7 +5,7 @@ const {readFileSync} = require("node:fs");
 const {gunzipSync} = require("node:zlib");
 
 const step = (i,extra={}) => ({
-  time:i/60,p:{vx:220,vy:0,walkPh:i*.18,fireAngle:.24,dashDx:1,dashDy:0},
+  time:i/60,p:{x:300,y:300,vx:220,vy:0,walkPh:i*.18,fireAngle:.24,dashDx:1,dashDy:0},
   moving:false,dash:false,fired:9,hurt:9,bell:9,reply:9,cut:9,charged:true,...extra
 });
 const deg = n=>(n%360+360)%360;
@@ -14,46 +14,71 @@ const model = async id=>{
   return readPlates(gunzipSync(readFileSync(require.resolve("../assets/ashglass/"+id+".agz"))));
 };
 
-test("Ashglass · standing still gives the mask an intact profile and a continuous full turn",async()=>{
-  const {createGesture,procession,turnPeriod}=await import("../ashglass/haunt.mjs");
+test("Ashglass · quiet iron stays intact and keeps its bearing while the visor breathes",async()=>{
+  const {createGesture,vestment}=await import("../ashglass/haunt.mjs");
   const g=createGesture();
-  const still=Array.from({length:430},(_,i)=>g.pose(step(i)));
-  const seen=new Set(still.map(m=>Math.floor(deg(m.angle)/15)));
-  assert.equal(seen.size,24);
-  assert(still.some(m=>deg(m.angle)>113&&deg(m.angle)<142&&m.open<.08));
-  assert(still.some(m=>m.open>.52));
-  assert(still.some(m=>m.open<.02&&Math.abs(m.look)>4));
-  for(let i=1;i<still.length;i++)assert(Math.abs(still[i].angle-still[i-1].angle)<5);
-  assert(turnPeriod<=5);
-  assert(Math.abs(procession(turnPeriod)-360)<.01);
-  assert(Math.abs(procession(turnPeriod+.001)-procession(turnPeriod-.001))<.3);
-  for(let i=60;i<still.length;i++)
-    assert(still[i].angle-still[i-60].angle>42,"The armor stalled at the front");
-  g.reset();
-  assert.deepEqual(g.pose(step(0)),still[0]);
+  const rest=Array.from({length:720},(_,i)=>g.pose(step(i)));
+  const angles=new Set(rest.map(m=>m.angle));
+  assert.equal(angles.size,1);
+  assert(rest.every(m=>m.open===0));
+  assert(rest.some(m=>m.look>2.7)&&rest.some(m=>m.look< -2.7));
+  for(const m of rest){
+    const opt=vestment(m,1.3);
+    assert(!opt.iron.bands.some(Boolean));
+    assert(!("interior" in opt));
+  }
 });
 
-test("Ashglass · the back, ribs and shroud stay in the turn while strafing or changing course",async()=>{
-  const {createGesture,turnPeriod,vestment}=await import("../ashglass/haunt.mjs");
-  for(const mode of ["strafe","weave","stop and start"]){
-    const g=createGesture(),poses=[];
-    for(let i=0;i<600;i++){
-      const {p}=step(i);
-      if(mode!=="strafe")p.vx*=i%83<41?1:-1;
-      const moving=mode!=="stop and start"||i%42<29;
-      poses.push(g.pose(step(i,{moving,p,fired:(i%25)/60})));
+test("Ashglass · feet take the path, helmet tracks the fight and a dash commits to its line",async()=>{
+  const {createGesture,bearing}=await import("../ashglass/haunt.mjs");
+  const g=createGesture();
+  const error=(a,b)=>Math.abs(deg(a-b+180)-180);
+  let last=g.pose(step(0)),i=0,turn=0;
+  function advance(n,data){
+    for(let j=0;j<n;j++){
+      const next=g.pose(step(++i,data));
+      assert(error(last.angle,next.angle)<23,"Skipped a facing");
+      turn+=error(last.angle,next.angle);
+      last=next;
     }
-    const span=Math.round(60*turnPeriod);
-    for(let start=0;start+span<poses.length;start+=31){
-      const cycle=poses.slice(start,start+span);
-      assert.equal(new Set(cycle.map(m=>Math.floor(deg(m.angle)/30))).size,12,mode);
-      assert(cycle.some(m=>deg(m.angle)>175&&deg(m.angle)<231&&m.open<.11),mode);
-      assert(cycle.some(m=>m.open>.58),mode);
-      assert(poses[start+span].angle-poses[start].angle>318,mode);
-    }
-    const ribs=poses.filter(m=>m.open>.41).map(m=>vestment(m,1).joint(5,66));
-    assert(ribs.some(b=>b.w>13)&&ribs.some(b=>b.w< -13),"The ribs never passed around the shroud");
   }
+  advance(38,{moving:true});
+  assert(error(last.angle,bearing(1,0))<4);
+  assert(error(last.hipYaw,bearing(1,0))<1);
+  advance(33,{moving:true,aim:{x:300,y:690}});
+  assert(error(last.hipYaw,bearing(1,0))<.1);
+  assert(error(last.angle+last.look,bearing(0,1))<6);
+  advance(13,{moving:true,dash:true,aim:{x:300,y:690}});
+  assert(error(last.angle,bearing(1,0))<5);
+  advance(38,{aim:{x:500,y:490}});
+  turn=0;
+  advance(38,{aim:{x:490,y:500}});
+  assert(turn<5,"A small correction crossed the long side of the seam");
+  advance(42,{fired:.21});
+  assert(error(last.angle,.24*180/Math.PI-45)<2);
+  const settled=last.angle;
+  advance(330,{});
+  assert(error(last.angle,settled)<2&&last.open===0);
+});
+
+test("Ashglass · the sight follows a change of aim, ignores hidden foes and predicts actual answers",async()=>{
+  const {echoTarget}=await import("../ashglass/haunt.mjs");
+  const {create}=require("../ritual.js");
+  const a={x:40,y:32},b={x:320,y:40},c={x:5,y:8,dead:true},d={x:30,y:18,hiddenNow:true};
+  const s={player:{x:10,y:8},enemies:[a,b,c,d],tick:0,phase:"wave",wave:1};
+  const hits=[];
+  const ritual=create(s,{hurt(){},cue:(name,o,m)=>hits.push([name,o,m.empty])});
+  function strike(left,target){
+    s.knell.left=left;s.knell.next=++s.tick;
+    assert.equal(echoTarget(s),target);
+    ritual.step({});
+    assert.deepEqual(hits.pop(),["answer",target||s.player,!target]);
+  }
+  strike(3,a);
+  s.aim={x:319,y:73};
+  strike(2,b);
+  a.dead=b.dead=true;
+  strike(1,undefined);
 });
 
 test("Ashglass · a step out of a held plate neither locks the shell nor snaps it shut",async()=>{
@@ -73,30 +98,21 @@ test("Ashglass · a step out of a held plate neither locks the shell nor snaps i
   assert(worst<.065,"Opening jumped by "+worst);
 });
 
-test("Ashglass · the peal exchanges near and far iron around a fixed interior",async()=>{
+test("Ashglass · each Knell stroke spends one lit band and a hit bends the same armor",async()=>{
   const {createGesture,vestment}=await import("../ashglass/haunt.mjs");
-  const g=createGesture(),cross=[];
-  for(let i=0;i<140;i++){
-    const m=g.pose(step(i,{bell:i/60,reply:(i%30)/60}));
-    const section=vestment(m,1).joint(5,69);
-    cross.push([section.u,section.w]);
-    if(i===13)assert(m.open>.98);
+  const g=createGesture();
+  for(let j=0;j<=3;j++){
+    const m=g.pose(step(25+30*j,{bell:.42+j*.5,reply:j?.26:9,echoes:3-j}));
+    const position=vestment(m,1.3);
+    assert.deepEqual(Array.from(position.iron.bands.keys()).filter(i=>position.iron.bands[i]),[3,5,7].slice(0,3-j));
+    assert(m.open<.25);
+    assert.equal(m.open>0,j<3);
+    assert(Math.abs(position.joint(9,112).u)<.1);
   }
-  assert(cross.some(([x])=>x>30)&&cross.some(([x])=>x< -20));
-  assert(cross.some(([,z])=>z>17)&&cross.some(([,z])=>z< -17));
-  const {makeRenderer}=await import("../ashglass/relief.mjs");
-  const draw=makeRenderer(48,1),iron=await model("knight");
-  const sheet={...iron,frames:[new Uint8Array([64,60,64,3,5])]};
-  const pixels=new Uint8ClampedArray(48*48*4),depth=new Int16Array(48*48);
-  const p=23*48+24;
-  pixels.set([253,249,226,255],p*4);
-  const interior={pixels,depth,opacity:1,bias:0};
-  const read=()=>Array.from(draw(sheet,{pitch:0,yaw:0,scale:1,interior}).subarray(4*p,4*p+4));
-  depth[p]=-900;
-  const behind=read();
-  depth[p]=900;
-  assert.deepEqual(read(),[253,249,226,255]);
-  assert.notDeepEqual(behind,[253,249,226,255]);
+  const h=g.pose(step(133,{hurt:.052,hurtAngle:0}));
+  assert(h.recoilX< -9&&h.sting>.95&&h.open===0);
+  assert(g.pose(step(150,{impact:.052})).contact>.99);
+  assert(g.pose(step(167,{counter:.048})).contact>.99);
 });
 
 test("Ashglass · walking, counter and toll fit both combat surfaces",async()=>{
@@ -108,9 +124,9 @@ test("Ashglass · walking, counter and toll fit both combat surfaces",async()=>{
     for(let i=0;i<192;i++){
       const t=i/60,a=i/11;
       const m=g.pose(step(i,{moving:true,p:{vx:225*Math.cos(a),vy:225*Math.sin(a),dashDx:Math.cos(a),dashDy:Math.sin(a),walkPh:a},
-        bell:t<.7?9:t-.7,cut:t<.15?9:t-.15,dash:t>.15&&t<.27,reply:t<1?8:(t-1)%.5}));
-      const s=Math.min(1,Math.max(0,(m.open-.24)/.76)),k=s*s*(3-2*s);
-      const pose=vestment(m,(1.3-.32*k)*n/192);
+        bell:t<.7?9:t-.7,echoes:t<.7?0:t<1?3:t<1.5?2:t<2?1:0,counter:t<.25?9:t-.25,cut:t<.15?9:t-.15,dash:t>.15&&t<.27,reply:t<1?8:(t-1)%.5}));
+      const pose=vestment(m,1.3*n/192);
+      pose.iron.field=true;
       const bytes=draw(data,{...pose,frame:i%12});
       frames.add(pose.yaw.toFixed(1));
       for(let x=0;x<n;x++){
@@ -122,29 +138,17 @@ test("Ashglass · walking, counter and toll fit both combat surfaces",async()=>{
   }
 });
 
-test("Ashglass · a moving camera keeps feet visible and world aim exact at every backing ratio",async()=>{
+test("Ashglass · the whole board keeps aim registered at every density and during impact shake",async()=>{
   const {createDolly}=await import("../ashglass/dolly.mjs");
-  const d=createDolly(960,640);
-  const s={player:{x:480,y:382,vx:0,vy:0},tick:0,enemies:[],hands:[],ebolts:[]};
-  const start=d.follow(s,0);
-  assert(start.z>2.2);
-  s.hands.push({});
-  for(let i=1;i<360;i++){
-    s.tick=i;
-    const p=s.player;
-    p.x=480+421*Math.sin(i/36);p.y=320+262*Math.sin(i/19);
-    p.vx=225*Math.cos(i/36);p.vy=225*Math.cos(i/19);
-    const {x,y,z}=d.follow(s,i/60);
-    const tx=480-z*x,ty=320-z*y;
-    assert(p.x*z+tx>62&&p.x*z+tx<898);
-    assert(p.y*z+ty>=111*z-.001&&p.y*z+ty<=640-40*z+.001);
-    for(const r of [1,1.225,1.7]){
-      d.remember({a:r*z,e:r*tx,f:r*ty},r);
-      const aim=d.world(216*z+tx,77*z+ty);
-      assert(Math.hypot(aim.x-216,aim.y-77)<1e-9);
+  const view=createDolly();
+  for(const d of [.5,1,1.5,2,3]){
+    for(const [x,y] of [[0,0],[960,640],[217,56],[639,567]]){
+      const z=1.004,dx=3.4,dy=-4.1;
+      view.remember({a:z*d,e:dx*d,f:dy*d},d);
+      const aim=view.world(x*z+dx,y*z+dy);
+      assert(Math.hypot(aim.x-x,aim.y-y)<1e-9);
+      view.reset();
+      assert.deepEqual(view.world(x,y),{x,y});
     }
   }
-  assert(d.follow(s,6).z<1.35);
-  d.reset();
-  assert.deepEqual(d.world(311,245),{x:311,y:245});
 });

@@ -479,6 +479,7 @@ window.BellAtlas = function (controls) {
       .join("");
     const focus = document.activeElement?.dataset?.point;
     stones.replaceChildren(...pins);
+    faceRoad();
     if (focus) pins.find((p) => p.dataset.point === focus)?.focus({ preventScroll: true });
   }
   // Only use the resources in hand at this fork. At a distant marker the
@@ -728,11 +729,19 @@ window.BellAtlas = function (controls) {
   // road on selection, then walk the same line when the player commits.
   // Cinder Gate has no previous node, so enter it from the valley floor.
   const roads = $("roads");
+  function faceRoad() {
+    if (!controls.pilgrim) return;
+    const pin = stones.querySelector(".pilgrim");
+    if (!pin) return;
+    const a = coord(here), b = coord(inView().site);
+    controls.pilgrim(pin, b.x-a.x, b.y-a.y);
+  }
   let scene;
   function clearScene() {
     if (!scene) return;
     cancelAnimationFrame(scene.frame);
     scene.knight?.style.removeProperty("translate");
+    if (scene.knight) faceRoad();
     scene.layer.remove();
     box.style.removeProperty("opacity");
     scene = null;
@@ -791,6 +800,10 @@ window.BellAtlas = function (controls) {
           const dy = (pos.y - origin.y) * land.clientHeight / J.extent;
           const step = Math.sin(t * Math.PI * 9) * Math.sin(t * Math.PI) * 3;
           knight.style.translate = dx + "px " + (dy + step) + "px";
+          if (controls.pilgrim && t < 1) {
+            const ahead = trace.getPointAtLength(Math.min(length, length*light.progress+10));
+            controls.pilgrim(knight, ahead.x-pos.x, ahead.y-pos.y, length*light.progress);
+          } else if (t === 1 && !finish) faceRoad();
         }
         trace.setAttribute("stroke-dashoffset", length * (1 - light.progress));
         ember.setAttribute("transform", `translate(${pos.x} ${pos.y})`);

@@ -10,9 +10,9 @@
   const text = (id, val) => { const el = $(id); if (el.textContent !== String(val)) el.textContent = val; };
   const touch = matchMedia("(any-pointer: coarse)");
   const query = new URLSearchParams(location.search);
-  const turnEntry = document.body.dataset.turn === "opening";
-  const ashglass = turnEntry || query.get("art") === "ashglass";
-  const impactStudy = ashglass && query.get("impact") === "1";
+  const ashglass = document.body.classList.contains("ashglass");
+  const galleryLink = query.get("art") === "ashglass";
+  const impactStudy = galleryLink && query.get("impact") === "1";
   const enamelArt = ashglass && query.get("impact") !== "0";
   if (enamelArt) {
     document.body.classList.add("nave");
@@ -25,18 +25,9 @@
       card.art = "assets/ashglass/card-" + id + ".webp";
     }
   }
-  if (ashglass) {
-    document.body.classList.add("ashglass");
-    document.title = turnEntry ? "Ashglass · The Turn · Grimpack" : "Grimpack · The Drowned Nave";
-    if (!$("nave-style")) {
-      const style = document.createElement("link");
-      style.rel = "stylesheet";
-      style.href = "ashglass/night.css";
-      document.head.appendChild(style);
-    }
-  }
-  const fight = ashglass && ["knell","grasp","vesper","fall"].includes(query.get("fight")) && query.get("fight");
-  const nightEntry = turnEntry || ashglass && (query.get("night") === "1" || query.get("guide") === "knell");
+  if (galleryLink) document.title = "Grimpack · The Drowned Nave";
+  const fight = galleryLink && ["knell","grasp","vesper","fall"].includes(query.get("fight")) && query.get("fight");
+  const nightEntry = galleryLink && query.get("turn") !== "1" && (query.get("night") === "1" || query.get("guide") === "knell");
   const initialSeed = /^\d{1,10}$/.test(query.get("seed")) && +query.get("seed") <= 0xffffffff ? +query.get("seed") : null;
   let difficulty = query.get("mode") === "torment" ? "torment" : "vigil";
   let horde = query.get("horde") === "classic" ? "classic" : "hunt";
@@ -59,9 +50,6 @@
   const savedSettings = read("grimpack-settings", {});
   let motionChosen = typeof savedSettings.reduced === "boolean";
   const settings = GrimSettings.load(savedSettings, matchMedia("(prefers-reduced-motion: reduce)").matches);
-  // An explicit preview can animate the actor in this tab without changing
-  // the player's saved accessibility preferences or the rest of the UI.
-  const artSettings = turnEntry ? Object.create(settings) : settings;
   // A shared race link opts this tab in without changing the preference
   // used on other journeys. Scores use the ordinary saved night results.
   let racing = query.has("race") ? query.get("race") === "1" : settings.race;
@@ -96,21 +84,28 @@
   }
   // Finish the cover before the offscreen game competes for bandwidth.
   // Begin can always jump the queue, even if the cover request hangs.
-  let arena;
+  let arena, pilgrim, position;
   const soundtrack = GrimAudio(settings, { deferSamples: true, ashglass, impact: enamelArt });
   const sound = (name, details) => soundtrack.cue({ name, ...details });
-  const music = () => soundtrack.sync(run, menu.open || !!practice?.waiting || !!ui.turn, pilgrimage.open, !!coda);
+  const music = () => soundtrack.sync(run, menu.open || !!practice?.waiting, pilgrimage.open, !!coda);
   function preload() {
     if (arena) return;
-    arena = GrimArena(cv, artSettings, retryArt, () => {
+    arena = GrimArena(cv, settings, retryArt, () => {
       soundtrack.preload();
       const foil = $("foil-strip");
       foil.setAttribute("href", foil.dataset.href);
     });
-    arena.studyReady?.then(() => { layerView?.(); refreshTurn(); });
+    if (layerView) arena.studyReady?.then(layerView);
+    if (enamelArt) import("./ashglass/pilgrim.mjs?v=25.1.0").then(m => {
+      m.onRoad(settings).then(travel => {
+        pilgrim = travel;
+        if (position) pilgrim(...position);
+      }).catch(() => {});
+      if (!fight && !nightEntry) m.atThreshold(cover, settings).catch(() => {});
+    }).catch(() => {});
   }
   let layerView, turnDrag;
-  if (enamelArt) {
+  if (enamelArt && fight) {
     let held = query.get("layers") === "1";
     const button = document.createElement("button");
     button.id = "btn-layers";
@@ -118,53 +113,46 @@
     button.setAttribute("aria-keyshortcuts", "L");
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span>';
     $("btn-book").before(button);
-    let panel, relic;
-    if (fight) {
-      panel = document.createElement("div");
-      panel.id = "layer-lens";
-      panel.hidden = true;
-      panel.innerHTML = '<label>Turn<input id="layer-turn" type="range" min="-180" max="180" step="3" value="0"></label>' +
-        '<label>Split<input id="layer-split" type="range" min="0" max="100" value="86"></label>';
-      $("echo-ready").before(panel);
-      const id = query.get("relic");
-      if (held && ((fight === "knell" && ["knight","bell","walk"].includes(id)) ||
-                   (fight === "vesper" && id === "vesper"))) {
-        // The gallery records one of 136 openings at the last drawn angle.
-        const number = (name, max) => Math.min(max, Math.max(0, +query.get(name) | 0));
-        relic = { id, yaw: number("yaw",359), frame: id === "walk" ? number("step",11) : 0 };
-        $("layer-split").max = 135;
-        $("layer-split").value = number("split",135);
-        $("layer-turn").step = 1;
-        $("layer-turn").value = +query.get("turn") || 0;
-      } else if (held && fight === "grasp" && id === "hand") {
-        $("layer-turn").value = +query.get("turn") || 0;
-        $("layer-split").value = +query.get("split") || 0;
-      }
-      panel.oninput = () => layerView();
-      for (const input of panel.querySelectorAll("input")) {
-        input.onpointerup = () => cv.focus({preventScroll:true});
-      }
+    let relic;
+    const panel = document.createElement("div");
+    panel.id = "layer-lens";
+    panel.hidden = true;
+    panel.innerHTML = '<label>Turn<input id="layer-turn" type="range" min="-180" max="180" step="3" value="0"></label>' +
+      '<label>Split<input id="layer-split" type="range" min="0" max="100" value="86"></label>';
+    $("echo-ready").before(panel);
+    const id = query.get("relic");
+    if (held && ((fight === "knell" && ["knight","bell","walk"].includes(id)) ||
+                 (fight === "vesper" && id === "vesper"))) {
+      // The gallery records one of 136 openings at the last drawn angle.
+      const number = (name, max) => Math.min(max, Math.max(0, +query.get(name) | 0));
+      relic = { id, yaw: number("yaw",359), frame: id === "walk" ? number("step",11) : 0 };
+      $("layer-split").max = 135;
+      $("layer-split").value = number("split",135);
+      $("layer-turn").step = 1;
+      $("layer-turn").value = +query.get("turn") || 0;
+    } else if (held && fight === "grasp" && id === "hand") {
+      $("layer-turn").value = +query.get("turn") || 0;
+      $("layer-split").value = +query.get("split") || 0;
+    }
+    panel.oninput = () => layerView();
+    for (const input of panel.querySelectorAll("input")) {
+      input.onpointerup = () => cv.focus({preventScroll:true});
     }
     layerView = () => {
       if (cv.dataset.layers === "fallback") {
         held = false;
         button.disabled = true;
       }
-      const paused = !!(panel && practice?.waiting);
-      ui.resting = !!practice?.waiting;
-      button.hidden = !paused && artSettings.reduced;
-      const action = paused ? (held ? "Release layers" : "Inspect layers") :
-        (ui.overview ? "Follow the knight" : "Show the whole field");
-      button.querySelector("path").setAttribute("d", paused ? "m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5" :
-        "M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5M8 12l4-3 4 3-4 3Z");
-      button.querySelector("span").textContent = paused ? "Layers" : "Wide";
-      button.setAttribute("aria-label", action);
-      button.title = action + " (L)";
-      if (button.disabled) button.title = "The 3D layers couldn’t load. Reload to try again.";
-      button.setAttribute("aria-pressed", String(paused ? held : !!ui.overview));
+      const paused = !!practice?.waiting;
+      button.hidden = !paused;
+      const action = held ? "Release layers" : "Inspect layers";
+      button.querySelector("path").setAttribute("d","m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5");
+      button.querySelector("span").textContent = "Layers";
+      button.setAttribute("aria-label",action);
+      button.title = button.disabled ? "The 3D layers couldn’t load." : action + " (L)";
       ui.inspect = paused && held;
-      ui.standby = paused && !held && fight === "knell" && !artSettings.reduced;
-      if (panel) panel.hidden = !ui.inspect;
+      button.setAttribute("aria-pressed", String(ui.inspect));
+      panel.hidden = !ui.inspect;
       if (ui.inspect) cv.title = "Drag sideways to turn the layers. Drag up to separate them.";
       else { cv.removeAttribute("title"); turnDrag = null; }
       arena?.setHeld(ui.inspect);
@@ -173,8 +161,7 @@
       nextHUD = 0;
     };
     button.onclick = () => {
-      if (panel && practice?.waiting) held = !held;
-      else ui.overview = !ui.overview;
+      held = !held;
       layerView();
       cv.focus({preventScroll:true});
     };
@@ -188,7 +175,7 @@
   }
   function saveSettings() {
     GrimSettings.apply(settings);
-    if (ashglass) document.body.classList.toggle("softened", artSettings.subdued);
+    if (ashglass) document.body.classList.toggle("softened", settings.subdued);
     for (const b of document.querySelectorAll(".sound-toggle")) {
       b.innerHTML = icon(settings.muted ? "muted" : "audio");
       b.title = settings.muted ? "Unmute (M)" : "Mute (M)";
@@ -261,7 +248,6 @@
     else if (type === "log") {
       journal.unshift(data); if (journal.length > 48) journal.pop();
     } else if (type === "banner") {
-      if (ui.turn) return;
       $("wave-banner").classList.toggle("low", run.player.y < 175);
       $("wave-banner").classList.toggle("opening", !practice && run.phase === "wave" && !run.tick);
       text("wave-banner", data);
@@ -345,6 +331,10 @@
   }
   const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
+    pilgrim: enamelArt ? (...args) => {
+      position = args;
+      pilgrim?.(...args);
+    } : null,
     shades, fmt, ashReceipt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
     rival: (s,plan) => {
       if(!trial?.test.challenge || s.phase!=="road" || s.wave+1!==trial.test.night) return;
@@ -413,7 +403,7 @@
   }
   const huntPage = $("btn-hunt").href;
   const roadPage = new URL($("btn-hunt").dataset.road, document.baseURI).href;
-  if (ashglass) {
+  if (galleryLink) {
     $("btn-hunt").href = impactStudy ? "ashglass/fights.html" : "ashglass/";
     $("btn-hunt").querySelector("span").textContent = impactStudy ? "Fights" : "Gallery";
     $("btn-hunt").setAttribute("aria-label", impactStudy ? "Return to the fight study" : "Return to the Ashglass gallery");
@@ -424,6 +414,7 @@
   function watchSeed(seed, night = 1, pack = horde, road = onRoad, way = "") {
     if (seed == null && !road) return huntPage;
     const url = new URL(road ? roadPage : huntPage);
+    if (road && query.get("art") === "classic") url.searchParams.set("art", "classic");
     if(seed != null) url.searchParams.set("seed", seed);
     url.searchParams.set("mode", difficulty);
     if(road && BellRoad.pathCode(way)) url.searchParams.set("way", BellRoad.pathCode(way));
@@ -433,26 +424,21 @@
   }
   function selectDiff(mode) {
     difficulty = mode;
-    // Keep the full menu, existing saves and local file game available.
-    // The streamed 3D encounter needs HTTP for module and volume requests.
-    const turn = $("btn-ashglass");
-    if (location.protocol !== "file:") {
-      turn.hidden = false;
-      turn.href = "./index.html?art=ashglass&night=1&turn=1" + (mode === "torment" ? "&mode=torment" : "");
-    }
-    if (!ashglass) {
+    if (!galleryLink) {
       $("btn-hunt").href = watchSeed(startingSeed, onRoad && startingSeed == null ? 2 : 1);
-      $("btn-hunt").querySelector("span").lastChild.nodeValue = onRoad ? "knight" : "hunt";
+      const watch = $("btn-hunt").querySelector("span");
+      watch.firstElementChild.textContent = onRoad ? "" : "Watch the ";
+      watch.lastChild.nodeValue = onRoad ? "Spectate" : "hunt";
       $("btn-hunt").setAttribute("aria-label", onRoad ? "Watch the ParticleGAN knight take the Bell Road" : "Watch the hunt against the ParticleGAN knight");
     }
     document.body.classList.toggle("travelling", onRoad);
     const art = ashglass ? "assets/ashglass/cover.webp" :
       onRoad ? "assets/road/cover.webp" : "assets/title-art.jpg";
     if (cover.getAttribute("src") !== art) cover.src = art;
-    document.querySelector(".tagline").textContent = ashglass ? "The water remembers where you stood." : onRoad ?
+    document.querySelector(".tagline").textContent = ashglass && onRoad ? "Four fires are burning. Keep one alive." : onRoad ?
       "Take the road. Carry the fire. Silence the bells." : "One grave-knight. Ten nights. Four dying fires.";
     resumeButton();
-    text("pack-name", onRoad ? (racing ? "Race the Double" : ashglass ? "The Drowned Nave" : "The Bell Road") : horde === "classic" ? "Classic monsters" : "Choir of Teeth");
+    text("pack-name", onRoad ? (racing ? "Race the Double" : galleryLink ? "The Drowned Nave" : "The Bell Road") : horde === "classic" ? "Classic monsters" : "Choir of Teeth");
     for (const id of ["vigil", "torment"]) $("diff-" + id).setAttribute("aria-pressed", id === mode);
     text("diff-detail", startingSeed != null ? (onRoad ? "Road seed " : "Cathedral seed ") + startingSeed : mode === "vigil" ?
       (onRoad ? "Four fires. Ten nights. Choose your path." : "Ten nights. Four fires. One grave-knight.") : horde === "classic" ?
@@ -463,9 +449,9 @@
   // One local slot per difficulty. Losing, winning and deliberately
   // abandoning close it. Interrupting combat returns to that night's
   // prepared formation, including a pack that was about to be opened.
-  // A fresh game from the flooded nave has its own slot. A campaign in
-  // progress on the same device is never replaced by the art preview.
-  const slot = mode => (impactStudy ? "grimpack-impact-v1-" : ashglass ? "grimpack-nave-v1-" : "grimpack-road-v1-") + mode;
+  // Art is part of the Bell Road now. Only older gallery links use
+  // the two saved study slots, never the player's campaign slot.
+  const slot = mode => (impactStudy ? "grimpack-impact-v1-" : galleryLink ? "grimpack-nave-v1-" : "grimpack-road-v1-") + mode;
   let latest = null, canSave = false;
   function savedRoad() {
     if (!onRoad) return null;
@@ -545,7 +531,6 @@
     if (run.road && (!loaded || run.phase === "road" || !run.packsOpened)) showRoad();
   }
   function mainMenu() {
-    dismissTurn();
     atlas.close(); race.clear(); trial = null;
     run = null; echo = null; memories.clear(); showSteps(); returns?.clear(); clearInput(); music();
     if (end.open) end.close();
@@ -594,8 +579,13 @@
       '<h3>Take the high ground</h3><p>On a blue perch, towers reach 30% farther and fire over stone. A tower in the ring hits harder. Point at the floor or slide a finger to preview. Release on the floor to place. Pale arrows show what is in range. A lane counts when you cover a full tile before the ring.</p>' +
       '<h3>Hold the circle</h3><p>Inside the ring, bolts hit 15% harder and fire 10% faster. Towers gain 15% damage or healing. Every ' + G.WORLD.deepenEvery + ' seconds the ring shrinks and the dead quicken.</p>' +
       (onRoad ? '<h3>The Double’s step</h3><p>Press H in a fight or switch on the Double’s next step in Settings. A blue arrow points the way the Double would step. Two mean dash. Watch the Knell for a blue glow. You still choose every move.</p>' : '') +
-      '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. '+(onRoad?'You fire automatically, favoring close threats and thieves.':'You fire at the nearest visible foe and favor nearby thieves.')+' To focus fire, hold the mouse over a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
-      '<h3>Ring the Knell</h3><p>Start with one toll. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three strikes follow on the beat. Hold your aim to choose their prey. Collect the glowing coals to charge the bell. Three gold marks under the knight mean it’s ready. Ringing it costs no ash.</p>' +
+      '<h3>Fight and move</h3><p>Use WASD, arrows or drag to steer. '+(onRoad?'You fire automatically, favoring close threats and thieves.':'You fire at the nearest visible foe and favor nearby thieves.')+' Hold left click on a target or touch it while using the stick. Dash with Space, Shift or the dash button to strike through foes and evade attacks.</p>' +
+      '<h3>Ring the Knell</h3><p>Three gold marks under the knight mean the bell is ready. Press E, right-click the arena or tap Knell to clear nearby shots and throw the dead back. Three echoes follow. ' +
+      (enamelArt && cv.dataset.layers !== "fallback" ?
+        'The gold sight marks the next target. Hold your aim on the thief to steer the strikes away from the crowd. ' +
+          (settings.reduced ? '' : 'One seam on the armor goes dark with each echo. ') :
+        'Hold your aim to choose a target for each echo. ') +
+      'Collect glowing coals to charge the bell again. Ringing it costs no ash.</p>' +
       '<h3>Turn the attack</h3><p>Enemy shots have a slit pupil. Dash through a shot to send it back, through a charging foe to interrupt, or across a blast as it hits. A counter recharges the bell and returns half a second of dash time.</p>' +
       '<h3>Escape the Grasp</h3><p>Leave the long red lane. It hits the monsters too. When the rim turns turquoise, dash across it to sever the hand. A nearby Knell can cut it at any time.</p>' +
       '<h3>Survive the funeral wave</h3><p>When the floor turns red, take cover behind stone, rubble or a barricade. A blue circle marks shelter. Wait until the burning edge passes you or dash through it. Vesper can ring twice.</p>' +
@@ -615,7 +605,7 @@
         (run.road && canSave && !practice ? '<button class="text-btn" id="rest-here">Save &amp; leave</button>' : '') +
         '<button class="text-btn" data-page="guide">Field guide</button><button class="text-btn" data-page="book">Grimoire</button>' +
         (practice ? '<button class="text-btn" id="end-practice">' +
-          (practice.attempt.turn ? "Back to your journey" : practice.attempt.study ? "Back to fights" : practice.attempt.lesson ? "Leave lesson" : !practice.fromBook && ["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
+          (practice.attempt.study ? "Back to fights" : practice.attempt.lesson ? "Leave lesson" : !practice.fromBook && ["build","road"].includes(practice.source?.phase) ? "Back to your shade" : "Back to practice") + '</button>' :
           trial ? '<button class="text-btn" id="exit-fork">Leave road practice</button>' :
           '<button class="text-btn" data-page="leave">Abandon run</button>') + '</div>' : '');
   }
@@ -872,9 +862,7 @@
       GrimSettings.bind(settings, key => {
         if (key === "reduced") motionChosen = true;
         if (key === "reduced" || key === "subdued") {
-          if (turnEntry) delete artSettings[key];
           layerView?.();
-          refreshTurn();
         }
         if (run || !$("options-audio").inert) soundtrack.open();
         saveSettings();
@@ -910,7 +898,7 @@
   $("btn-share").onclick = async () => {
     const url = new URL(location.href);
     url.search = new URLSearchParams({seed:run.seed, mode:run.difficulty});
-    if (ashglass) url.searchParams.set("art","ashglass");
+    if (query.has("art")) url.searchParams.set("art",query.get("art"));
     if (!run.road) url.searchParams.set("journey","0");
     else if (racing) url.searchParams.set("race","1");
     if (run.horde === "classic") url.searchParams.set("horde", "classic");
@@ -1186,7 +1174,7 @@
   function enterWave() {
     // The same floor moves from the workbench into the combat layout.
     // Measure the canvas itself, including any scroll on a short screen.
-    const from = !ui.turn && !practice && !settings.reduced && cv.getBoundingClientRect();
+    const from = !practice && !settings.reduced && cv.getBoundingClientRect();
     $("find-post").hidden=true;
     ui.nativeSize = false;
     samples = late = elapsed = 0;
@@ -1328,7 +1316,7 @@
       const alarm = warning(ready);
       const boss = run.boss || run.pending.find(g => g.boss);
       const portrait = p.hp < .4 * p.maxHp || run.hands.length ? "choir" : "knight";
-      const face = settings.subdued ? "knight" : boss?.type || (ashglass && k.left ? "witness" : portrait);
+      const face = settings.subdued ? "knight" : boss?.type || portrait;
       if ($("portrait").dataset.face !== face) $("portrait").dataset.face = face;
       const beat = Math.floor(run.tick / G.BEAT) % 4;
       for (let i = 0; i < 4; i++) {
@@ -1376,7 +1364,6 @@
         prompt = company ? company.home + "  ·  Cross to cut the cord" :
           tower.bound ? "Cross the red cord to free " + G.CARD[tower.type].name : "Cross the red cord before it silences a tower";
       }
-      if (ui.turn) prompt = (practice ? "Practice · " : "") + (touch.matches ? "Move or ring to start" : "Move with WASD or ring to start");
       if (alarm) prompt = alarm[1];
       setContext(ui.barrier ? (touch.matches ? "Tap a clear tile" : "Choose a tile · Esc to cancel") : prompt);
       $("context").classList.toggle("lit", !!run.beacon || ready || !!threat);
@@ -1542,7 +1529,7 @@
     text("mode-name",attempt.study || attempt.lesson?.name || (attempt.watching ? "The double" : "Practice"));
     enterWave();
     arena.render(run,ui);
-    if (!practice.waiting && !ui.turn)
+    if (!practice.waiting)
       emit("banner",attempt.watching ? "Move to take control" : "Practice  ·  Night " + run.wave);
   }
   function resumePractice() {
@@ -1557,11 +1544,6 @@
     }
   }
   function takeControl() {
-    if (ui.turn) {
-      dismissTurn();
-      soundtrack.open(); resetClock(); music();
-      cv.focus({preventScroll:true});
-    }
     if (!practice) return false;
     resumePractice();
     if (!practice.attempt.takeOver()) return false;
@@ -1829,7 +1811,7 @@
     if (dawn.open && /^[123]$/.test(k) && !ev.repeat) { pickReward(Number(k) - 1); return; }
     if (run && k === "g" && !ev.repeat) { showMenu("book"); return; }
     if (!inGame()) return;
-    if (enamelArt && k === "l" && run.phase==="wave" && !$("btn-layers").hidden) {
+    if (layerView && k === "l" && run.phase==="wave" && !$("btn-layers").hidden) {
       ev.preventDefault();
       if (!ev.repeat) $("btn-layers").click();
       return;
@@ -1849,7 +1831,7 @@
       if (k === "enter" && ui.mouse.inside && ev.target === cv) { ev.preventDefault(); onFloor(ui.mouse); return; }
     }
     if (run.phase === "wave") {
-      if ((practice || ui.turn) && k === "enter" && ev.target === cv && !ev.repeat) {
+      if (practice && k === "enter" && ev.target === cv && !ev.repeat) {
         ev.preventDefault(); startPractice(); return;
       }
       if (k === "e") { ev.preventDefault(); if (!ev.repeat) queueKnell(); return; }
@@ -1880,7 +1862,7 @@
   addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
   function loseFocus() {
     clearInput();
-    if (run?.phase === "wave" && !menu.open && !ui.turn && !ui.standby) showMenu();
+    if (run?.phase === "wave" && !menu.open && !practice?.waiting) showMenu();
   }
   addEventListener("blur", loseFocus);
   document.addEventListener("visibilitychange", () => {
@@ -2045,17 +2027,6 @@
       ui.planAlpha = 0;
       resetClock();
     }
-    if ((ui.turn || ui.standby) && inGame()) {
-      // The figure and its reflection keep their own time. The first
-      // actual input releases the very same camera, pose and engine tick.
-      if (document.hidden) { last = 0; return; }
-      const now = performance.now();
-      if (last && now - last < (artSettings.reduced ? 180 : 1000/60 - .5)) return;
-      if (!artSettings.reduced) arena.tick(last ? Math.min(.10, (now - last)/1000) : 0);
-      last = now;
-      arena.render(run, ui);
-      return;
-    }
     if (practice?.waiting && !practice.source && inGame() && performance.now() >= nextHUD) {
       // Keep drawing as the artwork arrives on a cold link. No physics.
       arena.render(run,ui); nextHUD = performance.now() + 200;
@@ -2133,7 +2104,7 @@
   if (onRoad && fight) {
     // Decode while seeking. The conductor remains muted until control passes.
     preload(); arena.prepare(); soundtrack.open();
-    import("./ashglass/handoff.mjs")
+    import("./ashglass/handoff.mjs?v=25.1.0")
       .then(m => m.enterScene(fight, enamelArt, emit, enterPractice, arena.prepareStudy))
       .catch(() => {
         if (!$("crossing").open) return location.replace("ashglass/fights.html#" + fight);
@@ -2157,7 +2128,7 @@
   } else if (onRoad && nightEntry) {
     const entry = $("nave-entry");
     if (entry) {
-      // Keep enemies, music and the opening turn on the same first beat,
+      // Keep enemies and music on the same first beat,
       // even on a cold connection. A hung asset must not block play.
       $("title-screen").inert = true;
       preload();
@@ -2179,7 +2150,7 @@
     // night and the road after it use ordinary combat, deals and saves.
     const saved = savedRoad();
     let visit;
-    if (saved && !turnEntry) {
+    if (saved) {
       try { visit = Engine.create({ checkpoint: saved.text, emit }); } catch {}
     }
     if (!visit) {
@@ -2189,11 +2160,8 @@
         visit = Engine.create({ checkpoint: fresh.checkpoint(), emit });
     }
     if (visit) {
-      if (turnEntry) enterTurn(visit, saved);
-      else {
-        start(visit.seed, visit);
-        if (visit.phase === "build" && !visit.hand.length && !visit.choices.length && !pilgrimage.open) startWave();
-      }
+      start(visit.seed, visit);
+      if (visit.phase === "build" && !visit.hand.length && !visit.choices.length && !pilgrimage.open) startWave();
       // Browsers can defer audio until the first actual contact.
       const wake = () => {
         soundtrack.open(); music();
@@ -2205,77 +2173,5 @@
     }
   }
 
-  function enterTurn(visit, saved) {
-    ui.turn = true;
-    // A returning player might be halfway through a deal or many nights
-    // down the road. In that case borrow the existing non-saving practice
-    // mode for this opening. Never write or clear that player's formation.
-    const otherRoad = saved && saved.text !== visit.checkpoint();
-    // A query alone would remain on the dedicated /play opening.
-    const campaign = "./index.html?art=ashglass&night=1" + (difficulty === "torment" ? "&mode=torment" : "");
-    if (otherRoad) {
-      // Begin before attaching audio and banners to this practice run.
-      const stage = Engine.create({checkpoint:visit.checkpoint(), emit:(...event) => {
-        if (run === stage) emit(...event);
-      }});
-      stage.begin();
-      const back = () => location.replace(campaign);
-      enterPractice({game:stage,turn:true,study:"The Turn",takeOver:()=>false,
-        step:input=>stage.step(input)},0,back);
-    } else {
-      start(visit.seed, visit);
-      startWave();
-    }
-    // Stop between the first two automatic shots, with a real target in
-    // the room and a charged bell. Record even these steps for the Double.
-    while (run.tick < Math.round(1.3 * Engine.HZ)) {
-      if (practice) practice.attempt.step({});
-      else echo.step({});
-    }
-    const controls = document.createElement("div");
-    controls.id = "the-turn";
-    controls.innerHTML = '<div class="turn-title"><small>Ashglass</small>The Turn</div>' +
-      '<div class="turn-actions"><button id="turn-motion" type="button"></button>' +
-      '<button id="turn-ring" type="button">' + icon("bell") + 'Ring the Knell<kbd>E</kbd></button></div>';
-    if (otherRoad) {
-      const resume = document.createElement("a");
-      resume.href = campaign;
-      resume.textContent = "Continue night " + (saved.info.wave + 1) + " →";
-      controls.append(resume);
-    }
-    $("stage").append(controls);
-    $("turn-motion").onclick = () => {
-      if (artSettings.reduced) artSettings.reduced = false;
-      else {
-        artSettings.subdued = false;
-        document.body.classList.remove("softened");
-      }
-      layerView(); refreshTurn(); cv.focus({preventScroll:true});
-    };
-    $("turn-ring").onclick = queueKnell;
-    refreshTurn();
-    updateHUD(); resetClock(); arena.render(run,ui);
-  }
-  function refreshTurn() {
-    if (!ui.turn) return;
-    const offer = $("turn-motion");
-    if (!offer) return;
-    offer.hidden = !artSettings.reduced && !artSettings.subdued;
-    offer.title = "Preview in this tab only. Your settings stay saved.";
-    offer.textContent = artSettings.reduced ? "Enable motion here" : "Show the shroud";
-    if (cv.dataset.layers === "fallback") {
-      offer.hidden = true;
-      const clip = document.createElement("a");
-      clip.textContent = "3D unavailable · Watch the fight";
-      clip.href = "assets/ashglass/fights/night.mp4";
-      offer.replaceWith(clip);
-    }
-  }
-  function dismissTurn() {
-    if (!ui.turn) return;
-    ui.turn = false;
-    $("the-turn")?.remove();
-    document.body.dataset.turn = "playing";
-  }
   requestAnimationFrame(frame);
 })();

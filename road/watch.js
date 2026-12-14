@@ -13,6 +13,9 @@
     W = RoadWitness,
     E = GrimEngine;
   const params = new URLSearchParams(location.search);
+  const ashglass = params.get("art") === "ashglass" || (!params.has("art") && /^https?:$/.test(location.protocol));
+  document.body.classList.toggle("ashglass", ashglass);
+  const classic = params.get("art") === "classic";
   const signals = RoadSignals(params.get("net"), () => {
     decisions.refresh();
     link();
@@ -38,7 +41,7 @@
   const rate = () => +$("speed").value;
   const corners = ["NW", "NE", "SW", "SE"];
   const silent = () => $("audio").getAttribute("aria-pressed") !== "true";
-  const sound = GrimAudio(prefs, { deferSamples: true });
+  const sound = GrimAudio(prefs, { deferSamples: true, ashglass, impact: ashglass });
   let movie,
     paused = prefs.reduced,
     seeking,
@@ -123,6 +126,7 @@
   function link(instant = paused) {
     const o = movie.options;
     const params = new URLSearchParams({ seed: o.seed, mode: o.mode });
+    if (classic) params.set("art", "classic");
     const target = new URL("index.html", document.baseURI);
     target.search = params;
     $("play").href = target.href;
@@ -217,7 +221,7 @@
         '<span style="color:' +
         G.RARITIES[t.rarityIdx].color +
         '"><img alt="" src="' +
-        G.CARD[t.type].art +
+        (ashglass ? "assets/ashglass/card-" + t.type + ".webp" : G.CARD[t.type].art) +
         '">' +
         G.CARD[t.type].name +
         " · " +
@@ -689,6 +693,7 @@
     const o = movie.options;
     const url = new URL("index.html", document.baseURI);
     const params = new URLSearchParams({ seed: o.seed, mode: o.mode, ...when });
+    if (classic) params.set("art", "classic");
     if (o.way) params.set("way", o.way);
     if (o.posts) params.set("posts", o.posts);
     url.search = params;

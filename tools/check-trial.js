@@ -193,7 +193,10 @@ async function spectator(p) {
   await p.waitForSelector("#play-fork");
   await shot(p, "transfer");
   const workers = [];
-  p.on("worker", (w) => workers.push(w.url()));
+  // Rendering the knight's strides is independent of replaying a dawn.
+  p.on("worker", (w) => {
+    if (!new URL(w.url()).pathname.endsWith("/ashglass/strides.mjs")) workers.push(w.url());
+  });
   await p.click("#play-fork");
   await p.waitForSelector("#trial-go");
   assert.equal(new URL(p.url()).searchParams.get("cross"), "2");

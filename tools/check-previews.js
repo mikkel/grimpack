@@ -113,7 +113,10 @@ async function trial(page) {
     const box = await page.locator("#game").boundingBox();
     await page.touchscreen.tap(box.x + (box.width * x) / 960, box.y + (box.height * y) / 640);
     await page.waitForFunction(() => run.towers.length === 1);
-    const id = await page.evaluate(() => GRIM.CARD[run.towers[0].type].art);
+    const id = await page.evaluate(() => {
+      const card = GRIM.CARD[run.towers[0].type];
+      return card.fieldArt || card.art;
+    });
     const paths = [
       "assets/road/gate.webp",
       "assets/choir/crossing.webp",

@@ -2,15 +2,15 @@
 
 *They pulled him out of the water nine years ago. You can still hear him swallowing.*
 
-[Turn the layers in combat](../index.html?art=ashglass&fight=knell&impact=1&layers=1) · [Compare the artwork](../ashglass/compare.html) · [Art sheet](../assets/ashglass/art-sheet.png) · [Ring the bell](../ashglass/) · [Enter the first night](../index.html?art=ashglass&night=1) · [Open the workshop](../ashglass/#workshop)
+[Play Grimpack](../index.html) · [Watch the first rescue](../ashglass/turn.html) · [Compare the artwork](../ashglass/compare.html) · [Art sheet](../assets/ashglass/art-sheet.png) · [Ring the bell](../ashglass/) · [Open the workshop](../ashglass/#workshop)
 
 ![A sealed knight stands in the water between two rows of silent mourners.](../assets/ashglass/cover.webp)
 
 ### The first read is a knight. The second is a coffin.
 
 Keep the figure upright in a place where a person would sink. The mourners stand
-in the same water. Their heads are just high enough to be watching. The player
-can turn the armor, but the person inside keeps facing the glass.
+in the same water. Their heads are just high enough to be watching. The same visor follows a moving target long before
+the knight turns his feet. When he stops, the water takes a moment to settle.
 
 Carry one shape through the whole game. Start with the long slit in the visor.
 Repeat it in the mouth of the bell, the face of the abbess and the doors in the
@@ -41,9 +41,9 @@ of her intake, part the skirt just enough for the second row of faces
 to register. Keep her danger marks clear.
 
 **The witness.** Wrap an adult figure in a long waterlogged winding sheet.
-Let its own weight pull the folds straight down. Use the same two missing
-eyes behind all three shells. Hold the shroud facing the viewer even as the
-outside turns. Never put it in the initial lineup.
+Let its own weight pull the folds straight down. In the gallery and the wordless film, the witness
+stares through all three shells. In a fight, keep that reveal for Vesper.
+The player casts a reflection of the armor they are wearing.
 
 ## Light, surface and sound
 
@@ -56,9 +56,9 @@ outside turns. Never put it in the initial lineup.
 - **Spend the warm colors carefully.** Give fire, wounds in the enamel and
   a single piece of cloth the only conspicuous warmth. Reserve uninterrupted
   red and turquoise lines for the Grasp and its last safe beat.
-- **Leave time for recognition.** After the bell, open a space wide enough
-  to see the witness. Hold it. Let the last ripple close after the iron.
-  Keep the shroud still while the player moves the shell.
+- **Leave time for recognition.** When Vesper inhales, pin the mask and
+  pull the folds apart below it. Let the last ripple close after the iron.
+  Hold her face still long enough to make the next volley feel intentional.
 - **Make the sound come from somewhere.** Put one low strike at the first
   movement of the pieces. Let a room full of water ring for longer than
   the movement lasts. The bell also needs to work with the speakers off.
@@ -97,8 +97,9 @@ profile in a group. Save the widest openings for the three great shells.
 [Wipe between the two arenas](../ashglass/compare.html#arena). The
 same seeded fight, tick and camera appear on each side with motion
 effects off. Use the ten regional floor mixes, watching walls and new
-tower card illustrations as references for later work. Ordinary Grimpack
-and the earlier study remain available. Ashglass keeps its own save.
+tower card illustrations as references for later work. The hosted campaign
+uses Ashglass. [Classic art](../index.html?art=classic) uses the same
+Bell Road saves. The older gallery practice links keep their own saves.
 
 | Area | Production direction | Reject a pass when |
 | --- | --- | --- |
@@ -123,74 +124,57 @@ between positions and keep the reflection registered.
 
 ### In the arena
 
-[Compare the walk side by side](../ashglass/turn.html). In both versions
-the player moves right, reverses, then rings the bell. Pause on **Shroud**
-at 2.90 seconds. The armor on the left still faces the direction of travel.
-On the right it has passed through a back view and slipped off the figure
-inside. On a phone, choose **Before** or **Now** to enlarge either half
-without losing the frame.
+**Every movement should tell the player something.** Start at the
+[main menu](../index.html). The knight watches the visitor, follows the
+lit road, then plants his feet at the first post. Use the same cast and
+the same axes for all three views. The empty helmet, its delay in turning
+and its weight over those thin legs do most of the work.
 
-[Watch the same thirteen seconds twice](../ashglass/#campaign). Pause at 2.8
-seconds and switch from **Before** to **Now**. The old armor held one angle
-while the figure breathed. The new helm passes into profile and turns away.
-For a moment someone inside is still looking out. Look again at the first
-counter, about 5.5 seconds in, and the bell at 6.7 seconds.
+[Watch the southwest rescue](../ashglass/turn.html). The player picks a
+Soul Pyre to cover the west gate. At 15.47 seconds the knight crosses the
+turquoise warning. The hand parts where he cut it. At 17.33 the player
+has aimed at the thief and rung the Knell. Follow the three strokes
+to the west gate. The third saves the southwest fire.
 
-In [ordinary play](../index.html?art=ashglass&night=1), give the iron a full
-turn every 4.6 seconds. Keep its rhythm through a change of course. The
-hips follow the stride, the mask tracks a shot and the shell keeps turning
-around them. Show the back intact before the ribs spiral apart. Slip the
-visor sideways just far enough for a second face to look through. The eye
-holes in the cloth should face the viewer even as the iron turns away.
-Reserve the full break into ten orbiting sections for the bell.
+| What happens | What the player should see |
+| --- | --- |
+| Wait | The helm tilts a few degrees. Cloth and shoulders breathe. The feet stay planted and the armor stays closed. |
+| Move or aim | Hips lead down the path. The helmet tracks the target and the breastplate follows. A shot briefly lights and pushes the chest back. |
+| Dash | The knight commits to the chosen line. Threads peel off the exposed edges of the moving iron only as far as he actually travelled. |
+| [Counter the Grasp](../ashglass/fights.html#grasp) | The same hand reaches and tears. A dash across the turquoise edge cuts the tendons where the paths cross. The red capsule and its timing stay exact. |
+| [Ring the Knell](../ashglass/fights.html#knell) | The full ring marks the immediate shove and shot clear. Three seams catch fire in the breastplate. The gold sight follows the enemy closest to the held aim, or to the player without aim. |
+| Spend an echo | One seam goes dark. The clapper hits the selected target and water breaks there. An empty beat makes a sound and spends a seam without inventing a target. |
+| Place a Grave Bell | Each tower swings on its own attack. What happens at one post must never animate every other post. |
+| [Vesper inhales](../ashglass/fights.html#vesper) | Keep her mask fixed. Her robe opens and then closes on the first live shot. Preserve all fourteen lanes. |
+| [Vesper falls](../ashglass/fights.html#fall) | Let go of the hem first. The mask lingers for 0.89 seconds. The player can still dodge. |
 
-[The Turn](../index.html?art=ashglass&night=1&turn=1) holds the first night
-between the first two shots. Only the scene moves until you take control.
-Move, dash or ring to release the fight. An existing journey beyond this
-opening stays in its slot. Use **Continue** to return to it, or play this
-first night as practice. Reduced motion keeps a still pose. **Enable motion
-here** lets you preview the turn in this tab without changing a saved preference.
+Frame all four fires, the tower and approaching enemies together from
+placement through the last hit. Mark each fire with an inlay pointing
+outward from the consecrated circle. Darken it if that fire goes out.
+Draw the dial from the water below the nave’s horizon. Keep all decoration
+below warning lines. At 960 × 640 the knight’s projection box is 105 units
+wide, or 111 on compact screens. Anchor the boots to the collision disk.
+On a tall phone, borrow that very frame for the portrait below the board.
 
-To check a translation, select the [gallery](../ashglass/) knight, bell or
-Vesper. Pull the figure around, use **Hold open** and select **See in combat**
-(**Combat** on smaller screens). Try this again during **Walk**. The link
-carries the angle, the opening and the step. The arena projects the same
-240 cuts with the gallery camera, trims the transparent margin and places
-the shell in the fight. Compare the shell before the shroud and reflected
-light are added. Its pixels must match the gallery at that instant.
+[Compare the same thirteen seconds](../ashglass/#campaign) with **Before**
+and **Now**. Pause at 2.8 seconds and find both the tower and the route
+to the target. Check the counter at 5.5 seconds and the bell at 6.7.
+In reduced motion keep the armor closed and preserve the target sight and
+echo count. Subdued horror quiets the room and hides Vesper’s witness.
 
-Open [the moment before the Knell](../index.html?art=ashglass&fight=knell&impact=1&layers=1).
-Drag the figure sideways to turn the iron around the stationary shroud.
-Drag up to part it and down to close it. **Turn** and **Split** give the
-same control by keyboard. **Layers** or **L** toggles inspection while
-waiting. Press **E** to ring or move to play. Allow the posed shell to
-settle into the first step. The controls should respond immediately.
-These four fight links never write a campaign save.
+### Checking a pose
 
-Start the first night close enough to see the row of mourners underfoot.
-Follow the player and draw back as the crowd gathers. Leave extra room for
-the Grasp and Vesper’s volley. Keep fires and urgent threats beyond the frame
-marked at the edges. During play, **Wide** or **L** shows the whole field.
-Placing a barricade also calls up the wide view. Reduced motion keeps it.
+In the [gallery](../ashglass/), turn the knight, bell or Vesper. Select
+**Hold open** and then **See in combat**. Try again during **Walk**.
+The link carries angle, separation and step. Project the same 240 cuts
+at the gallery’s sampling rate and trim the transparent margin. The
+surface of the cast should match the gallery pixel for pixel.
 
-On the 960 × 640 battlefield the live knight starts with a 134-unit
-projection box (140 on compact screens). A full opening adds 67 units.
-Lift the center to keep the boots over the same ground. Allow the helm to
-recede at the north wall. Draw the danger line across the boots and leave
-the original point of collision, cooldown and warning times intact. Check
-a new enemy against both a dark floor and the lightest pool.
-
-| Beat | What moves | What stays in place |
-| --- | --- | --- |
-| [Knell](../ashglass/fights.html#knell) | Ten groups of armor turn around the shroud in depth. Each answer ripples from crown to foot. The bell splits into twenty pieces. The wave shows the radius of the shove. | A drowned figure remains in the water at the old footfall for 3.9 seconds. |
-| [Grasp](../ashglass/fights.html#grasp) | The successful counter opens the wrist and knuckles. The fingers come apart before the hand retracts. | The warning uses the same four drawings and collision capsule. |
-| [Volley](../ashglass/fights.html#vesper) | Vesper opens on the inhale. Her robe closes on the first live shot. | The face holds still and the paths between the fourteen shots stay readable. |
-| [Fall](../ashglass/fights.html#fall) | The hem lets go first. Each section turns and drops under its own weight. | The mask lingers for 0.89 seconds. The player can still dodge. |
-
-Keep small hits local to a single figure. An ordinary hit should never
-summon a second shroud. In reduced motion, automatic openings stop.
-The manual inspection controls still work. Subdued horror removes the
-interior apparition and substitutes quieter flooring and effects.
+In [a paused fight study](../index.html?art=ashglass&fight=knell&impact=1&layers=1),
+drag sideways to turn and up to open. **Layers** or **L** toggles the
+inspection controls. Move, dash or ring to enter the fight. The posed
+iron settles into the first step and the whole field returns. Only a
+paused study offers this lens. All four studies leave campaign saves alone.
 
 ## Making the image hold together
 
@@ -232,15 +216,14 @@ nave were created for Grimpack.
 6. Store the shell and the painted faces of each seam. Keep all 1,440
    full walk sections separately for the workshop, including interior
    pixels. `ashglass/living.mjs` begins with 120 cuts. It loads the
-   240-cut idle, walk and witness in the background when motion and data
+   240-cut idle and walk in the background when motion and data
    settings allow. Keep the figure at the same angle and size during the
    change. The old 12 × 12 sheet is a fallback.
-7. In `ashglass/haunt.mjs`, turn the feet, ribs and head of each pose before
-   projecting it. Give each of ten groups a separate axis as the shell
-   parts. Trace glints from the actual cut edges during a dash or peal.
-   In `ashglass/relief.mjs`, compare the depth of each surface with the
-   folds of the shroud so the same iron can pass both behind and in front
-   of it. The small portrait borrows the resulting image from the field.
+7. In `ashglass/haunt.mjs`, turn the feet, ribs and head before
+   projection. Keep the neck and hips within reach of the spine. Give
+   the three answering seams independent offsets. In `ashglass/relief.mjs`,
+   shade the nearest visible surface of each joint. Trace the cold light
+   along the outer edge and warm the exposed cuts on each live beat.
 
 ### Give the rest of the cast depth
 
@@ -337,16 +320,15 @@ in place. To capture a new baseline, point `ART_URL` at that build and
 pass `-- --previous`. When a baseline trace exists the recorder compares
 position, health, kills, enemy and projectile counts at each tick, together
 with the timing and location of the recorded combat cues.
-To make the eight-second walking comparison, point `BEFORE_URL` at the
-earlier close-up build and `ART_URL` at this one. Run `npm run art:turn`.
-The recorder checks both players, the enemies and the position and scale
-of the crop on all 480 frames. The number above each image is the yaw
-of the iron shell. The helm and the hips move independently.
+Run `npm run art:turn` to record the twenty-second rescue on seed 255.
+The recorder starts at the title screen, opens the pack, places the pyre
+and uses the same movement, aim and bell controls as a player. It requires
+a successful counter, three replies, a rescued fire and full health.
+Use `-- --proof` for a small set of frames without encoding the film.
 
-Run `npm run test:turn` to exercise the opening, a moving fight, saved
-deals, the motion controls and the comparison film. Use `npm run test:layers`
-and `npm run test:ashglass` for the live cameras, turn and split controls,
-comparison pages and exact hand masks.
+Run `npm run test:turn` for the title, road, placement, combat, old links
+and saved journey. Use `npm run test:layers` and `npm run test:ashglass`
+to check the gallery, the exact poses and the quiet settings.
 
 ### Graph ledger
 

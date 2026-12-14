@@ -50,9 +50,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   // The art study is opt-in. A late or missing sheet leaves the original cast
   // in place. Every pose uses the existing actor origin and game clock.
   const artQuery = new URLSearchParams(location.search);
-  const ashglass = artQuery.get("art") === "ashglass" || !!document.body?.dataset?.turn;
+  const ashglass = artQuery.get("art") === "ashglass" || !!document.body?.classList?.contains("ashglass");
   const drowned = ashglass && artQuery.get("impact") !== "0";
-  let enamel, transept, reflected, lastToll, company, layers, dolly, font;
+  let enamel, transept, reflected, company, layers, dolly, font;
   let held = drowned && artQuery.has("fight") && artQuery.get("layers") === "1";
   function setHeld(value) {
     held = !!value;
@@ -74,7 +74,6 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   }
   if (ashglass) {
     if (!drowned) loadAtlas();
-    image("assets/ashglass/witness.webp", shroud => { IMG.witness = shroud; }, true);
     if (!drowned) image("assets/ashglass/transept.webp", plate => { transept = plate; groundMap = null; });
   }
   function piece(id, open = 0) {
@@ -178,8 +177,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         if (close.hidden) return;
         const view = boss ? layers.mother(s.boss,s.player) : pose.sprite;
         const w=close.width,h=close.height;
-        const span=Math.min(w*1.08,h*3.84) * (1 - .23*view.open);
-        const brow=boss?.123:.072;
+        const span=Math.min(w*1.08,h*(boss?3.84:2.95)) * (1 - .23*view.open);
+        const brow=boss?.123:.079;
         brush.clearRect(0,0,w,h);
         brush.imageSmoothingEnabled=false;
         brush.drawImage(view.sheet,(w-span)*.5,h*.08-brow*span,span,span);
@@ -193,10 +192,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     const moving = p.dashT > 0 || Math.hypot(p.vx, p.vy) > 25;
     const actor = artQuery.get("fight") === "knell" && (chosen === "knight" || chosen === "walk")
       ? chosen : moving ? "walk" : "idle";
-    const subjects = [actor, "witness", "company"];
+    const subjects = [actor, "company"];
     if (run.towers.some(t => t.type === "bell")) subjects.push("bell");
     if (run.enemies.some(e => e.type === "vesper")) subjects.push("vesper");
-    const closeups = import("./ashglass/living.mjs").then(({ volume }) =>
+    const closeups = import("./ashglass/living.mjs?v=25.1.0").then(({ volume }) =>
       Promise.allSettled(subjects.map(async key => {
         const model = await volume(key === "company" ? key : key + "-fine");
         detail.set(key, model);
@@ -209,7 +208,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       art.addEventListener("error", () => resolve(null), { once: true });
     });
     const west = plate("west");
-    const volumes = import("./ashglass/living.mjs").then(async m => {
+    const volumes = import("./ashglass/living.mjs?v=25.1.0").then(async m => {
       const relief = m.volume("company-play").catch(() => null);
       const palm = m.volume("hand").catch(() => null);
       const bodies = await m.loadBodies();
@@ -227,7 +226,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       if (!settings.reduced && !navigator.connection?.saveData) {
         // Don't block the first input on the 240-slice figures. The coarse
         // and fine exposures have the same feet, yaw and physical size.
-        for (const key of ["idle","walk","witness"])
+        for (const key of ["idle","walk"])
           m.volume(key + "-fine").then(data => detail.set(key,data)).catch(() => {});
       }
       invalidate?.();
@@ -253,7 +252,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
       return image;
     });
-    const effects = Promise.all([import("./ashglass/pressure.mjs"), volumes, waves]).then(async ([m, , water]) => {
+    const effects = Promise.all([import("./ashglass/pressure.mjs?v=25.1.0"), volumes, waves]).then(async ([m, , water]) => {
       const sheet = layers ? null : await plate("pressure");
       if ((layers || sheet) && water) study = m.createPressure(ctx, sheet, water, {drawSpr, glow, surface,
         volume: (...args) => layers?.eventPart(...args)});
@@ -269,7 +268,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   function settle() {
     grasp.reset(); impact.reset(); study?.reset(); layers?.reset(); dolly?.reset();
     kneltAt = hurtAt = -5;
-    lastToll = reflected = null;
+    reflected = null;
     parts = []; rings = []; trails = []; lastFalls = []; shake = clock = 0;
   }
   function reset() {
@@ -294,7 +293,6 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     if (type === "cue" && data.name === "knell") {
       kneltAt = clock;
-      if (ashglass && run?.player) lastToll = { x: run.player.x, y: run.player.y };
     }
     if (type === "cue" && data.name === "hurt") hurtAt = clock;
     if (type === "text") impact.text(data);
@@ -965,15 +963,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   }
   const ground = surface(W, H), marked = surface(W, H);
   let lastMark, lastSoft;
-  // Reflect the last real pose in shallow water. On a toll the image stays
-  // at the old footfall, even as its owner leaves. Draw below every warning,
-  // tower and enemy and never read back pixels from the play surface.
+  // Only this knight casts a reflection. Its real pose stays attached
+  // to the boots, including while steering echoes away from the tower.
   function floodedFloor(p) {
-    const elapsed = clock - kneltAt;
-    const still = settings.reduced;
-    const memory = lastToll && IMG.witness && !still && !settings.subdued && elapsed < 3.9;
-    if (!reflected || still) return;
-    const depth = memory ? dSmooth(elapsed / .35) * dSmooth((3.9 - elapsed) / 1.4) : 0;
+    if (!reflected || settings.reduced) return;
     ctx.save();
     function ripple(image, x, y, left, bottom, w, h, width, length, alpha) {
       for (let i = 0; i < length; i += 2) {
@@ -987,30 +980,18 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     const a = reflected;
     const spread = layers?.latest?.zoom || 0;
-    if (depth < 1 && a.foot) ripple(a.sheet,p.x,p.y-6,a.x,a.foot,a.width,2*a.foot-a.width,
-      a.size,73+32*spread,.52*(1-depth));
-    else if (depth < 1) ripple(a.sheet, p.x, p.y, a.x, a.y+a.width*.76, a.width, a.width*.68,
-      layers ? 96 + 57*spread : company ? 87 : 71, company ? 61 + 24*spread : 46, (company ? .49 : .32) * (1-depth));
-    if (depth) {
-      const {x,y} = lastToll;
-      if (layers) ripple(layers.print("witness", 68).sheet, x, y, 50, 153, 92, 111, 85, 90, .84 * depth);
-      else ripple(IMG.witness, x, y, 146, 383, 220, 254, 82, 86, .84 * depth);
-      ctx.strokeStyle = "#adc1c9";
-      ctx.lineWidth = .85;
-      for (let i = 0; i < 3; i++) {
-        const q = (elapsed * .49 + i / 3) % 1, radius = 12 + 50 * q;
-        ctx.globalAlpha = depth * .55 * Math.sin(q * Math.PI);
-        ctx.beginPath(); ctx.ellipse(x, y + 20, radius, radius * .24, 0, .28 + i, 4.9 + i); ctx.stroke();
-      }
-    }
+    if (a.foot) ripple(a.sheet,p.x,p.y-6,a.x,a.foot,a.width,2*a.foot-a.width,
+      a.size,54,.39);
+    else ripple(a.sheet,p.x,p.y,a.x,a.y+a.width*.76,a.width,a.width*.68,
+      layers ? 96 + 57*spread : company ? 87 : 71, company ? 61 + 24*spread : 46, .32);
     ctx.restore();
   }
   function wake(s, pose, rise, charged) {
     const p=s.player, m=pose?.motion || {peal:0,surge:0,walking:false}, r=p.r;
     ctx.save();
     ctx.translate(p.x,p.y);
-    glow(0,-rise-16,84+26*m.peal,charged?"#b5cddd4a":"#a8bcca44");
-    glow(0,-rise-17,45+19*m.peal,"#c0d7dd60");
+    glow(0,-rise-16,77+26*m.peal,charged?"#cbdfea79":"#acbcc861");
+    glow(0,-rise-17,45+19*m.peal,"#b8d5e694");
     shadow(0,8,36);
     // A broken reflection in the water, with an unbroken dodge gauge at
     // the true collision radius. The space above the mask stays unmarked.
@@ -1024,7 +1005,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     ctx.globalAlpha=1;
     circle(0,0,r,"#070709c7",2.1,"#04060a40");
     const ready = p.dashCd<=0;
-    circle(0,0,r,ready?(charged?"#deceb4b8":"#b3c9d4ac"):"#d5ebed",ready?.78:1.45,null,1-p.dashCd/p.dashDelay);
+    circle(0,0,r,ready?(charged?"#f4dbb9df":"#ccdeebdd"):"#d5ebed",ready?1.15:1.7,null,1-p.dashCd/p.dashDelay);
     if (m.surge>.03) {
       ctx.globalAlpha=m.surge;
       glow(0,-rise,76,"#a8c6d5a5");
@@ -1034,6 +1015,36 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if(p.shieldMax&&p.shieldCd<=0)circle(0,0,r+5,"#acf0ffce",1.4,"#4cbaff1e");
     ctx.restore();
   }
+  // The sight and the next strike use the same target selector, even
+  // with effects turned down. The line runs underneath warning paths.
+  function echoSight(s) {
+    const k=s.knell;
+    if(!k.left)return;
+    const e=layers.echoTarget(s);
+    if(!e)return;
+    const p=s.player;
+    const near=settings.reduced?1:1-dClamp01((k.next-s.tick)/G.BEAT);
+    const radius=Math.max(17,e.r+7);
+    ctx.save();
+    const distance=Math.hypot(p.x-e.x,p.y-e.y);
+    if(distance>radius+23){
+      ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(e.y-p.y,e.x-p.x));
+      ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(distance-radius,0);
+      ctx.strokeStyle="#170c08b0";ctx.lineWidth=2.5;ctx.stroke();
+      ctx.setLineDash([4,6]);ctx.lineDashOffset=-near*10;
+      ctx.strokeStyle="#efba7b";ctx.lineWidth=1.1;ctx.stroke();
+      ctx.setLineDash([]);ctx.translate(distance,0);
+      ctx.rotate(-Math.atan2(e.y-p.y,e.x-p.x));
+    }else ctx.translate(e.x,e.y);
+    for(let i=0;i<4;i++){
+      const arc=.22+.47*near;
+      ctx.beginPath();ctx.arc(0,0,radius,-arc,arc);
+      ctx.strokeStyle="#180e0c";ctx.lineWidth=4;ctx.stroke();
+      ctx.strokeStyle=near>.78?"#fff1be":"#ffad68";ctx.lineWidth=1.95;ctx.stroke();
+      ctx.rotate(Math.PI/2);
+    }
+    ctx.restore();
+  }
   function footmarks(s) {
     const p=s.player, life=p.hp/p.maxHp;
     if (life<.99) {
@@ -1041,10 +1052,17 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       ctx.fillStyle="#080408d9";ctx.fillRect(p.x-19,p.y+21,38,4);
       ctx.fillStyle=life<.3?"#ff7558":"#d48872";ctx.fillRect(p.x-18,p.y+22,l,1.8);
     }
-    if(s.knell.charge===G.KNELL.cost){
-      const beat=Math.exp(-(s.tick%G.BEAT)*.18);
-      for(let i=-1;i<=1;i++)
-        diamond(p.x+i*6,p.y+(life<.99?30:23)-Math.abs(i),i?1.8:2.35+.37*beat,"#ffd597","#230f06");
+    const k=s.knell;
+    if(k.left||k.charge===G.KNELL.cost){
+      const beat=settings.reduced?0:Math.exp(-(s.tick%G.BEAT)*.18);
+      const y=Math.min(H-6,p.y+(life<.99?31:23));
+      for(let i=0;i<G.KNELL.echoes;i++) {
+        const pending=k.left&&i<k.left;
+        const edge=pending&&i===k.left-1;
+        diamond(p.x+(i-1)*8,y,edge?3.55+.38*beat:2.7,
+          pending?(edge?"#fff7d0":"#ffc063"):k.left?"#34221f":"#dcaa6f",
+          pending?"#72310c":"#230f06");
+      }
     }
   }
   function knight(s, inFog, cActive, finishing) {
@@ -1067,12 +1085,11 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       size = (compact ? 104 : 96) + 58 * spread;
       if (pose.motion) {
         live = pose;
-        size = (compact ? 140 : 134) + 67*spread;
+        size = compact ? 111 : 105;
         size += ((compact?104:96)+58*pose.start-size)*pose.entry;
-        // At the north wall the top of an opened helm can otherwise leave
-        // a fixed wide view. Keep its soles at the same point as it recedes.
-        const space=p.y-dolly.world(0,0).y+7;
-        size=Math.min(size,space/(.83-.08*spread));
+        // Keep the helmet inside the north gate while retaining a
+        // stable footprint. The collision disk stays at the player's feet.
+        size=Math.min(size,Math.max(72,(p.y+9)/.83));
         actor.size = size;
         actor.foot = actor.width*(.5 + pose.scale*(62+spread*9)/192);
       }
@@ -1091,7 +1108,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (live?.entry) rise += (17 + 23*live.start-rise)*live.entry;
     let x = p.x, y = p.y - rise, walk = 0, attack = 0, impulse = 0, lean = 0;
     const pain = dClamp01(1 - (clock - hurtAt) / .175);
-    if (motion && !cast) {
+    if (motion && !cast && !live) {
       const step = Math.sin(p.walkPh);
       if (dash) {
         impulse = finishing ? dSmooth(p.dashT / .11) : 1;
@@ -1143,7 +1160,6 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
     }
     if (!cast) shadow(p.x, p.y + 21, 25);
-    if (!layers && enamel && !dying) actor = pressure()?.knight(facing < 0 ? 1 : 0, p.x, p.y - rise, size) || actor;
     if (cast) { ctx.save(); ctx.imageSmoothingEnabled = actor.width>192; }
     drawSpr(actor, x, y, size, { sx, rot: lean, center, walk, attack, impulse,
       lift: motion && moving && !dash && !dying ? Math.cos(p.walkPh) : 0,
@@ -1151,6 +1167,21 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       flash: live ? 0 : dash ? .29 * (finishing ? impulse : 1) : pain * (motion ? .57 : .2) });
     if (cast) {
       ctx.restore();
+      // The bolt catches the breastplate as it leaves. Show just the
+      // short connection to its true position, never move a projectile.
+      if (live && shooting && !settings.subdued) {
+        const a=live.options.joint(6,77);
+        const scale=size*live.scale/192;
+        const cx=x+scale*a.u,cy=y-scale*(17+a.v);
+        const reach=11.25*(since+1);
+        ctx.save();
+        ctx.globalAlpha=1-dSmooth(since/6);
+        glow(cx,cy,24,"#ffac45b8");
+        const ray=ctx.createLinearGradient(cx,cy,p.x+dx*reach,p.y+dy*reach);
+        ray.addColorStop(0,"#fff7d4");ray.addColorStop(.54,"#f1a457ab");ray.addColorStop(1,"#f1ab5700");
+        ctx.beginPath();ctx.moveTo(cx,cy);ctx.quadraticCurveTo(cx+dx*18,cy+dy*18,p.x+dx*reach,p.y+dy*reach);
+        ctx.lineWidth=1.7;ctx.strokeStyle=ray;ctx.stroke();ctx.restore();
+      }
       if (s.hands.length || s.blasts.length) {
         // Restore the danger boundary across the greaves. The physical
         // footprint is small even when the coat above it parts completely.
@@ -1409,9 +1440,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     ctx.fillStyle = "#08080a"; ctx.fillRect(0, 0, W, H);
     const cast = layers && state === "wave" && !coda;
     const live = cast && !ui.inspect && !settings.reduced;
-    const follow = live && !ui.overview && !ui.barrier && !ui.resting;
-    // A held exposure keeps the gallery projection. Pass its exact camera
-    // to the moving shot so the first input doesn't cut to another view.
+    // The map, towers and approaching enemies stay in the same place
+    // from placement through combat. Only the paused gallery has a lens.
     if (layers && held && ui.inspect) {
       const boss = enemies.find(e => e.type === "vesper" && !e.dead);
       const bell = layers.subject === "bell" && towers.find(t => t.type === "bell");
@@ -1424,36 +1454,25 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         const half = W/2/zoom;
         ctx.translate(-Math.max(half, Math.min(W-half, (player.x + hand.x)/2)), -(player.y + hand.y)/2);
       } else ctx.translate(-focus.x - (boss || bell ? 0 : 10), -focus.y + (boss ? 22 : bell ? 24 : 54));
-      dolly.acquire(ctx.getTransform(),cv.width/W,clock);
-    } else if (cast && ((ui.turn && !ui.overview) || ui.standby)) {
-      // An unmoving lens for the held first beat. As soon as there is
-      // input the follow camera can ease out from this exact projection.
-      const zoom = ui.standby ? 2.42 : settings.reduced ? 4.1 : 3.38;
-      ctx.translate(W/2, H*.50);
-      ctx.scale(zoom,zoom);
-      ctx.translate(-player.x, -player.y + (settings.reduced ? 20 : 46));
-      dolly.acquire(ctx.getTransform(),cv.width/W,clock);
-    } else if (follow) {
-      const {x,y,z} = dolly.follow(s,clock);
-      ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-x,-y);
-    } else if (live) dolly.acquire(ctx.getTransform(),cv.width/W,clock);
-    else dolly?.reset();
+    }
     if (shake > 0 && !settings.reduced) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
     impact.camera(s, delta);
-    if (live) dolly.remember(ctx.getTransform(),cv.width/W);
+    if (layers) dolly.remember(ctx.getTransform(),cv.width/W);
     floor(s.map, decals);
     const cActive = inCircle(player.x, player.y), placing = state === "build" && ui.selected;
     const radius = circleRNow, cw = s.map.circle.x, ch = s.map.circle.y;
     const combat = state === "wave", lit = placing || !combat || cActive;
     const beat = Math.floor(s.tick / G.BEAT) % 4;
-    const accent = combat && !settings.reduced && !ui.turn ? Math.exp(-(s.tick % G.BEAT) * .15) : 0;
-    if (cast && font) font(cw,ch,radius,lit,beat,accent,1-(clock-kneltAt)*1.35,settings.subdued);
+    const accent = combat && !settings.reduced ? Math.exp(-(s.tick % G.BEAT) * .15) : 0;
+    const dial = layers && font && !coda;
+    if (dial) font(s,lit,beat,accent,1-(clock-kneltAt)*1.35,settings.subdued);
     company?.surface(s, clock, scaleOf, piece);
     if ((enamel || layers) && state === "wave" && !dying && !coda) floodedFloor(player);
     if (s.road) scenery?.animation(ctx, s, clock);
     impact.apparition(s);
     const pass = pressure();
     pass?.floor(s);
+    if (cast) echoSight(s);
     for (const block of s.map.blocks.values()) {
       if (block.kind !== "rubble") continue;
       const x = block.c * TILE, y = block.r * TILE;
@@ -1469,7 +1488,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     ctx.globalAlpha = 1;
     // Twelve notches mark the exact buff radius. Three stones answer on
     // each beat of the bar. Keep their glow below the red warning layer.
-    if (!cast || !font) {
+    if (!dial) {
       circle(cw, ch, radius, "#090605c1", 4, placing ? "#ffd27616" : lit ? "#ffc04b09" : "#cd973705");
       const edge = enamel || layers ? (lit ? "#c2a885b0" : "#b6ada16e") : lit ? "#dcad69ae" : "#ddad746e";
       circle(cw, ch, radius, placing ? "#ffda88e9" : edge, placing ? 2.5 : 1.6);
@@ -1600,7 +1619,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       if (gold) circle(t.x, t.y, 26, "#ffc46b93", 1.5, "#b9661721");
       if (ui.selected === t) circle(t.x, t.y, 32, "#ffdb93", 2);
       const rec = settings.reduced ? 0 : t.recoil * 4, x = t.x - Math.cos(t.faceA) * rec, y = t.y - Math.sin(t.faceA) * rec;
-      const swing = !settings.reduced && t.type === "bell" ? Math.sin(clock * 3) * 0.04 + Math.sin(t.tollAnim * 9) * 0.13 * t.tollAnim : 0;
+      const swing = !settings.reduced && t.type === "bell" ? Math.sin(t.tollAnim * 9) * 0.13 * t.tollAnim : 0;
       const fl = !settings.reduced && t.type === "pyre" ? 1 + Math.sin(clock * 11 + t.x) * 0.04 : 1;
       shadow(t.x, t.y + 19, 24);
       const perched=GrimCards.high(s,t);
@@ -1707,7 +1726,6 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (ui.pin) prediction(player,ui.pin.point);
     ctx.restore();
     impact.veil(s, coda ? fading : 0);
-    if (follow) dolly.drawBearings(ctx,s,glow);
     if (state === "dying" && dying) {
       const t = dying.t, cx = D._px, cy = D._py;
       // Let the last movement of the enemies recede behind the wisp.

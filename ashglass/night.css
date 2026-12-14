@@ -1,4 +1,4 @@
-/* Only the optional campaign loads these rules. The unlit controls are
+/* The unlit controls are
    cold iron. Preserve the charge fill, focus ring and warning states. */
 #nave-entry {
   isolation:isolate;pointer-events:auto;text-align:center;
@@ -34,41 +34,6 @@
   transform:scaleX(var(--progress,0));transition:transform .25s ease-out;
 }
 @media(prefers-reduced-motion:reduce){#nave-entry .nave-inscription div::after{transition:none}}
-/* In the live opening, leave the entire silhouette and the water free.
-   All the normal combat controls already work under this inscription. */
-#the-turn {
-  position:absolute;inset:0;pointer-events:none;z-index:4;
-  background:linear-gradient(0deg,#030509df,transparent 19%),
-    radial-gradient(ellipse farthest-side at 50% 43%,transparent 58%,#0305096b 100%);
-  color:#e2dacb;line-height:1.2;text-shadow:0 2px 9px #000;
-}
-#the-turn .turn-title {
-  position:absolute;top:6%;left:5%;font:700 clamp(16px,3.55cqw,48px)/1 var(--display);letter-spacing:.04em;
-}
-#the-turn small {
-  font:700 clamp(9px,1.23cqw,16px)/1 var(--body);display:flex;gap:.9em;align-items:center;
-  color:#d1b592;letter-spacing:.36em;text-transform:uppercase;margin-bottom:.6em;
-}
-#the-turn small::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,#c5a27a,transparent)}
-#the-turn .turn-actions {
-  position:absolute;inset:auto 0 4%;display:flex;justify-content:center;align-items:center;gap:2.3cqw;
-}
-#the-turn :is(a,button) {
-  pointer-events:auto;color:#e5cfb4;font:600 clamp(13px,1.82cqw,21px)/1.2 var(--body);
-  padding:.55em .86em;display:flex;align-items:center;gap:.64em;
-  background:#0b0c10e6;box-shadow:0 2px 16px #05060891;border:1px solid #786658;
-}
-#the-turn #turn-ring {background:linear-gradient(#58272af5,#2c1316);border-color:#b68866;color:#f1e3cc}
-#the-turn button:hover,#the-turn #turn-ring:hover,#the-turn a:hover {color:#fff;border-color:#ffe5bf}
-#the-turn :is(button,a):focus-visible {outline:2px solid #fff;outline-offset:3px}
-#the-turn svg {height:1.08em;width:1.08em}
-#the-turn>a {position:absolute;top:6%;right:4%;background:#07080aaa;border:none;text-decoration:underline;text-underline-offset:.24em}
-@media (any-pointer:coarse) {#the-turn kbd{display:none}}
-@container (max-width:480px) {
-  #the-turn .turn-actions {bottom:2.8%}
-  #the-turn :is(a,button) {padding:.53em .7em}
-  #the-turn>a {top:3%;right:2%;font-size:12px}
-}
 body.ashglass {
   --bone:#e0dbd0; --muted:#b4b4b1; --gold:#ccad88; --ember:#d58662;
   --panel:#111317; --vein:#484846;
@@ -108,16 +73,15 @@ body.ashglass {
 .ashglass #hp-fill{background:linear-gradient(#c45743,#9c322c 42%,#682027)}
 .ashglass #side{background:linear-gradient(150deg,#15171b,#090a0d);border-color:#494640}
 .ashglass #side>div+div{border-color:#3d3d3e}
-.ashglass #portrait:is([data-face=knight],[data-face=choir],[data-face=vesper],[data-face=witness]){
+.ashglass #portrait:is([data-face=knight],[data-face=choir],[data-face=vesper]){
   inset:0;translate:none;aspect-ratio:auto;
 }
 .ashglass #portrait[data-face=knight]{background:#0b0c10 url(../assets/ashglass/apse.webp) 64% 34% / cover}
 .ashglass #portrait[data-face=choir]{background:#0b0c10 url(../assets/ashglass/choir.webp) 4% 35% / 140% auto}
-.ashglass #portrait[data-face=vesper],.ashglass #portrait[data-face=witness] {
+.ashglass #portrait[data-face=vesper] {
   background:var(--mask) center 14% / 47% auto no-repeat, #050709 url(../assets/ashglass/west.webp) center / cover;
 }
 .ashglass #portrait[data-face=vesper]{--mask:url(../assets/ashglass/vesper-icon.webp)}
-.ashglass #portrait[data-face=witness]{--mask:url(../assets/ashglass/witness-icon.webp)}
 .ashglass #app .action:not(:hover):not([aria-pressed=true]) {
   border-color:#60594f;color:#dfdbd1;background-color:#15161a;
 }
@@ -231,3 +195,21 @@ body.nave #app #layer-lens:not([hidden]) + #echo-ready {
   left:70%;top:auto;transform:none;bottom:4%;width:26%;padding:0;height:clamp(38px,6.5cqw,58px);
   font-size:clamp(12px,2cqw,18px);background:#441719;border-color:#c69878;
 }
+
+/* The cover is the fallback until the first complete projection. */
+.nave .title-art.backplate{opacity:0}
+.nave .wayfarer.pilgrim[data-cast]{
+  background:none;transform:none;margin-left:0;
+  filter:drop-shadow(0 2px 1px #090301) drop-shadow(0 0 6px #050304);
+}
+.nave .wayfarer.pilgrim canvas{position:absolute;inset:0;width:100%;height:100%}
+.nave .wayfarer.pilgrim[data-cast]:before{
+  inset:-12% 0 18%;background:radial-gradient(ellipse,#d6d3c2aa,#d99a5259 35%,transparent 72%);
+}
+body.nave .wayfarer.pilgrim[data-cast]:after{
+  content:"";position:absolute;inset:43% auto auto 50%;translate:-50% -50%;
+  width:6%;height:9%;background:var(--spark-light);filter:none;clip-path:none;
+  box-shadow:0 0 5px 2px var(--spark),0 0 9px 3px var(--spark-glow);border-radius:50%;
+}
+.nave .wayfarer.abbot{background:url(../assets/ashglass/abbot-icon.webp) center / contain no-repeat}
+.nave .wayfarer.vesper{background:url(../assets/ashglass/vesper-icon.webp) center / contain no-repeat}

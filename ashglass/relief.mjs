@@ -85,7 +85,7 @@ export function makeRenderer(size=256, samples=2) {
   const rgba=new Uint8ClampedArray(size*size*4);
   const full=-32000;
   function render(sheet, {yaw=119, pitch=12, frame=0, open=0, bell=false, hero=false, scale=1, top=120,
-      arrange=null,joint=null,iron=null,interior=null}={}) {
+      arrange=null,joint=null,iron=null}={}) {
     const pixels=sheet.frames[frame%sheet.frames.length], palette=sheet.palette;
     const angle=pitch*rad, sin=Math.sin(angle),cos=Math.cos(angle);
     const factor=sheet.factor||1, mid=factor*64-.5;
@@ -161,8 +161,19 @@ export function makeRenderer(size=256, samples=2) {
         const left=Math.min(1,Math.max(0,(d-a)/940));
         const edge=Math.min(1,Math.max(0,(d-b)/810));
         const frost=Math.max(edge*iron.cold,left*(1-iron.cold),bevel*.45);
-        const silver=frost*(high?.64:.46)*(1+iron.flash*.29)+iron.surge*(light?.67:bevel*.43);
-        const fissure=seam && part[p]<9?open*(.69+.21*iron.power):0;
+        // A cold rim follows the actual silhouette, even with his back
+        // to the camera. Pick out one pauldron against the dark horde.
+        const rim=iron.field&&(b===full||a===full||c===full||
+          (high&&(depth[p+2]===full||depth[p-2]===full||depth[p-2*size]===full)));
+        const silver=Math.max(rim?(high?.94:.67):0,
+          frost*(high?.66:.49)*(1+iron.flash*.29)+iron.surge*(light?.67:bevel*.43));
+        // Only the three charged joints shine. Broaden the lip enough
+        // to survive downsampling to the full-board combat view.
+        const band=iron.bands[part[p]];
+        const edgeOfCut=band && (seam || part[p-2*size]!==part[p] || part[p-3*size]!==part[p]);
+        const hot=edgeOfCut?band*(seam?1.3:.98):0;
+        const spark=part[p]===6?iron.flash*bevel*.79:0;
+        const fissure=hot+spark+.61*iron.sting*frost;
         const specular=crown?Math.max(0,iron.glance)*.15:0;
         const intensity=shade*((high?1.24:1.19)+specular+iron.surge*.35-silver*.67-fissure*.66);
         const gloss=(r+g+blue)>135?1:.75;
@@ -171,8 +182,8 @@ export function makeRenderer(size=256, samples=2) {
         const peak=r*intensity+183*silver*gloss+222*fissure;
         const tone=peak<194?1:(194+62*(peak-194)/(peak-132))/peak;
         rgba[o]=peak*tone;
-        rgba[o+1]=(g*intensity+204*silver*gloss+37*fissure)*tone;
-        rgba[o+2]=(blue*intensity+211*silver*gloss+23*fissure)*tone;
+        rgba[o+1]=(g*intensity+204*silver*gloss+137*(hot+spark)+17*fissure)*tone;
+        rgba[o+2]=(blue*intensity+211*silver*gloss+52*hot+15*fissure)*tone;
         continue;
       }
       const f=seam ? .85*open : light ? .38 : bevel*.13;
@@ -182,24 +193,7 @@ export function makeRenderer(size=256, samples=2) {
       rgba[o+1]=g*boost+(seam?29:209)*f*shine;
       rgba[o+2]=blue*boost+(seam?24:213)*f*shine;
     }
-    // The shroud has a front and a back. Keep the portion of its surface
-    // that is nearer than the passing iron. The cached depth is in model
-    // units, so changing the magnification never reorders the plates.
-    if(interior){
-      const {pixels:skin,depth:veil,opacity,bias}=interior;
-      for(let p=0;p<depth.length;p++){
-        const o=p*4;
-        if(!skin[o+3] || (depth[p]!==full && veil[p]+bias<=depth[p]))continue;
-        const base=rgba[o+3]?1-opacity:0;
-        const f=base?opacity:1;
-        rgba[o]=rgba[o]*base+skin[o]*f;
-        rgba[o+1]=rgba[o+1]*base+skin[o+1]*f;
-        rgba[o+2]=rgba[o+2]*base+skin[o+2]*f;
-        rgba[o+3]=rgba[o+3]||255*opacity;
-      }
-    }
     return rgba;
   }
-  render.depth=depth;
   return render;
 }

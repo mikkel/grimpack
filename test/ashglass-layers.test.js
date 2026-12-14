@@ -95,7 +95,7 @@ test("Ashglass layers · every contact drawing comes from the exact rectangle th
 });
 
 test("Ashglass layers · the field camera turns and returns without cropping or drifting", async () => {
-  const {galleryPose,layerPulse} = await import("../ashglass/living.mjs");
+  const {galleryPose} = await import("../ashglass/living.mjs");
   const {makeRenderer} = await import("../ashglass/relief.mjs");
   const view = makeRenderer(192,1);
   for(const id of ["knight","idle","walk","vesper","bell","witness"]) {
@@ -110,9 +110,6 @@ test("Ashglass layers · the field camera turns and returns without cropping or 
     assert(!seen.has(closed));
     assert.equal(hash(view(model,galleryPose(id,54,0))),closed);
   }
-  assert(layerPulse(.12,-1)>.99 && layerPulse(.48,-1)>.99);
-  assert.equal(layerPulse(2,1),0);
-  assert(layerPulse(1.4,.02)>.35);
 });
 
 test("Ashglass layers · the lantern and the face follow the rig before projection", async () => {

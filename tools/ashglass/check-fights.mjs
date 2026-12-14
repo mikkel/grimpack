@@ -106,7 +106,7 @@ async function battle(touch,quiet=false){
       const url=image?.src||sources.get(image);
       if(url?.includes('/assets/ashglass/'))window.fightSheets[url.split('/').pop()]=true;
       if(this.canvas.id==='game' && image?.dataset?.volume)
-        window.fightSheets[image.dataset.volume+(+image.dataset.open>.70?'-open':'')]=true;
+        window.fightSheets[image.dataset.volume+(+image.dataset.open>.11?'-open':'')]=true;
       return paint.call(this,image,...args);
     };
   });
@@ -114,6 +114,8 @@ async function battle(touch,quiet=false){
     await page.goto(review.href);
     if(!quiet)await page.waitForFunction(()=>document.querySelector('#clip').currentTime>.12);
     await page.tap('.journey');
+    await page.waitForSelector('#title-screen:not([inert]) #btn-start');
+    await page.goto(new URL('?art=ashglass&night=1&impact=1',base).href);
   }else await page.goto(new URL('?art=ashglass&night=1&impact=1',base).href);
   await page.waitForSelector('#app[data-phase=wave]:not([data-practice])');
   await page.waitForFunction(()=>window.fightSheets.idle && window.fightSheets.bell);
@@ -123,7 +125,10 @@ async function battle(touch,quiet=false){
   assert(!await page.evaluate(()=>window.fightSheets['ripple.webp']));
   if(touch)await page.tap(trigger);else await page.keyboard.press('e');
   await page.waitForFunction(()=>document.getElementById('btn-knell').disabled);
-  if(!quiet)await page.waitForFunction(()=>window.fightSheets['bell-open'] && window.fightSheets['idle-open'] && window.fightSheets['ripple.webp']);
+  if(!quiet){
+    await page.waitForFunction(()=>window.fightSheets.tongue && window.fightSheets['idle-open'] && window.fightSheets['ripple.webp']);
+    assert(!await page.evaluate(()=>window.fightSheets.witness));
+  }
   else {
     await page.waitForTimeout(480);
     assert(!await page.evaluate(()=>window.fightSheets['idle-open'] || window.fightSheets['ripple.webp']));
@@ -170,7 +175,7 @@ async function handoffs(){
       assert.equal(await page.evaluate(()=>window.shown.length),0);
     }else{
       await page.waitForFunction(id=>window.shown.some(([v,k])=>
-        id==='knell'?v==='bell'&&k>.84:id==='vesper'?v==='vesper'&&k>.85:v==='fall8'),id);
+        id==='knell'?(v==='idle'||v==='walk')&&k>.11&&k<=.24:id==='vesper'?v==='vesper'&&k>.85:v==='fall8'),id);
     }
     assert(await page.evaluate(()=>Object.keys(localStorage).filter(k=>/^grimpack-(road|nave|impact)-v1-/.test(k))
       .every(k=>localStorage.getItem(k)==='untouched')));

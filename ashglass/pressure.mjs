@@ -1,4 +1,4 @@
-// Optional Ashglass fight study. All positions are in the game's 960 × 640
+// Ashglass combat. All positions are in the game's 960 × 640
 // world. A cue can change the paint and sound, never the state that sent it.
 const tau = Math.PI * 2;
 const clamp = n => Math.max(0, Math.min(1, n));
@@ -23,8 +23,8 @@ export function createPressure(ctx, sheet, waves, {drawSpr, glow, volume, surfac
   const frame = (row, t) => cells[row*12 + Math.round(clamp(t)*11)];
   const shroud = cells[58], tongue = cells[59];
   const ripples=new Map();
-  let marks = [], knell = null;
-  function reset() { marks = []; knell = null; }
+  let marks = [];
+  function reset() { marks = []; }
   function cue(d, run) {
     function leave(ttl, props) {
       const m = {...d, ttl, t:0, ...props};
@@ -40,10 +40,10 @@ export function createPressure(ctx, sheet, waves, {drawSpr, glow, volume, surfac
         leave(.164);
         return true;
       case 'knell':
-        knell = leave(1.16);
+        leave(1);
         return true;
       case 'answer':
-        if (!d.empty) leave(d.n === 3 ? 1.32 : .86);
+        if (!d.empty) leave(.86);
         return true;
       case 'counter':
         return d.kind === 'hand';
@@ -64,15 +64,6 @@ export function createPressure(ctx, sheet, waves, {drawSpr, glow, volume, surfac
   }
   function tick(dt) {
     marks = marks.filter(m => (m.t += dt) < m.ttl);
-    if (knell?.t >= .42) knell = null;
-  }
-  function knight(side, x, y, size) {
-    if (!knell) return;
-    const k = ease(knell.t / .07) * (1 - smooth((knell.t - .105) / .29));
-    if (k < .05) return;
-    // The second figure, pinned to the boots, doesn't recoil with the armor.
-    drawSpr(shroud, x, y, size * .91, {alpha:k, flash:.28});
-    return frame(side, k);
   }
   function vesper(e, size) {
     if (!e.volley) return;
@@ -124,27 +115,36 @@ export function createPressure(ctx, sheet, waves, {drawSpr, glow, volume, surfac
     const strength=1-smooth((t-.14)/.92);
     water(m.radius,t,strength);
     spray(53,t/.39,4,m.radius*.91,tau,0,.8);
-    // A full-height print of the submerged bell appears behind the knight.
-    // The original model has 20 parts, all moving around one clapper.
-    const k=ease(t/.21), alpha=(1-smooth((t-.144)/.51))*.96;
-    if (alpha>0) {
-      const z=33+29*k;
-      glow(0,-z,114,'#84797145');
-      const body=volume?.('bell',t,k);
-      drawSpr(body||frame(2,k),0,-z,214,{alpha:alpha*(body?.61:1),flash:.26*(1-smooth(t/.117))});
-      drawSpr(body||frame(2,k),0,39,180,{alpha:alpha*.29,sy:-.51});
+    // This is the limit of the immediate shove and missile clear.
+    // The inner edge races out to meet it and dies back into the water.
+    if(t>.39)return;
+    ctx.save();
+    for(let i=0;i<2;i++){
+      const r=m.radius*(i?ease(t/.18):1);
+      ctx.globalAlpha=(i?.83:.66)*(1-smooth((t-(i?.08:.12))/(i?.16:.27)));
+      ctx.beginPath();ctx.arc(0,0,r,0,tau);
+      ctx.lineWidth=i?2.5:4.2;ctx.strokeStyle='#100c16';ctx.stroke();
+      ctx.lineWidth=i?1.14:1.65;ctx.strokeStyle=i?'#f9e2b8':'#c59057';ctx.stroke();
     }
+    ctx.restore();
   }
   function answer(m) {
     const t=m.t, n=m.n;
     water(GRIM.KNELL.echoRadius,t*1.12,1-smooth((t-.23)/.6),n);
     if (t<.46) spray(13+7*n,t/.46,n,60+n*9);
-    if (n===3) {
-      const k=smooth((t-.09)/.12)*(1-smooth((t-.51)/.81));
-      ctx.save();ctx.globalAlpha=k;
-      drawSpr(volume?.('witness')||shroud,0,10,91,{sy:-.9,alpha:.68,flash:.14});
-      ctx.restore();
-    }
+  }
+  function answerLine(m) {
+    const age=m.t/.19;
+    if(age>=1)return;
+    const {fromX:x,fromY:y}=m;
+    if(Math.hypot(m.x-x,m.y-y)<25)return;
+    const g=ctx.createLinearGradient(x,y,m.x,m.y);
+    g.addColorStop(0,'#cf653100');g.addColorStop(age*.65+.16,'#eb9e5c');
+    g.addColorStop(1,'#fff5ce');
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(m.x,m.y);
+    ctx.globalAlpha=1-smooth(age);
+    ctx.lineWidth=4*(1-age)+.6;ctx.strokeStyle=g;ctx.stroke();
+    ctx.globalAlpha=1;
   }
   function stroke(m) {
     // The iron is already down on the hit tick. Only its recoil is shown.
@@ -245,6 +245,7 @@ export function createPressure(ctx, sheet, waves, {drawSpr, glow, volume, surfac
       ctx.save();
       if(m.name==='sever')tear(m);
       else {
+        if(m.name==='answer')answerLine(m);
         ctx.translate(m.x,m.y);
         if(m.name==='knell')flood(m);
         if(m.name==='answer')answer(m);
@@ -310,5 +311,5 @@ export function createPressure(ctx, sheet, waves, {drawSpr, glow, volume, surfac
     }
     ctx.restore();
   }
-  return {reset, cue, tick, floor, contact, knight, vesper, fall};
+  return {reset, cue, tick, floor, contact, vesper, fall};
 }

@@ -1,154 +1,129 @@
-// A single skeleton drives the intact body, the winding iron and the return.
-// Heights are measured in the 120-cut model, with the soles at zero.
-const rad=Math.PI/180,tau=Math.PI*2;
+// The original cast looks down the screen at 45 degrees. Both the map
+// and the fight use the same model axes. Only the gallery has an orbit.
+const rad=Math.PI/180;
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const ease=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k)};
 const arc=(a,b)=>((b-a+180)%360+360)%360-180;
 const envelope=(t,a,b,c,d)=>ease(t,a,b)*(1-ease(t,c,d));
 const wrap=(x,n)=>(x%n+n)%n;
+export const bearing=(x,y)=>Math.atan2(y,x)/rad-45;
+function approach(a,b,rate,cap,dt) {
+  return a+clamp(arc(a,b)*(1-Math.exp(-rate*dt)),-cap*dt,cap*dt);
+}
 
-// The turn belongs to the iron. All twelve steps share this clock, even
-// when the player changes direction, stops or starts another volley.
-export const turnPeriod=4.6;
-export function procession(t){
-  const phase=t/turnPeriod,a=phase*tau;
-  // Accelerate off the face, hesitate just long enough for the profile
-  // to register, then bring the far shoulder around. Never park at front.
-  return 360*phase + 13*Math.sin(a)+8*Math.sin(2*a);
+// Predict the next beat strictly from visible state. Keep the simulation
+// byte-for-byte stable for saved duels and public campaign replays. The
+// combat probe compares this prediction with the actual answer cues.
+export function echoTarget(s){
+  const at=s.aim||s.player;
+  let nearest,best=Infinity;
+  for(const e of s.enemies){
+    if(e.dead||e.hiddenNow)continue;
+    const d=Math.hypot(e.x-at.x,e.y-at.y);
+    if(d<best){best=d;nearest=e}
+  }
+  return nearest;
 }
 
 export function createGesture(){
-  let torso,neck,previous,twist,course;
-  let carry=null,born,entry,from;
+  let hips,torso,neck,rest,previous,twist,carry,born;
   function reset(){
-    previous=torso=neck=born=course=undefined;
-    twist=1;carry=null;entry=0;
+    hips=torso=neck=rest=34;
+    previous=carry=undefined;twist=1;
   }
-  function release(yaw,open){carry={yaw,open};previous=undefined}
-  function pose({time,p,moving,dash,fired,hurt,bell,reply,cut,charged}){
-    const walk=moving||dash;
-    const dt=clamp(time-(previous??time),0,.1);
-    const target=Math.atan2(dash?p.dashDy:p.vy,dash?p.dashDx:p.vx)/rad-47;
+  function release(yaw,open){reset();carry={yaw,open}}
+  function pose({time,p,moving=false,dash=false,aim=null,fired=9,hurt=9,hurtAngle=-Math.PI/2,
+                 bell=9,reply=9,cut=9,impact=9,counter=9,echoes=0,charged=false}){
+    const walking=moving||dash;
+    const course=bearing(dash?p.dashDx:p.vx,dash?p.dashDy:p.vy);
+    const shot=envelope(fired,-.017,.035,.076,.25);
+    const surge=envelope(cut,-.015,.055,.145,.34);
+    const sting=envelope(hurt,-.014,.039,.076,.28);
+    const contact=envelope(Math.min(impact,counter),-.012,.038,.063,.24);
+    const peal=envelope(bell,-.022,.083,.151,.39);
+    const recoil=envelope(reply,-.022,.044,.079,.21);
+    const focus=!!aim||(fired>=0&&fired<.59);
+    const target=aim?bearing(aim.x-p.x,aim.y-p.y):(p.fireAngle||0)/rad-45;
+    if(walking)rest=course;
+    else if(focus)rest=target;
     if(previous===undefined){
       born=time;
-      from=torso=neck=carry?.yaw??28;
-      entry=carry?.open??0;
-      course=from;
+      hips=torso=neck=carry?.yaw??rest;
     }
+    const dt=clamp(time-(previous??time),0,.1);
     previous=time;
     const t=time-born;
-    const beat=wrap(t,turnPeriod);
-    const direction=from+procession(t);
-    // Let the hips follow the step and let the mask track the shot.
-    // Steering biases the pose, but can never cancel the ongoing turn.
-    const change=arc(course,walk?target:direction);
-    if(walk&&Math.abs(change)>20)twist=Math.sign(change);
-    course+=clamp(change,-dt*375,dt*375);
-    const pull=Math.sin((course-direction)*rad);
-    const shot=envelope(fired,0,.045,.092,.275);
-    const attention=1-ease(fired,.05,.49);
-    const aim=arc(direction,(p.fireAngle||0)/rad-47);
-    const stride=walk?Math.sin(p.walkPh):0;
-    const targetTorso=direction+pull*11+clamp(aim*.22,-10,10)*attention+stride*4;
-    const glance=27*Math.sin((51-direction)*rad);
-    const targetHead=direction+glance*(1-attention)+clamp(aim,-60,60)*attention+stride*2;
-    torso+=arc(torso,targetTorso)*(1-Math.exp(-dt*13));
-    neck+=arc(neck,targetHead)*(1-Math.exp(-dt*18));
-    const peal=envelope(bell,-.045,.19,.405,.89);
-    const recoil=envelope(reply,-.037,.104,.185,.41);
-    // First show the intact back. The opening follows the far shoulder.
-    const charge=envelope(beat,2.28,2.85,3.12,3.92);
-    const gulp=envelope(beat,.36,.66,.74,1.03);
-    const surge=envelope(cut,-.014,.089,.145,.49);
-    const sting=envelope(hurt,-.02,.06,.088,.38);
-    // The four blows are different. First the shell shears away, then
-    // the three replies thread their way down through it, crown to foot.
-    const resound=envelope(bell,.28,.64,1.32,1.96);
-    const reverse=twist*(1-ease(cut,.4,.87));
-    const spin=360*ease(bell,-.016,1.87)+reverse*(97*ease(cut,0,.20)*(1-ease(cut,.20,.59)));
-    const torsion=clamp(arc(direction,torso)-pull*32,-48,48);
-    const drive=clamp(arc(torso,neck),-56,56);
-    const breath=.5-.5*Math.cos(2.5*time);
-    const slit=.003+.012*breath+.039*shot+.049*sting;
-    const reveal=Math.max(charge*(charged?.62:.53),gulp*.094);
-    const carried=carry?1-ease(t,.065,.96):0;
-    const pressure=Math.max(peal,resound*.65+recoil*.27,recoil*.51,surge*.134);
-    const open=clamp(Math.max(pressure,slit+reveal*(1-surge),entry*carried));
-    const angle=torso+spin;
-    const lead=46*Math.sin(clamp(bell/1.92)*tau)*resound+24*surge*twist;
-    const breathTurn=Math.sin(beat*2.5)*charge;
-    const pace=walk?Math.cos(p.walkPh):0;
-    const rise=breath*1.21+peal*2.75-shot*1.6;
-    const look=drive+lead+breathTurn*11;
-    const signed= Math.sign(Math.cos(p.fireAngle||0))||1;
-    return {angle,open,spin,look,torso:torsion,pace,stride,rise,breath,shot,sting,charged,beat,
-      bell,reply,cut,exposure:carry?1-ease(t,0,.43):0,
-      slipX:surge*(p.dashDx||0),slipY:surge*(p.dashDy||0),
-      charge,peal,recoil,pressure,lead,surge,twist,sign:signed,phase:time,walking:walk,
-      coil:1.7*Math.sin(time*1.23)+spin*rad};
+    // The hips follow travel. A sidelong glance and the leading shoulder
+    // can track an enemy independently, without twisting a planted foot.
+    const steer=arc(rest,target);
+    if(Math.abs(steer)<149&&Math.abs(steer)>8)twist=Math.sign(steer);
+    const off=Math.abs(steer)>165?twist*180:steer;
+    const track=walking&&!dash&&focus?(aim?1:1-ease(fired,.31,.59)):0;
+    const shoulder=clamp(off,-49,49)*track;
+    const glance=clamp(off,-91,91)*track;
+    hips=approach(hips,rest,dash?33:15,dash?1180:566,dt);
+    torso=approach(torso,rest+shoulder,dash?36:21,dash?1270:665,dt);
+    neck=approach(neck,rest+glance,28,dash?1360:825,dt);
+    const pace=walking?Math.cos(p.walkPh):0;
+    const stride=walking?Math.sin(p.walkPh):0;
+    const breath=.5-.5*Math.cos(2.24*time);
+    const hipTurn=clamp(arc(hips,torso),-58,58);
+    const follow=clamp(arc(torso,neck),-48,48);
+    const sign=Math.sign(Math.cos(p.fireAngle||0))||1;
+    const recoilX=-Math.cos(hurtAngle)*sting*10-Math.cos(p.fireAngle||0)*shot*4.9;
+    const recoilZ=-Math.sin(hurtAngle)*sting*10-Math.sin(p.fireAngle||0)*shot*4.9;
+    const leanX=walking?(dash?p.dashDx:p.vx/225):0;
+    const leanY=walking?(dash?p.dashDy:p.vy/225):0;
+    const pressure=Math.max(peal,recoil*.67);
+    // Only an actual Knell drives the three lamellae. Their light and
+    // displacement die out one at a time on the simulation's answer cues.
+    const resonance=echoes?ease(bell,-.02,.08):0;
+    const open=Math.max(.235*peal,.135*resonance,.17*recoil,.055*contact,
+      carry?carry.open*(1-ease(t,0,.37)):0);
+    return {angle:torso+stride*3.6-sign*shot*6.3+contact*twist*9,open,
+      look:follow-3*stride+2.9*Math.sin(time*1.56)-twist*contact*9,
+      torso:hipTurn,pace,stride,rise:breath*1.42+peal*3.8-shot*1.4,breath,shot,sting,charged,
+      bell,reply,cut,exposure:carry?1-ease(t,0,.37):0,
+      slipX:surge*(p.dashDx||0),slipY:surge*(p.dashDy||0),leanX,leanY,
+      recoilX,recoilZ,contact,peal,recoil,pressure,surge,twist,sign,phase:time,walking,
+      echoes,resonance,hipYaw:hips};
   }
   reset();
   return {pose,release,reset};
 }
 
-// Turn in model coordinates before depth testing. Every slice keeps its
-// own point of rotation. At rest adjoining slices share an unbroken axis.
+// Keep the silhouette continuous from greaves to visor. Each of the three
+// answering notes loads a different band of the *same* cuirass. Release
+// them from the collar down, leaving the helmet and legs attached.
 export function vestment(motion,scale){
   const {angle,open,torso,look,pace,stride,rise,shot,sting,breath,sign,pressure,
-    surge,lead,twist,coil,phase}=motion;
-  const lift=ease(open,.06,1);
+    surge,contact,twist,phase,peal,recoil,echoes,resonance}=motion;
   const yaw=wrap(angle,360);
-  const power=Math.max(.38*motion.charge,pressure);
-  const edges=[.08,.30,.56,.88,1,.99,1,.90,.58,.46];
-  const orbit=coil+phase*.42;
-  const separation=[];
-  for(let i=0;i<10;i++){
-    const f=i/9,side=i%2?1:-1;
-    const wind=(2*f-1)*.91;
-    const phaseLag=Math.sin(orbit+wind*2.7);
-    const chest=edges[i];
-    const peal=motion.bell;
-    const wave=ease(peal,.31+.19*wind,1.82+.15*wind);
-    // The unstruck shell winds past the shroud in a spiral, crown first.
-    // A peal takes over that orbit and carries the pieces much further.
-    const unwind=ease(motion.beat,2.06-.18*wind,3.95-.18*wind);
-    const spiral=2.48*(2*unwind-1)*motion.charge*(1-pressure);
-    const around=tau*wave+spiral;
-    const hit=motion.reply-(1-f)*.14;
-    const echo=envelope(hit,0,.06,.107,.23);
-    const active=clamp((open*(.89+.21*phaseLag)+.10*power*Math.sin(i*.93+phase*5)+.19*echo)*ease(open,0,.18));
-    // A glimpse of a second face. Both pieces of the helm slip off the
-    // neck together. Only a real toll splits the point from the visor.
-    const aside=i>=8?motion.charge*ease(open,.38,.60)*(1-ease(open,.63,.91)):0;
-    const k=i<2?active*(.06+.70*power):i>=8?active*ease(open,.63,.91):
-      active*(chest+(1-chest)*power);
-    const lateral=side*k*(32+17*chest);
-    const azimuth=orbit+wind*1.7;
-    const pull=Math.sin(f*Math.PI)*(.38+.62*(i%2));
-    separation.push({
-      turn:k*(side*(17+9*chest)+phaseLag*39+wind*lead+spiral*24)-aside*36,
-      x:lateral*(.89+.14*Math.cos(azimuth))*Math.cos(around)+k*(5*phaseLag+4*wind)-pull*motion.slipX*9+aside*21,
-      y:k*((i-4.5)*3.8+side*2.6*phaseLag)+(i>=8?lift*8:0)+pull*motion.slipY*4+aside*2,
-      z:k*(side*19*Math.sin(azimuth)+wind*11)+lateral*Math.sin(around)-aside*12
-    });
+  const bands=new Float32Array(10);
+  for(let j=0;j<3;j++){
+    const pending=j<echoes;
+    const striking=j===echoes&&motion.reply<.24;
+    bands[3+2*j]=Math.max(pending?resonance*.78:0,striking?recoil:0,peal*.65);
   }
-  return {yaw,hero:true,open,scale,pitch:5+.89*breath+lift*4,
-    // Rebuild 120 or 240 small bases, once per pose rather than per voxel.
+  return {yaw,hero:true,open,scale,pitch:8+.83*breath+surge*3,
     joint(i,h){
-      const part=separation[i];
-      const upper=ease(h,31,79),head=ease(h,93,111),leg=1-ease(h,10,57);
-      const rib=ease(h,44,73)*(1-ease(h,86,106));
-      const turn=yaw-torso*leg+look*head+pace*leg*5+part.turn+
-        rib*(shot*sign*10+Math.sin(phase*3.15)*3.2)+leg*stride*5;
+      const upper=ease(h,22,84),head=ease(h,89,106),leg=1-ease(h,24,69);
+      const rib=ease(h,31,60)*(1-ease(h,87,104));
+      const band=bands[i],side=i===5?-1:1;
+      const lag=Math.sin(h*.045)*surge;
+      const turn=yaw-torso*leg+look*head+pace*leg*5+leg*stride*3.3+
+        rib*(shot*sign*9+Math.sin(phase*2.24)*1.45+twist*(contact*8-lag*14))+
+        band*side*(6+peal*5);
       const a=rad*turn;
-      // The feet push through the water while the torso pitches into the
-      // dash. Vertical travel goes into the depth axis of the volume.
-      const swing=upper*(-stride*2.3+motion.slipX*31-sign*shot*3.9+sign*sting*6);
+      const lunge=upper*(26-9*contact);
       return {s:Math.sin(a),c:Math.cos(a),
-        u:swing+part.x,v:part.y+upper*(rise-sting*4-surge*7)+rib*breath,
-        w:part.z+upper*(shot*2.35+motion.slipY*32)-head*sting*4};
+        u:upper*(motion.leanX*4-stride*2+motion.recoilX)+motion.slipX*lunge+
+          side*band*(3.9+peal*2.9),
+        v:upper*(rise-sting*5-surge*9-recoil*2)+rib*(breath+contact*1.8)+band*(i-5)*.56,
+        w:upper*(motion.leanY*5+motion.recoilZ)+motion.slipY*lunge+band*(2+3.5*peal)};
     },
-    iron:{power,flash:shot,surge,glance:Math.cos((yaw-38)*rad),cold:.5+.5*Math.sin(phase*1.45+angle*rad)}};
+    iron:{power:pressure,flash:shot,surge,sting,bands,glance:Math.cos((yaw-38)*rad),
+      cold:.5+.5*Math.sin(phase*1.3+angle*rad)}};
 }
 
 // The glints come from the actual silhouette of each horizontal cut. Keep

@@ -87,7 +87,7 @@
 .sample-knight {transform-origin:51px 90px}
 .sample-card.left {transform:translate(-31px,6px) rotate(-23deg)}
 .sample-card.right {transform:translate(32px,5px) rotate(23deg)}
-.sample-pack {filter:drop-shadow(0 2px 3px #050505) hue-rotate(var(--flame-shift,0deg))}
+body:not([data-flame=ember]) .sample-pack {filter:url(#flame-tint)}
 .show-road.playing .sample-line {animation:thread-road calc(.76s * var(--scene-time)) ease-out}
 .show-road.playing .sample-knight {animation:ride-road calc(1.7s * var(--scene-time)) ease-in-out}
 .show-road.playing .sample-halo {animation:light-gate calc(.88s * var(--scene-time)) calc(.58s * var(--scene-time)) ease-out}
@@ -117,7 +117,7 @@
 #options-audio .listen-btn {min-height:52px}
 #options-game .muted {padding:14px 0 0}
 body:not([data-flame=ember]) .sample-knight .torch {
-  clip-path:ellipse(22px 19px at 78px 12px);filter:hue-rotate(var(--flame-shift))}
+  clip-path:ellipse(22px 19px at 78px 12px);filter:url(#flame-tint)}
 body[data-flame=ember] .sample-knight .torch {display:none}
 
 @media(max-width:550px),(max-height:770px) {

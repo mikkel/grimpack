@@ -9,33 +9,33 @@
 <meta name="description" content="Watch the ParticleGAN knight fight a pack trained to catch it. Switch to the classic horde on the same seed or play the cathedral yourself.">
 <meta property="og:image" content="https://mikkel.github.io/grimpack/assets/title-art.jpg">
 <link rel="icon" href="assets/pack.jpg">
-<link rel="stylesheet" href="hunt/watch.css?v=24.1.0">
-<script defer src="hunt/math.js?v=24.1.0"></script>
-<script defer src="balance.js?v=24.1.0"></script>
-<script defer src="cards.js?v=24.1.0"></script>
+<link rel="stylesheet" href="hunt/watch.css?v=24.1.1">
+<script defer src="hunt/math.js?v=24.1.1"></script>
+<script defer src="balance.js?v=24.1.1"></script>
+<script defer src="cards.js?v=24.1.1"></script>
 <script defer src="assets/matter.min.js?v=1"></script>
-<script defer src="cathedral.js?v=24.1.0"></script>
-<script defer src="physics.js?v=24.1.0"></script>
-<script defer src="ritual.js?v=24.1.0"></script>
-<script defer src="procession.js?v=24.1.0"></script>
-<script defer src="tracking.js?v=24.1.0"></script>
-<script defer src="hunt-tracker.js?v=24.1.0"></script>
-<script defer src="hunt-policy.js?v=24.1.0"></script>
-<script defer src="hunt.js?v=24.1.0"></script>
-<script defer src="engine.js?v=24.1.0"></script>
-<script defer src="score.js?v=24.1.0"></script>
-<script defer src="audio.js?v=24.1.0"></script>
-<script defer src="grasp.js?v=24.1.0"></script>
-<script defer src="impact.js?v=24.1.0"></script>
-<script defer src="paint.js?v=24.1.0"></script>
-<script defer src="crossing.js?v=24.1.0"></script>
-<script defer src="arena.js?v=24.1.0"></script>
-<script defer src="tools/bot.js?v=24.1.0"></script>
-<script defer src="tools/tactician.js?v=24.1.0"></script>
-<script defer src="hunt/knight.js?v=24.1.0"></script>
-<script defer src="hunt/duel.js?v=24.1.0"></script>
-<script defer src="hunt/ledger.js?v=24.1.0"></script>
-<script defer src="hunt/watch.js?v=24.1.0"></script>
+<script defer src="cathedral.js?v=24.1.1"></script>
+<script defer src="physics.js?v=24.1.1"></script>
+<script defer src="ritual.js?v=24.1.1"></script>
+<script defer src="procession.js?v=24.1.1"></script>
+<script defer src="tracking.js?v=24.1.1"></script>
+<script defer src="hunt-tracker.js?v=24.1.1"></script>
+<script defer src="hunt-policy.js?v=24.1.1"></script>
+<script defer src="hunt.js?v=24.1.1"></script>
+<script defer src="engine.js?v=24.1.1"></script>
+<script defer src="score.js?v=24.1.1"></script>
+<script defer src="audio.js?v=24.1.1"></script>
+<script defer src="grasp.js?v=24.1.1"></script>
+<script defer src="impact.js?v=24.1.1"></script>
+<script defer src="paint.js?v=24.1.1"></script>
+<script defer src="crossing.js?v=24.1.1"></script>
+<script defer src="arena.js?v=24.1.1"></script>
+<script defer src="tools/bot.js?v=24.1.1"></script>
+<script defer src="tools/tactician.js?v=24.1.1"></script>
+<script defer src="hunt/knight.js?v=24.1.1"></script>
+<script defer src="hunt/duel.js?v=24.1.1"></script>
+<script defer src="hunt/ledger.js?v=24.1.1"></script>
+<script defer src="hunt/watch.js?v=24.1.1"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" class="icons">
@@ -116,8 +116,8 @@
   <footer>
     <p><svg aria-hidden="true"><use href="#eye"/></svg> The eye marks a one-second forecast. Tap the clock to step through the hunt.</p>
     <nav aria-label="More about the hunt">
-      <a id="show-clip" href="hunt/duel.mp4?v=24.1.0" data-small="hunt/small.webm?v=24.1.0"><svg aria-hidden="true"><use href="#play"/></svg>Split-screen replay</a>
-      <a id="browse" href="https://mikkel.github.io/grimpack/hunt/#trials" data-source="docs/run-reports/v23-mobile.json?v=24.1.0">Torment trials</a>
+      <a id="show-clip" href="hunt/duel.mp4?v=24.1.1" data-small="hunt/small.webm?v=24.1.1"><svg aria-hidden="true"><use href="#play"/></svg>Split-screen replay</a>
+      <a id="browse" href="https://mikkel.github.io/grimpack/hunt/#trials" data-source="docs/run-reports/v23-mobile.json?v=24.1.1">Torment trials</a>
       <a href="https://github.com/mikkel/grimpack/blob/main/docs/HUNT.md">Training &amp; results <span aria-hidden="true">↗</span></a>
     </nav>
   </footer>
@@ -155,17 +155,17 @@
 </dialog>
 <dialog id="replay-window" aria-labelledby="clip-title">
   <div><h2 id="clip-title" hidden>Recorded duels</h2>
-    <button id="two-packs" aria-pressed="true" data-poster="hunt/duel.jpg?v=24.1.0">Two packs</button>
-    <button id="one-hex" aria-pressed="false" data-poster="hunt/hex.jpg?v=24.1.0" data-src="hunt/hex.mp4?v=24.1.0" data-small="hunt/hex.webm?v=24.1.0" data-source="hunt/hex.vtt?v=24.1.0">One hex</button>
+    <button id="two-packs" aria-pressed="true" data-poster="hunt/duel.jpg?v=24.1.1">Two packs</button>
+    <button id="one-hex" aria-pressed="false" data-poster="hunt/hex.jpg?v=24.1.1" data-src="hunt/hex.mp4?v=24.1.1" data-small="hunt/hex.webm?v=24.1.1" data-source="hunt/hex.vtt?v=24.1.1">One hex</button>
     <button id="dismiss" aria-label="Close replay" autofocus>×</button>
   </div>
   <video id="clip" controls playsinline preload="none" aria-label="Hunting pack above and Classic pack below">
-    <track kind="captions" srclang="en" label="English" data-src="hunt/sounds.vtt?v=24.1.0">
+    <track kind="captions" srclang="en" label="English" data-src="hunt/sounds.vtt?v=24.1.1">
   </video>
   <p id="clip-desc">Hunting pack above, Classic below. Same seed and knight.</p>
   <nav aria-label="Replay actions">
     <a id="inspect-cast" href="hunt/index.html?seed=464361&amp;mode=torment&amp;night=7&amp;tick=1142">Inspect the cast</a>
-    <a id="clip-file" href="hunt/duel.mp4?v=24.1.0">Open MP4</a>
+    <a id="clip-file" href="hunt/duel.mp4?v=24.1.1">Open MP4</a>
   </nav>
 </dialog>
 </body>

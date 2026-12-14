@@ -4,10 +4,10 @@ window.GrimSettings = (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const flames = {
-    ember: { name: "Ember", spark: "#ff882c", light: "#ffe59d", glow: "#ff570e", shift: "0deg" },
-    frost: { name: "Frost", spark: "#55cfff", light: "#c1f6ff", glow: "#188bff", shift: "175deg" },
-    wisp:  { name: "Wisp",  spark: "#59efb7", light: "#c7ffe3", glow: "#00bc83", shift: "129deg" },
-    void:  { name: "Void",  spark: "#c194ff", light: "#efd3ff", glow: "#a146ff", shift: "244deg" },
+    ember: { name: "Ember", spark: "#ff882c", light: "#ffe59d", glow: "#ff570e", shift: 0 },
+    frost: { name: "Frost", spark: "#55cfff", light: "#c1f6ff", glow: "#188bff", shift: 175 },
+    wisp:  { name: "Wisp",  spark: "#59efb7", light: "#c7ffe3", glow: "#00bc83", shift: 129 },
+    void:  { name: "Void",  spark: "#c194ff", light: "#efd3ff", glow: "#a146ff", shift: 244 },
   };
   const speeds = [[.75, "Slow"], [1, "Normal"], [1.6, "Fast"]];
   const voices = [["harp", "Harp"], ["bell", "Bells"], ["choir", "Choir"]];
@@ -41,7 +41,8 @@ window.GrimSettings = (() => {
     style.setProperty("--spark", spark);
     style.setProperty("--spark-light", light);
     style.setProperty("--spark-glow", glow);
-    style.setProperty("--flame-shift", shift);
+    style.setProperty("--flame-shift", shift + "deg");
+    $("flame-hue").setAttribute("values", shift);
     style.setProperty("--scene-time", 1 / s.pace);
     document.body.dataset.flame = s.flame;
     document.body.classList.toggle("reduced", s.reduced);

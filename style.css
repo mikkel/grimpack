@@ -11,7 +11,9 @@
 html,body {margin:0;min-height:100%;background:var(--ink);color:var(--bone);font:500 16px/1.35 var(--body);overscroll-behavior:none}
 body {min-height:100dvh;background:radial-gradient(ellipse at 48% 25%,#221c1a,transparent 83%);-webkit-tap-highlight-color:transparent}
 body:has(dialog[open]) {overflow:hidden}
-[hidden],.hidden,.symbols {display:none!important}
+[hidden],.hidden {display:none!important}
+/* WebKit needs a rendered SVG to resolve filters on nested images. */
+.symbols {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 h1,h2,h3,p {margin:0}
 h1,h2,h3 {font-family:var(--display);font-weight:700;text-wrap:balance}
 button,input {font:inherit;color:inherit}
@@ -465,7 +467,7 @@ body:not([data-flame=ember]) .seal-art::before {
   background:radial-gradient(ellipse,var(--spark-glow),transparent 67%);opacity:.59}
 body:not([data-flame=ember]) #pack-modal::backdrop {
   background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--spark-glow) 19%,#090709),#090709 58%,#030306 86%)}
-body:not([data-flame=ember]) #pack-svg :is(#pack-body,#pack-flap) image {filter:hue-rotate(var(--flame-shift))}
+body:not([data-flame=ember]) #pack-svg :is(#pack-body,#pack-flap) image {filter:url(#flame-tint)}
 body:not([data-flame=ember]) #grab-hint,body:not([data-flame=ember]) #body-edge {stroke:var(--spark-light)}
 body:not([data-flame=ember]) #ember-glow stop:nth-child(2) {stop-color:var(--spark-light)}
 body:not([data-flame=ember]) #ember-glow stop:nth-child(n+3) {stop-color:var(--spark-glow)}

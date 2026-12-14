@@ -112,6 +112,31 @@ async function gate(b, {saved, reduce, desktop} = {}) {
   await p.close();
 }
 
+// Check the actual pixels. WebKit can report hue-rotate on an SVG image
+// while it still paints the original orange flame inside a violet halo.
+async function voidFlame(p) {
+  const seal = await p.locator("#pack-svg").screenshot();
+  const counts = await p.evaluate(async source => {
+    const img = new Image();
+    img.src = source;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    const pixels = g.getImageData(c.width * .65, c.height * .12, c.width * .27, c.height * .24).data;
+    let orange = 0, violet = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      if (r > 180 && r > b + 80 && g < 165) orange++;
+      if (b > 180 && b > g + 45 && b > r + 20) violet++;
+    }
+    return { orange, violet };
+  }, "data:image/png;base64," + seal.toString("base64"));
+  assert.ok(counts.violet > 50 && counts.orange < 20, JSON.stringify(counts));
+}
+
 async function switches(b, map, pack) {
   // The old shared link must also respect choices made on this device.
   const p = await visit(b, {preview: true, reduce: true});
@@ -121,6 +146,7 @@ async function switches(b, map, pack) {
   assert.ok(await p.isChecked("#setting-packAnimation"));
   await p.setChecked("#setting-mapAnimation", map);
   await p.setChecked("#setting-packAnimation", pack);
+  if (map && pack) await p.tap('input[name="flame"][value="void"]');
   assert.equal(await p.isEnabled("#setting-autoOpen"), pack);
   assert.equal(await p.isEnabled("#effect-preview"), map || pack);
   await p.tap("#resume");
@@ -135,6 +161,7 @@ async function switches(b, map, pack) {
   await p.waitForFunction(() => journey.length > 1);
   assert.equal(await p.locator("#pilgrimage").evaluate(el => getComputedStyle(el).animationName), map ? "unveil" : "none");
   await p.tap("#road-travel");
+  if (map && pack) await voidFlame(p);
   const frames = await openPack(p, !pack);
   if (map) travel(frames);
   else assert.ok(frames.length && frames.every(f => !f.walking && !f.route && !f.ring));
@@ -221,6 +248,7 @@ async function fork(b) {
     await gate(b, {reduce: true});
     await gate(b, {desktop: true, saved: {fast: true, reduced: true, openings: false, subdued: true, music: .3}});
     console.log(browser, "both animations on by default for new, reduced-motion and returning players");
+    await switches(b, true, true);
     await switches(b, true, false);
     await switches(b, false, true);
     await switches(b, false, false);

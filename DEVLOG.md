@@ -945,3 +945,9 @@ Try four flame colors and three speeds in the animated preview. Auto-open
 can start the tear for you. Choose harp, bells or choir for the reveal,
 or mute the packs while keeping battle sounds. None of these choices
 change the draw, the price or the pace of combat.
+
+## v24.1.1 (2026-12-14) — Color the flame inside the seal
+
+Use an SVG color filter for the flame on the wrapper and in the settings
+preview. Check the rendered pixels in each browser so a matching glow
+cannot hide an untinted flame.

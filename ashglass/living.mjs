@@ -1,11 +1,12 @@
 // Project the Nanoodle volumes in the arena itself. A pose cache only
 // remembers a particular camera, part transform and step. It has no fixed
 // directions and stores no source images. The same z-buffer powers the nave.
-import {readPlates,makeRenderer,projectPins,vigilPose,transforms} from './relief.mjs?v=25.1.0';
+import {readPlates,makeRenderer,projectPins,vigilPose,transforms} from './relief.mjs?v=25.1.1';
 import {order,pose,rigPose,handPose,handLength,swing} from './rig.mjs';
-import {createGesture,vestment,createThreads,echoTarget} from './haunt.mjs?v=25.1.0';
-export {createDolly} from './dolly.mjs?v=25.1.0';
-export {createFont} from './font.mjs?v=25.1.0';
+import {createGesture,vestment,createThreads,echoTarget} from './haunt.mjs?v=25.1.1';
+import {equip,createTracker,flight,inFlight} from './crossbow.mjs?v=25.1.1';
+export {createDolly} from './dolly.mjs?v=25.1.1';
+export {createFont} from './font.mjs?v=25.1.1';
 const tau=2*Math.PI, rad=Math.PI/180;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=(v,a,b)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
@@ -62,14 +63,14 @@ export function galleryPose(id,yaw,k,frame=0){
 }
 export function createLayers(body,settings,{surface,fine=new Map()}){
   const draw=makeRenderer(192,1),cache=new Map();
-  const gesture=createGesture(),threads=createThreads(),film=new Map();
+  const gesture=createGesture(),tracker=createTracker(),threads=createThreads(),film=new Map();
   let pass=0,lastHurt=-10,hurtAngle=-Math.PI/2,lastCut=-10,lastCounter=-10;
   let closeup, vigil, relic=null,depart=null;
   let time=0,lastBell=-10,lastReply=-10,cut=-10,release=-10,held=false;
   let heading=43,stage=null,turn=0,apart=null;
   function reset(){
     time=0;lastBell=lastReply=cut=lastCut=lastCounter=release=-10;heading=43;stage=null;turn=0;apart=null;relic=null;
-    lastHurt=-10;depart=null;gesture.reset();threads.reset();
+    lastHurt=-10;depart=null;gesture.reset();tracker.reset();threads.reset();
   }
   function cue(d){
     if(d.name==='knell')lastBell=time;
@@ -107,7 +108,7 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     worker?.terminate();
     strides.clear();
     try{
-      const work=worker=new Worker(new URL('./strides.mjs?v=25.1.0',import.meta.url),{type:'module'});
+      const work=worker=new Worker(new URL('./strides.mjs?v=25.1.1',import.meta.url),{type:'module'});
       work.onerror=e=>{e.preventDefault();work.terminate()};
       work.onmessage=({data})=>{
         if(work!==worker)return;
@@ -241,12 +242,14 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     const walk=(moving||dash)&&!dying;
     const frame=still||dying?0:walk?Math.floor(p.walkPh*frames/tau)%frames:Math.floor(time*5)%frames;
     const charged=run.knell.charge===GRIM.KNELL.cost;
-    if(!still&&!dying&&apart===null){
+    if(!dying&&apart===null){
       const echoes=run.knell.left;
-      const aim=echoes?echoTarget(run)??run.aim:run.aim;
+      const hold=tracker.pose(run,still);
+      const aim=echoes?echoTarget(run)??hold.focus:hold.focus;
       const motion=gesture.pose({time,p,moving,dash,charged,aim,echoes,
-        fired:p.firedAt>=0?(run.tick-p.firedAt)/60:9,hurt:time-lastHurt,hurtAngle,
+        fired:hold.age,hurt:time-lastHurt,hurtAngle,
         bell:time-lastBell,reply:time-lastReply,cut:time-cut,impact:time-lastCut,counter:time-lastCounter});
+      tracker.shoulder(motion,hold);
       const kind=walk?'walk':'idle';
       let scale=1.30;
       const model=fine.get(kind)||body[kind];
@@ -272,9 +275,14 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
       }
       if(!motion.exposure)depart=null;
       heading=motion.angle;
+      const bow=equip(model,fine.get('idle')||body.idle,kind,options,motion,hold);
       const sprite=image(kind,model,options,null);
+      sprite.sheet.dataset.equipment='crossbow';
+      sprite.sheet.dataset.draw=String(hold.ready);
+      sprite.sheet.dataset.aim=String(bow.theta);
+      sprite.sheet.dataset.tip=bow.tip.join(',');
       sprite.sheet.dataset.echoes=String(motion.echoes);
-      stage={sprite,time,zoom:0,motion,scale,model,frame,options,entry,start};
+      stage={sprite,time,zoom:0,motion,scale,model,frame,options,entry,start,bow};
       return stage;
     }
     const k=dying?0:separation(0);
@@ -304,6 +312,6 @@ export function createLayers(body,settings,{surface,fine=new Map()}){
     if(id==='witness')return print('witness',68);
     if(id==='fall')return print('fall'+i,90+t*(i%2?1:-1)*(i>=8?27:104));
   }
-  return {actor,bell,mother,echoTarget,eventPart,reset,cue,tick,setHeld,inspect,print,relief,hand,prepare,threads,
+  return {actor,bell,mother,echoTarget,flight,inFlight,eventPart,reset,cue,tick,setHeld,inspect,print,relief,hand,prepare,threads,
     get latest(){return stage},get held(){return held},get subject(){return relic?.id}};
 }

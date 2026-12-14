@@ -340,7 +340,7 @@ async function shoot(browser, key, options) {
     await window.castReady;
     if (document.body.classList.contains("nave")) {
       if (document.getElementById("game").dataset.layers !== "live") throw Error("Missing Nanoodle layers");
-      const {volume} = await import("./ashglass/living.mjs?v=25.1.0");
+      const {volume} = await import("./ashglass/living.mjs?v=25.1.1");
       await Promise.all([volume("walk-fine"), volume("idle-fine")]);
     }
   });

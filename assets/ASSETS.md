@@ -24,6 +24,12 @@ The [art sheet](ashglass/art-sheet.png) uses the same renderer and the
 bundled Cinzel and Source Sans 3 fonts. The [25-second film](ashglass/the-drowned-nave.mp4)
 renders from the stacks and two recordings.
 
+The [crossbow](../ashglass/crossbow.mjs) is an original procedural
+accessory. The game registers the sleeves in each Nanoodle stride and
+reposes them around the bow. The iron, ivory and wax use the cast's
+36-color palette and share the armor's depth buffer. The gallery keeps
+the original casts available for inspection.
+
 The [fight comparison](../ashglass/fights.html) keeps the earlier
 `vigil.webp` sheet for reference. `pressure.webp` holds fallback poses.
 `ripple.webp` uses a height field with the nave as its light source.

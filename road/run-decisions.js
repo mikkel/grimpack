@@ -3,7 +3,7 @@
    is ever applied. The other forward sees the same state at the same
    tick. It has its own decoder scratch, stats and projectile records. */
 "use strict";
-importScripts("run-trials.js?v=25.1.0");
+importScripts("run-trials.js?v=25.1.1");
 (() => {
   const W = RoadWitness;
   const read = (key) => {
@@ -23,7 +23,7 @@ importScripts("run-trials.js?v=25.1.0");
           return (x) => probe.inspect(x, true).uniform;
         },
       };
-      importScripts("volley.js?v=25.1.0", "stalker.js?v=25.1.0");
+      importScripts("volley.js?v=25.1.1", "stalker.js?v=25.1.1");
       return { volley: RoadVolley.create, eyes: RoadStalker.create };
     } finally {
       Object.assign(self, live);

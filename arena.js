@@ -47,7 +47,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     else deferredArt.push(() => { i.src = file; });
     return i;
   }
-  // The art study is opt-in. A late or missing sheet leaves the original cast
+  // A late or missing sheet leaves the original cast
   // in place. Every pose uses the existing actor origin and game clock.
   const artQuery = new URLSearchParams(location.search);
   const ashglass = artQuery.get("art") === "ashglass" || !!document.body?.classList?.contains("ashglass");
@@ -195,7 +195,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     const subjects = [actor, "company"];
     if (run.towers.some(t => t.type === "bell")) subjects.push("bell");
     if (run.enemies.some(e => e.type === "vesper")) subjects.push("vesper");
-    const closeups = import("./ashglass/living.mjs?v=25.1.0").then(({ volume }) =>
+    const closeups = import("./ashglass/living.mjs?v=25.1.1").then(({ volume }) =>
       Promise.allSettled(subjects.map(async key => {
         const model = await volume(key === "company" ? key : key + "-fine");
         detail.set(key, model);
@@ -208,7 +208,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       art.addEventListener("error", () => resolve(null), { once: true });
     });
     const west = plate("west");
-    const volumes = import("./ashglass/living.mjs?v=25.1.0").then(async m => {
+    const volumes = import("./ashglass/living.mjs?v=25.1.1").then(async m => {
       const relief = m.volume("company-play").catch(() => null);
       const palm = m.volume("hand").catch(() => null);
       const bodies = await m.loadBodies();
@@ -252,7 +252,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
       return image;
     });
-    const effects = Promise.all([import("./ashglass/pressure.mjs?v=25.1.0"), volumes, waves]).then(async ([m, , water]) => {
+    const effects = Promise.all([import("./ashglass/pressure.mjs?v=25.1.1"), volumes, waves]).then(async ([m, , water]) => {
       const sheet = layers ? null : await plate("pressure");
       if ((layers || sheet) && water) study = m.createPressure(ctx, sheet, water, {drawSpr, glow, surface,
         volume: (...args) => layers?.eventPart(...args)});
@@ -263,6 +263,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     });
   }
   const pressure = () => settings.reduced || settings.subdued ? null : study;
+  const departures = new WeakMap();
   let hurtAt, kneltAt, facing = 1;
   let parts, rings, trails, embers, deathEyes, shake, clock, lastFalls, delta = 0;
   function settle() {
@@ -284,7 +285,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       layers?.cue(data);
       const pass = pressure();
       grasp.resolve(data, !!pass);
-      if (!pass?.cue(data, run)) impact.cue(data);
+      // The layered knight supplies its own flash at the projected tip.
+      // The legacy cue is anchored at the floor and would draw it twice.
+      if (!pass?.cue(data, run) && !(layers && data.name === "shoot")) impact.cue(data);
     }
     // The engine removes all moving bodies on the last kill. Let just
     // their painted counterparts finish falling on the release of the bell.
@@ -1135,7 +1138,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       impact.pool(p.x, p.y + 18, 44 * dSmooth((t - .8) / 2.1), .84);
     } else if (cast) {
       wake(s,live,rise,cActive);
-      if (live && !settings.subdued) layers.threads.draw(ctx,live,x,y,size,glow);
+      if (live && motion && !settings.subdued) layers.threads.draw(ctx,live,x,y,size,glow);
     } else {
       if (motion) for (const a of trails) {
         const v = 1 - a.t / .23;
@@ -1167,20 +1170,28 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       flash: live ? 0 : dash ? .29 * (finishing ? impulse : 1) : pain * (motion ? .57 : .2) });
     if (cast) {
       ctx.restore();
-      // The bolt catches the breastplate as it leaves. Show just the
-      // short connection to its true position, never move a projectile.
-      if (live && shooting && !settings.subdued) {
-        const a=live.options.joint(6,77);
-        const scale=size*live.scale/192;
-        const cx=x+scale*a.u,cy=y-scale*(17+a.v);
-        const reach=11.25*(since+1);
-        ctx.save();
-        ctx.globalAlpha=1-dSmooth(since/6);
-        glow(cx,cy,24,"#ffac45b8");
-        const ray=ctx.createLinearGradient(cx,cy,p.x+dx*reach,p.y+dy*reach);
-        ray.addColorStop(0,"#fff7d4");ray.addColorStop(.54,"#f1a457ab");ray.addColorStop(1,"#f1ab5700");
-        ctx.beginPath();ctx.moveTo(cx,cy);ctx.quadraticCurveTo(cx+dx*18,cy+dy*18,p.x+dx*reach,p.y+dy*reach);
-        ctx.lineWidth=1.7;ctx.strokeStyle=ray;ctx.stroke();ctx.restore();
+      if (live?.bow && shooting) {
+        const [tx,ty]=live.bow.tip;
+        const ratio=size*live.scale/192;
+        const tip={x:x+ratio*tx,y:y+ratio*ty};
+        // Snapshot one common point for all bolts of this release. A
+        // previous shot may still be in the air when the knight turns.
+        for(const b of s.bolts){
+          if(b.type!=="knight"||departures.has(b)||Math.abs(b.age*60-since-1)>1.1)continue;
+          departures.set(b,layers.flight(b,tip));
+        }
+        if (motion && !settings.subdued) {
+          ctx.save();
+          ctx.globalAlpha=1-dSmooth(since/6);
+          glow(tip.x,tip.y,15,"#ffc664a9");
+          const [bx,by]=live.bow.back;
+          ctx.translate(tip.x,tip.y);
+          ctx.rotate(Math.atan2(ty-by,tx-bx));
+          ctx.beginPath();
+          ctx.moveTo(-5,0);ctx.lineTo(0,-1.25);ctx.lineTo(8,0);ctx.lineTo(0,1.25);ctx.closePath();
+          ctx.fillStyle="#ffedc3";ctx.fill();
+          ctx.restore();
+        }
       }
       if (s.hands.length || s.blasts.length) {
         // Restore the danger boundary across the greaves. The physical
@@ -1402,7 +1413,17 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   function projectile(b, hostile) {
     const arc = b.kind === "ember" ? 40 * Math.sin(Math.PI * b.age / b.flight) : 0;
     ctx.save();
-    ctx.translate(b.x, b.y - arc); ctx.rotate(Math.atan2(b.vy, b.vx));
+    const departure = departures.get(b);
+    const air = departure && layers.inFlight(b,departure);
+    if (air) {
+      ctx.translate(air.x,air.y);ctx.rotate(air.angle);
+      // The tail can only fill space the bolt has already crossed.
+      if (air.travel<62){
+        ctx.beginPath();ctx.rect(-air.travel-1,-28,air.travel+31,56);ctx.clip();
+      }
+    } else {
+      ctx.translate(b.x, b.y - arc); ctx.rotate(Math.atan2(b.vy, b.vx));
+    }
     const scale = compact ? (hostile ? 1.2 : 1.1) : 1;
     ctx.scale(scale, scale);
     if (hostile && !settings.reduced) {

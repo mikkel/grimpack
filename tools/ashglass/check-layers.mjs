@@ -74,7 +74,7 @@ async function live(){
   },value);
   // Wait for the actual fine volume before comparing the return pixel for pixel.
   await p.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/walk-fine.agz')));
-  await p.evaluate(async()=>{const m=await import('./ashglass/living.mjs?v=25.1.0');await m.volume('walk-fine')});
+  await p.evaluate(async()=>{const m=await import('./ashglass/living.mjs?v=25.1.1');await m.volume('walk-fine')});
   await input('split',0);
   await p.waitForFunction(()=>+latest.walk.dataset.open===0);
   const snapshot=()=>p.evaluate(()=>latest.walk.toDataURL());

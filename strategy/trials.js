@@ -56,7 +56,7 @@ const result = (value) => (value === "U" ? "Unbroken" : value === "W" ? "Won" : 
 const symbol = (value) => (value === "U" ? "★" : value === "W" ? "✓" : String(+value + 1));
 const label = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 const read = (file) =>
-  fetch("docs/run-reports/v22-" + file + ".json?v=25.1.0").then((res) => {
+  fetch("docs/run-reports/v22-" + file + ".json?v=25.1.1").then((res) => {
     if (!res.ok) throw Error("Cannot read " + file);
     return res.json();
   });

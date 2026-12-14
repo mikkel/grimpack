@@ -1,5 +1,5 @@
 import {undertow} from './undertow.mjs';
-import {makeRenderer,readPlates,vigilPose} from './relief.mjs?v=25.1.0';
+import {makeRenderer,readPlates,vigilPose} from './relief.mjs?v=25.1.1';
 // Only this display stand turns by itself. A walking knight in the
 // campaign faces his path and the things he is fighting.
 function procession(seconds) {
@@ -42,7 +42,7 @@ const versions=document.querySelectorAll('[data-night]');
 const runNight=$('#runNight');
 const format=!campaign.canPlayType('video/mp4; codecs="avc1.64002a, mp4a.40.2"') &&
   campaign.canPlayType('video/webm; codecs="vp9,opus"')?'.webm':'.mp4';
-runNight.href='../assets/ashglass/fights/night'+format+'?v=25.1.0';
+runNight.href='../assets/ashglass/fights/night'+format+'?v=25.1.1';
 let changing;
 runNight.onclick=event=>{
   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -59,8 +59,8 @@ for(const button of versions)button.onclick=()=>{
   const key=button.dataset.night;
   for(const item of versions)press(item,item===button);
   const stem='../assets/ashglass/fights/'+key;
-  campaign.poster=stem+'.webp?v=25.1.0';
-  runNight.href=stem+format+'?v=25.1.0';
+  campaign.poster=stem+'.webp?v=25.1.1';
+  runNight.href=stem+format+'?v=25.1.1';
   if(!runNight.hidden)return;
   const at=changing?.at??campaign.currentTime;
   const play=changing?.play??!campaign.paused;

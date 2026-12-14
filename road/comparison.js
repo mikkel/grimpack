@@ -60,7 +60,7 @@ window.RoadComparison = function (job, receive, fail) {
       try {
         const count = Math.min(pending.size, navigator.hardwareConcurrency >= 6 ? 2 : 1);
         for (let i = 0; i < count; i++) {
-          const worker = new Worker(new URL("road/run-trials.js?v=25.1.0", document.baseURI));
+          const worker = new Worker(new URL("road/run-trials.js?v=25.1.1", document.baseURI));
           pool.push(worker);
           worker.onerror = (e) => {
             e.preventDefault();

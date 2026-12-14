@@ -96,7 +96,7 @@
       foil.setAttribute("href", foil.dataset.href);
     });
     if (layerView) arena.studyReady?.then(layerView);
-    if (enamelArt) import("./ashglass/pilgrim.mjs?v=25.1.0").then(m => {
+    if (enamelArt) import("./ashglass/pilgrim.mjs?v=25.1.1").then(m => {
       m.onRoad(settings).then(travel => {
         pilgrim = travel;
         if (position) pilgrim(...position);
@@ -432,7 +432,7 @@
       $("btn-hunt").setAttribute("aria-label", onRoad ? "Watch the ParticleGAN knight take the Bell Road" : "Watch the hunt against the ParticleGAN knight");
     }
     document.body.classList.toggle("travelling", onRoad);
-    const art = ashglass ? "assets/ashglass/cover.webp" :
+    const art = ashglass ? "assets/ashglass/cover.webp?v=25.1.1" :
       onRoad ? "assets/road/cover.webp" : "assets/title-art.jpg";
     if (cover.getAttribute("src") !== art) cover.src = art;
     document.querySelector(".tagline").textContent = ashglass && onRoad ? "Four fires are burning. Keep one alive." : onRoad ?
@@ -2104,7 +2104,7 @@
   if (onRoad && fight) {
     // Decode while seeking. The conductor remains muted until control passes.
     preload(); arena.prepare(); soundtrack.open();
-    import("./ashglass/handoff.mjs?v=25.1.0")
+    import("./ashglass/handoff.mjs?v=25.1.1")
       .then(m => m.enterScene(fight, enamelArt, emit, enterPractice, arena.prepareStudy))
       .catch(() => {
         if (!$("crossing").open) return location.replace("ashglass/fights.html#" + fight);

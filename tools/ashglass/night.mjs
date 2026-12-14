@@ -33,7 +33,7 @@ try {
   await page.addInitScript(offlineClock,{rate,seconds:seconds+1});
   await page.addInitScript(()=>{
     let make;
-    window.trace=[];window.cues=[];window.poses=[];
+    window.trace=[];window.cues=[];window.poses=[];window.releases={};
     Object.defineProperty(window,'GrimArena',{get(){return make},set(arena){
       make=(...args)=>{
         const obj=arena(...args),paint=obj.render,event=obj.event;
@@ -58,6 +58,19 @@ try {
         const m=this.getTransform();
         poses[run.tick]=[data.volume,+data.pose,+data.yaw,+data.open,+data.cuts||120,
           m.a*960/this.canvas.width,m.e*960/this.canvas.width,m.f*960/this.canvas.width];
+        if(data.tip&&run.tick===run.player.firedAt&&run.bolts.some(b=>b.type==='knight'&&b.age<.02)){
+          const [tx,ty]=data.tip.split(',').map(Number),k=args[6]*1.3/192;
+          const point=m.transformPoint({x:tx*k,y:ty*k});
+          releases[run.tick]={x:point.x,y:point.y,gap:1e6,above:run.player.y-point.y*960/this.canvas.width,
+            facing:Math.cos(+data.aim-run.player.fireAngle),draw:+data.draw};
+        }
+      }
+      if(this.canvas.id==='game'&&img.width===152&&args.length===4&&args[0]===-50){
+        const shot=releases[run.tick];
+        if(shot){
+          const m=this.getTransform();
+          shot.gap=Math.min(shot.gap,Math.hypot(m.e-shot.x,m.f-shot.y));
+        }
       }
       return draw.call(this,img,...args);
     };
@@ -100,7 +113,7 @@ try {
       const data=new Uint8Array(pcm.buffer);
       let bytes='';
       for(let i=0;i<data.length;i+=24576)bytes+=btoa(String.fromCharCode(...data.subarray(i,i+24576)));
-      return {bytes,poses,cues,trace};
+      return {bytes,poses,cues,trace,releases};
     };
   });
   const inspect=new Set([1,78,123,168,217,252,294,318,330,338,354,384,400,405,413,426,439,456,473,494,518,557,603,635,689,697,732,770]);
@@ -112,8 +125,16 @@ try {
     if(i%240===0)console.log(old?'previous':'live',i,frames);
   }
   await page.evaluate(n=>window.advance(n),frames);
-  const {bytes,poses,cues,trace}=await page.evaluate(n=>window.finish(n),frames);
+  const {bytes,poses,cues,trace,releases}=await page.evaluate(n=>window.finish(n),frames);
   assert.deepEqual(errors,[]);
+  if(!old){
+    const shots=Object.values(releases);
+    assert.equal(shots.length,28);
+    for(const [tick,v] of Object.entries(releases)){
+      assert(v.gap<.1&&v.above>30&&v.facing>.999&&v.draw===1,'Misaligned bolt at tick '+tick);
+    }
+    console.log(shots.length,'releases. Largest gap in canvas pixels',Math.max(...shots.map(v=>v.gap)));
+  }
   for(const [event,tick] of [['sever',331],['knell',400],['answer',420],['answer',450],['answer',480],['sever',690]])
     assert(cues.some(c=>c[0]===event&&c[1]===tick),'Missing cue '+event+' at '+tick);
   assert.equal(trace.length,frames+1);

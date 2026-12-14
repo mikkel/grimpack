@@ -1,4 +1,4 @@
-import {scenes} from './moments.mjs?v=25.1.0';
+import {scenes} from './moments.mjs?v=25.1.1';
 
 const $=selector=>document.querySelector(selector);
 const field=$('#toggle'), track=$('#position'), quiet=matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,15 +10,15 @@ const frameCount=n=>String(n).padStart(3,'0');
 const seconds=n=>(n/60).toFixed(2)+' s';
 const paths=['mp4','webm'];
 if (!master.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'))paths.reverse();
-$('#all-fights').href=root+'ashglass-fights.'+paths[0]+'?v=25.1.0';
+$('#all-fights').href=root+'ashglass-fights.'+paths[0]+'?v=25.1.1';
 const views=[...document.querySelectorAll('nav a')];
 const speeds=[1,.5,.25];
 let scene, version=new URLSearchParams(location.search).get('cut')==='a'?'current':'proposed';
 let index=0, frame=0, clip=clips[version];
 master.hidden=clip!==master;other.hidden=clip!==other;
 let sound=false, speed=0, playing=!quiet.matches, timer=0, animation=0, revision=0;
-const source=(id,key,ext=paths[0])=>root+id+'-'+key+'.'+ext+'?v=25.1.0';
-const still=(key,part)=>root+scene.id+(key==='current'?'-current':'')+'-'+part+'.webp?v=25.1.0';
+const source=(id,key,ext=paths[0])=>root+id+'-'+key+'.'+ext+'?v=25.1.1';
+const still=(key,part)=>root+scene.id+(key==='current'?'-current':'')+'-'+part+'.webp?v=25.1.1';
 const current=()=>!document.hidden && playing;
 
 function controls() {

@@ -129,8 +129,8 @@ export function vestment(motion,scale){
 // The glints come from the actual silhouette of each horizontal cut. Keep
 // only a narrow band of points around the cut, once per walking frame.
 const edgesByFrame=new WeakMap();
-function cutEdges(model,frame){
-  const pixels=model.frames[frame];
+function cutEdges(model,frame,equipment){
+  const pixels=equipment?.coat||model.frames[frame];
   if(edgesByFrame.has(pixels))return edgesByFrame.get(pixels);
   const points=Array.from({length:10},()=>[]);
   const f=model.factor,mid=f*64-.5;
@@ -145,7 +145,7 @@ function cutEdges(model,frame){
 function projectEdges({model,frame,options},x,y,size){
   const theta=options.pitch*rad,scale=options.scale*size/192;
   const chain=[];
-  cutEdges(model,frame).forEach((edge,i)=>{
+  cutEdges(model,frame,options.equipment).forEach((edge,i)=>{
     const h=i*12+9;
     const {s,c,u,v,w}=options.joint(i,h);
     let min=Infinity,max=-Infinity,z0=0,z1=0;

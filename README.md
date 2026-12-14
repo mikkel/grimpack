@@ -26,7 +26,8 @@ the beat, and you can steer each strike.
 
 Choose **Begin the Vigil** to take the grave-knight down the Bell Road.
 Open your first pack, put a tower near the threatened fire and begin the
-night. The knight turns to fire while his feet follow your movement.
+night. Watch him lift the crossbow as the first gate opens. He can turn
+and fire over his shoulder while his feet follow your movement.
 Dash across a turquoise lane with **Space** to tear the hand apart.
 Press **E** to push enemies back. Hold a target to steer the three echoes.
 Each one spends a gold seam on the armor.

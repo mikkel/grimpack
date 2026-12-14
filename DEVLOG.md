@@ -979,3 +979,13 @@ each echo. The third saves the southwest fire.
 The Bell Road keeps its existing saves. Classic art remains available at
 [`?art=classic`](https://mikkel.github.io/grimpack/?art=classic).
 Old `/play` bookmarks lead to the regular menu.
+
+## v25.1.1 (2026-12-14) — The crossbow
+
+The grave-knight carries a chipped iron and ivory crossbow from the
+threshold to the battlefield. Watch the first gate open. He lifts both
+hands, turns his visor toward the movement and fires from the raised bow.
+The next turn leaves the first bolt in flight. The wrist, sleeve and
+shoulder share the same depth as the rest of the armor.
+
+The timing, target selection, damage and existing saves are unchanged.

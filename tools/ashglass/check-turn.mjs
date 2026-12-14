@@ -19,7 +19,7 @@ async function open(touch=false){
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
   await p.addInitScript(()=>{
-    window.views=[];window.cues=[];window.drawn=new Set();
+    window.views=[];window.cues=[];window.drawn=new Set();window.releases=[];
     let make;
     Object.defineProperty(window,'GrimArena',{get:()=>make,set:factory=>{
       make=(...args)=>{
@@ -42,9 +42,21 @@ async function open(touch=false){
         drawn.add(data.volume);
         if(args[6]===args[7] && ['walk','idle'].includes(data.volume) && state.phase==='wave'){
           const m=this.getTransform(),d=this.canvas.width/960;
+          const tip=data.tip?.split(',').map((v,j)=>(j?m.f:m.e)/d+v*args[6]*1.30/192);
           views.push({tick:state.tick,step:data.volume,cut:+data.cuts,angle:+data.yaw,k:+data.open,
+            bow:data.equipment,draw:+data.draw,aim:+data.aim,fired:state.player.fireAngle,tip,
+            age:state.tick-state.player.firedAt,
             echoes:+data.echoes,left:state.knell.left,z:m.a/d,x:m.e/d,y:m.f/d,
             px:state.player.x,py:state.player.y});
+        }
+      }
+      // The tip and the bolt are projected by independent draw calls.
+      // Compare their actual canvas positions, including the phone scale.
+      if(this.canvas.id==='game'&&img.width===152&&args.length===4&&args[0]===-50){
+        const v=views.at(-1);
+        if(v?.tip&&v.tick===state.tick&&v.age>=0&&v.age<6){
+          const m=this.getTransform(),d=this.canvas.width/960;
+          releases.push({age:v.age,tick:v.tick,gap:Math.hypot(m.e/d-v.tip[0],m.f/d-v.tip[1])});
         }
       }
       return draw.call(this,img,...args);
@@ -98,8 +110,29 @@ async function entrances(){
 async function campaign(touch){
   const p=await open(touch);
   const press=selector=>touch?p.tap(selector):p.click(selector);
+  // Compare the torso on the static cover with the first paint of the
+  // moving knight, before pointer movement or breathing changes the pose.
+  await p.addInitScript(()=>{
+    const observer=new MutationObserver(()=>{
+      const live=document.querySelector('canvas.nave-portrait');
+      if(!live)return;
+      observer.disconnect();
+      const c=document.createElement('canvas');
+      c.width=150;c.height=140;
+      const brush=c.getContext('2d',{willReadFrequently:true});
+      const sample=image=>{
+        brush.drawImage(image,350,270,500,460,0,0,c.width,c.height);
+        return brush.getImageData(0,0,c.width,c.height).data;
+      };
+      const a=sample(document.querySelector('img.title-art')),b=sample(live);
+      window.entranceError=a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length;
+    });
+    observer.observe(document,{subtree:true,childList:true});
+  });
   await title(p,'?mode=vigil&seed=255');
   await p.waitForSelector('canvas.nave-portrait');
+  const error=await p.evaluate(()=>window.entranceError);
+  assert(error<6,'Static and live crossbow poses differ by '+error);
   await p.evaluate(()=>{
     for(const key of ['nave','impact'])localStorage.setItem('grimpack-'+key+'-v1-vigil','old preview');
   });
@@ -131,6 +164,12 @@ async function campaign(touch){
   await p.waitForFunction(()=>cues.filter(c=>c.name==='answer').length===3&&views.at(-1).k===0);
   if(!touch)await p.mouse.up();
   const {frames,events,cast}=await p.evaluate(()=>({frames:views,events:cues,cast:Array.from(drawn)}));
+  assert(frames.every(v=>v.bow==='crossbow'&&v.tip?.every(Number.isFinite)),'Unarmed campaign pose');
+  const shots=frames.filter(v=>v.age>=0&&v.age<6);
+  assert(shots.length&&shots.every(v=>v.draw===1&&v.py-v.tip[1]>30&&
+    Math.cos(v.aim-v.fired)>.999),'Missed the raised pose or the recorded bearing');
+  const starts=await p.evaluate(()=>releases);
+  assert(starts.some(v=>v.gap<.1+v.age*20),'No visible bolt emerged from the crossbow');
   const echoes=events.filter(c=>c.name==='answer');
   assert.equal(echoes[2].tick-echoes[0].tick,60);
   assert(!cast.includes('witness') && cast.includes('tongue'),'A bell should strike its victim');
@@ -162,7 +201,7 @@ async function campaign(touch){
 }
 async function rescue(){
   const p=await open(true);
-  await p.goto(base+'ashglass/turn.html?v=25.1.0');
+  await p.goto(base+'ashglass/turn.html?v=25.1.1');
   await p.waitForFunction(()=>document.querySelector('video').currentTime>.04);
   const v=p.locator('video');
   const d=await v.evaluate(node=>{node.pause();return [node.duration,node.videoWidth/node.videoHeight]});

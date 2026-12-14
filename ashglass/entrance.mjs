@@ -1,5 +1,5 @@
-import {volume,shapeNames} from './living.mjs?v=25.1.0';
-import {makeRenderer,vigilPose} from './relief.mjs?v=25.1.0';
+import {volume,shapeNames} from './living.mjs?v=25.1.1';
+import {makeRenderer,vigilPose} from './relief.mjs?v=25.1.1';
 import {undertow} from './undertow.mjs';
 
 // The knight watches the gate while the other poses arrive.

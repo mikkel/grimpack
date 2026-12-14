@@ -2,7 +2,7 @@
 
 [Watch the short cut](../assets/ashglass/fights/ashglass-fights.mp4) · [Compare four fights](fights.html) · [Turn the layers in play](../?art=ashglass&fight=knell&impact=1&layers=1) · [Check the hand](compare.html#hand) · [Art direction](../docs/ASHGLASS.md)
 
-**Make the room flinch.** A bolt lights the breastplate for an instant.
+**Make the room flinch.** A bolt briefly lights the end of the crossbow.
 A well-timed dash rips the reaching hand apart. The largest change in
 the frame should answer the player's most consequential move.
 
@@ -11,7 +11,9 @@ the frame should answer the player's most consequential move.
 [Begin the Vigil](../). Keep the whole board in view. You should be able
 to spot a thief entering the west gate while the knight fires north.
 Look for the planted foot, the leading shoulder and the last small
-correction of the visor. Keep the armor closed when nothing is happening.
+correction of the visor. As the gate opens, both hands lift the bow.
+The first gold pixel of the shot should touch the raised tip. Keep the
+armor closed when nothing is happening.
 
 [Compare the two recordings](./#campaign) on the same tick. Find the
 nearest tower, the first counter at 5.5 seconds and the ring at 6.7.

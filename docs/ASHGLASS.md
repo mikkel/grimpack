@@ -139,7 +139,8 @@ to the west gate. The third saves the southwest fire.
 | What happens | What the player should see |
 | --- | --- |
 | Wait | The helm tilts a few degrees. Cloth and shoulders breathe. The feet stay planted and the armor stays closed. |
-| Move or aim | Hips lead down the path. The helmet tracks the target and the breastplate follows. A shot briefly lights and pushes the chest back. |
+| Move or aim | Hips lead down the path. The visor finds the target. Both gauntlets bring the crossbow up beneath it. |
+| Fire | A pin of gold at the end of the bow becomes the bolt. The string jumps and the shoulder yields. Keep the silhouette of the helmet clear. |
 | Dash | The knight commits to the chosen line. Threads peel off the exposed edges of the moving iron only as far as he actually travelled. |
 | [Counter the Grasp](../ashglass/fights.html#grasp) | The same hand reaches and tears. A dash across the turquoise edge cuts the tendons where the paths cross. The red capsule and its timing stay exact. |
 | [Ring the Knell](../ashglass/fights.html#knell) | The full ring marks the immediate shove and shot clear. Three seams catch fire in the breastplate. The gold sight follows the enemy closest to the held aim, or to the player without aim. |
@@ -147,6 +148,18 @@ to the west gate. The third saves the southwest fire.
 | Place a Grave Bell | Each tower swings on its own attack. What happens at one post must never animate every other post. |
 | [Vesper inhales](../ashglass/fights.html#vesper) | Keep her mask fixed. Her robe opens and then closes on the first live shot. Preserve all fourteen lanes. |
 | [Vesper falls](../ashglass/fights.html#fall) | Let go of the hem first. The mask lingers for 0.89 seconds. The player can still dodge. |
+
+Carry the crossbow diagonally across the ribs. Keep a dark triangle of
+air between the string and the chipped ivory arc. A red wax seal picks
+out the center. Use the gate warning to start the lift. Check the first
+shot at play size, then watch him back away from a second enemy. The
+far hand should disappear behind his coat during the turn. The bolt
+already in flight must travel on without him.
+
+![Three matched frames of the first night. On the right, the bolt leaves the raised crossbow and both hands turn with the bow.](../assets/ashglass/fights/crossbow.webp)
+
+These pairs show the same playthrough at the same ticks. Read across
+each row to check the release, the first gate warning and the turn away.
 
 Frame all four fires, the tower and approaching enemies together from
 placement through the last hit. Mark each fire with an inlay pointing

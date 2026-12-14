@@ -8,9 +8,10 @@ source = run / "black"
 files = [
     Path("LICENSE"), Path("docs/ASHGLASS.md"), Path("package-lock.json"),
     *[Path("ashglass", name) for name in (
-      "relief.mjs", "sections.mjs", "living.mjs", "pilgrim.mjs", "haunt.mjs", "dolly.mjs", "font.mjs",
+      "relief.mjs", "sections.mjs", "living.mjs", "crossbow.mjs", "pilgrim.mjs", "haunt.mjs", "dolly.mjs", "font.mjs",
       "company.mjs", "pressure.mjs", "rig.mjs", "strides.mjs", "fights.md")],
     Path("assets/choir/grasp.webp"), Path("assets/spr/spr-packhand.webp"),
+    Path("assets/ashglass/fights/crossbow.webp"),
     *[run / "company" / "pages" / (name + ".png") for name in (
       "pyre", "brute", "husk", "spire", "gate", "stake", "thief", "font", "wraith", "wall",
       "watchfire", "plague", "cultist", "rubble", "abbot", "gallows", "frost")],

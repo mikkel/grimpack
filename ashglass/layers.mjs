@@ -1,5 +1,5 @@
 import {moment,turns} from './sequence.mjs';
-import {scenes} from './moments.mjs?v=25.1.0';
+import {scenes} from './moments.mjs?v=25.1.1';
 
 const film=document.querySelector('video');
 const inspect=document.querySelector('#inspect'),fight=document.querySelector('#fight');

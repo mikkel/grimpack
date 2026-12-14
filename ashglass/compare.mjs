@@ -1,7 +1,7 @@
 // The arena comparison uses identical simulations. The cast and the hand
 // are rendered again from the pieces as the viewer moves the controls.
-import {volume,galleryPose,carvePose} from './living.mjs?v=25.1.0';
-import {makeRenderer} from './relief.mjs?v=25.1.0';
+import {volume,galleryPose,carvePose} from './living.mjs?v=25.1.1';
+import {makeRenderer} from './relief.mjs?v=25.1.1';
 import {handPoses,handPose,handLength} from './rig.mjs';
 const $=s=>document.querySelector(s);
 const items={

@@ -85,8 +85,8 @@ export function makeRenderer(size=256, samples=2) {
   const rgba=new Uint8ClampedArray(size*size*4);
   const full=-32000;
   function render(sheet, {yaw=119, pitch=12, frame=0, open=0, bell=false, hero=false, scale=1, top=120,
-      arrange=null,joint=null,iron=null}={}) {
-    const pixels=sheet.frames[frame%sheet.frames.length], palette=sheet.palette;
+      arrange=null,joint=null,iron=null,equipment=null}={}) {
+    const pixels=equipment?.coat||sheet.frames[frame%sheet.frames.length], palette=sheet.palette;
     const angle=pitch*rad, sin=Math.sin(angle),cos=Math.cos(angle);
     const factor=sheet.factor||1, mid=factor*64-.5;
     const t=joint ? Array.from({length:120*factor},(_,h)=>joint(Math.floor(h/(12*factor)),(h+.5)/factor))
@@ -116,6 +116,21 @@ export function makeRenderer(size=256, samples=2) {
         }
       }
     }
+    // Jointed equipment shares the body's projection, depth test and ink.
+    // It supplies samples in view space before the camera pitches down.
+    if(equipment)equipment.stamp((x,h,z,color,part,r)=>{
+      const px=stride/2+k*x, py=stride/2+k*(z*sin-h*cos);
+      const value=Math.round(128*(z*cos+h*sin));
+      const radius=Math.max(.55,k*r);
+      const x0=Math.max(0,Math.ceil(px-radius-.5)),x1=Math.min(stride-1,Math.floor(px+radius-.5));
+      const y0=Math.max(0,Math.ceil(py-radius-.5)),y1=Math.min(stride-1,Math.floor(py+radius-.5));
+      for(let line=y0;line<=y1;line++){
+        const start=line*stride;
+        for(let j=start+x0;j<=start+x1;j++)if(depths[j]<value){
+          depths[j]=value;colors[j]=color;group[j]=part;
+        }
+      }
+    });
     rgba.fill(0);
     if(single){
       // The combat camera has one depth per pixel. Keep its empty outer
@@ -154,6 +169,17 @@ export function makeRenderer(size=256, samples=2) {
       rgba[o+3]=255;
       const bevel=Math.min(1, Math.max(0,(d-Math.min(b,c))/1250));
       const shade=(a>d+1200||e>d+1200) ? .70 : 1;
+      if(equipment&&part[p]>=10){
+        const kind=part[p], trim=kind===12||kind===13;
+        const pulse=kind===14?equipment.flash:0;
+        const rim=Math.max(bevel,(d-a)/1900>1?.72:0);
+        const edge=rim*(trim?.29:kind===10?.21:.16);
+        const q=shade*((trim?1.08:1.12)-.61*edge);
+        rgba[o]=r*q+218*edge+151*pulse;
+        rgba[o+1]=g*q+211*edge+126*pulse;
+        rgba[o+2]=blue*q+196*edge+69*pulse;
+        continue;
+      }
       if(iron){
         // Raking light picks out the brow and pauldron on the lit side.
         // The dark metal between those planes must stay dark as it turns.

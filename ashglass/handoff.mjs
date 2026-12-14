@@ -1,6 +1,6 @@
 // Reconstruct only a known scene from the simulated campaign. The handoff
 // has no player file and borrows the game's existing non-saving play mode.
-import {scenes} from './moments.mjs?v=25.1.0';
+import {scenes} from './moments.mjs?v=25.1.1';
 
 export function retrace(Engine,scene,tape,emit){
   const {checkpoint,steps,checks}=tape;

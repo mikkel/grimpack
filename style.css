@@ -101,6 +101,14 @@ kbd {font:700 11px/1 var(--body);border:1px solid #ffffff35;border-radius:3px;pa
 .mode[aria-pressed=true]:after {content:"";position:absolute;width:7px;height:7px;bottom:-5px;background:#e6b56a;transform:rotate(45deg);border:1px solid #ffdb9d}
 .mode[aria-pressed=true] svg,.mode[aria-pressed=true] small {color:#efc485}
 #diff-detail {font-size:15px;color:#bfb4a2;margin:16px 0 26px;min-height:1.35em}
+#diff-detail:has(+ #enable-openings:not([hidden])) {margin-bottom:0}
+#enable-openings {color:#ffda95;min-height:36px;font-size:15px;padding:5px 10px;margin:2px auto 11px;
+  background:linear-gradient(90deg,transparent,#8b501b42,transparent)}
+#enable-openings:hover,#enable-openings:focus-visible {color:#fff1c6;text-decoration:underline}
+@media (max-height:600px) {
+  #enable-openings {min-height:30px;font-size:14px;padding:3px 5px;margin:0 auto 4px}
+  .mode-select:has(#enable-openings:not([hidden])) {margin-top:9px}
+}
 #btn-start {font-size:22px;min-height:62px;gap:18px}
 #btn-start svg {width:24px;height:24px;stroke-width:1.5}
 .title-links,.end-links {display:flex;align-items:center;justify-content:center;gap:24px;margin-top:22px}
@@ -368,9 +376,11 @@ dialog::backdrop {background:#030306c9;backdrop-filter:blur(5px)}
 .menu-links,.setting-list label {display:flex;justify-content:space-between;align-items:center;gap:8px}
 .setting-list {padding:0 0 12px}
 .setting-list label {padding:12px 0;border-bottom:1px solid #ffffff14}
+.setting-list label span {text-align:left}
+.setting-list small {display:block;max-width:31em;line-height:1.32;font-size:14px;color:#cfc1ac;margin-top:3px}
 .setting-list input {accent-color:#c76736;cursor:pointer}
 .setting-list input[type=range] {width:49%}
-.setting-list input[type=checkbox] {width:20px;height:20px}
+.setting-list input[type=checkbox] {width:20px;height:20px;flex-shrink:0}
 .menu-links {flex-wrap:wrap}
 .tips,.inventory,.combo,.journal,.ledger {text-align:left}
 .tips p {color:#e6d8bf}
@@ -444,7 +454,6 @@ body:not(.reduced) #app[data-phase=win] ~ #end-screen[open]::backdrop {animation
   --gold-dust:#ffcd86}
 #pack-modal::backdrop {background:radial-gradient(ellipse at 50% 46%,#28140e,#090709 58%,#030306 86%);backdrop-filter:none}
 #pack-modal:is([data-state=sealed],[data-state=tearing]) .pack-caption {display:none}
-#pack-modal[data-state=sealed]::backdrop {animation:seal-dark .32s ease-out}
 #pack-modal:is([data-state=sealed],[data-state=tearing],[data-state=dealing]) {overflow:clip}
 #pack-modal[data-state=taking] {overflow:hidden}
 .pack-stage {min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 22px;isolation:isolate}
@@ -480,7 +489,6 @@ body:not(.reduced) #app[data-phase=win] ~ #end-screen[open]::backdrop {animation
 #pack-fx {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #sheen {animation:sheen 4.8s .1s ease-in-out infinite;opacity:.14}
 #grab-hint {animation:seal-pulse 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes seal-dark {from{opacity:.48}}
 @keyframes seal-arrive {0%{opacity:.15;transform:translateY(48px) scale(.68) rotate(-11deg)}
   65%{opacity:1;transform:translateY(-6px) scale(1.04) rotate(1.4deg)}}
 @keyframes wheel {to{rotate:360deg}}
@@ -880,6 +888,8 @@ body:not(.reduced) #app[data-phase=win] ~ #end-screen[open]::backdrop {animation
   #btn-pack {min-height:37px}
   #app[data-phase=wave] #topbar .track {display:none}
   #title-screen .tagline {font-size:12px}
+  #title-screen:has(#enable-openings:not([hidden])) .tagline {display:none}
+  .title-menu .wordmark {font-size:min(6.7vw,42px)}
   .title-links .text-btn {padding:3px}
 }
 @media (max-width:510px) and (orientation:landscape) {
@@ -1008,7 +1018,9 @@ body:not(.reduced) #app[data-phase=win] ~ #end-screen[open]::backdrop {animation
   .tithe-opt kbd {display:none}
   .setting-list label {padding:6px 0}
 }
-body.reduced *,body.reduced *::before,body.reduced *::after {transition:none!important;animation:none!important}
+body.reduced :not(:where(.animate-opening,.animate-opening *)),
+body.reduced :not(:where(.animate-opening,.animate-opening *))::before,
+body.reduced :not(:where(.animate-opening,.animate-opening *))::after {transition:none!important;animation:none!important}
 @supports (padding:env(safe-area-inset-bottom)) {
   body {padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
   #app {padding-bottom:max(6px,env(safe-area-inset-bottom))}

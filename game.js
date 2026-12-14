@@ -29,13 +29,43 @@
     catch { return { ...defaults }; }
   };
   const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* private browsing */ } };
+  const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const defaults = { muted: false, music: 0.50, effects: 0.65, fast: false, hints:true, steps:false, race:false,
-    subdued: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
-  const settings = read("grimpack-settings", defaults);
+    subdued: systemMotion.matches, reduced: systemMotion.matches, openings: false };
+  const savedSettings = read("grimpack-settings", {});
+  let motionChosen = typeof savedSettings.reduced === "boolean";
+  const settings = { ...defaults, ...savedSettings };
   for (const [k, v] of Object.entries(defaults)) {
     if (typeof settings[k] !== typeof v || (typeof v === "number" && !(settings[k] >= 0 && settings[k] <= 1))) settings[k] = v;
   }
+  // An opt-in link is local to this visit. Both it and the title control
+  // can show the road and the pack without turning combat shake back on.
+  let previewOpenings = query.get("animations") === "1";
+  const scenes = Object.create(settings);
+  function endPreview() {
+    if (!previewOpenings) return;
+    previewOpenings = false;
+    const url = new URL(location.href);
+    url.searchParams.delete("animations");
+    try { history.replaceState(null, "", url.href); } catch { /* Direct file playback. */ }
+  }
+  function syncOpenings() {
+    const skipBoth = settings.reduced && !settings.openings;
+    scenes.fast = settings.fast && !previewOpenings;
+    scenes.reduced = skipBoth && !previewOpenings;
+    for (const dialog of [pilgrimage, $("pack-modal")])
+      dialog.classList.toggle("animate-opening", !scenes.reduced);
+    $("enable-openings").hidden = !settings.fast && !skipBoth;
+    text("opening-label", previewOpenings ? "Keep animations on" :
+      onRoad && skipBoth ? "Enable map & pack animations" : "Enable pack animations");
+  }
+  $("enable-openings").onclick = () => {
+    endPreview();
+    settings.fast = false;
+    settings.openings = settings.reduced;
+    saveSettings();
+    $("btn-start").focus({ preventScroll: true });
+  };
   // A shared race link opts this tab in without changing the preference
   // used on other journeys. Scores use the ordinary saved night results.
   let racing = query.has("race") ? query.get("race") === "1" : settings.race;
@@ -90,12 +120,17 @@
   }
   function saveSettings() {
     document.body.classList.toggle("reduced", settings.reduced);
+    syncOpenings();
     for (const b of document.querySelectorAll(".sound-toggle")) {
       b.innerHTML = icon(settings.muted ? "muted" : "audio");
       b.title = settings.muted ? "Unmute (M)" : "Mute (M)";
       b.setAttribute("aria-label", settings.muted ? "Unmute" : "Mute");
     }
-    write("grimpack-settings", settings); music();
+    // Starting the game or muting audio must not permanently save the
+    // device's current accessibility preference as a manual choice.
+    const preferences = { ...settings };
+    if (!motionChosen) delete preferences.reduced;
+    write("grimpack-settings", preferences); music();
   }
   function mute() {
     settings.muted = !settings.muted;
@@ -166,7 +201,7 @@
       clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $("wave-banner").classList.remove("show"), 1600);
     } else arena.event(type, data);
   }
-  const pack = GrimPack(settings, sound, pull => {
+  const pack = GrimPack(scenes, sound, pull => {
     if (!run || !pull) return;
     const tower = Cards.item(run, pull.id);
     if (tower && !tower.body) ui.selected = tower;
@@ -242,7 +277,7 @@
   }
   const shades = RoadShade.keep(() => localStorage);
   const atlas = BellAtlas({
-    shades, fmt, ashReceipt, enter:enterPractice, emit, settings, icon, book: () => showMenu("book"), options: () => showMenu(),
+    shades, fmt, ashReceipt, enter:enterPractice, emit, settings:scenes, icon, book: () => showMenu("book"), options: () => showMenu(),
     rival: (s,plan) => {
       if(!trial?.test.challenge || s.phase!=="road" || s.wave+1!==trial.test.night) return;
       return trial.test.rival(plan);
@@ -322,6 +357,7 @@
   }
   function selectDiff(mode) {
     difficulty = mode;
+    syncOpenings();
     $("btn-hunt").href = watchSeed(startingSeed, onRoad && startingSeed == null ? 2 : 1);
     $("btn-hunt").querySelector("span").lastChild.nodeValue = onRoad ? "knight" : "hunt";
     $("btn-hunt").setAttribute("aria-label", onRoad ? "Watch the ParticleGAN knight take the Bell Road" : "Watch the hunt against the ParticleGAN knight");
@@ -491,8 +527,9 @@
       (onRoad ? '<label>Tower, chain and card suggestions<input id="setting-hints" type="checkbox" ' + (settings.hints ? 'checked' : '') + '></label>' : '') +
       (!trial && !practice ? '<label id="race-option"' + (onRoad ? '' : ' hidden') + '><span>Race the Double<small>Same seed, different choices. Save more fires, take less damage, then finish faster.</small></span><input id="setting-race" type="checkbox" ' + (racing ? 'checked' : '') + '></label>' : '') +
       (onRoad ? '<label><span>Show the Double’s next step · H<small>One arrow to move, two to dash. A blue ring marks the suggested skill.</small></span><input id="setting-steps" type="checkbox" ' + (settings.steps ? 'checked' : '') + '></label>' : '') +
-      '<label><span>Quick packs<small>Skip the pack opening. Reduce motion also skips it.</small></span><input id="setting-fast" type="checkbox" ' + (settings.fast ? 'checked' : '') + '></label>' +
+      '<label><span>Quick packs<small>Show the cards immediately.</small></span><input id="setting-fast" type="checkbox" ' + (scenes.fast ? 'checked' : '') + '></label>' +
       '<label>Reduce motion<input id="setting-reduced" type="checkbox" ' + (settings.reduced ? 'checked' : '') + '></label>' +
+      '<label id="opening-option"' + (settings.reduced ? '' : ' hidden') + '><span>Keep map and pack animations<small>Combat motion stays reduced. Turn on Quick packs to skip just the seal and deal.</small></span><input id="setting-openings" type="checkbox" ' + (!scenes.reduced ? 'checked' : '') + '></label>' +
       '<label>Soften horror effects<input id="setting-subdued" type="checkbox" ' + (settings.subdued ? 'checked' : '') + '></label></div>' +
       (run?.road && canSave && !practice ? '<p class="muted">Saved on this device. If you leave during battle, resume from the start of this night.</p>' : '') +
       (run ? '<div class="menu-links">' +
@@ -755,9 +792,20 @@
         saveSettings();
         if (run?.phase==="build") buildPanel();
       };
-      for (const k of ["mute","music","effects","fast","reduced","subdued"]) {
+      for (const k of ["mute","music","effects","fast","reduced","openings","subdued"]) {
         const input = $("setting-" + k);
         input.oninput = () => {
+          if (k === "fast" || k === "reduced" || k === "openings") {
+            endPreview();
+            settings.fast = $("setting-fast").checked;
+            if (k === "reduced") {
+              motionChosen = true;
+              $("opening-option").hidden = !input.checked;
+              $("setting-openings").checked = false;
+            }
+            settings.openings = $("setting-openings").checked && $("setting-reduced").checked;
+            if (k === "openings" && input.checked) settings.fast = $("setting-fast").checked = false;
+          }
           settings[k === "mute" ? "muted" : k] = input.type === "checkbox" ? input.checked : Number(input.value);
           if (run) soundtrack.open();
           saveSettings();

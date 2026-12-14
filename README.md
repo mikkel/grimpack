@@ -289,8 +289,19 @@ and press H before moving. The knight still waits for your hand.
 The game includes blood, sudden apparitions, screen shake and monster cries.
 Use **Soften horror effects** for a quieter, less bloody cathedral and
 **Reduce motion** to cut shake and fast animation. Both start on when your
-device requests reduced motion. **Quick packs** and **Reduce motion** both
-skip the pack opening. The game draws the cards before the seal breaks.
+device requests reduced motion. **Quick packs** skips the seal and deal.
+The knight still travels on the map. **Reduce motion** skips both sequences
+unless you turn on **Keep map and pack animations** in Settings.
+
+If an animation is off, the title screen offers a button to enable it.
+You can also [play with both animations for this visit](https://mikkel.github.io/grimpack/?animations=1).
+Choose **Keep animations on** if you want to save that choice.
+Combat keeps its own motion setting. Watch the knight enter
+Cinder Gate, then choose **Open your first pack** and tap or drag the seal.
+At a fork, choosing a stage lights the path. **Take this road** sends the
+knight along it.
+
+The game draws the cards before the seal breaks.
 If you draw a Rare or better, the highest rarity turns over last. The
 order on the table and the number keys stay the same.
 Music and effects have separate sliders. The warnings and beat markers
@@ -375,6 +386,7 @@ npm ci
 npx playwright install chromium
 npm run test:road
 npm run test:transitions
+npm run test:openings
 npm run test:packs
 GAME_URL=http://127.0.0.1:8000/ npm run test:visit
 GAME_URL=http://127.0.0.1:8000/ npm run test:live-play

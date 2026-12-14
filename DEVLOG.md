@@ -923,3 +923,14 @@ last. It keeps its original place in the hand and its number key.
 The opening works while the paintings load. Esc or Skip reveals the
 same hand immediately. Quick packs and Reduce motion still skip the
 animation. The price, odds and rewards are unchanged.
+
+## v24.0.5 (2026-12-14) — The road to the pack
+
+The knight walks into Cinder Gate as the map opens. Choose a stage
+to see its road light up. When you commit, the knight follows that
+road and the gate fades into the sealed pack.
+
+Quick packs now skips only the pack. If either animation is off, a
+button on the title screen turns it back on without changing combat
+motion. New visits follow the device’s motion preference until you
+choose a setting. The game keeps existing choices and saved runs.

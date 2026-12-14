@@ -5,9 +5,10 @@
   overflow:hidden;background:var(--tar);color:#fff3d9;isolation:isolate;
   grid-template-columns:minmax(0,1fr) clamp(428px,39vw,690px);grid-template-rows:100%;
 }
-#pilgrimage[open]{display:grid;animation:unveil .55s ease-out both}
+#pilgrimage[open]{display:grid;animation:unveil .38s ease-out}
 #pilgrimage::backdrop{background:#090908;backdrop-filter:none}
-#pilgrimage.walking {animation:depart .45s ease-in both;pointer-events:none}
+#pilgrimage.walking {pointer-events:none}
+#pilgrimage.walking * {pointer-events:none!important}
 #pilgrimage[data-act="2"]{--aureole:#ff895a}
 #roadworld{position:relative;min-height:0;isolation:isolate;overflow:hidden;background:#100e0e}
 #hills{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;outline-offset:-3px;
@@ -103,7 +104,6 @@
 @keyframes hill-mist{0%{opacity:.19;transform:translateX(-6%)}100%{opacity:.46;transform:translateX(8%)}}
 @keyframes lead{to{stroke-dashoffset:-94}}
 @keyframes unveil{from{opacity:0}to{opacity:1}}
-@keyframes depart{0%,43%{opacity:1}100%{opacity:0}}
 /* The choice is deliberately quiet against the larger map. */
 #road-side{position:relative;isolation:isolate;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
  background:radial-gradient(ellipse at 0% 41%,#31201a6e,transparent 68%),linear-gradient(100deg,#0c0a0a,#0b0b0d 90%);}
@@ -314,7 +314,6 @@
   #road-side{max-height:70dvh}
   #road-price{gap:4px}
 }
-body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:before,body.reduced #pilgrimage *:after {animation:none!important;transition:none!important}
 .mileposts{display:contents}
 #road-return{position:absolute;inset:auto 0;min-width:40px;justify-content:flex-end;font-size:14px;color:var(--gold);padding:0;gap:4px}
 #road-return kbd{font-size:10px}
@@ -424,12 +423,20 @@ body.reduced #pilgrimage,body.reduced #pilgrimage *,body.reduced #pilgrimage *:b
 /* One moving coal per member of the company that was actually passed. */
 .bloodline path.marchers:last-child{stroke-width:5;stroke:#ffab80;stroke-dasharray:.012 .988;animation:company-climb 3.8s linear infinite}
 @keyframes company-climb{to{stroke-dashoffset:-1}}
-.lantern{filter:drop-shadow(0 0 4px #fe6c17b0)}
+.gold-thread{fill:none;stroke:#ffe59d;stroke-width:5;stroke-linecap:round;
+  filter:drop-shadow(0 0 5px #ff8c20) drop-shadow(0 0 12px #f84105)}
+.lantern{filter:drop-shadow(0 0 10px #fe6c17)}
+.arrival{fill:none;stroke:currentColor;color:#ffd78b;stroke-width:4;
+  filter:drop-shadow(0 0 4px #ff951b) drop-shadow(0 0 14px #ff6108)}
 .procession{filter:drop-shadow(0 0 5px #dd2013)}
 .procession image{filter:sepia(.66) saturate(1.6) brightness(1.34)}
 #pilgrimage.walking .bloodline.proposed path:nth-child(2){stroke-dasharray:none}
-#pilgrimage.walking:has(.lantern){animation-duration:.68s}
-#pilgrimage.walking:has(.lantern) .milestone .pilgrim {visibility:hidden}
+#pilgrimage.walking .current.with-figure{z-index:4}
+#pilgrimage.walking .current .site-label{visibility:hidden}
+#pilgrimage.walking .itinerary{animation:fold-itinerary .47s ease-in both}
+#pilgrimage.walking .milestone.chosen .focus-beacon{animation:kindle-gate .64s ease-out both}
+@keyframes fold-itinerary{to{opacity:.3}}
+@keyframes kindle-gate{to{scale:1.58;filter:brightness(1.6)}}
 @media(max-width:720px) {
  .wayfarer:is(.abbot,.vesper){width:calc(var(--size)*1.32);bottom:56%}
  #stones .with-figure.current .wayfarer.pilgrim{width:calc(var(--size)*1.29)}

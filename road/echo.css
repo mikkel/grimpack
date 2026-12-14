@@ -138,9 +138,6 @@
 #echo-ready[data-suggest]{flex-direction:column;gap:0;max-width:94%;width:max-content}
 #echo-ready[data-suggest]:after {display:block;content:attr(data-suggest);font:600 .9em/1.3 var(--body);
   color:#a6e5ff;margin-top:3px}
-.setting-list label:has(#setting-steps) small {display:block;max-width:31em;line-height:1.32;font-size:14px;
-  color:#cfc1ac;margin-top:3px}
-.setting-list #setting-steps {flex-shrink:0}
 
 /* Field guide, isolated teaching fights and the two-perch example. */
 .lesson-first {text-align:left;padding:2px 0 2px 16px;border-left:2px solid #a67947}

@@ -707,8 +707,15 @@ window.BellAtlas = function (controls) {
     if (!inspecting) markScout(null);
     selected = pos;
     cue({ name: "scout", x: available().site.x });
+    // Once the knight is there, tapping the gate lights the seal in place.
+    if (first) {
+      center();
+      if (!scene) lightRoad(inView(), null, 1);
+      return;
+    }
     readout();
     if (!inspecting) center();
+    lightRoad(inView());
   }
   function toggle() {
     if (closing || !available().early || plans.length < 2) return;
@@ -717,90 +724,138 @@ window.BellAtlas = function (controls) {
     cue({ name: early ? "summon" : "scout", x: available().site.x });
     readout();
   }
-  // The knight takes one road. The company left behind either runs
-  // up its warning thread or crosses the valley to meet the knight.
-  // The seals remain on top of both figures at the point of arrival.
-  function march(className, path, image, span, delay = 0) {
-    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    group.setAttribute("class", className);
-    group.innerHTML = image + '<animateMotion begin="indefinite" fill="freeze"/>';
-    const motion = group.lastElementChild;
-    motion.setAttribute("dur", span + "s");
-    motion.setAttribute("path", path);
-    $("roads").appendChild(group);
-    // The same SVG stays on the page for the whole campaign. Times
-    // must start now, not at the beginning of the first night.
-    if (!motion.beginElementAt) return group.remove();
-    motion.beginElementAt(delay);
+  // All positions live in the map's coordinate system. Trace the actual
+  // road on selection, then walk the same line when the player commits.
+  // Cinder Gate has no previous node, so enter it from the valley floor.
+  const roads = $("roads");
+  let scene;
+  function clearScene() {
+    if (!scene) return;
+    cancelAnimationFrame(scene.frame);
+    scene.knight?.style.removeProperty("translate");
+    scene.layer.remove();
+    box.style.removeProperty("opacity");
+    scene = null;
+  }
+  function svg(parent, tag, attrs = {}) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    parent.appendChild(node);
+    return node;
+  }
+  function lightRoad(destination, finish, start = 0) {
+    clearScene();
+    if (review || settings.reduced) return finish?.();
+    const { x, y } = coord(destination.site);
+    const path = first
+      ? `M${x-330} ${y+42} q72 -60 161 -26 Q${x-75} ${y+55} ${x} ${y}`
+      : roads.querySelector(".toward path")?.getAttribute("d");
+    const layer = svg(roads, "g", { class: "road-light" });
+    const walk = first || !!finish;
+    const knight = walk ? stones.querySelector(".pilgrim") : null;
+    const origin = coord(here);
+    const light = scene = { layer, knight, progress: start };
+    let trace, length, ember;
+    if (path && start < 1) {
+      trace = svg(layer, "path", { class: "gold-thread", d: path });
+      length = trace.getTotalLength();
+      trace.setAttribute("stroke-dasharray", length);
+      ember = svg(layer, "g", { class: "lantern" });
+      for (const [r, fill] of [[42, "#ff65022b"], [24, "#ff8a145e"], [12, "#ffc154"], [6, "#fffada"]])
+        svg(ember, "circle", { r, fill });
+    }
+    const seal = svg(layer, "g", { class: "arrival" });
+    svg(seal, "use", { href: "#seal-dial" });
+    const party = finish && !first ? procession(layer, destination) : null;
+    const pace = !trace ? 0 : finish ? 585 * (1 - start) : first ? 880 : 445;
+    const tail = finish ? Math.max(345, 540 - pace) : 500;
+    const unit = n => Math.min(1, Math.max(0, n));
+    const ease = t => t * t * (3 - 2 * t);
+    let last = performance.now(), time = 0;
+    function draw(now) {
+      if (light !== scene) return;
+      if (!box.open || !layer.isConnected) {
+        clearScene();
+        if (box.open) finish?.();
+        return;
+      }
+      // Let the arrival land even on a cold phone or after a background tab.
+      time += Math.min(70, Math.max(0, now - last));
+      last = now;
+      if (trace) {
+        const t = unit(time / pace);
+        light.progress = start + (1 - start) * (.3 * t + .7 * ease(t));
+        const pos = trace.getPointAtLength(length * light.progress);
+        if (knight) {
+          const dx = (pos.x - origin.x) * land.clientWidth / 1024;
+          const dy = (pos.y - origin.y) * land.clientHeight / J.extent;
+          const step = Math.sin(t * Math.PI * 9) * Math.sin(t * Math.PI) * 3;
+          knight.style.translate = dx + "px " + (dy + step) + "px";
+        }
+        trace.setAttribute("stroke-dashoffset", length * (1 - light.progress));
+        ember.setAttribute("transform", `translate(${pos.x} ${pos.y})`);
+      }
+      party?.(time);
+      const arrival = unit((time - pace + 130) / (tail + 130));
+      const ring = .14 + .23 * ease(unit(arrival * 2)) + (finish ? .64 : .15) * arrival ** 3;
+      seal.setAttribute("transform", `translate(${x} ${y}) scale(${ring}) rotate(${35 * arrival - 35})`);
+      seal.style.opacity = Math.sin(Math.PI * arrival);
+      if (finish) box.style.opacity = 1 - ease(unit((time - pace - tail + 255) / 255));
+      else layer.style.opacity = 1 - ease(unit((time - pace) / tail));
+      if (time < pace + tail && !settings.reduced) light.frame = requestAnimationFrame(draw);
+      else {
+        clearScene();
+        finish?.();
+      }
+    }
+    draw(last);
   }
 
-  function procession(destination, route) {
-    const facing = destination.site.x < here.x ? -1 : 1;
-    const traveller =
-      '<circle r="24" fill="#fa540055"/><circle r="10" fill="#ffc661"/><circle r="6" fill="#fffdda"/>' +
-      '<g transform="scale(' +
-      facing +
-      ',1)"><svg x="-46" y="-78" width="84" height="84" viewBox="0 0 627 627" overflow="hidden"><image width="1254" height="1254" href="' +
-      RoadTimetable.wayfarers() +
-      '"/></svg></g>';
-    march("lantern", route.getAttribute("d"), traveller, 0.54);
+  // The other company follows the warning thread, or comes to meet
+  // the knight if the player rang the bell. One ember for each foe.
+  function procession(layer, destination) {
     if (plans.length !== 2) return;
     const band = destination.called || destination.passed;
-    const warning = $("roads").querySelector(".bloodline.proposed path");
-    const from = coord(plans[1 - selected].site),
-      to = coord(destination.site);
-    const path = destination.called
-      ? "M" +
-        from.x +
-        " " +
-        from.y +
-        " Q" +
-        (from.x + to.x) / 2 +
-        " " +
-        (Math.min(from.y, to.y) - 54) +
-        " " +
-        to.x +
-        " " +
-        to.y
-      : warning?.getAttribute("d");
-    if (!band || !path) return;
-    const ghost = settings.subdued
-      ? ""
-      : '<image x="-43" y="-72" width="86" height="86" href="assets/spr/spr-' + band.type + '.webp"/>';
+    const from = coord(plans[1 - selected].site), to = coord(destination.site);
+    const d = destination.called
+      ? `M${from.x} ${from.y} Q${(from.x+to.x)/2} ${Math.min(from.y,to.y)-54} ${to.x} ${to.y}`
+      : roads.querySelector(".bloodline.proposed path")?.getAttribute("d");
+    if (!band || !d) return;
+    const route = svg(layer, "path", { d, fill: "none" });
+    const length = route.getTotalLength();
     const kind = destination.called ? "recalled" : "returning";
-    // One coal per foe. Small companies march farther apart.
-    for (let i = 0; i < band.count; i++) {
-      march(
-        "procession " + kind,
-        path,
-        '<circle r="16" fill="#d1201040"/><circle r="6" fill="#ff6536"/><circle r="3.5" fill="#ffdcbb"/>' +
-          (i === 0 ? ghost : ""),
-        0.47,
-        (0.14 * i) / band.count,
-      );
-    }
+    const troop = Array.from({ length: band.count }, (_, i) => {
+      const glow = svg(layer, "g", { class: "procession " + kind });
+      glow.innerHTML = '<circle r="16" fill="#d1201040"/><circle r="6" fill="#ff6536"/><circle r="3.5" fill="#ffdcbb"/>';
+      if (!i && !settings.subdued)
+        svg(glow, "image", { x:-43, y:-72, width:86, height:86, href:"assets/spr/spr-" + band.type + ".webp" });
+      return glow;
+    });
+    return time => troop.forEach((node, i) => {
+      const t = Math.min(1, Math.max(0, (time - 145 * i / troop.length) / 515));
+      const p = route.getPointAtLength(length * t);
+      node.setAttribute("transform", `translate(${p.x} ${p.y})`);
+    });
   }
   function commit() {
     if (closing || !box.open || details.open) return;
     const destination = inView();
     closing = true;
     markScout(null);
-    const finish = () => {
+    if (!review && !settings.reduced) {
+      cue({ name: "travel", x: destination.site.x });
+      center();
+      box.classList.add("walking");
+    }
+    // A fast tap on the first map continues the knight's approach.
+    const start = first ? scene?.progress ?? 1 : 0;
+    lightRoad(destination, () => {
       if (!box.open) return;
       box.close();
       paint.release();
       box.classList.remove("walking");
       travel(destination, review);
-    };
-    if (review || settings.reduced || settings.fast) {
-      finish();
-      return;
-    }
-    cue({ name: "travel", x: destination.site.x });
-    const path = $("roads").querySelector(".toward path");
-    if (path) procession(destination, path);
-    box.classList.add("walking");
-    setTimeout(finish, path ? 680 : 430);
+    }, start);
   }
   function open(run, scenery, visiting = false) {
     if (box.open) return;
@@ -820,7 +875,8 @@ window.BellAtlas = function (controls) {
     box.dataset.act = act;
     box.dataset.night = night;
     box.classList.toggle("first-step", first);
-    if (!settings.subdued) RoadTimetable.wayfarers();
+    // The knight still travels when the horror portraits are hidden.
+    RoadTimetable.wayfarers();
     const ascent = $("ascent");
     // The page already has a small copy of both paintings. Give
     // priority to the province the player is entering, also on resume.
@@ -912,6 +968,7 @@ window.BellAtlas = function (controls) {
     center(available().site, false);
     region();
     go.focus({ preventScroll: true });
+    lightRoad(inView());
     if (!visiting) cue({ name: act === 2 ? "ascent" : "valley", x: 480 });
   }
   // All four offers have already been rolled. Reading them never
@@ -1066,6 +1123,7 @@ window.BellAtlas = function (controls) {
   function key(e) {
     if (memorial.showing) return true;
     if (!box.open) return details.open;
+    if (closing) { e.preventDefault(); return true; }
     const k = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey || e.altKey) return true;
     if (details.open) {
@@ -1160,6 +1218,7 @@ window.BellAtlas = function (controls) {
     find: desk.live,
     key,
     close() {
+      clearScene();
       if (details.open) details.close();
       if (box.open) box.close();
       paint?.release();

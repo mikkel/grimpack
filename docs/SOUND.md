@@ -20,6 +20,27 @@ answer from the choir. This is a prediction. It can be wrong. The
 [score](../score.js) leaves space for boss warnings and gives each place
 its own sound. Listen for steel in the Kiln and plucked strings in the wood.
 
+## The Drowned Nave
+
+In [Ashglass](ASHGLASS.md) the first Knell strike mixes in six seconds of
+a longer, lower bell. It shares the effects level, mute, pause and voice
+limit with the other cues. If the extra recording is still loading, the
+regular Knell carries the strike. The three timed answers stay on the
+combat clock. The [gallery](../ashglass/) plays the full sixteen-second
+tail against submerged room sound once the visitor interacts.
+
+The two recordings came from Stable Audio 3 in [graph 16](../graphs/ashglass/16-the-water.noodle-graph.json).
+The [audio export](../tools/ashglass/sound.mjs) aligns the attack and fades out the room.
+
+### The fight study
+
+The [optional combat mix](../ashglass/fights.md) reuses the same instruments
+and recordings. Reduce incidental hits while retaining the countdown and
+enemy warnings. On the Knell, separate the first iron attack and the low
+return by 80 ms. The three replies step down by 0, 1 and 7 semitones from
+the base note. During Vesper’s inhale the music dips for her actual wind-up.
+Her mask lands 1.28 seconds after the killing blow.
+
 ## The reveal chord
 
 In **Settings → Audio**, choose harp, bells or choir. **Play reveal chord**

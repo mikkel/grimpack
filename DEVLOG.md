@@ -951,3 +951,14 @@ change the draw, the price or the pace of combat.
 Use an SVG color filter for the flame on the wrapper and in the settings
 preview. Check the rendered pixels in each browser so a matching glow
 cannot hide an untinted flame.
+
+## v25.0.0 (2026-12-14) — Ashglass
+
+Choose Play Ashglass on the title screen or open [The Turn](https://mikkel.github.io/grimpack/play/).
+The knight turns while the first enemies wait. Move to take control or
+ring the bell to pull ten sections of armor away from the figure inside.
+The armor keeps turning through shots, steps and changes of direction.
+
+The [gallery](https://mikkel.github.io/grimpack/ashglass/) and the game
+draw the same Nanoodle cuts. Ashglass keeps separate saves on both
+difficulties. Existing Bell Road journeys still open from the main menu.

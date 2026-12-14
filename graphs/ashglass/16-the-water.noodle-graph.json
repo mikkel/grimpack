@@ -1,0 +1,157 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack  /  Ashglass",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "XVI   /   At water level\nMake the playing surface, the dry-stone alternative, a night drone and the bell residue as separate layers. Two images and two audio clips are billed. No words or musical beat.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "ground0-brief",
+      "type": "text",
+      "name": "Wading brief",
+      "x": 510,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "A seamless FULL FRAME VIDEO GAME GROUND TEXTURE, overhead, camera looking straight vertically down at the floor, fills the entire 3:2 image edge to edge. Old charcoal-black uneven medieval flagstones eroded beneath an inch of black stagnant water, barely visible skulls and faces of the dead under smooth obsidian surface as subtle low-contrast textures round the far edges only. A few weak, cold ashen chip highlights, wisps of pale mist and soft reflected window light. Silent disturbing gothic survival horror game. Tiny pixel clusters like hatching on a finely scratched nightmare etching, muted blue-black, flint gray and bone ash, deep low-key shadows. Flat quiet paving suitable under dozens of small figures. No perspective, NO vanishing point, NO standing walls, no obstacles, no high details at center, no stairs, no rings, no symbols, no figures, no text, no UI, no frame. Just a level dark stone surface."
+      }
+    },
+    {
+      "id": "ground0",
+      "type": "image",
+      "name": "Wading",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "3:2",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "ground1-brief",
+      "type": "text",
+      "name": "Ledger brief",
+      "x": 510,
+      "y": 745,
+      "w": 370,
+      "fields": {
+        "text": "A seamless FULL FRAME VIDEO GAME GROUND TEXTURE, overhead, camera looking straight vertically down at the floor, fills the entire 3:2 image edge to edge. A vast patchwork of worn gravestone slabs with medieval reclining effigies roughly carved into them around the edges of the room. Soft shadows, scratches, clusters of chalky white erosion and oxblood rust marks. A few old wax stains. Unremarkable flat central space, faintly brighter in middle. Silent disturbing gothic survival horror game. Tiny pixel clusters like hatching on a finely scratched nightmare etching, muted blue-black, flint gray and bone ash, deep low-key shadows. Flat quiet paving suitable under dozens of small figures. No perspective, NO vanishing point, NO standing walls, no obstacles, no high details at center, no stairs, no rings, no symbols, no figures, no text, no UI, no frame. Just a level dark stone surface."
+      }
+    },
+    {
+      "id": "ground1",
+      "type": "image",
+      "name": "Ledger",
+      "x": 980,
+      "y": 745,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "3:2",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "sound0-brief",
+      "type": "text",
+      "name": "Underwater brief",
+      "x": 510,
+      "y": 1420,
+      "w": 370,
+      "fields": {
+        "text": "Extremely quiet atmospheric field recording in a flooded abandoned medieval abbey at night, oppressive dark horror sound design. A very deep smooth cavernous slow bowed iron drone under a faint choir breathing in unison far away behind the walls. Subtle trickle of water. Claustrophobic, unnerving. No pulse, no rhythm, no beat, no jumps, no impacts, no lead instrument, no intelligible voices. A slowly unfolding textural room tone loop."
+      }
+    },
+    {
+      "id": "sound0",
+      "type": "music",
+      "name": "Underwater",
+      "x": 980,
+      "y": 1420,
+      "w": 300,
+      "fields": {
+        "model": "stable-audio-3/small/music/text-to-audio",
+        "response_format": "mp3"
+      }
+    },
+    {
+      "id": "sound1-brief",
+      "type": "text",
+      "name": "Afterbell brief",
+      "x": 510,
+      "y": 2095.0000000000005,
+      "w": 370,
+      "fields": {
+        "text": "Single very low cracked bronze church bell toll from inside a vast dark flooded crypt, one muffled dull strike at the beginning followed by a long shuddering decaying dissonant metallic tail and an eerie choral resonance. Extremely low pitch, distant, heavy. In isolation, sound effect, no music, no other instruments, no percussion, no footsteps, no voices."
+      }
+    },
+    {
+      "id": "sound1",
+      "type": "music",
+      "name": "Afterbell",
+      "x": 980,
+      "y": 2095.0000000000005,
+      "w": 300,
+      "fields": {
+        "model": "stable-audio-3/small/music/text-to-audio",
+        "response_format": "mp3"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "ground0-brief",
+        "port": "text"
+      },
+      "to": {
+        "node": "ground0",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "ground1-brief",
+        "port": "text"
+      },
+      "to": {
+        "node": "ground1",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "sound0-brief",
+        "port": "text"
+      },
+      "to": {
+        "node": "sound0",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "sound1-brief",
+        "port": "text"
+      },
+      "to": {
+        "node": "sound1",
+        "port": "prompt"
+      }
+    }
+  ]
+}

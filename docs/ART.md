@@ -1,5 +1,7 @@
 # Drawing Grimpack
 
+[**Ashglass**](ASHGLASS.md) brings the drowned nave to the cast, the Grasp, the towers and all ten arenas. [Open the layers in a fight](../index.html?art=ashglass&fight=knell&impact=1&layers=1) or [check the hand against the original](../ashglass/compare.html#hand). [Turn the painted figures](../ashglass/) or [enter the first night](../index.html?art=ashglass&night=1) from a served copy.
+
 The light on the knight’s visor, the arrow overhead and the narrow dash
 ring identify the player. Incoming shots carry a slit pupil. Loose ash
 looks like a coal with one bright fleck. The red gouges of the Grasp turn

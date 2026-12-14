@@ -1,0 +1,419 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Black enamel",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "XV   /   Black enamel\nSix aligned paint passes per effigy. Preserve the smoke, pitting and contours of the corpse. Output c0 through c300 as masks as well as the six paintings. Running it makes six paid edits.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "form",
+      "type": "mupload",
+      "name": "Sculpture",
+      "x": 510,
+      "y": 1320,
+      "w": 300,
+      "fields": {
+        "model": ""
+      }
+    },
+    {
+      "id": "style",
+      "type": "text",
+      "name": "Engraver's brief",
+      "x": 980,
+      "y": 1620,
+      "w": 370,
+      "fields": {
+        "text": "Repaint only the exact subject in this supplied image, IN PLACE, as a disturbing dark medieval horror pixel art sprite. The result should look like a nightmare coming out of a plague fresco. Carved black enamel, pitted iron, chalky chips of old bone, a single vein of clotted oxblood and shadows like coal. A cruel raking light picks out thin ashen silver edges over tarnished bronze. Preserve strong bone-white lights and deep empty sockets. High contrast. Oil-black crevices. Fragile, wrong, horribly still. Fine 16-bit clustered pixels over tight ink hatching, sparse broken outlines like a corroded print. A completely flat pale neutral GRAY background, solid RGB 200,200,200. Maintain the EXACT position, gesture, size, anatomical proportions, color placements, crop, camera angle, margins, geometric silhouette and negative spaces. No extra details that change the outline. Preserve the genuine back view wherever shown. No cute cartoon, toy, plastic gloss, glowing magical effects or smooth CGI, no ground, no shadow, no environment, no text, no grids."
+      }
+    },
+    {
+      "id": "c0",
+      "type": "render3d",
+      "name": "Camera 0",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "0",
+        "elevation": "9",
+        "distance": "1.97",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "e0",
+      "type": "edit",
+      "name": "Paint0",
+      "x": 1920,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "1k"
+      }
+    },
+    {
+      "id": "c60",
+      "type": "render3d",
+      "name": "Camera 60",
+      "x": 1450,
+      "y": 820,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "60",
+        "elevation": "9",
+        "distance": "1.97",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "e60",
+      "type": "edit",
+      "name": "Paint60",
+      "x": 1920,
+      "y": 820,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "1k"
+      }
+    },
+    {
+      "id": "c120",
+      "type": "render3d",
+      "name": "Camera 120",
+      "x": 1450,
+      "y": 1570,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "120",
+        "elevation": "9",
+        "distance": "1.97",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "e120",
+      "type": "edit",
+      "name": "Paint120",
+      "x": 1920,
+      "y": 1570,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "1k"
+      }
+    },
+    {
+      "id": "c180",
+      "type": "render3d",
+      "name": "Camera 180",
+      "x": 1450,
+      "y": 2320,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "180",
+        "elevation": "9",
+        "distance": "1.97",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "e180",
+      "type": "edit",
+      "name": "Paint180",
+      "x": 1920,
+      "y": 2320,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "1k"
+      }
+    },
+    {
+      "id": "c240",
+      "type": "render3d",
+      "name": "Camera 240",
+      "x": 1450,
+      "y": 3070,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "240",
+        "elevation": "9",
+        "distance": "1.97",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "e240",
+      "type": "edit",
+      "name": "Paint240",
+      "x": 1920,
+      "y": 3070,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "1k"
+      }
+    },
+    {
+      "id": "c300",
+      "type": "render3d",
+      "name": "Camera 300",
+      "x": 1450,
+      "y": 3820,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "300",
+        "elevation": "9",
+        "distance": "1.97",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "e300",
+      "type": "edit",
+      "name": "Paint300",
+      "x": 1920,
+      "y": 3820,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "1k"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "c0",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "c0",
+        "port": "image"
+      },
+      "to": {
+        "node": "e0",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "e0",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "c60",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "c60",
+        "port": "image"
+      },
+      "to": {
+        "node": "e60",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "e60",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "c120",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "c120",
+        "port": "image"
+      },
+      "to": {
+        "node": "e120",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "e120",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l10",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "c180",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l11",
+      "from": {
+        "node": "c180",
+        "port": "image"
+      },
+      "to": {
+        "node": "e180",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l12",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "e180",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l13",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "c240",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l14",
+      "from": {
+        "node": "c240",
+        "port": "image"
+      },
+      "to": {
+        "node": "e240",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l15",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "e240",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l16",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "c300",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l17",
+      "from": {
+        "node": "c300",
+        "port": "image"
+      },
+      "to": {
+        "node": "e300",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l18",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "e300",
+        "port": "prompt"
+      }
+    }
+  ]
+}

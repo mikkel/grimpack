@@ -47,6 +47,43 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     else deferredArt.push(() => { i.src = file; });
     return i;
   }
+  // The art study is opt-in. A late or missing sheet leaves the original cast
+  // in place. Every pose uses the existing actor origin and game clock.
+  const artQuery = new URLSearchParams(location.search);
+  const ashglass = artQuery.get("art") === "ashglass" || !!document.body?.dataset?.turn;
+  const drowned = ashglass && artQuery.get("impact") !== "0";
+  let enamel, transept, reflected, lastToll, company, layers, dolly, font;
+  let held = drowned && artQuery.has("fight") && artQuery.get("layers") === "1";
+  function setHeld(value) {
+    held = !!value;
+    layers?.setHeld(held);
+    if (layers) cv.dataset.layers = held ? "open" : "live";
+    invalidate?.();
+  }
+  const painted = (id, frame, reach) => company?.art(id, frame, reach) || IMG[id];
+  // Only the earlier cut or an unavailable slice decoder needs the atlas.
+  function loadAtlas() {
+    image("assets/ashglass/vigil.webp", sheet => {
+      const cell = sheet.naturalWidth / 12, frames = new Map();
+      enamel = (row, col) => {
+        const index = row * 12 + col;
+        if (!frames.has(index)) frames.set(index, { sheet, width: cell, x: col * cell, y: row * cell });
+        return frames.get(index);
+      };
+    }, true);
+  }
+  if (ashglass) {
+    if (!drowned) loadAtlas();
+    image("assets/ashglass/witness.webp", shroud => { IMG.witness = shroud; }, true);
+    if (!drowned) image("assets/ashglass/transept.webp", plate => { transept = plate; groundMap = null; });
+  }
+  function piece(id, open = 0) {
+    if (layers && id === "bell") return layers.bell({ tollAnim: open });
+    if (layers && id === "vesper") return layers.print(id, 90, settings.reduced ? 0 : open);
+    if (!enamel || (id !== "bell" && id !== "vesper")) return painted(id);
+    const step = settings.reduced ? 0 : Math.round(5 * dClamp01(open));
+    return enamel(11, (id === "vesper" ? 6 : 0) + step);
+  }
   const paint = GrimPaint(surface);
   function portrait(id, file, high = false) {
     IMG[id] = { alt: id, width: 0 };
@@ -64,7 +101,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   portrait("wall", "assets/wall.jpg", true);
   portrait("rubble", "assets/spr/spr-rubble.webp", true);
   portrait("barricade", "assets/spr/spr-barricade.webp");
-  for (const id of Object.keys(G.TOWERS)) portrait(id, G.CARD[id].art);
+  for (const id of Object.keys(G.TOWERS)) portrait(id, G.CARD[id].fieldArt || G.CARD[id].art);
   const relics = ["altar", "skull", "candles", "brazier", "flame", "gate", "maw", "sunBell"];
   for (const id of relics) IMG[id] = { alt: id, width: 0 };
   image("assets/choir/crypt.webp", i => {
@@ -79,7 +116,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     groundMap = null;
   });
   const crossing = GrimCrossing(ctx, settings, {
-    IMG, surface, image, circle, glow, diamond, label, shadow, repaint: () => { groundMap = null; },
+    IMG, surface, image, circle, glow, diamond, label, shadow, arch: () => company?.arch, perch: () => company?.perch, repaint: () => { groundMap = null; },
   });
   const scenery = window.RoadScenery?.(settings, retryArt, () => { groundMap = null; invalidate?.(); }, IMG);
   // A failed portrait can retry in place. A stalled request must not
@@ -108,12 +145,131 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     IMG.visions = image("assets/choir/visions.webp", () => {});
   }
   const grasp = GrimGrasp(ctx, settings, image, glow);
-  const impact = GrimImpact(ctx, settings, { IMG, surface, circle, glow, label, drawSpr });
+  const impact = GrimImpact(ctx, settings, { IMG, surface, circle, glow, label, drawSpr,
+    bell: () => company && piece("bell"), apparition: () => company?.apparition });
+  // The cast is independent of motion and strike effects. A lost sheet
+  // can fall back without holding a saved game or a replay hostage.
+  let study = null, studyReady;
+  const detail = new Map();
+  // Tall layouts have a second view beneath the battlefield. Use the
+  // same exposure for the close-up, even between the steps of a turn.
+  let mirror;
+  if (drowned && cv.id === "game" && window.ResizeObserver) {
+    const portrait = document.getElementById("portrait");
+    if (portrait) {
+      const close = surface(1);
+      close.id = "living-portrait";
+      close.hidden = true;
+      portrait.append(close);
+      const brush = close.getContext("2d");
+      let showing = false;
+      new ResizeObserver(([entry]) => {
+        const {width,height} = entry.contentRect;
+        showing = width>0 && height>0;
+        if (!showing) return;
+        const density = Math.min(2,window.devicePixelRatio||1);
+        close.width = Math.round(width*density); close.height = Math.round(height*density);
+      }).observe(portrait);
+      mirror = (s,pose) => {
+        if (!showing) return;
+        const face = portrait.dataset.face;
+        const boss = face==="vesper" && s.boss?.type==="vesper" && !s.boss.dead;
+        close.hidden = !pose || (face==="abbot" || (face==="vesper" && !boss));
+        if (close.hidden) return;
+        const view = boss ? layers.mother(s.boss,s.player) : pose.sprite;
+        const w=close.width,h=close.height;
+        const span=Math.min(w*1.08,h*3.84) * (1 - .23*view.open);
+        const brow=boss?.123:.072;
+        brush.clearRect(0,0,w,h);
+        brush.imageSmoothingEnabled=false;
+        brush.drawImage(view.sheet,(w-span)*.5,h*.08-brow*span,span,span);
+      };
+    }
+  }
+  function prepareStudy(run) {
+    if (!drowned || artQuery.get("layers") !== "1") return studyReady;
+    // Only a paused inspection needs the surrounding cast in close-up.
+    const p = run.player, chosen = artQuery.get("relic");
+    const moving = p.dashT > 0 || Math.hypot(p.vx, p.vy) > 25;
+    const actor = artQuery.get("fight") === "knell" && (chosen === "knight" || chosen === "walk")
+      ? chosen : moving ? "walk" : "idle";
+    const subjects = [actor, "witness", "company"];
+    if (run.towers.some(t => t.type === "bell")) subjects.push("bell");
+    if (run.enemies.some(e => e.type === "vesper")) subjects.push("vesper");
+    const closeups = import("./ashglass/living.mjs").then(({ volume }) =>
+      Promise.allSettled(subjects.map(async key => {
+        const model = await volume(key === "company" ? key : key + "-fine");
+        detail.set(key, model);
+      })));
+    return Promise.allSettled([studyReady, closeups]);
+  }
+  if (drowned) {
+    const plate = name => new Promise(resolve => {
+      const art = image("assets/ashglass/" + name + ".webp", resolve, true);
+      art.addEventListener("error", () => resolve(null), { once: true });
+    });
+    const west = plate("west");
+    const volumes = import("./ashglass/living.mjs").then(async m => {
+      const relief = m.volume("company-play").catch(() => null);
+      const palm = m.volume("hand").catch(() => null);
+      const bodies = await m.loadBodies();
+      layers = m.createLayers(bodies, settings, { surface, fine: detail });
+      dolly = m.createDolly(W, H);
+      west.then(art => {
+        if (art) font = m.createFont(ctx, surface, art, glow);
+        invalidate?.();
+      });
+      setHeld(held);
+      groundMap = null;
+      bodies.company = await relief;
+      bodies.hand = await palm;
+      if (bodies.hand) grasp.setLayers(layers.hand);
+      if (!settings.reduced && !navigator.connection?.saveData) {
+        // Don't block the first input on the 240-slice figures. The coarse
+        // and fine exposures have the same feet, yaw and physical size.
+        for (const key of ["idle","walk","witness"])
+          m.volume(key + "-fine").then(data => detail.set(key,data)).catch(() => {});
+      }
+      invalidate?.();
+    }).catch(() => {
+      cv.dataset.layers = "fallback";
+      loadAtlas();
+    });
+    const actors = Promise.all([import("./ashglass/company.mjs"), plate("company"), plate("pools"),
+      fetch("assets/ashglass/anchors.json").then(r => r.json()), plate("choir-cuts"), plate("transept")]).then(([m, sheet, water, pins, veils, stone]) => {
+      if (!sheet || !water || !veils || !stone) return;
+      company = m.createCompany(ctx, sheet, water, pins, veils, stone, settings, {glow, piece, IMG,
+        surface, relief: (...args) => layers?.relief(...args)});
+      groundMap = null; invalidate?.();
+      return pins;
+    });
+    const hand = plate("grasp").then(sheet => { if (sheet) grasp.setArt(sheet); });
+    // HTMLImageElement.decode() can still leave the full 2304 x 1920
+    // ripple sheet to be rasterized on the first hit. Prepare its pixels
+    // before combat and keep the ordinary image as the fallback.
+    const waves = plate("ripple").then(async image => {
+      if (image && !settings.reduced && !settings.subdued && typeof createImageBitmap === "function") {
+        try { return await createImageBitmap(image); } catch {}
+      }
+      return image;
+    });
+    const effects = Promise.all([import("./ashglass/pressure.mjs"), volumes, waves]).then(async ([m, , water]) => {
+      const sheet = layers ? null : await plate("pressure");
+      if ((layers || sheet) && water) study = m.createPressure(ctx, sheet, water, {drawSpr, glow, surface,
+        volume: (...args) => layers?.eventPart(...args)});
+    });
+    studyReady = Promise.allSettled([volumes, actors, hand, effects, west]);
+    if (cv.id === "game") studyReady.then(([,actor]) => {
+      if (actor.value) layers?.prepare(actor.value);
+    });
+  }
+  const pressure = () => settings.reduced || settings.subdued ? null : study;
   let hurtAt, kneltAt, facing = 1;
   let parts, rings, trails, embers, deathEyes, shake, clock, lastFalls, delta = 0;
   function settle() {
-    grasp.reset(); impact.reset();
+    grasp.reset(); impact.reset(); study?.reset(); layers?.reset(); dolly?.reset();
     kneltAt = hurtAt = -5;
+    lastToll = reflected = null;
     parts = []; rings = []; trails = []; lastFalls = []; shake = clock = 0;
   }
   function reset() {
@@ -125,13 +281,21 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }));
   }
   function event(type, data, run) {
-    if (type === "cue") { grasp.resolve(data); impact.cue(data); }
+    if (type === "cue") {
+      layers?.cue(data);
+      const pass = pressure();
+      grasp.resolve(data, !!pass);
+      if (!pass?.cue(data, run)) impact.cue(data);
+    }
     // The engine removes all moving bodies on the last kill. Let just
     // their painted counterparts finish falling on the release of the bell.
     if (type === "cue" && data.name === "dawn" && run && !settings.reduced) {
       lastFalls = run.dyingFx.map(d => ({ ...d }));
     }
-    if (type === "cue" && data.name === "knell") kneltAt = clock;
+    if (type === "cue" && data.name === "knell") {
+      kneltAt = clock;
+      if (ashglass && run?.player) lastToll = { x: run.player.x, y: run.player.y };
+    }
     if (type === "cue" && data.name === "hurt") hurtAt = clock;
     if (type === "text") impact.text(data);
     if (type === "ring") rings.push({ ...data, t: 0 });
@@ -203,7 +367,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       dt *= .65 + .35 * dSmooth(coda.time / .7);
       followThrough(coda.scene, dt);
     }
-    clock += dt; delta = dt; impact.tick(dt);
+    clock += dt; delta = dt; impact.tick(dt); study?.tick(dt); layers?.tick(dt);
     shake *= Math.exp(-11 * dt);
     if (shake < 0.3) shake = 0;
     for (const em of embers) {
@@ -234,7 +398,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     vesper:  ["#ff401e", .503, .219, .018, 0],
   };
   function eyes(type, size, bright, twitch, signal) {
-    const [base,u,v,sep,slant] = faces[type];
+    const [base,u,v,sep,slant] = (enamel || layers) && type === "vesper" ?
+      ["#a81b16", .500, .215, .015, 0] : faces[type];
     const ink = signal || base;
     const r = (size > 100 ? 1.76 : sep ? 1.03 : 1.56) * (bright ? 1.37 : 1);
     const x = (u - .5) * size, y = (v - .5) * size;
@@ -250,7 +415,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
   }
   const stature = { husk: 3.61, cultist: 3.97, wraith: 4.21, thief: 4.32, brute: 3.27, plague: 3.58, abbot: 3.96, vesper: 4.08 };
-  function scaleOf(e) { return e.r * stature[e.type] * (compact && !e.boss ? 1.07 : 1); }
+  const carvedStature = { husk: 3.67, cultist: 4.28, wraith: 4.8, thief: 4.2, brute: 3.63, plague: 3.79, abbot: 4.12, vesper: 4.18 };
+  function scaleOf(e) { return e.r * (company ? carvedStature : stature)[e.type] * (compact && !e.boss ? 1.07 : 1); }
   function monster(s, e) {
     if (e.dead) return;
     if (e.hiddenNow) {
@@ -264,7 +430,6 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     const wind = e.windT > 0 ? 1 - e.windT / e.windMax : e.volley ? 1 - e.tollCd / e.tollWind :
       e.aimAngle != null ? 1 - e.fireT / .71 : 0;
     const striking = wind > .35 || e.chargeT > 0 || e.atkPop > 0 || e.slamT > .15;
-    const sprite = IMG[e.type];
     const twitch = moving && !settings.subdued && e.twitchFx > 0;
     const ph = e.animT * 1.94, spawn = dSmooth((s.tick - e.born) / 13);
     const bob = ghost || e.type === "vesper" ? Math.sin(ph * .78) * 4.4 : Math.abs(Math.sin(ph)) * -2.6;
@@ -291,7 +456,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       glow(x, y + 4, size * .49, "#ff90175a");
     }
     if (e.boss || e.elite) {
-      const color = e.boss ? "#ff3f3f" : s.diff.vengeance ? "#fd88da" : "#ffd673";
+      const color = e.boss ? "#ff3f3f" : s.diff.vengeance ? (company ? "#f99e89" : "#fd88da") : "#ffd673";
       glow(x, y, size * .81, color + (e.enraged ? "a2" : "4b"));
       ctx.save(); ctx.translate(e.x, e.y + e.r * .92); ctx.scale(1, .43);
       circle(0, 0, e.r * 1.57, color, 2.1, color + "22");
@@ -307,10 +472,18 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     const reach = Math.max(striking ? dSmooth(wind) : 0, e.chargeT > 0 ? .8 : 0,
       e.slamT > 0 ? Math.sin(Math.min(1, e.slamT) * Math.PI) : 0,
       punch * .21, e.type === "husk" && !settings.subdued ? Math.max(0, stride) : 0);
-    drawSpr(sprite, 0, 0, size, { walk: moving ? Math.sin(ph + e.wob) : 0,
+    const shell = e.type === "vesper" && (layers?.mother(e, hero) || pressure()?.vesper(e, size));
+    const fracture = Math.max(recoil * .58, dClamp01(e.staggerT / .35) * .64);
+    const sprite = shell || company?.art(e.type, ph + e.wob, reach, fracture) || piece(e.type, e.volley ? wind : 0);
+    company?.reflect(e, sprite);
+    const split = shell?.open || 0;
+    const projected = size * (1 + (shell ? .37 * split : .42 * (sprite.open || 0)));
+    drawSpr(sprite, 0, -size * .12 * split, projected, { walk: moving ? Math.sin(ph + e.wob) : 0,
       lift: moving ? Math.cos(ph + e.wob) : 0, attack: moving ? reach : 0, impulse: moving ? recoil + (twitch ? .23 : 0) : 0,
       flash: recoil * (moving ? .63 : .23) });
     if (e === s.thief) {
+      ctx.save();
+      if (sprite.marks) ctx.translate(sprite.marks[2] * projected / sprite.width, sprite.marks[3] * projected / sprite.width);
       const k = moving ? .5 + .5 * Math.cos(ph * 1.61) : .5;
       glow(0, 1, 12 + k * 9, e.crossed?.size ? "#e14a1599" : "#ffcf53b8");
       if (e.armor) {
@@ -329,6 +502,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         }
       }
       if (e.stealAt) glow(0, 0, 22 + k * 9, "#ffed6393");
+      ctx.restore();
     }
     if (!phase && sprite.width) {
       // A common glint betrays a new order. Restrict it to hunters in
@@ -338,14 +512,15 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         !e.boss && e !== s.thief && !e.staggerT && !striking && !wind && e.aimAngle == null &&
         Math.hypot(e.x-hero.x,e.y-hero.y) < 330 && !s.map.blocked(e.x,e.y,hero.x,hero.y)
         ? ["#ffa451","#ff421e","#ade6f1"][call.row] : null;
-      eyes(e.type, size, striking || e.enraged || !!sign, twitch, sign);
+      if (sprite.marks) company.signal(sprite, projected, striking || e.enraged || !!sign, twitch, sign);
+      else if (!shell) eyes(e.type, size, striking || e.enraged || !!sign, twitch, sign);
     }
     ctx.restore();
     if (e.staggerT > .14) {
       diamond(x - 7, y - size * .42, 2.4, "#b0f5ff"); diamond(x, y - size * .45, 3.4, "#fff8c7");
     }
     if (e.aimAngle != null || e.windT > 0) {
-      const tint = e.type === "brute" ? "#ff8446" : ghost ? "#c8eaff" : "#e279ff";
+      const tint = e.type === "brute" ? "#ff8446" : ghost ? "#c8eaff" : company ? "#dcb9ca" : "#e279ff";
       circle(e.x, e.y, e.r + 8, tint, 2.45, null, dClamp01(wind));
     } else if (e.jobAt != null && s.tick - e.jobAt < 48 && !e.staggerT && !e.chargeT) {
       // Copper fangs mark a flanking run. Keep the silhouette separate
@@ -363,13 +538,13 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
       ctx.restore();
     }
-    if (e.burnT > 0) glow(e.x, e.y + e.r, e.r * 1.3, "#ff6102c0");
+    if (e.burnT > 0 && !(pressure() && e.type === "vesper" && e.volley)) glow(e.x, e.y + e.r, e.r * 1.3, "#ff6102c0");
     if (e.chillT > 0) {
       for (let i = -1; i <= 1; i++) diamond(e.x + e.r * .62 * i, e.y + e.r, 2.5, "#b8eeff", "#478ec9");
     }
     const h = Math.max(e.elite || e.markT > 0 ? 12 : 5, y - size * .54);
     if (e.elite || e.markT > 0) {
-      const color = e.markT > 0 ? "#ff783d" : s.diff.vengeance ? "#fd88da" : "#ffd673";
+      const color = e.markT > 0 ? "#ff783d" : s.diff.vengeance ? (company ? "#f99e89" : "#fd88da") : "#ffd673";
       diamond(e.x, h - 6, 4.3, color, "#21111e");
       for (const sign of [-1, 1]) diamond(e.x + sign * 7, h - 7, 2.2, color);
     }
@@ -418,7 +593,18 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       paint.pose(ctx, img, s, left, o);
       ctx.restore(); return;
     }
-    ctx.drawImage(img, left, -s / 2, s, s);
+    if (img.sheet) {
+      const { sheet, x, y, width: w } = img;
+      ctx.drawImage(sheet, x, y, w, w, left, -s / 2, s, s);
+      if (o.flash > 0 && !img.flash) {
+        img.flash = surface(w);
+        const g = img.flash.getContext("2d");
+        g.drawImage(sheet, x, y, w, w, 0, 0, w, w);
+        g.globalCompositeOperation = "source-in";
+        g.fillStyle = "#fff5d6";
+        g.fillRect(0, 0, w, w);
+      }
+    } else ctx.drawImage(img, left, -s / 2, s, s);
     if (o.flash > 0 && img.flash) {
       ctx.globalAlpha *= dClamp01(o.flash);
       ctx.drawImage(img.flash, left, -s / 2, s, s);
@@ -498,7 +684,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       const color = g.boss ? "#ff8065" : g.type === "thief" ? "#ffdc71" : g.type === "wraith" ? "#a0def5" : "#d26753";
       ctx.save();
       ctx.globalAlpha = 0.52 + k * 0.48;
-      const pit = (g.ring || g.elite || g.boss) && !settings.subdued ? IMG.maw : IMG.gate;
+      const pit = company?.art("gate") || ((g.ring || g.elite || g.boss) && !settings.subdued ? IMG.maw : IMG.gate);
       if (pit.width) drawSpr(pit, g.x, g.y, r * (settings.reduced ? 2.38 : 1.41 + 1.43 * k), { rot: .4 * Math.sin(g.x) });
       circle(g.x, g.y, r, color + "86", 1, "#1e090d47");
       circle(g.x, g.y, r - 4, color, 1.9, null, k);
@@ -507,9 +693,9 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     for (const b of s.blasts) {
       const k = 1 - b.t / b.duration;
       if (b.volley) {
-        const echo = b.kind === "echo", tint = echo ? "#fd88da" : "#b9c6ff";
-        circle(b.x, b.y, b.r, tint, 2, echo ? "#3c0a2dd9" : "#151331db");
-        if (!echo) drawSpr(IMG.sunBell.width ? IMG.sunBell : IMG.bell, b.x, b.y, 49, { rot: settings.reduced ? 0 : Math.sin(k * 13) * .34 });
+        const echo = b.kind === "echo", tint = echo ? (company ? "#ffa58c" : "#fd88da") : "#b9c6ff";
+        circle(b.x, b.y, b.r, tint, 2, echo ? (company ? "#310a12cc" : "#3c0a2dd9") : "#151331db");
+        if (!echo) drawSpr(company ? piece("bell") : IMG.sunBell.width ? IMG.sunBell : IMG.bell, b.x, b.y, 49, { rot: settings.reduced ? 0 : Math.sin(k * 13) * .34 });
         circle(b.x, b.y, b.r - 5, "#fff5fe", 3, null, k);
         for (const a of b.volley) line(b, a, echo ? 94 : 154, 2, tint);
         continue;
@@ -543,8 +729,8 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     for (const e of s.enemies) {
       if (e.hiddenNow || e.dead) continue;
       if (e.aimAngle != null) {
-        line(e, e.aimAngle, 270, 1.5, "#d791ff");
-        if (e.harmony != null) line(e, e.harmony, 270, 1.5, "#d791ff");
+        line(e, e.aimAngle, 270, 1.5, company ? "#e0c0e0" : "#d791ff");
+        if (e.harmony != null) line(e, e.harmony, 270, 1.5, company ? "#e0c0e0" : "#d791ff");
       }
       if (e.windT > 0) {
         if (e.type === "brute") line(e, e.lane, 220, 46, "#ff8763");
@@ -684,7 +870,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         coverage(s, selected, spot, color);
         if (mouse.inside) {
           circle(spot.x, spot.y, 26, color, 2, "#00000055");
-          drawSprite(IMG[selected.type], spot.x, spot.y, 64, error ? 0.45 : 0.78);
+          drawSprite(piece(selected.type), spot.x, spot.y, 64, error ? 0.45 : 0.78);
           const buff = s.reward === "blood" && selected.type !== "font" ? WORLD.blood : WORLD.consecration;
           const stats = GrimCards.towerLive(s, {...selected, x:spot.x, y:spot.y});
           const mark = stats.echo ? "Echo · +25%" : plan.seat ? "Perch  ·  " + Math.round(stats.range) + " range" :
@@ -707,7 +893,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       const error = s.barrierError(c, r), {wire,reclaim} = plan;
       ctx.fillStyle = reclaim ? "#79daca86" : error ? "#da284974" : wire ? "#9cf5ff66" : "#f3bc5477";
       ctx.fillRect(c*TILE+1, r*TILE+1, TILE-2, TILE-2);
-      if (!reclaim) drawSprite(IMG.barricade, c*TILE+20, r*TILE+20, TILE*1.35, 0.8);
+      if (!reclaim) drawSprite(painted("barricade"), c*TILE+20, r*TILE+20, TILE*1.35, 0.8);
       const theft = Procession.intercept(wire, s.forecast.watch);
       const hint = reclaim ? "Reclaim barricade" : error || (theft ? "Chain  ·  intercept thief" :
         wire ? "Chain  ·  slow + " + Procession.damage(s.forecast.night,wire.source) + " damage" : "Barricade only");
@@ -778,20 +964,135 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
   }
   const ground = surface(W, H), marked = surface(W, H);
-  let lastMark;
+  let lastMark, lastSoft;
+  // Reflect the last real pose in shallow water. On a toll the image stays
+  // at the old footfall, even as its owner leaves. Draw below every warning,
+  // tower and enemy and never read back pixels from the play surface.
+  function floodedFloor(p) {
+    const elapsed = clock - kneltAt;
+    const still = settings.reduced;
+    const memory = lastToll && IMG.witness && !still && !settings.subdued && elapsed < 3.9;
+    if (!reflected || still) return;
+    const depth = memory ? dSmooth(elapsed / .35) * dSmooth((3.9 - elapsed) / 1.4) : 0;
+    ctx.save();
+    function ripple(image, x, y, left, bottom, w, h, width, length, alpha) {
+      for (let i = 0; i < length; i += 2) {
+        const t = i / length;
+        const line = Math.sin(clock * 3.2 - i * .69) * Math.cos(i * .23 + clock);
+        const offset = line * (1 + t * 3.75);
+        ctx.globalAlpha = alpha * (.76 + line * .23) * (1 - .36 * t);
+        ctx.drawImage(image, left, bottom - (i + 2) * h / length, w, 2 * h / length,
+          x - width / 2 + offset, y + 18 + i, width, 2.15);
+      }
+    }
+    const a = reflected;
+    const spread = layers?.latest?.zoom || 0;
+    if (depth < 1 && a.foot) ripple(a.sheet,p.x,p.y-6,a.x,a.foot,a.width,2*a.foot-a.width,
+      a.size,73+32*spread,.52*(1-depth));
+    else if (depth < 1) ripple(a.sheet, p.x, p.y, a.x, a.y+a.width*.76, a.width, a.width*.68,
+      layers ? 96 + 57*spread : company ? 87 : 71, company ? 61 + 24*spread : 46, (company ? .49 : .32) * (1-depth));
+    if (depth) {
+      const {x,y} = lastToll;
+      if (layers) ripple(layers.print("witness", 68).sheet, x, y, 50, 153, 92, 111, 85, 90, .84 * depth);
+      else ripple(IMG.witness, x, y, 146, 383, 220, 254, 82, 86, .84 * depth);
+      ctx.strokeStyle = "#adc1c9";
+      ctx.lineWidth = .85;
+      for (let i = 0; i < 3; i++) {
+        const q = (elapsed * .49 + i / 3) % 1, radius = 12 + 50 * q;
+        ctx.globalAlpha = depth * .55 * Math.sin(q * Math.PI);
+        ctx.beginPath(); ctx.ellipse(x, y + 20, radius, radius * .24, 0, .28 + i, 4.9 + i); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function wake(s, pose, rise, charged) {
+    const p=s.player, m=pose?.motion || {peal:0,surge:0,walking:false}, r=p.r;
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    glow(0,-rise-16,84+26*m.peal,charged?"#b5cddd4a":"#a8bcca44");
+    glow(0,-rise-17,45+19*m.peal,"#c0d7dd60");
+    shadow(0,8,36);
+    // A broken reflection in the water, with an unbroken dodge gauge at
+    // the true collision radius. The space above the mask stays unmarked.
+    for(let i=0;i<3&&!settings.reduced;i++) {
+      const t=(clock*(m.walking?1.12:.49)+i/3)%1;
+      ctx.globalAlpha = Math.sin(Math.PI*t)*.57;
+      ctx.strokeStyle=i===1?"#99b3bb":"#e0d2b9";
+      ctx.lineWidth=.83;
+      ctx.beginPath();ctx.ellipse(-p.vx*.085*t,9-p.vy*.085*t,16+27*t,3+6*t,0,i*2.25+clock,i*2.25+clock+4);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    circle(0,0,r,"#070709c7",2.1,"#04060a40");
+    const ready = p.dashCd<=0;
+    circle(0,0,r,ready?(charged?"#deceb4b8":"#b3c9d4ac"):"#d5ebed",ready?.78:1.45,null,1-p.dashCd/p.dashDelay);
+    if (m.surge>.03) {
+      ctx.globalAlpha=m.surge;
+      glow(0,-rise,76,"#a8c6d5a5");
+      glow(0,-rise-44,43,"#bbdce5b2");
+      ctx.globalAlpha=1;
+    }
+    if(p.shieldMax&&p.shieldCd<=0)circle(0,0,r+5,"#acf0ffce",1.4,"#4cbaff1e");
+    ctx.restore();
+  }
+  function footmarks(s) {
+    const p=s.player, life=p.hp/p.maxHp;
+    if (life<.99) {
+      const l=Math.max(0,life)*36;
+      ctx.fillStyle="#080408d9";ctx.fillRect(p.x-19,p.y+21,38,4);
+      ctx.fillStyle=life<.3?"#ff7558":"#d48872";ctx.fillRect(p.x-18,p.y+22,l,1.8);
+    }
+    if(s.knell.charge===G.KNELL.cost){
+      const beat=Math.exp(-(s.tick%G.BEAT)*.18);
+      for(let i=-1;i<=1;i++)
+        diamond(p.x+i*6,p.y+(life<.99?30:23)-Math.abs(i),i?1.8:2.35+.37*beat,"#ffd597","#230f06");
+    }
+  }
   function knight(s, inFog, cActive, finishing) {
     const p = s.player, dying = s.dying, motion = !settings.reduced;
+    const cast = layers && s.phase==="wave" && !dying && !finishing;
     const dash = p.dashT > 0, moving = Math.hypot(p.vx, p.vy) > 25;
     const since = s.tick - (p.firedAt ?? -100), shooting = (s.phase === "wave" || finishing) && since >= 0 && since < 6;
     const angle = p.fireAngle || 0, dx = Math.cos(angle), dy = Math.sin(angle);
     if (moving && Math.abs(p.vx) > 30 && (!shooting || since > 4)) facing = Math.sign(p.vx);
     if (shooting && Math.abs(dx) > .19) facing = Math.sign(dx);
     if (dash && Math.abs(p.dashDx) > .1) facing = Math.sign(p.dashDx);
-    const size = compact ? 76 : 70, center = .484;
-    let x = p.x, y = p.y - 8, walk = 0, attack = 0, impulse = 0, lean = 0;
+    const center = enamel || layers ? .5 : .484, sx = enamel || layers ? 1 : facing;
+    let size = company ? (compact ? 93 : 87) : compact ? 76 : 70, spread = 0;
+    const ringing = dClamp01(1 - (clock - kneltAt) * 2.93);
+    let actor = IMG.hero, live;
+    if (layers) {
+      const pose = layers.actor(s, facing, moving, dash, dying);
+      mirror?.(s,dying?null:pose);
+      actor = pose.sprite; spread = pose.zoom;
+      size = (compact ? 104 : 96) + 58 * spread;
+      if (pose.motion) {
+        live = pose;
+        size = (compact ? 140 : 134) + 67*spread;
+        size += ((compact?104:96)+58*pose.start-size)*pose.entry;
+        // At the north wall the top of an opened helm can otherwise leave
+        // a fixed wide view. Keep its soles at the same point as it recedes.
+        const space=p.y-dolly.world(0,0).y+7;
+        size=Math.min(size,space/(.83-.08*spread));
+        actor.size = size;
+        actor.foot = actor.width*(.5 + pose.scale*(62+spread*9)/192);
+      }
+    } else if (enamel) {
+      const side = facing < 0 ? 1 : 0;
+      if (motion && ringing && !dying) {
+        actor = enamel(10, side * 6 + Math.round(5 * ringing));
+      } else if ((moving || dash) && !dying) {
+        const heading = dash ? Math.atan2(p.dashDy, p.dashDx) : Math.atan2(p.vy, p.vx);
+        const row = (Math.round(8 * heading / tau) + 8) % 8;
+        actor = enamel(row, motion ? Math.floor(p.walkPh * 12 / tau) % 12 : 0);
+      } else actor = enamel(8 + side, motion && !dying ? Math.floor(clock * 5) % 12 : 0);
+    }
+    if (enamel || layers) reflected = actor;
+    let rise = live ? (actor.foot/actor.width-.5)*size-11 : layers ? 17 + 23 * spread : company ? 14 : 8;
+    if (live?.entry) rise += (17 + 23*live.start-rise)*live.entry;
+    let x = p.x, y = p.y - rise, walk = 0, attack = 0, impulse = 0, lean = 0;
     const pain = dClamp01(1 - (clock - hurtAt) / .175);
-    if (motion) {
-      const step = Math.sin(p.walkPh), ringing = dClamp01(1 - (clock - kneltAt) * 2.93);
+    if (motion && !cast) {
+      const step = Math.sin(p.walkPh);
       if (dash) {
         impulse = finishing ? dSmooth(p.dashT / .11) : 1;
         lean = facing * (.37 + p.dashDy * .24) * impulse;
@@ -812,20 +1113,24 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (dying) {
       const t = dying.t, kneel = dSmooth((t - .28) / .46), fall = dSmooth((t - 1.13) / .68);
       lean = (motion ? Math.sin(t * 35) * .08 * (1 - kneel) : 0) + fall * 1.11 * dying.fallDir;
-      x = p.x + fall * 11 * dying.fallDir; y = p.y - 8 + kneel * 6 + fall * 10;
+      x = p.x + fall * 11 * dying.fallDir; y = p.y - rise + kneel * 6 + fall * 10;
       walk = 0; attack = motion ? kneel : 0; impulse = motion ? kneel * .58 : 0;
       impact.pool(p.x, p.y + 18, 44 * dSmooth((t - .8) / 2.1), .84);
+    } else if (cast) {
+      wake(s,live,rise,cActive);
+      if (live && !settings.subdued) layers.threads.draw(ctx,live,x,y,size,glow);
     } else {
       if (motion) for (const a of trails) {
         const v = 1 - a.t / .23;
-        drawSpr(IMG.hero, a.x, a.y - 5, size,
-          { sx: facing, rot: facing * .36, alpha: v * .19, center, flash: .39 });
+        drawSpr(actor, a.x, a.y - 5, size,
+          { sx, rot: facing * .36, alpha: v * .19, center, flash: .39 });
       }
       // A slim rim and the split arrow keep the dark helmet visible
       // when the circle fills up. The rim also counts down the dodge.
-      glow(p.x, p.y - 5, 52, cActive ? "#da862f82" : "#ffcb8136");
+      glow(p.x, p.y - 5, 52, enamel || layers ? (cActive ? "#c6d6df70" : "#a9bbce51") : cActive ? "#da862f82" : "#ffcb8136");
+      if (company) glow(p.x - 3, p.y - 29, 41, "#a1b6ce65");
       circle(p.x, p.y, 26, "#100b08ec", 4, "#1409076e");
-      circle(p.x, p.y, 26, dash ? "#fffbe6" : cActive ? "#ffc568" : "#edd6a9", 2.1,
+      circle(p.x, p.y, 26, dash ? "#fffbe6" : (enamel || layers) && cActive ? "#e0d3bd" : cActive ? "#ffc568" : "#edd6a9", 2.1,
         null, 1 - p.dashCd / p.dashDelay);
       if (p.shieldMax && p.shieldCd <= 0) circle(p.x, p.y, 31, "#acf0ffce", 1.75, "#4cbaff1e");
       if (s.knell.charge === G.KNELL.cost) {
@@ -837,14 +1142,28 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         }
       }
     }
-    shadow(p.x, p.y + 21, 25);
-    drawSpr(IMG.hero, x, y, size, { sx: facing, rot: lean, center, walk, attack, impulse,
+    if (!cast) shadow(p.x, p.y + 21, 25);
+    if (!layers && enamel && !dying) actor = pressure()?.knight(facing < 0 ? 1 : 0, p.x, p.y - rise, size) || actor;
+    if (cast) { ctx.save(); ctx.imageSmoothingEnabled = actor.width>192; }
+    drawSpr(actor, x, y, size, { sx, rot: lean, center, walk, attack, impulse,
       lift: motion && moving && !dash && !dying ? Math.cos(p.walkPh) : 0,
       alpha: (p.invuln > 0 && !dying ? .9 : 1) * (inFog ? .72 : 1),
-      flash: dash ? .29 * (finishing ? impulse : 1) : pain * (motion ? .57 : .2) });
-    if (!dying) {
+      flash: live ? 0 : dash ? .29 * (finishing ? impulse : 1) : pain * (motion ? .57 : .2) });
+    if (cast) {
+      ctx.restore();
+      if (s.hands.length || s.blasts.length) {
+        // Restore the danger boundary across the greaves. The physical
+        // footprint is small even when the coat above it parts completely.
+        ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,p.r+10,0,tau);ctx.clip();
+        grasp.boundary(s);
+        for(const b of s.blasts)circle(b.x,b.y,b.r,b.volley?"#f2d7e1":"#ff8363",1.1);
+        ctx.restore();
+      }
+      footmarks(s);
+    }
+    else if (!dying) {
       // A fixed chevron always points to the center of the collision disk.
-      const yy = Math.max(3, p.y - (compact ? 59 : 55)) + (motion ? 2 * Math.sin(clock * 3) : 0);
+      const yy = Math.max(3, p.y - (layers ? rise + size*.415 + 13 : company ? (compact ? 68 : 64) : compact ? 59 : 55)) + (motion ? 2 * Math.sin(clock * 3) : 0);
       ctx.fillStyle = "#fff2ba"; ctx.strokeStyle = "#1c1005"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(p.x-10, yy); ctx.lineTo(p.x, yy+10); ctx.lineTo(p.x+10, yy);
       ctx.lineTo(p.x, yy+3); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -856,14 +1175,22 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   }
 
   function floor(map, decals) {
-    if (groundMap !== map) {
+    if (groundMap !== map || (company && lastSoft !== settings.subdued)) {
+      lastSoft = settings.subdued;
       lastMark = null;
       const g = ground.getContext("2d", { alpha: false });
-      g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+      g.setTransform(ground.width/W,0,0,ground.height/H,0,0);
       g.fillStyle = "#141619"; g.fillRect(0, 0, W, H);
-      if (!scenery?.plate(g,map) && IMG.arena.naturalWidth) {
+      if (company) company.floor(g,map,W,H);
+      else if (!scenery?.plate(g,map) && IMG.arena.naturalWidth) {
         g.drawImage(IMG.arena, 0, 0, W, H);
         g.fillStyle = "#08050523"; g.fillRect(0, 0, W, H);
+      }
+      if (transept && map.site?.region === "gate") {
+        g.save();
+        g.globalAlpha = .86;
+        g.drawImage(transept, 0, 0, W, H);
+        g.restore();
       }
       const walls = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -875,13 +1202,24 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
         g.fillStyle = shade; g.fillRect(x - 28, y - 30, 96, 96);
         walls.push([x, y]);
       }
-      const covered = scenery?.frieze(g, map);
-      for (const [x, y] of walls) {
-        if (covered?.has(x / TILE + COLS * y / TILE)) continue;
-        masonry(g, x, y);
-        if (!scenery?.crown(g, map, x, y)) crossing.stone(g, map, x, y);
+      if (company) company.masonry(g, map, walls);
+      else {
+        const covered = scenery?.frieze(g, map);
+        for (const [x, y] of walls) {
+          if (covered?.has(x / TILE + COLS * y / TILE)) continue;
+          masonry(g, x, y);
+          if (!scenery?.crown(g, map, x, y)) crossing.stone(g, map, x, y);
+        }
       }
       crossing.architecture(g, map);
+      if (transept && map.site?.region === "gate") {
+        // Stain the stone alone. Preserve the value of fire and danger marks.
+        g.save();
+        const shade = g.createRadialGradient(W*.5,H*.46,55,W*.5,H*.52,W*.61);
+        shade.addColorStop(0,"#0b15224b"); shade.addColorStop(.62,"#08101a50"); shade.addColorStop(1,"#04060bd0");
+        g.fillStyle = shade; g.fillRect(0,0,W,H);
+        g.restore();
+      }
       for (const b of map.fires) {
         const light = g.createRadialGradient(b.x, b.y, 1, b.x, b.y, 139);
         light.addColorStop(0, "#ff9b242e"); light.addColorStop(.37, "#fe721615"); light.addColorStop(1, "#c63d0000");
@@ -894,7 +1232,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (!decals.length || settings.subdued) { ctx.drawImage(ground, 0, 0, W, H); return; }
     if (lastMark !== decals[decals.length - 1]) {
       const g = marked.getContext("2d", { alpha: false });
-      g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+      g.setTransform(marked.width/W,0,0,marked.height/H,0,0);
       g.drawImage(ground, 0, 0, W, H);
       impact.floor(decals, g);
       lastMark = decals[decals.length - 1];
@@ -907,7 +1245,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     const beat = hot ? .95 : .67, wind = Math.sin(t * 5.2 + b.x);
     glow(0, -7, r, hot ? "#ff8a216e" : "#ff662231");
     if (hot) circle(0, 0, r, "#f4904593", 1.5);
-    if (IMG.brazier.width) drawSprite(IMG.brazier, 0, -4, 54, 1);
+    if (painted("brazier").width) drawSprite(painted("brazier"), 0, -4, company ? 62 : 54, 1);
     glow(0, -4, beat * (35 + 6 * wind), hot ? "#ffbb52e8" : "#ff951e60");
     for (let i = 0; i < 9; i++) {
       const k = (t * .84 + i * .37) % 1;
@@ -920,7 +1258,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
   // Cut the missile silhouettes once. A bright quarrel is friendly. The
   // slit pupil of an incoming spell stays dead center on its hit circle.
   const missiles = new Map();
-  const ink = { bolt: "#f7ac56", return: "#7eeee2", spike: "#eddbb3", frost: "#a9dbff",
+  const ink = drowned ? {
+    bolt:"#efc78d", return:"#87ebdc", spike:"#ebddbb", frost:"#aecfe4",
+    ember:"#f9763d", echo:"#fe6051", hex:"#d697bc", toll:"#a9aecb"
+  } : { bolt: "#f7ac56", return: "#7eeee2", spike: "#eddbb3", frost: "#a9dbff",
     ember: "#ff6d1e", echo: "#ea4172", hex: "#cb7bfb", toll: "#a18afb" };
   function missile(kind) {
     if (missiles.has(kind)) return missiles.get(kind);
@@ -937,7 +1278,19 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     g.fillStyle = hot; g.fillRect(-22, -22, 44, 44);
     const tail = g.createLinearGradient(-44, 0, 1, 0);
     tail.addColorStop(0, col + "00"); tail.addColorStop(1, col + "ce");
-    if (bad) {
+    if (bad && drowned) {
+      // Broken enamel around a long vertical wound. Its center remains
+      // exactly at the position used by the spell's collision test.
+      shape(tail,null,"M6 0L-28 -7L-16 -2L-49 0L-14 2L-33 5L-3 5Z");
+      shape("#180a10","#050608","M11 0L6 -5L0 -9L-8 -6L-23 -6L-15 -3L-27 0L-16 1L-22 6L-9 5L0 9L6 5Z",2.2);
+      shape(col,null,"M10 0L1 -8L-7 -5L-17 -4L-10 0L-21 2L-8 3L-1 8L6 4Z");
+      shape("#f4e4ce","#321317","M8 0L3 -4L-1 -6L-4 -4L-9 -3L-6 0L-10 1L-2 5L3 4Z",.78);
+      shape(col,null,"M6 0L-1 -4L-7 0L0 4Z");
+      shape("#12080b",null,"M0 -6L1.97 -1L0 6L-2 1Z");
+      g.fillStyle="#fff";g.fillRect(-1.6,-2.8,1.27,1.27);
+      g.strokeStyle=col;g.lineWidth=.79;g.beginPath();g.moveTo(-7,-6);g.lineTo(-22,-9);
+      g.moveTo(-4,6);g.lineTo(-15,9);g.stroke();
+    } else if (bad) {
       // A moving, bloodshot eye. The white and slit surround the exact
       // collision point. Even a muted display distinguishes it from ash.
       shape(tail, null, "M3 -7Q-11 -8 -26 -4L-18 -3L-49 3L-20 2L-29 8L-7 4L0 8Z");
@@ -1041,24 +1394,71 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     const now = clock * 1000;
     const width = ui.nativeSize && (state !== "build" || coda) ? W : pixels;
     if (cv.width !== width) {
-      for (const layer of [cv,ground,marked]) {
-        layer.width = width; layer.height = width * H / W;
+      cv.width = width; cv.height = width * H / W;
+      // When a busy fight drops to native resolution, keep its static
+      // floor. Rebuilding the whole nave here would stall the next input.
+      if (!company || !ui.nativeSize || groundMap !== s.map) {
+        for (const layer of [ground,marked]) {
+          layer.width = width; layer.height = cv.height;
+        }
+        groundMap = null;
       }
-      groundMap = null;
     }
     ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
     ctx.save();
     ctx.fillStyle = "#08080a"; ctx.fillRect(0, 0, W, H);
+    const cast = layers && state === "wave" && !coda;
+    const live = cast && !ui.inspect && !settings.reduced;
+    const follow = live && !ui.overview && !ui.barrier && !ui.resting;
+    // A held exposure keeps the gallery projection. Pass its exact camera
+    // to the moving shot so the first input doesn't cut to another view.
+    if (layers && held && ui.inspect) {
+      const boss = enemies.find(e => e.type === "vesper" && !e.dead);
+      const bell = layers.subject === "bell" && towers.find(t => t.type === "bell");
+      const focus = boss || bell || player;
+      const hand = !boss && s.hands[0];
+      const zoom = boss ? 2.24 : bell ? 3.85 : hand ? 1.52 : 2.48;
+      ctx.translate(W/2, H*.43);
+      ctx.scale(zoom, zoom);
+      if (hand) {
+        const half = W/2/zoom;
+        ctx.translate(-Math.max(half, Math.min(W-half, (player.x + hand.x)/2)), -(player.y + hand.y)/2);
+      } else ctx.translate(-focus.x - (boss || bell ? 0 : 10), -focus.y + (boss ? 22 : bell ? 24 : 54));
+      dolly.acquire(ctx.getTransform(),cv.width/W,clock);
+    } else if (cast && ((ui.turn && !ui.overview) || ui.standby)) {
+      // An unmoving lens for the held first beat. As soon as there is
+      // input the follow camera can ease out from this exact projection.
+      const zoom = ui.standby ? 2.42 : settings.reduced ? 4.1 : 3.38;
+      ctx.translate(W/2, H*.50);
+      ctx.scale(zoom,zoom);
+      ctx.translate(-player.x, -player.y + (settings.reduced ? 20 : 46));
+      dolly.acquire(ctx.getTransform(),cv.width/W,clock);
+    } else if (follow) {
+      const {x,y,z} = dolly.follow(s,clock);
+      ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-x,-y);
+    } else if (live) dolly.acquire(ctx.getTransform(),cv.width/W,clock);
+    else dolly?.reset();
     if (shake > 0 && !settings.reduced) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
     impact.camera(s, delta);
+    if (live) dolly.remember(ctx.getTransform(),cv.width/W);
     floor(s.map, decals);
+    const cActive = inCircle(player.x, player.y), placing = state === "build" && ui.selected;
+    const radius = circleRNow, cw = s.map.circle.x, ch = s.map.circle.y;
+    const combat = state === "wave", lit = placing || !combat || cActive;
+    const beat = Math.floor(s.tick / G.BEAT) % 4;
+    const accent = combat && !settings.reduced && !ui.turn ? Math.exp(-(s.tick % G.BEAT) * .15) : 0;
+    if (cast && font) font(cw,ch,radius,lit,beat,accent,1-(clock-kneltAt)*1.35,settings.subdued);
+    company?.surface(s, clock, scaleOf, piece);
+    if ((enamel || layers) && state === "wave" && !dying && !coda) floodedFloor(player);
     if (s.road) scenery?.animation(ctx, s, clock);
     impact.apparition(s);
+    const pass = pressure();
+    pass?.floor(s);
     for (const block of s.map.blocks.values()) {
       if (block.kind !== "rubble") continue;
       const x = block.c * TILE, y = block.r * TILE;
       shadow(x + 20, y + 34, 19);
-      drawSpr(IMG.rubble, x + 20, y + 20, TILE * 1.26,
+      drawSpr(painted("rubble"), x + 20, y + 20, TILE * 1.26,
         { sx: block.c % 2 ? 1 : -1, rot: .23 * Math.sin(x+y), alpha: .55 + .45 * block.hp / G.TERRAIN.rubbleHp });
     }
     if (!settings.reduced && !s.road) for (const em of embers) {
@@ -1069,27 +1469,25 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     ctx.globalAlpha = 1;
     // Twelve notches mark the exact buff radius. Three stones answer on
     // each beat of the bar. Keep their glow below the red warning layer.
-    const cActive = inCircle(player.x, player.y), placing = state === "build" && ui.selected;
-    const radius = circleRNow, cw = s.map.circle.x, ch = s.map.circle.y;
-    const combat = state === "wave", lit = placing || !combat || cActive;
-    const beat = Math.floor(s.tick / G.BEAT) % 4;
-    const accent = combat && !settings.reduced ? Math.exp(-(s.tick % G.BEAT) * .15) : 0;
-    circle(cw, ch, radius, "#090605c1", 4, placing ? "#ffd27616" : lit ? "#ffc04b09" : "#cd973705");
-    circle(cw, ch, radius, placing ? "#ffda88e9" : lit ? "#dcad69ae" : "#ddad746e", placing ? 2.5 : 1.6);
-    circle(cw, ch, radius - 5, lit ? "#d2964954" : "#d2964938", .9);
-    ctx.save(); ctx.translate(cw, ch);
-    for (let i = 0; i < 12; i++) {
-      const hit = i % 4 === beat ? accent : 0;
-      ctx.globalAlpha = (lit ? .53 : .32) + hit * .42;
-      ctx.strokeStyle = "#ffcb77"; ctx.lineWidth = 1.6 + hit * 1.24;
-      ctx.beginPath(); ctx.arc(0, 0, radius, -Math.PI/2 - .13, -Math.PI/2 + .13); ctx.stroke();
-      ctx.lineWidth = 1.35 + hit; ctx.beginPath();
-      ctx.moveTo(0, -radius - (i % 3 ? 3 : 6));
-      ctx.lineTo(0, -radius + (i % 3 ? 5 : 9) + hit * 5); ctx.stroke();
-      if (hit > .15) glow(0, -radius, 7 + hit * 4, "#ffc47896");
-      ctx.rotate(tau / 12);
+    if (!cast || !font) {
+      circle(cw, ch, radius, "#090605c1", 4, placing ? "#ffd27616" : lit ? "#ffc04b09" : "#cd973705");
+      const edge = enamel || layers ? (lit ? "#c2a885b0" : "#b6ada16e") : lit ? "#dcad69ae" : "#ddad746e";
+      circle(cw, ch, radius, placing ? "#ffda88e9" : edge, placing ? 2.5 : 1.6);
+      circle(cw, ch, radius - 5, lit ? "#d2964954" : "#d2964938", .9);
+      ctx.save(); ctx.translate(cw, ch);
+      for (let i = 0; i < 12; i++) {
+        const hit = i % 4 === beat ? accent : 0;
+        ctx.globalAlpha = (lit ? .53 : .32) + hit * .42;
+        ctx.strokeStyle = "#ffcb77"; ctx.lineWidth = 1.6 + hit * 1.24;
+        ctx.beginPath(); ctx.arc(0, 0, radius, -Math.PI/2 - .13, -Math.PI/2 + .13); ctx.stroke();
+        ctx.lineWidth = 1.35 + hit; ctx.beginPath();
+        ctx.moveTo(0, -radius - (i % 3 ? 3 : 6));
+        ctx.lineTo(0, -radius + (i % 3 ? 5 : 9) + hit * 5); ctx.stroke();
+        if (hit > .15) glow(0, -radius, 7 + hit * 4, "#ffc47896");
+        ctx.rotate(tau / 12);
+      }
+      ctx.restore();
     }
-    ctx.restore();
     if (rimPulse > 0) {
       ctx.globalAlpha = rimPulse * .66;
       circle(cw, ch, radius + 3, "#ff7151", 3);
@@ -1099,7 +1497,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       if (!s.lights[index]) {
         glow(bz.x,bz.y,89,"#00010aff");
         glow(bz.x,bz.y,54,"#000007ff");
-        if (IMG.skull.width) drawSprite(IMG.skull,bz.x,bz.y,44,.87);
+        if (IMG.skull.width || company) drawSprite(company?.art("rubble") || IMG.skull,bz.x,bz.y,44,.87);
         ctx.globalAlpha=.32; ctx.drawImage(mist,bz.x-36,bz.y-51,72,63); ctx.globalAlpha=1;
         continue;
       }
@@ -1142,19 +1540,21 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     // towers
     for (const w of wrecks) { // wreckage: flat, splintered, and still in the way
       ctx.fillStyle = "rgba(30,22,14,0.5)"; ctx.beginPath(); ctx.ellipse(w.x, w.y + 8, w.r, w.r * 0.45, 0, 0, 6.283); ctx.fill();
-      drawSpr(IMG.barricade, w.x, w.y + 4, TILE * 1.3, { rot: 1.35, sy: 0.5, alpha: Math.min(0.85, w.ttl / w.max * 1.4) });
+      drawSpr(painted("barricade"), w.x, w.y + 4, TILE * 1.3, { rot: 1.35, sy: 0.5, alpha: Math.min(0.85, w.ttl / w.max * 1.4) });
     }
     for (const b of barriers) {
       shadow(b.c * TILE + 20, b.r * TILE + 36, 20);
       const bhf = b.hp / b.max; // v19: a chewed barricade LEANS and slumps as it goes — damage you can read at a glance
-      drawSpr(IMG.barricade, b.c * TILE + 20, b.r * TILE + 20, TILE * 1.35, { rot: (1 - bhf) * 0.14 * (((b.c + b.r) % 2) ? 1 : -1), sy: 0.82 + 0.18 * bhf, alpha: 0.72 + 0.28 * bhf });
+      drawSpr(painted("barricade"), b.c * TILE + 20, b.r * TILE + 20, TILE * 1.35, { rot: (1 - bhf) * 0.14 * (((b.c + b.r) % 2) ? 1 : -1), sy: 0.82 + 0.18 * bhf, alpha: 0.72 + 0.28 * bhf });
       const f = b.hp / b.max;
       if (f < 1) {
         ctx.fillStyle = "rgba(6,5,8,0.7)"; ctx.fillRect(b.c * TILE + 4, b.r * TILE + TILE - 7, TILE - 8, 4);
         ctx.fillStyle = f > 0.4 ? "#a98a54" : "#d7263d"; ctx.fillRect(b.c * TILE + 4, b.r * TILE + TILE - 7, (TILE - 8) * f, 4);
       }
     }
-    for (const d of lastFalls.length ? lastFalls : dyingFx) {
+    const falls = lastFalls.length ? lastFalls : dyingFx;
+    for (const d of falls) {
+      if (pass && d.type === "vesper") continue;
       const dur = d.dur, t = coda?.reduced ? dur : d.t;
       const jerkK = !settings.reduced && t < 0.1 ? 1 - t / 0.1 : 0;
       const jx = d.x + d.kbx * 5 * jerkK, jy = d.y + d.kby * 5 * jerkK;
@@ -1167,8 +1567,10 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       shadow(jx, jy + sc * 0.42, sc * 0.5);
       let al = 0.98; if (d.type === "wraith") al *= 1 - 0.45 * k;
       al *= 1 - (lastFalls.length ? 0.9 : 0.42) * k;
-      drawSpr(IMG[d.type], jx + xJ, jy + sinkY, sc, { rot, alpha: al, sy, sx: 1 + (1 - sy) * 0.35 });
-      if (k < .57) {
+      const burst = dSmooth(t/.15) * (1 - dSmooth((t-.26)/.55));
+      const shell = company?.art(d.type, null, 0, burst) || piece(d.type);
+      drawSpr(shell, jx + xJ, jy + sinkY, sc * (1 + .56 * (shell.open || 0)), { rot, alpha: al, sy, sx: 1 + (1 - sy) * 0.35 });
+      if (k < .57 && !piece(d.type)?.marks) {
         ctx.save(); ctx.translate(jx + xJ, jy + sinkY); ctx.rotate(rot); ctx.scale(1, sy);
         ctx.globalAlpha = 1 - k / .57; eyes(d.type, sc, false, false); ctx.restore();
       }
@@ -1180,11 +1582,19 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       const al = 0.58 * dClamp01(4 - c.t);
       const csy = c.sy || 1;
       impact.pool(c.x, c.y + c.s * .25, c.s * .56, .61, c);
+      if (pass && c.type === "vesper") continue;
       shadow(c.x, c.y + c.s * 0.42, c.s * 0.5);
-      const sc = c.s / 3.4 * stature[c.type] * (compact && c.s < 100 ? 1.07 : 1);
-      drawSpr(IMG[c.type], c.x, c.y + sink - jerk * 2, sc * 0.97, { rot, alpha: al, sy: csy, sx: 1 + (1 - csy) * 0.35 });
+      const sc = c.s / 3.4 * (company ? carvedStature : stature)[c.type] * (compact && c.s < 100 ? 1.07 : 1);
+      drawSpr(piece(c.type), c.x, c.y + sink - jerk * 2, sc * 0.97, { rot, alpha: al, sy: csy, sx: 1 + (1 - csy) * 0.35 });
     }
     for (const t of towers) {
+      // The first belfry rises directly behind the knight. Ease its value
+      // down where the two silhouettes cross, including its level marker.
+      if (live) {
+        const gap = Math.max(0,t.y-player.y,player.y-90-t.y);
+        const overlap = dSmooth((81-Math.abs(t.x-player.x))/57) * dSmooth((64-gap)/60);
+        ctx.save(); ctx.globalAlpha = 1 - overlap * .87;
+      }
       const gold = inCircle(t.x, t.y);
       if (t.type === "font") circle(t.x, t.y, GrimCards.reach(s,t), "#f6585f50", 1, "#ee30320e");
       if (gold) circle(t.x, t.y, 26, "#ffc46b93", 1.5, "#b9661721");
@@ -1195,9 +1605,16 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       shadow(t.x, t.y + 19, 24);
       const perched=GrimCards.high(s,t);
       if (perched) glow(x,y-18,43,"#85cdff66");
-      drawSpr(IMG[t.type], x, y - (perched ? 11 : 4), 74, { rot: swing, sx: fl, sy: 1 / fl });
+      const tower = piece(t.type, t.tollAnim), spread = tower.open || 0;
+      drawSpr(tower, x, y - (perched ? 11 : 4) - (company ? 4 : 0) - spread * 17,
+        (company ? 79 : 74) + spread * 43, { rot: swing, sx: fl, sy: 1 / fl });
       diamond(t.x, t.y + 29, 8, "#0e0d0a", G.RARITIES[t.rarityIdx].color);
       label(t.level, t.x, t.y + 33, gold ? "#ffe2a1" : "#ddd5c6", 13);
+      if (live) ctx.restore();
+    }
+    if (pass) {
+      pass.contact();
+      for (const d of falls) if (d.type === "vesper") pass.fall(d, scaleOf(d));
     }
     grasp.draw(s);
     if (combat) warnings(s);
@@ -1217,7 +1634,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       }
       const y = b.y - 13 + pulse * 3;
       glow(b.x, y, 42, "#ffc330bf");
-      if (IMG.flame.width) drawSprite(IMG.flame, b.x, b.y - 5, 71, 1);
+      if (IMG.flame.width || company) drawSprite(company?.art("pyre") || IMG.flame, b.x, b.y - 5, 71, 1);
       else diamond(b.x, y, 14, "#ef9f2a", "#ffce50");
       label("+" + WORLD.beaconAsh + "  ·  " + Math.ceil(b.t) + "s", b.x, b.y + 34, "#fff5aa", 19);
     }
@@ -1248,7 +1665,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
     if (ui.pin) trail(ui.pin);
     else if (ui.scout && s.phase==="wave" && s.hunt?.forecast) prediction(player,s.hunt.forecast);
-    impact.trails(s, trails);
+    if (!live || settings.subdued) impact.trails(s, trails);
     const D = knight(s, inFogAt(player.x, player.y), cActive, !!coda);
     if (state === "wave" && ui.step) RoadSteps.draw(ctx, player, ui.step, compact);
     if (fading > 0) {
@@ -1257,13 +1674,15 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       for (const b of ebolts) projectile(b, true);
       ctx.globalAlpha = 1;
     }
-    // lightning
+    // A paused exposure may redraw many times as the camera turns.
+    // Keep each branch still until the game clock resumes.
+    const jitter = ui.inspect && zaps.length ? G.rng(s.tick + 1771) : Math.random;
     for (const z of zaps) {
       if (z.t >= z.ttl) continue;
       ctx.strokeStyle = `rgba(255,233,168,${fading * (1 - z.t / z.ttl)})`; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(z.x1, z.y1);
-      const mx = (z.x1 + z.x2) / 2 + (settings.reduced ? 0 : Math.random() * 18 - 9);
-      const my = (z.y1 + z.y2) / 2 + (settings.reduced ? 0 : Math.random() * 18 - 9);
+      const mx = (z.x1 + z.x2) / 2 + (settings.reduced ? 0 : jitter() * 18 - 9);
+      const my = (z.y1 + z.y2) / 2 + (settings.reduced ? 0 : jitter() * 18 - 9);
       ctx.lineTo(mx, my); ctx.lineTo(z.x2, z.y2); ctx.stroke();
     }
     // particles & texts
@@ -1280,7 +1699,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
       ctx.lineTo(p.x + p.size * .48, p.y - p.size * .28); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    impact.strikes(s); impact.letter();
+    impact.strikes(s); impact.letter(live ? player : null);
     if (coda && !coda.reduced) gather(player, coda);
     if (combat && s.road) scenery?.binding(ctx,s,clock,true,compact);
     if (combat) crossing.drain(s,compact);
@@ -1288,6 +1707,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     if (ui.pin) prediction(player,ui.pin.point);
     ctx.restore();
     impact.veil(s, coda ? fading : 0);
+    if (follow) dolly.drawBearings(ctx,s,glow);
     if (state === "dying" && dying) {
       const t = dying.t, cx = D._px, cy = D._py;
       // Let the last movement of the enemies recede behind the wisp.
@@ -1322,5 +1742,7 @@ window.GrimArena = function (cv, settings, retryArt, onCastReady, invalidate) {
     }
   }
   reset();
-  return { reset, settle, event, afterHit, prepare, tick, render, scenery };
+  return { reset, settle, event, afterHit, prepare, tick, render, scenery, studyReady, prepareStudy,
+    setHeld, inspect: (...args) => layers?.inspect(...args),
+    toWorld: (x,y) => dolly?.world(x,y) ?? { x, y } };
 };

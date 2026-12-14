@@ -1,0 +1,188 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack  /  Ashglass",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "XIV   /   Interment\nFour Idol casts. Only the Grave Watch receives motion. Load the four selected studies from XII into their named inputs. The witness is hidden inside the others. Four paid calls.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "knight",
+      "type": "upload",
+      "name": "Grave watch A",
+      "x": 510,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "knight-model",
+      "type": "model3d",
+      "name": "Knight",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "speridlabs/idol/max/turbo",
+        "prompt": "",
+        "modelOpts": {
+          "image_type": "synthetic",
+          "enable_pbr": false,
+          "rig": true,
+          "mesh_resolution": 1024,
+          "seed": 41023,
+          "animations": [
+            "walk",
+            "idle",
+            "run"
+          ]
+        }
+      }
+    },
+    {
+      "id": "vesper",
+      "type": "upload",
+      "name": "Mother at the window A",
+      "x": 510,
+      "y": 870,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "vesper-model",
+      "type": "model3d",
+      "name": "Vesper",
+      "x": 980,
+      "y": 870,
+      "w": 300,
+      "fields": {
+        "model": "speridlabs/idol/max/turbo",
+        "prompt": "",
+        "modelOpts": {
+          "image_type": "synthetic",
+          "enable_pbr": false,
+          "rig": false,
+          "mesh_resolution": 1024,
+          "seed": 41023
+        }
+      }
+    },
+    {
+      "id": "bell",
+      "type": "upload",
+      "name": "Mourning bell A",
+      "x": 510,
+      "y": 1670,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "bell-model",
+      "type": "model3d",
+      "name": "Bell",
+      "x": 980,
+      "y": 1670,
+      "w": 300,
+      "fields": {
+        "model": "speridlabs/idol/max/turbo",
+        "prompt": "",
+        "modelOpts": {
+          "image_type": "synthetic",
+          "enable_pbr": false,
+          "rig": false,
+          "mesh_resolution": 1024,
+          "seed": 41023
+        }
+      }
+    },
+    {
+      "id": "witness",
+      "type": "upload",
+      "name": "Witness B",
+      "x": 510,
+      "y": 2470.0000000000005,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "witness-model",
+      "type": "model3d",
+      "name": "Witness",
+      "x": 980,
+      "y": 2470.0000000000005,
+      "w": 300,
+      "fields": {
+        "model": "speridlabs/idol/max/turbo",
+        "prompt": "",
+        "modelOpts": {
+          "image_type": "synthetic",
+          "enable_pbr": false,
+          "rig": false,
+          "mesh_resolution": 1024,
+          "seed": 41023
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "knight",
+        "port": "image"
+      },
+      "to": {
+        "node": "knight-model",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "vesper",
+        "port": "image"
+      },
+      "to": {
+        "node": "vesper-model",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "bell",
+        "port": "image"
+      },
+      "to": {
+        "node": "bell-model",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "witness",
+        "port": "image"
+      },
+      "to": {
+        "node": "witness-model",
+        "port": "image"
+      }
+    }
+  ]
+}

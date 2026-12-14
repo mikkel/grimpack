@@ -107,7 +107,9 @@ window.GrimCrossing = function (ctx, settings, art) {
     }
     ctx.globalAlpha = arriving ? 0.98 : d.total ? 0.66 + 0.32 * ink : 0.34;
     shadow(cx, cy + h * 0.37, w * 0.49);
-    if (IMG.arch) ctx.drawImage(IMG.arch, cx - w / 2, cy - h / 2, w, h);
+    const arch = art.arch?.();
+    if (arch) arch(ctx, cx, cy, w, h);
+    else if (IMG.arch) ctx.drawImage(IMG.arch, cx - w / 2, cy - h / 2, w, h);
     else circle(cx, cy, 25, "#884c3b", 2, "#180207ee");
     if (awake) {
       ctx.globalAlpha = arriving ? 1 : ink;
@@ -162,7 +164,9 @@ window.GrimCrossing = function (ctx, settings, art) {
       glow(x, y, 52, light ? "#84effda2" : "#42cde34e");
       ctx.globalAlpha = opacity;
     }
-    if (IMG.perch) ctx.drawImage(IMG.perch, x - r / 2, y - r * 0.39, r, r * 0.87);
+    const pedestal = art.perch?.();
+    if (pedestal) pedestal(ctx, x, y, r);
+    else if (IMG.perch) ctx.drawImage(IMG.perch, x - r / 2, y - r * 0.39, r, r * 0.87);
     else circle(x, y, 23, "#83ccd8", 2, "#142637");
     if (light || ink) {
       if (!light) ctx.globalAlpha = ink;

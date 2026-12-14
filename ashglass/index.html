@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ashglass · The Drowned Nave · Grimpack</title>
+<meta name="description" content="There is something in the drowned knight’s armor. Ring the Grave Bell, turn the figures and enter the first night of Grimpack.">
+<meta name="theme-color" content="#080910">
+<link rel="icon" href="../assets/ashglass/knight-icon.webp">
+<link rel="preload" as="image" href="../assets/ashglass/west.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/cinzel-decorative-700.woff2">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="folio.mjs"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="seal" viewBox="0 0 48 52">
+    <g stroke="currentColor" fill="none">
+    <path d="M24 2 44 21 39 39 24 50 9 39 4 21Z M24 7 40 22 36 37 24 46 12 37 8 22Z"/>
+    <circle cx="24" cy="26" r="12.5"/>
+    <path d="M4 21h9L2 12l16 5M44 21h-9l11-9-16 5M12 33 5 36l3-8M36 33l7 3-3-8"/>
+    </g>
+    <path fill="currentColor" d="M24 0 27 22 39 26 27 29 24 47 21 29 9 26 21 22Z"/>
+    <path fill="#12101b" d="m24 19 2 7-2 6-2-6z"/>
+  </symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 0 2 9 10 3-10 2-2 10-2-10-10-2 10-3Z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM15.8 8a6 6 0 0 1 0 8M18.7 4.8a10 10 0 0 1 0 14.4"/></symbol>
+  <symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M11 4V2h2v2M4 18q2.4-4.1 2.4-8.5A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 5.6 5.5Q17.6 14 20 18ZM6 15h12m-8 5q2 4 4 0M2 7q.4-3 3-4.5M22 7q-.4-3-3-4.5"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="orbit" viewBox="0 0 24 24"><path d="M5 7q-4 1.6-4 5c0 7 22 7 22 0q0-3-4-5M9 14l3 3-3 3M12 3v10M9 6l3-3 3 3"/></symbol>
+  <symbol id="motion" viewBox="0 0 24 24"><path d="M9 5 20 12 9 19Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M3 17v4h18v-4"/></symbol>
+</svg>
+<main>
+  <section class="stage" id="reliquary" aria-labelledby="title" data-subject="knight">
+    <div class="scene" aria-hidden="true">
+      <div class="sky west"></div><div class="sky vale"></div><div class="sky choir"></div>
+      <div class="aisle"></div>
+      <div class="shade"></div>
+      <canvas id="ash"></canvas>
+    </div>
+    <header>
+      <a href="#reliquary" class="brand" aria-label="Grimpack"><svg aria-hidden="true"><use href="#seal"/></svg><span>Grimpack</span></a>
+      <nav aria-label="Art study">
+        <a href="#reliquary" class="current">The vigil</a>
+        <a href="#guide">Art guide</a>
+        <a href="#workshop">Workshop</a>
+      </nav>
+      <div class="options">
+        <button id="sound" aria-label="Bell sound" aria-pressed="false" title="Enable bell sound"><svg><use href="#quiet"/></svg></button>
+        <a href="../?art=ashglass&amp;night=1" class="play" aria-label="Enter the first night"><span>Enter<span class="extra"> the night</span></span><svg><use href="#arrow"/></svg></a>
+      </div>
+    </header>
+    <div class="description">
+      <div class="eyebrow"><span class="ray"></span>The drowned nave</div>
+      <h1 id="title">Ashglass</h1>
+      <p id="caption" aria-live="polite">They pulled him out of the water nine years ago. You can still hear him swallowing.</p>
+      <div class="actions">
+        <button id="toll" class="gild"><span><svg><use href="#bell"/></svg>Ring the bell</span></button>
+        <button id="open" aria-pressed="false"><svg><use href="#layers"/></svg><span>Hold open</span></button>
+      </div>
+      <div class="chooser" role="group" aria-label="Choose a relic">
+        <button data-relic="knight" aria-pressed="true"><span><img src="../assets/ashglass/knight-icon.webp" alt=""></span>Grave-knight</button>
+        <button data-relic="bell" aria-pressed="false"><span><img src="../assets/ashglass/bell-icon.webp" alt=""></span>Grave Bell</button>
+        <button data-relic="vesper" aria-pressed="false"><span><img src="../assets/ashglass/vesper-icon.webp" alt=""></span>Vesper</button>
+      </div>
+    </div>
+    <div class="showcase">
+      <canvas id="water" width="512" height="124" aria-hidden="true"></canvas>
+      <div class="footshade"></div>
+      <div class="figure" id="figure" role="slider" tabindex="0" aria-label="Turn the grave-knight" aria-valuemin="0" aria-valuemax="359" aria-valuenow="54" aria-describedby="turn-hint">
+        <img src="../assets/ashglass/knight.webp" alt="" id="poster">
+        <canvas id="witness" width="512" height="512" aria-hidden="true"></canvas>
+        <canvas id="sculpture" width="512" height="512" aria-hidden="true"></canvas>
+      </div>
+      <div class="orbit">
+        <span id="turn-hint"><svg><use href="#orbit"/></svg><span>Drag to turn</span></span>
+        <button id="walk" aria-pressed="false"><svg><use href="#motion"/></svg><span>Walk</span></button>
+        <button id="reset" title="Return to original angle" aria-label="Reset angle">54°</button>
+        <a id="in-combat" href="../?art=ashglass&amp;fight=knell&amp;impact=1&amp;layers=1" aria-label="See the grave-knight in combat" title="Take this pose into a fight"><span>See in </span>combat <svg><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <a class="scroll-link film-link" href="../assets/ashglass/the-drowned-nave.mp4" aria-haspopup="dialog"><span></span><svg><use href="#motion"/></svg>Watch the film <small>25 s</small></a>
+    <p class="status" role="status"></p>
+  </section>
+
+  <section class="chapter" id="guide" aria-labelledby="artTitle">
+    <div class="book">
+      <div class="chapter-head">
+        <div>
+          <div class="eyebrow"><span class="ray"></span>I &nbsp; / &nbsp; Art guide</div>
+          <h2 id="artTitle">The shape of a haunting</h2>
+        </div>
+        <div class="references">
+          <a class="text-link film-link" href="../assets/ashglass/the-drowned-nave.mp4" aria-haspopup="dialog"><svg><use href="#motion"/></svg>Film <small>25 s</small></a>
+          <a class="text-link" href="../assets/ashglass/art-sheet.png" download><svg><use href="#save"/></svg>Sheet <small>PNG</small></a>
+        <a class="text-link" href="../docs/ASHGLASS.md" download><svg><use href="#save"/></svg>Guide <small>MD</small></a></div>
+      </div>
+      <p class="lead">The knight, the bell and the abbess wear the same face. You see it first in a slit, then in the bronze, then in the mouths along her hem.</p>
+      <div class="triptych">
+        <figure>
+          <div><img loading="lazy" src="../assets/ashglass/paint.webp" alt="The tall knight has a pointed mask and an exposed cage of iron ribs."></div>
+          <figcaption><h3>Seal the visor</h3><p>Make the helmet long and too narrow for a head. Carry the point down through a rib of exposed silver. Let the mourning cloth drag.</p></figcaption>
+        </figure>
+        <figure>
+          <div><img loading="lazy" src="../assets/ashglass/bell-paint.webp" alt="The bowl has a long, screaming face and hangs in a cage of vertebrae."></div>
+          <figcaption><h3>Hollow the bronze</h3><p>Leave air around the bowl. Behind four pillars of bone, the mouth and the clapper make a single dark line.</p></figcaption>
+        </figure>
+        <figure>
+          <div><img loading="lazy" src="../assets/ashglass/vesper-paint.webp" alt="The pale mask on Vesper’s face is repeated in the black hem of her habit."></div>
+          <figcaption><h3>Repeat the face</h3><p>Vesper’s hands point at the water. Keep the mask still. A viewer who follows her gesture finds the other faces.</p></figcaption>
+        </figure>
+      </div>
+      <div class="swatches">
+        <div><h3>Enamel in cold light</h3><p>Use blue-black in the hollows, bone on the edges and a single thin wash of oxblood. Save the long green line for the last safe beat of the Grasp.</p>
+          <a class="text-link" href="../assets/ashglass/enamel.png" download="ashglass-36.png"><svg><use href="#save"/></svg>Palette <small>PNG</small></a>
+        </div>
+        <div><div class="palette" id="palette" aria-label="Enamel colors"></div><output id="chip">Choose a swatch for its hex value.</output></div>
+      </div>
+      <div class="floor" id="campaign">
+        <div class="scale-test">
+          <div class="night-take">
+            <video id="floorView" playsinline preload="none" poster="../assets/ashglass/fights/night.webp" width="1440" height="1080" aria-label="First night in Cinder Gate. The knight turns, breaks the Grasp and rings the bell."></video>
+            <a id="runNight" href="../assets/ashglass/fights/night.mp4" aria-controls="floorView"><span><svg><use href="#motion"/></svg>Play fight</span></a>
+          </div>
+          <div class="versions" role="group" aria-label="Compare the same fight">
+            <button data-night="night-before" aria-pressed="false" aria-controls="floorView">Before</button>
+            <button data-night="night" aria-pressed="true" aria-controls="floorView">Now</button>
+            <span>Night I &nbsp; · &nbsp; 13 s</span>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow">In play</div>
+          <h3>He turns his back.</h3>
+          <p>The face in the iron keeps looking at you. Watch the first night through the turn, the dash and the three replies of the bell.</p>
+          <p>Switch between <b>Before</b> and <b>Now</b> at any point. Both runs use the same keys on the same ticks.</p>
+          <a class="text-link" href="../?art=ashglass&amp;night=1&amp;turn=1">Play The Turn <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="turn.html">Compare the walk · 8 s <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="../?art=ashglass&amp;fight=knell&amp;impact=1&amp;layers=1">Turn the layers <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="layers.html">Layers in motion · 15 s <svg><use href="#motion"/></svg></a>
+          <a class="text-link" href="compare.html#cast">Compare the cast and the hand <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="fights.html">Compare the fights <svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter workshop" id="workshop" aria-labelledby="workTitle">
+    <div class="book">
+      <div class="chapter-head">
+        <div>
+          <div class="eyebrow"><span class="ray"></span>II &nbsp; / &nbsp; Workshop</div>
+          <h2 id="workTitle">Under the enamel</h2>
+        </div>
+        <a class="text-link" href="https://nanoodle.com/" target="_blank" rel="noopener">Nanoodle <svg><use href="#arrow"/></svg></a>
+      </div>
+      <div class="making">
+        <div>
+          <h3>Six views, one skin</h3>
+          <p>Nanoodle renders the same cast every 60°. Seedream paints each view. The six paintings meet on one surface, so the ribs and the torn strip of cloth stay in place as the body moves.</p>
+          <p>Slice 3D cuts each of twelve steps at two depths of detail. The first 120 layers let you move immediately. The 240-layer cast follows in the same footprint.</p>
+        </div>
+        <div class="proofs">
+          <figure><img loading="lazy" src="../assets/ashglass/study.webp" alt="Original knight study"><figcaption>Study</figcaption></figure>
+          <figure><img loading="lazy" src="../assets/ashglass/proof.webp" alt="Unpainted 3D render"><figcaption>Cast</figcaption></figure>
+          <figure><img loading="lazy" src="../assets/ashglass/paint.webp" alt="Painted angle over a light grey field"><figcaption>Glaze</figcaption></figure>
+        </div>
+      </div>
+      <div class="cutaway">
+        <figure>
+          <div class="diagram">
+            <canvas id="sectionSide" width="224" height="224" aria-label="Side view of the walking knight with the selected cut marked in gold"></canvas>
+            <canvas id="sectionPlan" width="128" height="128" aria-label="The selected layer seen directly from above"></canvas>
+          </div>
+          <figcaption><span id="poseNumber">Step 03 / 12</span><span id="sectionName">Shoulders</span></figcaption>
+        </figure>
+        <div>
+          <h3>Look inside a step</h3>
+          <p>Slide the gold line through the knight. Watch the profile of the ribs change as you descend. At the knees, a strip of air opens between the legs.</p>
+          <div class="cut-controls">
+            <label for="level">Layer <output id="layerNumber" for="level">077 / 120</output></label>
+            <input type="range" id="level" min="1" max="120" value="77" disabled>
+          </div>
+          <div class="pose-controls">
+            <button id="stride" aria-pressed="false" disabled><svg><use href="#motion"/></svg><span>Play walk</span></button>
+            <button id="previousPose" aria-label="Previous walking pose" disabled><svg><use href="#arrow"/></svg></button>
+            <button id="nextPose" aria-label="Next walking pose" disabled><svg><use href="#arrow"/></svg></button>
+          </div>
+          <p role="status" id="sectionStatus"></p>
+        </div>
+      </div>
+      <div class="comparison">
+        <div class="pair">
+          <figure><div id="closed" role="img" aria-label="Assembled bell from the original camera"></div><figcaption>Assembled</figcaption></figure>
+          <figure><div id="parted" role="img" aria-label="Same angle, separated into 20 pieces"></div><figcaption>20 pieces</figcaption></figure>
+        </div>
+        <div>
+          <h3>Make every piece return</h3>
+          <p>The bell has four piers, four capitals and four pinnacles. Follow a spike through both turns. Each piece returns to the exact place it came from.</p>
+          <div class="scrub">
+            <button id="spin" aria-label="Play both turns" aria-pressed="false"><svg><use href="#motion"/></svg></button>
+            <input aria-label="Bell frame" type="range" min="0" max="23" value="2" id="frame">
+            <output for="frame" id="count">03 / 24</output>
+          </div>
+        </div>
+      </div>
+      <div class="recipes" id="graphs">
+        <div>
+          <h3>Open the workshop</h3>
+          <label class="file-label" for="recipe">Nanoodle graph</label>
+          <select id="recipe">
+            <optgroup label="Runs locally">
+              <option value="05-procession">05 &nbsp; The procession</option>
+              <option value="06-reliquary">06 &nbsp; Reliquary</option>
+              <option value="07-camera">07 &nbsp; Matched cameras</option>
+              <option value="08-portrait">08 &nbsp; Portrait</option>
+            </optgroup>
+            <optgroup label="Uses paid models when run">
+              <option value="12-penitents">12 &nbsp; The penitents</option>
+              <option value="13-the-ossuary">13 &nbsp; The ossuary</option>
+              <option value="14-entomb">14 &nbsp; Interment</option>
+              <option value="15-black-enamel">15 &nbsp; Black enamel</option>
+              <option value="16-the-water">16 &nbsp; At water level</option>
+              <option value="17-company">17 &nbsp; The procession of the dead</option>
+              <option value="18-grasp">18 &nbsp; Ivory fingers</option>
+              <option value="19-flood">19 &nbsp; Porter, rail and needle</option>
+              <option value="20-pools">20 &nbsp; The flooded floors</option>
+            </optgroup>
+            <optgroup label="Earlier studies · paid if run">
+              <option value="01-maquettes">01 &nbsp; Figure studies</option>
+              <option value="02-bell-road">02 &nbsp; The Bell Road</option>
+              <option value="03-cast">03 &nbsp; Cast the figures</option>
+              <option value="04-belfry">04 &nbsp; Set the bell</option>
+              <option value="09-glazing">09 &nbsp; Glazing test</option>
+              <option value="10-stone">10 &nbsp; Stone and wax</option>
+              <option value="11-six-lights">11 &nbsp; Six lights, one skin</option>
+            </optgroup>
+          </select>
+          <p id="recipeNote" aria-live="polite">Runs locally. Drop the painted knight onto Actor to cut the walk, idle and still poses.</p>
+          <div class="recipe-actions">
+            <a class="text-link" id="editor" target="_blank" rel="noopener noreferrer" hidden>Open in Nanoodle <svg><use href="#arrow"/></svg></a>
+            <a class="text-link" id="graphFile" href="../graphs/ashglass/05-procession.noodle-graph.json" download><svg><use href="#save"/></svg>JSON</a>
+          </div>
+        </div>
+        <div class="downloads">
+          <a download href="../assets/ashglass/knight.glb">Painted knight <small>GLB</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/bell.glb">Painted Grave Bell <small>GLB</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/vesper.glb">Painted Vesper <small>GLB</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/witness.glb">The witness <small>GLB</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/marked-bell.glb">Bell in 20 pieces <small>GLB</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/walk.agz">Knight · 12 steps in layers <small>AGZ</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/vigil.webp">Earlier sprite sheet <small>WebP</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/the-drowned-nave.mp4">The Drowned Nave <small>MP4</small><svg><use href="#save"/></svg></a>
+          <a download href="../assets/ashglass/art-sheet.png">Art sheet <small>PNG</small><svg><use href="#save"/></svg></a>
+          <a href="../docs/ASHGLASS.md">Production notes <small>MD</small><svg><use href="#arrow"/></svg></a>
+          <!-- Optional studio archive -->
+        </div>
+      </div>
+      <div class="credits">Inspired by Nano Maxi’s <a href="https://subnano.me/@nano_maxi/frame-locked-pixel-art-rotoscope-a-chibi-steampunk-robot-turns-and-splits-into-25-parts-without-drif">frame-locked robot</a> and <a href="https://subnano.me/@nano_maxi/nano-maxi-a-3d-knight-that-walks-sliced-into-a-sprite-stack-you-can-read">walking sprite stack</a>. Built for Grimpack with Nanoodle and NanoGPT.</div>
+    </div>
+  </section>
+</main>
+<dialog id="cinema" aria-labelledby="film-title">
+  <div class="cinema-head"><h3 id="film-title">The Drowned Nave</h3><button id="curtain" autofocus aria-label="Close film">×</button></div>
+  <video id="film" controls playsinline preload="none" aria-label="The Drowned Nave, a wordless film">
+    <track kind="captions" srclang="en" label="Sound cues" src="film.vtt">
+  </video>
+  <div class="cinema-info"><span>Grimpack &nbsp; / &nbsp; Ashglass &nbsp; · &nbsp; 25 s</span>
+    <a href="../assets/ashglass/the-drowned-nave.mp4" download>Download MP4</a>
+  </div>
+</dialog>
+<footer><a href="#reliquary" class="brand" aria-label="Grimpack"><svg aria-hidden="true"><use href="#seal"/></svg><span>Grimpack</span></a><a href="#reliquary">Return to the reliquary ↑</a></footer>
+</body>
+</html>

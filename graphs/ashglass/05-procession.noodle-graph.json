@@ -1,0 +1,269 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · The procession",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "V   /   The procession\nLocal. Use the painted Knight GLB or the original from XIV. All three cuts use the same enamel swatch. View the unbroken walk, the still turn and the same step opened up. Save the slice steps to keep the real horizontal plates.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "actor",
+      "type": "mupload",
+      "name": "Actor",
+      "x": 510,
+      "y": 414,
+      "w": 300,
+      "fields": {
+        "model": ""
+      }
+    },
+    {
+      "id": "glass",
+      "type": "upload",
+      "name": "36 enamels",
+      "x": 510,
+      "y": 1250,
+      "w": 300,
+      "fields": {
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAYAAAA5ZDbSAAABz0lEQVR4Ae3By0oVABiF0a+voyKahnnLS9qJvEQ3bNSb9wC9QE2CJgVBhNGgcQN7iX+02WvdW11bv2PQxuY2kza3HzLp4OiESU+fXzHp8s0Nk6SiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoklFk4q2eLZcMuns7JhJy/MTJr1+dc2km7fXTHpxdckkqWhS0aSiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoi3+/vjJpNvbP0za+PyVSd8+fGTSYmeVSSuXJ0ySiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoklFk4omFU0q2mL1wQqTth7vMOlsecSkJ4ebTDq/OGDS/sslk6SiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoklFk4q2OHx0zKS93X0mbe3sM2nv9JBJu+dLJq2dXjNJKppUNKloUtGkoklFk4omFU0qmlQ0qWhS0aSiSUWTiiYVTSqaVDSpaItPv38x6fvdPyZ98T6TLtZ3mPTudIVJ71ceMkkqmlQ0qWhS0aSiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKlo/wFfbRrPTJ1mlgAAAABJRU5ErkJggg=="
+      }
+    },
+    {
+      "id": "walk",
+      "type": "slice-3d",
+      "name": "walk layers",
+      "x": 980,
+      "y": 212,
+      "w": 300,
+      "fields": {
+        "preset": "character",
+        "clip": "walk",
+        "frames": 12,
+        "upAxis": "auto",
+        "slices": 120,
+        "resolution": 128,
+        "palette": 36,
+        "outline": false
+      }
+    },
+    {
+      "id": "idle",
+      "type": "slice-3d",
+      "name": "idle layers",
+      "x": 980,
+      "y": 1170,
+      "w": 300,
+      "fields": {
+        "preset": "character",
+        "clip": "idle",
+        "frames": 12,
+        "upAxis": "auto",
+        "slices": 120,
+        "resolution": 128,
+        "palette": 36,
+        "outline": false
+      }
+    },
+    {
+      "id": "rest",
+      "type": "slice-3d",
+      "name": "rest layers",
+      "x": 980,
+      "y": 1930,
+      "w": 300,
+      "fields": {
+        "preset": "character",
+        "clip": "",
+        "frames": 1,
+        "upAxis": "auto",
+        "slices": 120,
+        "resolution": 128,
+        "palette": 36,
+        "outline": false
+      }
+    },
+    {
+      "id": "step",
+      "type": "sprite-stack-render",
+      "name": "Step",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "yaw": 66,
+        "pitch": 9,
+        "spacing": 1,
+        "scale": 3,
+        "turntable": false
+      }
+    },
+    {
+      "id": "open",
+      "type": "sprite-stack-render",
+      "name": "Open",
+      "x": 1450,
+      "y": 668,
+      "w": 300,
+      "fields": {
+        "yaw": 66,
+        "pitch": 24,
+        "spacing": 1.54,
+        "scale": 3,
+        "turntable": false
+      }
+    },
+    {
+      "id": "vigil",
+      "type": "sprite-stack-render",
+      "name": "Vigil",
+      "x": 1450,
+      "y": 1210,
+      "w": 300,
+      "fields": {
+        "yaw": 40,
+        "pitch": 9,
+        "spacing": 1,
+        "scale": 3,
+        "turntable": false
+      }
+    },
+    {
+      "id": "orbit",
+      "type": "sprite-stack-render",
+      "name": "Orbit",
+      "x": 1450,
+      "y": 1940,
+      "w": 300,
+      "fields": {
+        "yaw": 66,
+        "pitch": 9,
+        "spacing": 1,
+        "scale": 3,
+        "turntable": true,
+        "yawStart": 40,
+        "yawEnd": 385,
+        "duration": 2,
+        "fps": 12
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "actor",
+        "port": "model"
+      },
+      "to": {
+        "node": "walk",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "glass",
+        "port": "image"
+      },
+      "to": {
+        "node": "walk",
+        "port": "paletteImage"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "actor",
+        "port": "model"
+      },
+      "to": {
+        "node": "idle",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "glass",
+        "port": "image"
+      },
+      "to": {
+        "node": "idle",
+        "port": "paletteImage"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "actor",
+        "port": "model"
+      },
+      "to": {
+        "node": "rest",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "glass",
+        "port": "image"
+      },
+      "to": {
+        "node": "rest",
+        "port": "paletteImage"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "walk",
+        "port": "sheet"
+      },
+      "to": {
+        "node": "step",
+        "port": "sheet"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "walk",
+        "port": "sheet"
+      },
+      "to": {
+        "node": "open",
+        "port": "sheet"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "idle",
+        "port": "sheet"
+      },
+      "to": {
+        "node": "vigil",
+        "port": "sheet"
+      }
+    },
+    {
+      "id": "l10",
+      "from": {
+        "node": "rest",
+        "port": "sheet"
+      },
+      "to": {
+        "node": "orbit",
+        "port": "sheet"
+      }
+    }
+  ]
+}

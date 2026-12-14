@@ -1,0 +1,410 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack  /  Ashglass",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "XIII   /   After the burial\nThe camera stays at eye height. Leave the wet middle distance empty for the live actor. A face should be the second thing you notice. Eight paid calls.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "enamel",
+      "type": "text",
+      "name": "Wax and soot",
+      "x": 40,
+      "y": 570,
+      "w": 370,
+      "fields": {
+        "text": "Full bleed 16:9 cinematic environment for a terrifying gothic horror game. An ominously still, plausible place. Frontal medieval chiaroscuro, bleak famine and funeral rites, richly atmospheric, highly detailed, a haunted oil painting scraped down to the gesso, dark engraving, smoked silverpoint, weathered velvet, dense ink hatch marks and restrained pixel-art texture. Severe chiaroscuro, chilly pearly ash-blue fog glowing against soot-black shadows and touches of dried-blood red. Inky blacks with luminous cold middle distance. Sparse tiny hot candle pinpricks. Unnerving sense of something familiar gone horribly wrong. Empty ground, no player character or hero in foreground, no visible text, no letters, no HUD, no buildings today, no game props, no cheerful light, no sunrise, no cartoon, no fairy fantasy colors, no glowing runes, no picture border."
+      }
+    },
+    {
+      "id": "brief-aisle",
+      "type": "text",
+      "name": "The wet nave brief",
+      "x": 510,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "A vast medieval gothic church nave sunk ankle deep in black water at night, seen from barely above the water, wide framed shot looking directly down the central aisle with a symmetrical vanishing point near the CENTER. A thin vertical shaft of cold white moonlight through a ruined window in the distant mist catches ripples on the flagstones at the BOTTOM of the frame, giving dark wet reflections. A few small burning red votives in the water. The entire center third of the view is EMPTY silver mist. On both sides receding into darkness rows of life sized motionless penitents in dark rotted veils, many gaunt pale death masks barely visible from inside the black, all facing directly toward us, just discernible. Ruined soaring vault, chains loop down from high rafters. An immense sense of depth and dread. No objects in the middle of the aisle."
+      }
+    },
+    {
+      "id": "recipe-aisle",
+      "type": "join",
+      "name": "The wet nave recipe",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "aisle-a",
+      "type": "image",
+      "name": "The wet nave A",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "aisle-b",
+      "type": "image",
+      "name": "The wet nave B",
+      "x": 1450,
+      "y": 630,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1.5k",
+        "variations": "1",
+        "modelOpts": {
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "id": "brief-tomb",
+      "type": "text",
+      "name": "The watchers brief",
+      "x": 510,
+      "y": 1195,
+      "w": 370,
+      "fields": {
+        "text": "Inside a claustrophobic crypt of a plague church. Close, full frame, looking through the blackened heavy sides of the open tomb arch at a pale milky SILVER MIST in the center background. Center third clear for a future character. In the dark sides of the arch hundreds of eroded agonized human faces emerge organically from the stone under layers of running black candle wax. Two oversized very realistic pale gaunt faces seem to crane forward very close on the far left and far right to spy on us. Sunken dark eyes, lips sealed. Row upon row of smaller shrouded corpses mortared upright like saints in niches. Wet black stone flagstones across bottom strewn with melted candles and showers of white ash, a few lit deep red. Battle between ink-black stone on the sides and an icy pale luminous doorway. Medieval mass grave, a terrifying silence."
+      }
+    },
+    {
+      "id": "recipe-tomb",
+      "type": "join",
+      "name": "The watchers recipe",
+      "x": 980,
+      "y": 1195,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "tomb-a",
+      "type": "image",
+      "name": "The watchers A",
+      "x": 1450,
+      "y": 1195,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "tomb-b",
+      "type": "image",
+      "name": "The watchers B",
+      "x": 1450,
+      "y": 1755,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1.5k",
+        "variations": "1",
+        "modelOpts": {
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "id": "brief-pit",
+      "type": "text",
+      "name": "The red crossing brief",
+      "x": 510,
+      "y": 2320,
+      "w": 370,
+      "fields": {
+        "text": "The drowned city of bells at night during a total eclipse, seen across an immense unmarked field of black ash and half buried grave markers. A colossal, distant black gothic cathedral reaching into a dark blood-red sky with an incomplete eclipsed sun, barely a thin arc of dirty white fire above the very center of the frame. An empty crimson band of fog on the horizon, thick black smoke, an indistinct procession of tiny thin silhouettes far away on a hill. A vast unsupported church bell hangs impossibly high in the far sky to the left, on a chain out of frame. Rain, dozens of ravens. Black foreground flagstones wet with dark red reflections, extremely wide and enveloping. Feel like the last person alive."
+      }
+    },
+    {
+      "id": "recipe-pit",
+      "type": "join",
+      "name": "The red crossing recipe",
+      "x": 980,
+      "y": 2320,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "pit-a",
+      "type": "image",
+      "name": "The red crossing A",
+      "x": 1450,
+      "y": 2320,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "pit-b",
+      "type": "image",
+      "name": "The red crossing B",
+      "x": 1450,
+      "y": 2880,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1.5k",
+        "variations": "1",
+        "modelOpts": {
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "id": "brief-face",
+      "type": "text",
+      "name": "Veiled in the apse brief",
+      "x": 510,
+      "y": 3445,
+      "w": 370,
+      "fields": {
+        "text": "A close terrifying cave inside a gothic church of bone, central perspective, a tall empty pointed arch of sickly bone white light in stagnant fog in the center, its threshold on an uneven wet black stone floor in bottom quarter. From the dark wall on the right half, a colossal gaunt almost human death mask made of flayed white marble with huge empty black sockets weeping soot stretches upward, almost lost in shadow, gazing directly out, its mouth a long dark slit. Dusty red mourning cloth hangs straight down from medieval columns like strips of skin, enormous iron chain. Deceptively subtle ancient face in stone. A few distant pinprick votives in corners only. No person standing in the arch, the middle part is reserved for the main figure to come."
+      }
+    },
+    {
+      "id": "recipe-face",
+      "type": "join",
+      "name": "Veiled in the apse recipe",
+      "x": 980,
+      "y": 3445,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "face-a",
+      "type": "image",
+      "name": "Veiled in the apse A",
+      "x": 1450,
+      "y": 3445,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "face-b",
+      "type": "image",
+      "name": "Veiled in the apse B",
+      "x": 1450,
+      "y": 4005,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1.5k",
+        "variations": "1",
+        "modelOpts": {
+          "aspect_ratio": "16:9"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "brief-aisle",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-aisle",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-aisle",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "recipe-aisle",
+        "port": "text"
+      },
+      "to": {
+        "node": "aisle-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "recipe-aisle",
+        "port": "text"
+      },
+      "to": {
+        "node": "aisle-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "brief-tomb",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-tomb",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-tomb",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "recipe-tomb",
+        "port": "text"
+      },
+      "to": {
+        "node": "tomb-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "recipe-tomb",
+        "port": "text"
+      },
+      "to": {
+        "node": "tomb-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "brief-pit",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-pit",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l10",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-pit",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l11",
+      "from": {
+        "node": "recipe-pit",
+        "port": "text"
+      },
+      "to": {
+        "node": "pit-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l12",
+      "from": {
+        "node": "recipe-pit",
+        "port": "text"
+      },
+      "to": {
+        "node": "pit-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l13",
+      "from": {
+        "node": "brief-face",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-face",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l14",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-face",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l15",
+      "from": {
+        "node": "recipe-face",
+        "port": "text"
+      },
+      "to": {
+        "node": "face-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l16",
+      "from": {
+        "node": "recipe-face",
+        "port": "text"
+      },
+      "to": {
+        "node": "face-b",
+        "port": "prompt"
+      }
+    }
+  ]
+}

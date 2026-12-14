@@ -1,0 +1,106 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Cast the figures",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "III   /   Cast the figures\nTwo paid calls. Feed Grave-knight A and Mother of Bells A from I into the two inputs. Only the knight needs bones. Save both GLBs before cutting the plates.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "knight",
+      "type": "upload",
+      "name": "Knight reference",
+      "x": 510,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "knight-model",
+      "type": "model3d",
+      "name": "Knight",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "speridlabs/idol/max/turbo",
+        "prompt": "",
+        "modelOpts": {
+          "image_type": "synthetic",
+          "enable_pbr": false,
+          "rig": true,
+          "mesh_resolution": 1024,
+          "seed": 41023,
+          "animations": [
+            "walk",
+            "idle",
+            "run"
+          ]
+        }
+      }
+    },
+    {
+      "id": "vesper",
+      "type": "upload",
+      "name": "Vesper reference",
+      "x": 510,
+      "y": 770,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "vesper-model",
+      "type": "model3d",
+      "name": "Vesper",
+      "x": 980,
+      "y": 770,
+      "w": 300,
+      "fields": {
+        "model": "speridlabs/idol/max/turbo",
+        "prompt": "",
+        "modelOpts": {
+          "image_type": "synthetic",
+          "enable_pbr": false,
+          "rig": false,
+          "mesh_resolution": 1024,
+          "seed": 41023
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "knight",
+        "port": "image"
+      },
+      "to": {
+        "node": "knight-model",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "vesper",
+        "port": "image"
+      },
+      "to": {
+        "node": "vesper-model",
+        "port": "image"
+      }
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Glass and sky",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "II   /   Glass and sky\nThree setting studies. Keep the recess behind the figure luminous, with a dark floor for the plinth and space for type in the west. The figures, effects and type are separate.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "enamel",
+      "type": "text",
+      "name": "The glass painter",
+      "x": 40,
+      "y": 570,
+      "w": 370,
+      "fields": {
+        "text": "Beautiful full-bleed background for a lavish, haunted pixel-art game. Like a lost medieval illuminated woodcut seen through dark cathedral stained glass. Sophisticated hand-pixeled landscape illustration, distinct pixel clusters at 480 pixels across, velvety stair-stepped diagonals, interrupted cross-hatched shadows, intricate ornate black silhouettes, restrained dithering, sharp printmaking. Deep matte midnight-blue and soft black, terracotta, hot vermilion, salmon and rich apricot-gold light. Atmospheric distance. Majestic melancholy. No text, letters, borders, interface or logos. Nobody in the scene, absolutely no characters. Landscape 16:9."
+      }
+    },
+    {
+      "id": "brief-belfry",
+      "type": "text",
+      "name": "Western belfry brief",
+      "x": 510,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "On a desolate high cathedral balcony overlooking an immense sea of spires and glowing windows. A monumental dark pointed arch curves up the left edge of the composition, walls of black stone and dark crimson banners hanging and frayed. The leftmost 38% of the image is almost completely black. To the RIGHT beyond a single soaring open arch, vast layered mountain ranges of ruined gothic cathedral spires silhouette against a gorgeous rich vermilion dusk. An enormous glowing pale amber disc of a setting sun in the upper right sky, centered at 68% width, 38% height. Slender arcs of gold and slender rays like an engraved reliquary. Drifting horizontal filaments of cloud, distant flock of tiny swifts. LOWER QUARTER is dark empty flat black basalt floor in extreme foreground, a few tiny lit candles in the far right corner. No railing in center. No large objects in front of sun."
+      }
+    },
+    {
+      "id": "recipe-belfry",
+      "type": "join",
+      "name": "Western belfry recipe",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "belfry-a",
+      "type": "image",
+      "name": "Western belfry A",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "belfry-b",
+      "type": "image",
+      "name": "Western belfry B",
+      "x": 1450,
+      "y": 520,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1.5k",
+        "variations": "1",
+        "modelOpts": {
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "id": "brief-apocalypse",
+      "type": "text",
+      "name": "The last gate brief",
+      "x": 510,
+      "y": 1020,
+      "w": 370,
+      "fields": {
+        "text": "A night sky of fading vermilion behind the black stacked silhouette of an enormous cathedral city. A dramatic horizontal panorama seen from high above from the shadow of an arcade. Flying buttresses, smoke, jagged tall gothic spires with tiny lights loom at the far sides, ruined aqueducts across a gulf, a river of molten orange cuts through the far valley below. Frame the sky very high on either side with hanging black iron chains. A soft warm break in the deep red clouds in the upper CENTER of the image and crooked cypress trees on cliffs. A foreboding pale gold eclipse in the smoky heavens, tiny flecks of ash blowing in gusts. The lower quarter is almost entirely black with empty ground. Epic but somber. Rich red sky not bright orange."
+      }
+    },
+    {
+      "id": "recipe-apocalypse",
+      "type": "join",
+      "name": "The last gate recipe",
+      "x": 980,
+      "y": 1020,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "apocalypse-a",
+      "type": "image",
+      "name": "The last gate A",
+      "x": 1450,
+      "y": 1020,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "apocalypse-b",
+      "type": "image",
+      "name": "The last gate B",
+      "x": 1450,
+      "y": 1470,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1.5k",
+        "variations": "1",
+        "modelOpts": {
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "id": "brief-transept",
+      "type": "text",
+      "name": "The choir brief",
+      "x": 510,
+      "y": 1970,
+      "w": 370,
+      "fields": {
+        "text": "A grand symmetrical midnight cathedral interior in ruins. At the top of the picture a magnificent vast round gothic rose window with glowing stained glass petals of rich clotted crimson, smoky red and luminous honey gold. Its hub is exactly in the middle at 40% height, radiating pale light and shafts of glimmering dust. Tall slim gothic pointed arches ascend into the darkness on the left and right, fine ornamental tracery against little stripes of flickering light. Folds of torn scarlet banners, banks of melting candles near the edges. Cold smoky shadows. The bottom third opens into a smooth, dark navy mirror-like stone floor. Empty center, enough room for a great statue to be placed later."
+      }
+    },
+    {
+      "id": "recipe-transept",
+      "type": "join",
+      "name": "The choir recipe",
+      "x": 980,
+      "y": 1970,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "transept-a",
+      "type": "image",
+      "name": "The choir A",
+      "x": 1450,
+      "y": 1970,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "transept-b",
+      "type": "image",
+      "name": "The choir B",
+      "x": 1450,
+      "y": 2420,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1.5k",
+        "variations": "1",
+        "modelOpts": {
+          "aspect_ratio": "16:9"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "brief-belfry",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-belfry",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-belfry",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "recipe-belfry",
+        "port": "text"
+      },
+      "to": {
+        "node": "belfry-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "recipe-belfry",
+        "port": "text"
+      },
+      "to": {
+        "node": "belfry-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "brief-apocalypse",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-apocalypse",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-apocalypse",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "recipe-apocalypse",
+        "port": "text"
+      },
+      "to": {
+        "node": "apocalypse-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "recipe-apocalypse",
+        "port": "text"
+      },
+      "to": {
+        "node": "apocalypse-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "brief-transept",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-transept",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l10",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-transept",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l11",
+      "from": {
+        "node": "recipe-transept",
+        "port": "text"
+      },
+      "to": {
+        "node": "transept-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l12",
+      "from": {
+        "node": "recipe-transept",
+        "port": "text"
+      },
+      "to": {
+        "node": "transept-b",
+        "port": "prompt"
+      }
+    }
+  ]
+}

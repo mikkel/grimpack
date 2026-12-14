@@ -1,0 +1,153 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack / Ashglass",
+      "x": 40,
+      "y": 70,
+      "w": 350,
+      "fields": {
+        "text": "XVIII   /   The hand that collects the dead\nThe first port receives all four gestures on one plate. Keep each registered to the original art. The second port receives the material reference. Two paid edit passes.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "hand",
+      "type": "upload",
+      "name": "Poses",
+      "x": 490,
+      "y": 70,
+      "w": 350,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "style",
+      "type": "upload",
+      "name": "Enamel",
+      "x": 490,
+      "y": 470,
+      "w": 350,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "hand0-brief",
+      "type": "text",
+      "name": "Gesture 1",
+      "x": 953,
+      "y": 70,
+      "w": 350,
+      "fields": {
+        "text": "The FIRST image is a wide TWO by TWO layout for a videogame. Repaint these SAME FOUR hands in PLACE. Follow the FIRST image exactly for positions, sizes, silhouettes, eye placements and poses. All four wrists on LEFT, fingertips pointing toward RIGHT. Preserve FOUR SEPARATE IMAGES of one hideously elongated giant hand in four different gestures. Upper left a grasping half-closed claw, upper right fingers spread, lower left stretching long and flat, lower right clenched in a fist. Keep the vertical mouth-like red eye in the middle of the palm in the OPEN poses. The eye should still be covered in the two closed poses. IMPORTANT: four isolated subjects in the same grid. Keep empty clearance between their silhouettes. Do not allow fingertips to touch the frame. The SECOND image is a reference ONLY for the weathered funerary material and haunting lighting. No helmet, no body, no knight. One plain uniform light neutral medium grey background everywhere. No panels, dividing lines, no shadows, no letters or text. The same very detailed hand painted gouache in all four. Unnerving, nearly photoreal sculpted textures. No smiling, no rounded toy surfaces. An impossibly long, dead, emaciated cadaver hand grown out of a forgotten medieval funerary effigy, with chalk-white splintered cracked carved ivory finger bones joined at the knuckles by loops of old black iron, a long vertical slit weeping dark oxblood in the palm. Tiny strands of black winding cloth threaded between the bones. The palms are ash-pale, the sockets deep black and the nails very narrow tarnished black. The wrist is a braid of corroded cathedral metal, vertebrae and damp strips of burial linen. Fine, fierce, graphic chips of white along the upper edge. Absolutely terrifying religious relic from a flooded medieval chapel."
+      }
+    },
+    {
+      "id": "hand0",
+      "type": "edit",
+      "name": "Finger bones",
+      "x": 1439,
+      "y": 70,
+      "w": 350,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "2k"
+      }
+    },
+    {
+      "id": "hand1-brief",
+      "type": "text",
+      "name": "Gesture 2",
+      "x": 953,
+      "y": 520,
+      "w": 350,
+      "fields": {
+        "text": "The FIRST image is a wide TWO by TWO layout for a videogame. Repaint these SAME FOUR hands in PLACE. Follow the FIRST image exactly for positions, sizes, silhouettes, eye placements and poses. All four wrists on LEFT, fingertips pointing toward RIGHT. Preserve FOUR SEPARATE IMAGES of one hideously elongated giant hand in four different gestures. Upper left a grasping half-closed claw, upper right fingers spread, lower left stretching long and flat, lower right clenched in a fist. Keep the vertical mouth-like red eye in the middle of the palm in the OPEN poses. The eye should still be covered in the two closed poses. IMPORTANT: four isolated subjects in the same grid. Keep empty clearance between their silhouettes. Do not allow fingertips to touch the frame. The SECOND image is a reference ONLY for the weathered funerary material and haunting lighting. No helmet, no body, no knight. One plain uniform light neutral medium grey background everywhere. No panels, dividing lines, no shadows, no letters or text. The same very detailed hand painted gouache in all four. Unnerving, nearly photoreal sculpted textures. No smiling, no rounded toy surfaces. Congregation of the dead. A huge corroded black Gothic iron funerary gauntlet, the elongated fingers made from pale curved human ribs, tiny metal bands and wire, the knuckle plates shaped like small weeping skulls. Its open palm is a cracked white face with a red black vertical mouth exactly where the red eye is, deeply sunken sockets. The tendons are twisted dark iron wire bound with narrow strips of oxblood cloth, very bright bone across the top edge. Terrifying fine dark engraving of northern European religious medieval horror. Unbearably still and haunted, organic as an ancient drowned corpse."
+      }
+    },
+    {
+      "id": "hand1",
+      "type": "edit",
+      "name": "Palm face",
+      "x": 1439,
+      "y": 520,
+      "w": 350,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "2k"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "hand",
+        "port": "image"
+      },
+      "to": {
+        "node": "hand0",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "style",
+        "port": "image"
+      },
+      "to": {
+        "node": "hand0",
+        "port": "image2"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "hand0-brief",
+        "port": "text"
+      },
+      "to": {
+        "node": "hand0",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "hand",
+        "port": "image"
+      },
+      "to": {
+        "node": "hand1",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "style",
+        "port": "image"
+      },
+      "to": {
+        "node": "hand1",
+        "port": "image2"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "hand1-brief",
+        "port": "text"
+      },
+      "to": {
+        "node": "hand1",
+        "port": "prompt"
+      }
+    }
+  ]
+}

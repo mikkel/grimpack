@@ -1,0 +1,60 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Set the bell",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "IV   /   Set the bell\nOne paid call. Feed Grave Bell B into the foundry. This yields the solid GLB. Mark the components on this cast before running the paired camera passes.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "bell",
+      "type": "upload",
+      "name": "Bell reference",
+      "x": 510,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "foundry",
+      "type": "model3d",
+      "name": "Bell",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "speridlabs/idol/max/turbo",
+        "prompt": "",
+        "modelOpts": {
+          "image_type": "synthetic",
+          "enable_pbr": false,
+          "rig": false,
+          "mesh_resolution": 1024,
+          "seed": 741203
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "bell",
+        "port": "image"
+      },
+      "to": {
+        "node": "foundry",
+        "port": "image"
+      }
+    }
+  ]
+}

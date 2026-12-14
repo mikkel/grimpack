@@ -1,0 +1,234 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · The floor and the altar",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "X   /   The floor and the altar\nThree paid plates. The empty top of the plinth is the foot anchor. Remove the plain cyan surround after choosing it. The floor stays flat so the campaign can place its walls.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "style",
+      "type": "text",
+      "name": "Material",
+      "x": 40,
+      "y": 570,
+      "w": 370,
+      "fields": {
+        "text": "Gothic horror late 90s pixel art made with exceptional care. Elegant champlevé enamel and gold over midnight blue stone, shadowy and graphic. Black outlines, hand-dithered pixel clusters with sharp glints of pure light on the bevels. Restrained palette of deep blackened indigo, cold slate blue, bone white, touches of tarnished honey gold, blood-red lacquer. No words, logos, borders, user interface or characters."
+      }
+    },
+    {
+      "id": "form",
+      "type": "text",
+      "name": "Foundation",
+      "x": 510,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "Isolated game sprite. One wide squat circular stone plinth made for displaying a saint's statue. Seen from slightly above, very shallow perspective. It is an elevated round gothic altar seen from the front, with absolutely nothing on top, all of its smooth dark top surface visible and empty. A thin gold inlay ring is set into the dark flat top. The elaborate carved front frieze has a brilliant golden four-pointed star with a small vermilion gem in the middle, flanked by a row of dark miniature pointed gothic arches picked out in gold. Plinth is 4 times wider than it is tall, low cylinder, on one step. Warm light skims from upper right. Entire object visible and centered on a perfectly flat solid chroma cyan #00ffff background with no floor, no shadows and no effects. No people or statues."
+      }
+    },
+    {
+      "id": "brief",
+      "type": "join",
+      "name": "Carve",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "plinth",
+      "type": "image",
+      "name": "Altar",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "16:9",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "candles",
+      "type": "text",
+      "name": "Votives",
+      "x": 510,
+      "y": 570,
+      "w": 370,
+      "fields": {
+        "text": "One small isolated clump of ten melted and burning ivory votive candles of various heights on a plain black metal ledge. Many layers of old crimson and pale wax. Long pointed golden flames. A handsome sombre silhouette leaning to the right, foreground decoration. Side view. Centered on a perfectly flat solid chroma cyan #00ffff background with no floor or shadows. Crisp sharp pixels."
+      }
+    },
+    {
+      "id": "mix",
+      "type": "join",
+      "name": "Light",
+      "x": 980,
+      "y": 570,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "wax",
+      "type": "image",
+      "name": "Wax",
+      "x": 1450,
+      "y": 570,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "floor",
+      "type": "text",
+      "name": "Transept",
+      "x": 510,
+      "y": 1070,
+      "w": 370,
+      "fields": {
+        "text": "Top down flat game board texture. Looking directly down onto a very broad quiet field of smooth worn midnight slate square pavers in an empty ruined Gothic cathedral. Perfect orthographic overhead, straight grid. A single beautiful large round faded decorative inlay of a geometric eight petal rose window set into the very center of the floor. Each pane is worn down to almost the same value as the floor, with almost invisible dark gold channel lines. The entire floor is very dark navy with a subtle cool indigo tone and a suggestion of a few dust motes in a pool of light at the center. The central area must be quiet for play. No objects, walls, pillars, windows, trim, rays or perspective, only floor from edge to edge."
+      }
+    },
+    {
+      "id": "lay",
+      "type": "join",
+      "name": "Tile",
+      "x": 980,
+      "y": 1070,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "ground",
+      "type": "image",
+      "name": "Transept",
+      "x": 1450,
+      "y": 1070,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "3:2",
+        "variations": "1"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "form",
+        "port": "text"
+      },
+      "to": {
+        "node": "brief",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "brief",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "brief",
+        "port": "text"
+      },
+      "to": {
+        "node": "plinth",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "candles",
+        "port": "text"
+      },
+      "to": {
+        "node": "mix",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "mix",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "mix",
+        "port": "text"
+      },
+      "to": {
+        "node": "wax",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "floor",
+        "port": "text"
+      },
+      "to": {
+        "node": "lay",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "lay",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "lay",
+        "port": "text"
+      },
+      "to": {
+        "node": "ground",
+        "port": "prompt"
+      }
+    }
+  ]
+}

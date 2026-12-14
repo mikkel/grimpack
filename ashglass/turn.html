@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
+<title>The Turn · Ashglass · Grimpack</title>
+<meta name="description" content="Watch the same eight seconds of a fight in two versions of Ashglass. Both knights take the same steps. Only the iron on the right turns all the way around.">
+<link rel="icon" href="../assets/ashglass/knight-icon.webp">
+<link rel="stylesheet" href="fights.css">
+<style>
+body:before{background:linear-gradient(#050609c9,#04060aed),url(../assets/ashglass/west.webp) center / cover}
+header{grid-template-columns:1fr auto;grid-template-rows:auto;min-height:clamp(65px,9svh,94px)}
+main{max-width:min(1280px,calc((100svh - 217px)*16/9));margin-top:clamp(14px,2.4svh,30px)}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#07090e;outline:1px solid var(--line);box-shadow:0 20px 90px #020309c9}
+video:focus-visible{outline:2px solid var(--brass)}
+footer,.stops,button{display:flex;align-items:center}
+footer{margin:clamp(20px,3.2vh,42px) auto;justify-content:space-between;gap:18px}
+h1{font:700 clamp(26px,3vw,40px)/1.1 var(--serif)}
+p{color:#c2c2c2;margin-top:7px;font-size:clamp(15px,1.3vw,19px)}
+.stops{gap:clamp(17px,2.5vw,48px);justify-content:space-between}
+button{align-items:start;flex-direction:column;border-top:1px solid var(--line);min-width:80px;padding:8px 0;
+  font:700 clamp(15px,1.53vw,20px)/1.2 var(--serif);color:#ded8cf;gap:7px}
+time{color:var(--brass);font:500 14px/1 var(--body);font-variant-numeric:tabular-nums;letter-spacing:.09em}
+button:hover,button[aria-current]{border-color:#f1c493;color:#fff0d7}
+.views{display:none}
+@media(max-width:825px),(max-height:690px){
+  footer{flex-direction:column;text-align:center;gap:23px}
+  .stops{gap:4vw} button{align-items:center;min-width:min(23vw,117px)}
+}
+@media(orientation:portrait){
+  main{margin-top:clamp(18px,5vh,70px);max-width:none}
+  video{width:100vw;margin-left:-4vw}
+  footer{margin-top:5svh} .stops{margin-top:1svh}
+}
+@media(orientation:portrait) and (max-width:680px){
+  main{margin-top:clamp(14px,3svh,36px)}
+  .views{display:flex;justify-content:center;align-items:center;gap:4vw;margin-bottom:14px}
+  .views button{border:none;border-bottom:1px solid transparent;font:700 16px var(--body);color:#bfbbb6}
+  .views [aria-pressed=true]{color:#f4d1a5;border-color:var(--brass)}
+  video[data-view]{aspect-ratio:8/9;object-fit:cover;object-position:left}
+  video[data-view=now]{object-position:right}
+  footer{margin-top:3.5svh;gap:14px}
+}
+@media(orientation:landscape) and (max-height:690px){
+  header{min-height:49px}
+  main{max-width:min(100%,calc((100svh - 74px)*16/9));margin-top:11px}
+  footer{margin-top:22px}
+}
+@media(max-width:365px){.try{padding:10px 8px;font-size:11px}.brand{font-size:17px;gap:6px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./" aria-label="Ashglass gallery">
+    <svg viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2 44 21 39 39 24 50 9 39 4 21Z M24 7 40 22 36 37 24 46 12 37 8 22Z"/><circle cx="24" cy="26" r="12.5"/><path d="M4 21h9L2 12l16 5M44 21h-9l11-9-16 5"/><path fill="currentColor" d="M24 0 27 22 39 26 27 29 24 47 21 29 9 26 21 22Z"/></svg>
+    Ashglass
+  </a>
+  <a class="try" href="../?art=ashglass&amp;night=1&amp;turn=1">Play The Turn<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+</header>
+<main>
+  <div class="views" role="group" aria-label="Enlarge one side of the fight" hidden>
+    <button data-side="before" aria-pressed="false">Before</button>
+    <button data-side="both" aria-pressed="true">Both</button>
+    <button data-side="now" aria-pressed="false">Now</button>
+  </div>
+  <video controls playsinline muted loop preload="metadata" width="1280" height="720"
+    poster="../assets/ashglass/fights/turn.webp" aria-label="The previous knight on the left and the live knight on the right. Watch the iron rotate while the figure inside faces you.">
+    <source src="../assets/ashglass/fights/turn.mp4" type='video/mp4; codecs="avc1.640020, mp4a.40.2"'>
+    <source src="../assets/ashglass/fights/turn.webm" type='video/webm; codecs="vp9,opus"'>
+    <a href="../assets/ashglass/fights/turn.mp4">Download the comparison</a>
+  </video>
+  <footer>
+    <div><h1>The Turn</h1><p>Watch the helmet slip away as both knights step left.</p></div>
+    <div class="stops" role="group" aria-label="Pause on a moment" hidden>
+      <button data-frame="124"><time datetime="PT2.07S">2.07 s</time>Turn</button>
+      <button data-frame="174"><time datetime="PT2.90S">2.90 s</time>Shroud</button>
+      <button data-frame="365"><time datetime="PT6.08S">6.08 s</time>Knell</button>
+    </div>
+  </footer>
+</main>
+<script>
+const video=document.querySelector('video');
+const stops=document.querySelectorAll('[data-frame]');
+const quiet=matchMedia('(prefers-reduced-motion:reduce)');
+const views=document.querySelectorAll('[data-side]');
+for(const button of views)button.onclick=()=>{
+  if(button.dataset.side==='both')delete video.dataset.view;
+  else video.dataset.view=button.dataset.side;
+  for(const view of views)view.setAttribute('aria-pressed',String(view===button));
+};
+document.querySelector('.views').hidden=false;
+function selection() {
+  for(const button of stops){
+    if(video.paused && Math.abs(video.currentTime-button.dataset.frame/60)<.017)
+      button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
+  }
+}
+video.onplay=video.onseeked=selection;
+for(const button of stops)button.onclick=()=>{
+  video.pause();
+  video.currentTime=button.dataset.frame/60;
+  selection();
+};
+document.querySelector('.stops').hidden=false;
+if(!quiet.matches)video.play().catch(()=>{});
+quiet.addEventListener('change',()=>{if(quiet.matches)video.pause()});
+</script>
+</body>
+</html>

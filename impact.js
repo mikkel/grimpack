@@ -53,13 +53,21 @@ window.GrimImpact = function (ctx, settings, tools) {
     }
     texts.push(t);
   }
-  function letter() {
+  function letter(avoid) {
     for (const t of texts) {
       const u = t.t / t.max;
       const pop = settings.reduced ? 0 : Math.max(0, 1 - u * 4);
       ctx.globalAlpha = 1 - u ** 3;
-      label(t.txt, t.x, Math.max(22, t.y - (settings.reduced ? 0 : t.t * 51)), t.color,
-        Math.round((t.crit ? 17 : t.hit ? 14 : 16) + pop * 4));
+      const y=Math.max(22,t.y-(settings.reduced?0:t.t*51));
+      let x=t.x;
+      if (avoid && y<avoid.y+18 && y>avoid.y-125) {
+        const dx=x-avoid.x, clear=31+Math.min(38,4.2*t.txt.length);
+        if (Math.abs(dx)<clear) {
+          const side=avoid.x<105 ? 1 : avoid.x>w-105 ? -1 : dx<0 ? -1 : 1;
+          x=avoid.x+clear*side;
+        }
+      }
+      label(t.txt,x,y,t.color,Math.round((t.crit?17:t.hit?14:16)+pop*(avoid?2:4)));
     }
     ctx.globalAlpha = 1;
   }
@@ -348,8 +356,8 @@ window.GrimImpact = function (ctx, settings, tools) {
           break;
         case "knell":
           sigil(x, y, d.radius, "#ffdf94", k, 36); glow(x, y, d.radius * f + 4, "#ffac3954");
-          if (IMG.sunBell.width && !reduced) {
-            drawSpr(IMG.sunBell, x, y - 57 - 29 * f, 49, { rot: Math.sin(k * 11) * .58 });
+          if ((tools.bell?.() || IMG.sunBell.width) && !reduced) {
+            drawSpr(tools.bell?.() || IMG.sunBell, x, y - 57 - 29 * f, 49, { rot: Math.sin(k * 11) * .58 });
           }
           break;
         case "ready": case "ward": sigil(x, y, 63, d.kind === "ward" ? "#a5e7ff" : "#ffca57", k, 12); break;
@@ -396,13 +404,16 @@ window.GrimImpact = function (ctx, settings, tools) {
   // A spectre appears in the paving behind the living. Cache a feathered
   // version of each portrait. A change of focus never masks a shot.
   function face(n) {
-    if (images.has(n)) return images.get(n);
+    const painted = tools.apparition?.();
+    const key = painted ? "nave" + n : n;
+    if (images.has(key)) return images.get(key);
     const art = n === 1 ? IMG.abbotArt : n === 2 ? IMG.vesperArt : IMG.visions;
-    if (!art?.naturalWidth) return;
+    if (!painted && !art?.naturalWidth) return;
     const tile = surface(708, 472), g = tile.getContext("2d");
     // During a procession the face looming in the floor belongs to the
     // same boss that will climb out of it. The choir haunts low health.
-    if (n === 1) g.drawImage(art, 222, 71, 345, 230, 0, 0, 708, 472);
+    if (painted) { if (!painted(g, n)) return; }
+    else if (n === 1) g.drawImage(art, 222, 71, 345, 230, 0, 0, 708, 472);
     else if (n === 2) g.drawImage(art, 200, 46, 372, 248, 0, 0, 708, 472);
     else g.drawImage(art, 1, 1, art.naturalWidth / 2 - 2, art.naturalHeight / 2 - 2, 0, 0, 708, 472);
     g.globalCompositeOperation = "destination-in";
@@ -410,7 +421,7 @@ window.GrimImpact = function (ctx, settings, tools) {
     const edge = g.createRadialGradient(0, 0, 38, 0, 0, 236);
     edge.addColorStop(0, "#000"); edge.addColorStop(.55, "#000c"); edge.addColorStop(1, "#0000");
     g.fillStyle = edge; g.fillRect(-236, -236, 472, 472);
-    images.set(n, tile);
+    images.set(key, tile);
     return tile;
   }
   function apparition(s) {

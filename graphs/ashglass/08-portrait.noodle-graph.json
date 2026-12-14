@@ -1,0 +1,117 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Light proof",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "VIII   /   Light proof\nLocal. Keep the empty border around the figure. The Drowned Nave knight faces the camera near 40°, with a profile at 130°. For a solid relic, start at 90°. Check the new cast before painting.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "form",
+      "type": "mupload",
+      "name": "Relic",
+      "x": 510,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": ""
+      }
+    },
+    {
+      "id": "face",
+      "type": "render3d",
+      "name": "Face",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "40",
+        "elevation": "9",
+        "distance": "1.72",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "profile",
+      "type": "render3d",
+      "name": "Profile",
+      "x": 980,
+      "y": 845,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "130",
+        "elevation": "9",
+        "distance": "1.72",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    },
+    {
+      "id": "back",
+      "type": "render3d",
+      "name": "Back",
+      "x": 980,
+      "y": 1620,
+      "w": 300,
+      "fields": {
+        "mode": "image",
+        "azimuth": "220",
+        "elevation": "9",
+        "distance": "1.72",
+        "width": "768",
+        "height": "768",
+        "background": "transparent",
+        "explode": "0"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "face",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "profile",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "back",
+        "port": "model"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b0e">
+<title>Ashglass · The weight of a blow · Grimpack</title>
+<meta name="description" content="Compare the same four Grimpack fights, frame by frame. Hear the water answer the bell, cut the Grasp and watch Vesper come apart.">
+<link rel="icon" href="../assets/ashglass/bell-icon.webp">
+<link rel="preload" as="font" href="../assets/fonts/cinzel-decorative-700.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="../assets/ashglass/fights/knell-poster.webp">
+<link rel="stylesheet" href="fights.css">
+<script type="module" src="fights.mjs"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="seal" viewBox="0 0 48 52">
+    <g stroke="currentColor" fill="none">
+      <path d="M24 2 44 21 39 39 24 50 9 39 4 21Z M24 7 40 22 36 37 24 46 12 37 8 22Z"/>
+      <circle cx="24" cy="26" r="12.5"/>
+      <path d="M4 21h9L2 12l16 5M44 21h-9l11-9-16 5M12 33 5 36l3-8M36 33l7 3-3-8"/>
+    </g>
+    <path fill="currentColor" stroke="none" d="M24 0 27 22 39 26 27 29 24 47 21 29 9 26 21 22Z"/>
+    <path fill="#12101b" stroke="none" d="m24 19 2 7-2 6-2-6z"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4V20M16 4V20" stroke-width="4"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M5.5 5v14m12-13-9 6 9 6Z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M18.5 5v14m-12-13 9 6-9 6Z"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="hear" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM15.8 8a6 6 0 0 1 0 8M18.7 4.8a10 10 0 0 1 0 14.4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="focus" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M6 17 18 5M7 5h11v11"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M3 17v4h18v-4"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="./" aria-label="Ashglass art study"><svg><use href="#seal"/></svg>Ashglass</a>
+  <nav aria-label="Fight scenes">
+    <a href="#knell" aria-current="page"><i>I</i>Knell</a>
+    <a href="#grasp"><i>II</i>Grasp</a>
+    <a href="#vesper"><i>III</i>Volley</a>
+    <a href="#fall"><i>IV</i>Fall</a>
+  </nav>
+  <a class="try" href="../?art=ashglass&amp;fight=knell&amp;impact=1">Play <span>this</span> scene <svg><use href="#go"/></svg></a>
+</header>
+<main>
+  <h1 class="visually-hidden">The weight of a blow · A combat study for Grimpack</h1>
+  <section class="study" aria-labelledby="scene">
+    <div class="screen">
+      <div class="filmbar">
+        <div class="editions" role="group" aria-label="Compare the same moment">
+          <button id="current" aria-pressed="false"><kbd>A</kbd>Earlier</button>
+          <button id="proposed" aria-pressed="true"><kbd>B</kbd>Ashglass</button>
+        </div>
+        <button id="view" title="Switch between close-up and full arena"><svg><use href="#expand"/></svg><span>Full arena</span></button>
+      </div>
+      <div class="frame">
+        <button class="film" id="toggle" aria-label="Play or pause the scene">
+          <video muted playsinline loop preload="auto" id="clip" poster="../assets/ashglass/fights/knell-poster.webp" aria-hidden="true"></video>
+        </button>
+        <div id="loading" role="status" hidden>Loading the fight…</div>
+        <div id="error" role="alert" hidden>Playback stopped. <a id="direct">Open the film</a></div>
+      </div>
+      <div class="transport">
+        <div class="scrubber">
+          <div class="line"></div><div class="markers" aria-hidden="true"></div>
+          <input aria-label="Fight frame" id="position" type="range" min="0" max="179" step="1" value="0">
+        </div>
+        <div class="controls">
+          <button id="playback" title="Play or pause (Space)" aria-label="Play"><svg><use href="#play"/></svg></button>
+          <button id="previous" title="Previous frame (←)" aria-label="Previous frame"><svg><use href="#back"/></svg></button>
+          <button id="forward" title="Next frame (→)" aria-label="Next frame"><svg><use href="#next"/></svg></button>
+          <span class="readout"><span id="count">000</span> / <span id="total">180</span><span class="units"> fr</span></span>
+          <button id="speed" title="Change playback speed">1×</button>
+          <button id="sound" aria-label="Sound" aria-pressed="false"><svg><use href="#mute"/></svg><span>Sound off</span></button>
+        </div>
+      </div>
+      <noscript><p>Use JavaScript for comparison, or watch <a href="../assets/ashglass/fights/knell-proposed.mp4">the Knell</a>.</p></noscript>
+    </div>
+    <article>
+      <div class="folio"><span></span><span id="setting">Night I · Cinder Gate</span></div>
+      <h2 id="scene" aria-live="polite">The Knell</h2>
+      <p id="line">For a moment, you see who’s wearing the armor.</p>
+      <p id="direction">Five enemies reel. The knight opens around a figure in white. Watch the water after the knight moves away.</p>
+      <div class="beats">
+        <h3>Freeze a moment</h3>
+        <div id="moments" role="group" aria-label="Pause at a specific moment"></div>
+      </div>
+      <div class="cuts">
+        <a class="continue" id="layers" href="../?art=ashglass&amp;fight=knell&amp;impact=1&amp;layers=1">Turn the layers <svg><use href="#go"/></svg></a>
+        <a class="continue" id="more" href="#grasp"><span>Next · The Grasp</span><svg><use href="#arrow"/></svg></a>
+      </div>
+    </article>
+  </section>
+  <section class="notes" aria-labelledby="verdict">
+    <div>
+      <div class="folio"><span></span>Combat direction</div>
+      <h2 id="verdict">The weight of a blow</h2>
+    </div>
+    <div>
+      <p>Start with the Knell. It’s available on the first night, and the water tells you two things at once. The wave shows how far the blow went. The reflection shows where you left someone behind.</p>
+      <p>Give ordinary hits a short scrape. Save the room’s response for a counter, a bell or a death. In a crowd, the player still needs to see an open way out.</p>
+      <p class="method">A is the earlier study. B carries Ashglass across the arena. Both use the same inputs at 60 frames per second. The close-up is for inspection. Full arena shows the play view. Play this scene puts you in control just before the action, with no save. The full campaign has its own save.</p>
+      <div class="links">
+        <a href="layers.html">Layers in motion · 15 s <svg><use href="#go"/></svg></a>
+        <a href="compare.html#hand">Check the hand <svg><use href="#go"/></svg></a>
+        <a href="compare.html#arena">Compare the arenas <svg><use href="#go"/></svg></a>
+        <a class="journey" href="../?art=ashglass&amp;night=1&amp;impact=1">Play the campaign <svg><use href="#go"/></svg></a>
+        <a href="fights.md" download>Fight notes <svg><use href="#save"/></svg></a>
+        <a href="./#guide">Art guide <svg><use href="#go"/></svg></a>
+        <a id="all-fights" href="../assets/ashglass/fights/ashglass-fights.mp4">All four · 12 s <svg><use href="#go"/></svg></a>
+        <a id="movie" href="../assets/ashglass/fights/knell-proposed.mp4" download>Save this cut <svg><use href="#save"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

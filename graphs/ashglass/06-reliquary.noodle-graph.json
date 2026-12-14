@@ -1,0 +1,163 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Relics",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "VI   /   Relics\nLocal. For the bell, Vesper and the witness, supply each solid GLB separately. Check the front, shoulder and expanded profile against the plate. Save the layers step for the interactive edition.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "actor",
+      "type": "mupload",
+      "name": "Relic",
+      "x": 510,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": ""
+      }
+    },
+    {
+      "id": "glass",
+      "type": "upload",
+      "name": "36 enamels",
+      "x": 510,
+      "y": 670,
+      "w": 300,
+      "fields": {
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAYAAAA5ZDbSAAABz0lEQVR4Ae3By0oVABiF0a+voyKahnnLS9qJvEQ3bNSb9wC9QE2CJgVBhNGgcQN7iX+02WvdW11bv2PQxuY2kza3HzLp4OiESU+fXzHp8s0Nk6SiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoklFk4q2eLZcMuns7JhJy/MTJr1+dc2km7fXTHpxdckkqWhS0aSiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoi3+/vjJpNvbP0za+PyVSd8+fGTSYmeVSSuXJ0ySiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoklFk4omFU0q2mL1wQqTth7vMOlsecSkJ4ebTDq/OGDS/sslk6SiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKloUtGkoklFk4q2OHx0zKS93X0mbe3sM2nv9JBJu+dLJq2dXjNJKppUNKloUtGkoklFk4omFU0qmlQ0qWhS0aSiSUWTiiYVTSqaVDSpaItPv38x6fvdPyZ98T6TLtZ3mPTudIVJ71ceMkkqmlQ0qWhS0aSiSUWTiiYVTSqaVDSpaFLRpKJJRZOKJhVNKppUNKlo/wFfbRrPTJ1mlgAAAABJRU5ErkJggg=="
+      }
+    },
+    {
+      "id": "layers",
+      "type": "slice-3d",
+      "name": "120 wafers",
+      "x": 980,
+      "y": 220,
+      "w": 300,
+      "fields": {
+        "preset": "character",
+        "clip": "",
+        "frames": 1,
+        "upAxis": "auto",
+        "slices": 120,
+        "resolution": 128,
+        "palette": 36,
+        "outline": false
+      }
+    },
+    {
+      "id": "front",
+      "type": "sprite-stack-render",
+      "name": "Front",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "yaw": 90,
+        "pitch": 18,
+        "spacing": 1,
+        "scale": 3,
+        "turntable": false
+      }
+    },
+    {
+      "id": "side",
+      "type": "sprite-stack-render",
+      "name": "Side",
+      "x": 1450,
+      "y": 690,
+      "w": 300,
+      "fields": {
+        "yaw": 0,
+        "pitch": 18,
+        "spacing": 1,
+        "scale": 3,
+        "turntable": false
+      }
+    },
+    {
+      "id": "open",
+      "type": "sprite-stack-render",
+      "name": "Open",
+      "x": 1450,
+      "y": 1310,
+      "w": 300,
+      "fields": {
+        "yaw": 90,
+        "pitch": 34,
+        "spacing": 1.42,
+        "scale": 3,
+        "turntable": true,
+        "yawStart": 90,
+        "yawEnd": 435,
+        "duration": 2,
+        "fps": 12
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "actor",
+        "port": "model"
+      },
+      "to": {
+        "node": "layers",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "glass",
+        "port": "image"
+      },
+      "to": {
+        "node": "layers",
+        "port": "paletteImage"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "layers",
+        "port": "sheet"
+      },
+      "to": {
+        "node": "front",
+        "port": "sheet"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "layers",
+        "port": "sheet"
+      },
+      "to": {
+        "node": "side",
+        "port": "sheet"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "layers",
+        "port": "sheet"
+      },
+      "to": {
+        "node": "open",
+        "port": "sheet"
+      }
+    }
+  ]
+}

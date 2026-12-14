@@ -1,0 +1,1186 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack / Ashglass",
+      "x": 40,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "color": "yellow",
+        "text": "XVII   /   The company of the drowned\nSeventeen paid full-page designs. Each receives the same penitent material brief as the knight. Cut with the original 36 enamels. Keep the slits and faces visible at play size."
+      }
+    },
+    {
+      "id": "enamel",
+      "type": "text",
+      "name": "Burial enamel",
+      "x": 40,
+      "y": 520,
+      "w": 330,
+      "fields": {
+        "text": "Unnerving medieval religious horror. A unique, truly disturbing life-size northern European funeral effigy from a forgotten plague chapel. Life-worn, solemn and very human. Horribly still. Finely carved shapes of oil-black iron and cracked ivory over bruised pewter, thin tarnished copper trim, dark clotted maroon enamel inlays, ash and salt patina. Scabbed, scratched, matte and pitted. Harsh side light catches narrow chalk-white chips and disappears into black hollows. Detailed analog hand painted gouache, haunting museum realism. One iconic readable sculptural silhouette for 3D reconstruction, isolated on a single flat plain LIGHT WARM GRAY background with an empty margin on all sides. Whole subject from very top to bottom entirely in frame, large in image. No floor, no cast shadow, no scene, no round base or plinth, no lettering, no diagram, no panels. No cute proportions, no bright primary colors, no shiny figurine, no plastic, no sparkle, no cartoon, strictly no chibi. Camera slightly above the horizon, 12 degrees down. Bold sculpted silhouette with very legible graphic differences between pale bone, dull black metal and deep oxblood. Keep the edges DARK and perfectly clean against a flat medium-light neutral gray background. No writing or symbols outside the silhouette."
+      }
+    },
+    {
+      "id": "husk-text",
+      "type": "text",
+      "name": "husk study",
+      "x": 463,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "text": "One full body lanky adult revenant folded forward in a horrible loping crouch, turned three quarters toward image RIGHT. One long low hanging arm reaches in front, another scrapes the ground behind. A great vertebral ARCH of bone curves up above its bowed head. It wears an eyeless long ivory burial mask with a single vertical cut from forehead to throat, and ragged strips of stained off-white winding sheet slung over exposed black iron ribs. Two crooked bare skeletal feet wide apart. A thread of dried dark red down the neck. No base. Entire subject silhouette including the grasping hands and toes."
+      }
+    },
+    {
+      "id": "husk-link",
+      "type": "join",
+      "name": "husk material",
+      "x": 880,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "husk",
+      "type": "image",
+      "name": "husk",
+      "x": 1276,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "cultist-text",
+      "type": "text",
+      "name": "cultist study",
+      "x": 463,
+      "y": 446,
+      "w": 330,
+      "fields": {
+        "text": "One full figure of a frightening adult chanter in an impossibly tall and slim heavy oxblood mourning habit. Three quarter view slightly facing to the right. His lifeless pallid ivory face is narrow, an open vertical black mouth almost touches his chest. A tall folded black hood forms an arch above the face. A single EMPTY huge dark wine red sleeve raised to chest height in front of him, hanging down, a string of tiny silver chimes clinging to the edge. His other arm hangs limp. A long black hem ending in two bare grey feet. His shoulders hang low, a twisted spine. A thin ivory stripe bisects the hood."
+      }
+    },
+    {
+      "id": "cultist-link",
+      "type": "join",
+      "name": "cultist material",
+      "x": 880,
+      "y": 446,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "cultist",
+      "type": "image",
+      "name": "cultist",
+      "x": 1276,
+      "y": 446,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "wraith-text",
+      "type": "text",
+      "name": "wraith study",
+      "x": 463,
+      "y": 842,
+      "w": 330,
+      "fields": {
+        "text": "A single whole adult phantom, seen in front, suspended with NO base. Tiny realistic human head shrouded in a black veil, white oval funeral mask with two pitch black empty sockets. Two impossibly long skeletal arms outstretched to either side like a drooping inverted Y, thin fingers hanging straight down like icicles. A torn ashen silver winding sheet pulled sideways in the air by an underwater current. Wet heavy stained silver grey cloth folds around a nearly absent body, fading out below the knees into long tapering split scraps. Wide profile, hollow waist, almost no torso. Subtle bruised blue shadows. No white aura or glow."
+      }
+    },
+    {
+      "id": "wraith-link",
+      "type": "join",
+      "name": "wraith material",
+      "x": 880,
+      "y": 842,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "wraith",
+      "type": "image",
+      "name": "wraith",
+      "x": 1276,
+      "y": 842,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "brute-text",
+      "type": "text",
+      "name": "brute study",
+      "x": 463,
+      "y": 1238,
+      "w": 330,
+      "fields": {
+        "text": "A single full body colossal adult bell porter hunched low in a broad front three-quarter stance turned to viewer RIGHT. Very short heavy grey legs bent under a great low square slab of black iron as wide as the whole body. His two massive knuckles rest on the ground. Blackened burial plates and an open cage of pale ribs welded to an enormous flat back like a ruined doorway. A human sized white shroud, bearing a small eyeless face with a black mouth, is fixed at the front facing the viewer. Two bone white pauldrons, streak of dried maroon. Bottom heavy, square and brutal. Tiny realistic head, never cute. Silent power, no cartoon muscles."
+      }
+    },
+    {
+      "id": "brute-link",
+      "type": "join",
+      "name": "brute material",
+      "x": 880,
+      "y": 1238,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "brute",
+      "type": "image",
+      "name": "brute",
+      "x": 1276,
+      "y": 1238,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "plague-text",
+      "type": "text",
+      "name": "plague study",
+      "x": 463,
+      "y": 1634,
+      "w": 330,
+      "fields": {
+        "text": "One adult plague pilgrim in full profile facing right, stooped and walking with a HUGE burden of sealed funeral vessels tied to his upper back, resembling a cluster of black eggs and tarnished green reliquaries. Ivory beak-like long plague mask with long black vertical breathing slit directed down at the floor, dark green and tarnished copper robes almost hiding the long feet, many thin dark sealed stitches. One pale hand fixed rigidly in front. One foot painfully turned in. Two readable shapes, head and hump. Very dark and human, terrifyingly still. Absolutely no dangling extra figure."
+      }
+    },
+    {
+      "id": "plague-link",
+      "type": "join",
+      "name": "plague material",
+      "x": 880,
+      "y": 1634,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "plague",
+      "type": "image",
+      "name": "plague",
+      "x": 1276,
+      "y": 1634,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "thief-text",
+      "type": "text",
+      "name": "thief study",
+      "x": 463,
+      "y": 2030,
+      "w": 330,
+      "fields": {
+        "text": "One full figure of the thief of last rites. An impossibly thin adult mourner with a LONG pointed veil swept behind her head by the wind, dark black shreds of mourning cloth trailing off to the left. Full length, front three-quarter view moving rapidly to the RIGHT. Her small partly hidden chalk-white face has a long slit cut into it vertically. At the very center of her chest she clutches a single LARGE gold iron lantern with a bright amber flame trapped inside. Long skeletal fingers and thin legs in a running stride. No other fire, no magic trails. Black shape around one amber focal point. No base."
+      }
+    },
+    {
+      "id": "thief-link",
+      "type": "join",
+      "name": "thief material",
+      "x": 880,
+      "y": 2030,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "thief",
+      "type": "image",
+      "name": "thief",
+      "x": 1276,
+      "y": 2030,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "abbot-text",
+      "type": "text",
+      "name": "abbot study",
+      "x": 463,
+      "y": 2426,
+      "w": 330,
+      "fields": {
+        "text": "One imposing full-length adult drowned bishop of a lost faith. Frontal. High pointed split Gothic mitre as long as his pale emaciated face with an open vertical black wound of a mouth and empty black eye sockets. Black iron vestments hang very wide and straight to the hidden feet, old faded ochre damask down the front. In one outstretched trembling bony hand the old man holds a huge open arch-shaped reliquary with a screaming handbell hanging from his fist to one side. The other arm presses a closed book to his ribs. A narrow rib cage of ivory outside the chest, always the single dark shape of a ritual mourner. Uncanny cathedral statue that has stood up."
+      }
+    },
+    {
+      "id": "abbot-link",
+      "type": "join",
+      "name": "abbot material",
+      "x": 880,
+      "y": 2426,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "abbot",
+      "type": "image",
+      "name": "abbot",
+      "x": 1276,
+      "y": 2426,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "spire-text",
+      "type": "text",
+      "name": "spire study",
+      "x": 463,
+      "y": 2822,
+      "w": 330,
+      "fields": {
+        "text": "One upright Bone Spire. A narrow and horrifying medieval tower made of a single tall, ivory human vertebral column rising out of a tangled iron cage fused to its base. It splits into TWO uneven elongated curving white points at the summit. Thin black wire joins the bones. A single thread of dark dried blood runs down. Three little skulls with long vertical mouths stare from the bottom. Clear tall fork shaped silhouette at a distance. A single architectural object, no person standing here, no platform."
+      }
+    },
+    {
+      "id": "spire-link",
+      "type": "join",
+      "name": "spire material",
+      "x": 880,
+      "y": 2822,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "spire",
+      "type": "image",
+      "name": "spire",
+      "x": 1276,
+      "y": 2822,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "pyre-text",
+      "type": "text",
+      "name": "pyre study",
+      "x": 463,
+      "y": 3218,
+      "w": 330,
+      "fields": {
+        "text": "One Gothic Soul Pyre, a terrible brazier with a high flared black iron bowl streaked with old blood. Its three short iron legs are bent like praying arms, holding up the bowl. At its front a cracked small bone mask with a vertical open mouth. A tall vertical plume of real copper orange fire burns from the bowl. A single clear bowl shape, stout and elegant. An object of worship, no figures, no plinth."
+      }
+    },
+    {
+      "id": "pyre-link",
+      "type": "join",
+      "name": "pyre material",
+      "x": 880,
+      "y": 3218,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "pyre",
+      "type": "image",
+      "name": "pyre",
+      "x": 1276,
+      "y": 3218,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "frost-text",
+      "type": "text",
+      "name": "frost study",
+      "x": 463,
+      "y": 3614,
+      "w": 330,
+      "fields": {
+        "text": "One extremely long thin tapering single pointed Gothic obelisk, a shattered fang of dirty blue white hoarfrost emerging from black iron claws that form the base of this tower. A long vertical black slit is trapped inside the ice. Clear geometric four-sided shape, icy verdigris and deep blue black. Long frozen rivulets and frozen tarnished iron ribs. A single architectural object, no person, no stand."
+      }
+    },
+    {
+      "id": "frost-link",
+      "type": "join",
+      "name": "frost material",
+      "x": 880,
+      "y": 3614,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "frost",
+      "type": "image",
+      "name": "frost",
+      "x": 1276,
+      "y": 3614,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "gallows-text",
+      "type": "text",
+      "name": "gallows study",
+      "x": 463,
+      "y": 4010,
+      "w": 330,
+      "fields": {
+        "text": "One Gothic gallows tree with a T-shaped silhouette. Bent twisted bone-white dead wood splinted with black metal strips grows into a tall bare trunk with a long horizontal dark arm across the top. A pair of thin links of iron chain hang motionless from one end with a small white death mask on them. Narrow irregular roots claw at the ground. Terrifying object of a medieval ritual, no people, no surrounding scene, no base, whole shape visible."
+      }
+    },
+    {
+      "id": "gallows-link",
+      "type": "join",
+      "name": "gallows material",
+      "x": 880,
+      "y": 4010,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "gallows",
+      "type": "image",
+      "name": "gallows",
+      "x": 1276,
+      "y": 4010,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "font-text",
+      "type": "text",
+      "name": "font study",
+      "x": 463,
+      "y": 4406,
+      "w": 330,
+      "fields": {
+        "text": "One low Gothic Blood Font. A wide shallow oval chalice of carved black stone, held by three pale human hands of carved bone. Seen slightly from above revealing a narrow unmoving pool of dark oxblood liquid inside. One single stream spilling through a small carved mouth in the front. Three ivory faces fused to the bowl. One short fluted black stem. A very clear cup silhouette against the light gray empty background. No other figures. No stand or plinth."
+      }
+    },
+    {
+      "id": "font-link",
+      "type": "join",
+      "name": "font material",
+      "x": 880,
+      "y": 4406,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "font",
+      "type": "image",
+      "name": "font",
+      "x": 1276,
+      "y": 4406,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "watchfire-text",
+      "type": "text",
+      "name": "watchfire study",
+      "x": 463,
+      "y": 4802,
+      "w": 330,
+      "fields": {
+        "text": "One architectural object. A solitary high votive flame on a squat triple-legged Gothic iron brazier. The very bright white-yellow core of the real orange flame forms a long vertical slit reaching up from blackened hands of iron. Ash gray carved skulls with both hands covering their eyes cling to the bowl. Thin streams of tarnished brass. No pedestal, no background, no floor, no figures except the carved skulls on the object. Very readable silhouette."
+      }
+    },
+    {
+      "id": "watchfire-link",
+      "type": "join",
+      "name": "watchfire material",
+      "x": 880,
+      "y": 4802,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "watchfire",
+      "type": "image",
+      "name": "watchfire",
+      "x": 1276,
+      "y": 4802,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "gate-text",
+      "type": "text",
+      "name": "gate study",
+      "x": 463,
+      "y": 5198,
+      "w": 330,
+      "fields": {
+        "text": "A single isolated narrow Gothic arch doorway. A ruined pointed ogive with splintered high black spires. A vertical slit of red light through pitch black doors down the absolute center. Rows of carved bone white skulls stare into the black opening from either side of the frame. A pale face with a vertical mouth forms the large keystone. Crumbling steps flush at the foot. Haunted entrance, front view. Gray empty margin everywhere. No surrounding walls. No connecting buildings."
+      }
+    },
+    {
+      "id": "gate-link",
+      "type": "join",
+      "name": "gate material",
+      "x": 880,
+      "y": 5198,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "gate",
+      "type": "image",
+      "name": "gate",
+      "x": 1276,
+      "y": 5198,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "stake-text",
+      "type": "text",
+      "name": "stake study",
+      "x": 463,
+      "y": 5594,
+      "w": 330,
+      "fields": {
+        "text": "A single very short barricade of old weathered pointed black wrought iron rails lashed to a vertebral crossbeam, sagging wet black cloth, small ivory funerary heads set in the rails with fingers over the eyes. A flawed spiked fence. Complete isolated shape. A wide, jagged, dark silhouette. Three feet at the bottom. No base. No landscape. No additional buildings."
+      }
+    },
+    {
+      "id": "stake-link",
+      "type": "join",
+      "name": "stake material",
+      "x": 880,
+      "y": 5594,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "stake",
+      "type": "image",
+      "name": "stake",
+      "x": 1276,
+      "y": 5594,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "wall-text",
+      "type": "text",
+      "name": "wall study",
+      "x": 463,
+      "y": 5990,
+      "w": 330,
+      "fields": {
+        "text": "An isolated fragment of an old Gothic burial crypt. A single broad short section of weathered black masonry, 2 times wider than tall. Three tall deep shadowed niches carved into the front of the low wall, each holding an upright shrouded adult effigy, pale gaunt face turned towards the viewer. Severe straight horizontal stone cornice. A rectangular block of wall with a flat top, seen from slightly above and front on, no side view, broken edges. No pointed roof, no other buildings."
+      }
+    },
+    {
+      "id": "wall-link",
+      "type": "join",
+      "name": "wall material",
+      "x": 880,
+      "y": 5990,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "wall",
+      "type": "image",
+      "name": "wall",
+      "x": 1276,
+      "y": 5990,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "rubble-text",
+      "type": "text",
+      "name": "rubble study",
+      "x": 463,
+      "y": 6386,
+      "w": 330,
+      "fields": {
+        "text": "One low pile of ruined black broken cathedral stones, a fractured column with the enormous cracked funerary face of an adult stone saint lying on her side and looking toward us. The eyes are two black holes, a streak of oxblood seeping from the long vertical slit of her mouth. Small thin iron chains threaded through the dark stone. A broken heavy object, no people, no plinth, no base."
+      }
+    },
+    {
+      "id": "rubble-link",
+      "type": "join",
+      "name": "rubble material",
+      "x": 880,
+      "y": 6386,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "rubble",
+      "type": "image",
+      "name": "rubble",
+      "x": 1276,
+      "y": 6386,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "husk-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "husk-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "husk-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "husk-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "husk",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "cultist-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "cultist-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "cultist-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "cultist-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "cultist",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "wraith-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "wraith-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "wraith-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "wraith-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "wraith",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l10",
+      "from": {
+        "node": "brute-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "brute-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l11",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "brute-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l12",
+      "from": {
+        "node": "brute-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "brute",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l13",
+      "from": {
+        "node": "plague-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "plague-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l14",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "plague-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l15",
+      "from": {
+        "node": "plague-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "plague",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l16",
+      "from": {
+        "node": "thief-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "thief-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l17",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "thief-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l18",
+      "from": {
+        "node": "thief-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "thief",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l19",
+      "from": {
+        "node": "abbot-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "abbot-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l20",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "abbot-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l21",
+      "from": {
+        "node": "abbot-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "abbot",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l22",
+      "from": {
+        "node": "spire-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "spire-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l23",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "spire-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l24",
+      "from": {
+        "node": "spire-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "spire",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l25",
+      "from": {
+        "node": "pyre-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "pyre-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l26",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "pyre-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l27",
+      "from": {
+        "node": "pyre-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "pyre",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l28",
+      "from": {
+        "node": "frost-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "frost-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l29",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "frost-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l30",
+      "from": {
+        "node": "frost-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "frost",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l31",
+      "from": {
+        "node": "gallows-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "gallows-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l32",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "gallows-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l33",
+      "from": {
+        "node": "gallows-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "gallows",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l34",
+      "from": {
+        "node": "font-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "font-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l35",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "font-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l36",
+      "from": {
+        "node": "font-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "font",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l37",
+      "from": {
+        "node": "watchfire-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "watchfire-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l38",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "watchfire-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l39",
+      "from": {
+        "node": "watchfire-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "watchfire",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l40",
+      "from": {
+        "node": "gate-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "gate-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l41",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "gate-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l42",
+      "from": {
+        "node": "gate-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "gate",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l43",
+      "from": {
+        "node": "stake-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "stake-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l44",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "stake-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l45",
+      "from": {
+        "node": "stake-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "stake",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l46",
+      "from": {
+        "node": "wall-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "wall-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l47",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "wall-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l48",
+      "from": {
+        "node": "wall-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "wall",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l49",
+      "from": {
+        "node": "rubble-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "rubble-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l50",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "rubble-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l51",
+      "from": {
+        "node": "rubble-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "rubble",
+        "port": "prompt"
+      }
+    }
+  ]
+}

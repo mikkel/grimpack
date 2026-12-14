@@ -1,0 +1,306 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · The foundry",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "I   /   The foundry\nChoose one full-body study per figure. Check the visor, the four gold insets and the space between the boots before the rigging pass. Each of the six image calls is billed separately.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "enamel",
+      "type": "text",
+      "name": "Fired enamel",
+      "x": 40,
+      "y": 570,
+      "w": 370,
+      "fields": {
+        "text": "A singular, iconic miniature from a lost gothic reliquary, a remarkable piece of 15th century Limoges champlevé enamel on tarnished gold. Dark romantic fantasy. Carved angular planes, broad flat colored facets, wafer-thin gilt bevels, precise dark blue-black recesses. Finely worn hand-crafted patina. Bold asymmetry and dark negative space. Cold milk-white silver, midnight indigo, rich oxblood, vivid vermilion enamel, slender antique honey gold. No plastic or modern materials. Premium stylized game sculpture for 3D reconstruction. Centered full figure, filling 85% of a square, slightly three-quarter view from the front at eye level, studio light, solid parts, clear uninterrupted silhouette. Entire object isolated on flat pale cool gray. No floor shadow, base, scenery, border, words, signatures, floating parts, text or lettering."
+      }
+    },
+    {
+      "id": "brief-pilgrim",
+      "type": "text",
+      "name": "Grave-knight brief",
+      "x": 510,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "A solitary grave-knight of the four fires. Compact heavy adult warrior, four heads tall with a short heavy crimson mantle over the back, wind pushing one thick solid fold of vivid vermilion scarf out behind one shoulder. The most important shape is the huge, smooth, pale silver closed bucket helm shaped like a tolling church bell with a narrow, black horizontal eye slit with a bright amber light inside and ONE gold vertical band running down the face. No eyes, skin, mouth, horns or human face. Thick layered ivory knight shoulder plates, deep blue fluted breastplate with a single gold four-pointed star in its center, articulated armored gauntlets. Crimson ragged short tabard over dark metal greaves, heavy bright boots. Stand upright, legs apart, both empty fists held slightly out from hips, elbows relaxed. No weapons or shield. Feet and both arms clearly separated from torso."
+      }
+    },
+    {
+      "id": "recipe-pilgrim",
+      "type": "join",
+      "name": "Grave-knight recipe",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "pilgrim-a",
+      "type": "image",
+      "name": "Grave-knight A",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "pilgrim-b",
+      "type": "image",
+      "name": "Grave-knight B",
+      "x": 1450,
+      "y": 510,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "brief-vesper",
+      "type": "text",
+      "name": "Mother of Bells brief",
+      "x": 510,
+      "y": 970,
+      "w": 370,
+      "fields": {
+        "text": "Vesper, Mother of Bells. A terrifying but serenely elegant tall ghostly abbess floating in a single heavy chapel bell shaped sweeping gown of blue-black carved pleats with a divided vermilion lining. A stark elongated white porcelain funerary mask has ONLY two long thin black tear holes for eyes and a single vertical open dark mouth. Completely covered by a deep blue nun's veil with gold trim. A large pierced sun disc halo of antique gold with broad radiating spikes is fixed directly behind the head. Two lower pale hands joined in prayer and two other bone white arms open out to either side carrying two small golden church bells. Severe, austere monumental silhouette without legs or feet. A single impressive symmetrical figure seen straight from the front, an icon of winter."
+      }
+    },
+    {
+      "id": "recipe-vesper",
+      "type": "join",
+      "name": "Mother of Bells recipe",
+      "x": 980,
+      "y": 970,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "vesper-a",
+      "type": "image",
+      "name": "Mother of Bells A",
+      "x": 1450,
+      "y": 970,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "vesper-b",
+      "type": "image",
+      "name": "Mother of Bells B",
+      "x": 1450,
+      "y": 1410,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "brief-knell",
+      "type": "text",
+      "name": "Grave Bell brief",
+      "x": 510,
+      "y": 1870,
+      "w": 370,
+      "fields": {
+        "text": "A single large monumental gothic church bell hanging in a tiny freestanding architectural shrine. Flared burnished golden bronze knell bell with a beautiful embossed dark star, a bright orange-red enamel band and a big brass clapper clearly visible hanging from its open base. The bell fills a tall gothic arch supported by two side columns of midnight-blue iron and ivory marble crowned with pointed silver spires. Blood red glass rose window above the bell. Distinct pieces fitted together like an intricate mechanical music box, thick solid gold top crosspiece, short plinth of polished midnight stone with gold outlines. Open air between the bell and the side towers. An instantly readable iconic bell 70 percent of total height."
+      }
+    },
+    {
+      "id": "recipe-knell",
+      "type": "join",
+      "name": "Grave Bell recipe",
+      "x": 980,
+      "y": 1870,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "knell-a",
+      "type": "image",
+      "name": "Grave Bell A",
+      "x": 1450,
+      "y": 1870,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "knell-b",
+      "type": "image",
+      "name": "Grave Bell B",
+      "x": 1450,
+      "y": 2310,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "brief-pilgrim",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-pilgrim",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-pilgrim",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "recipe-pilgrim",
+        "port": "text"
+      },
+      "to": {
+        "node": "pilgrim-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "recipe-pilgrim",
+        "port": "text"
+      },
+      "to": {
+        "node": "pilgrim-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "brief-vesper",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-vesper",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-vesper",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "recipe-vesper",
+        "port": "text"
+      },
+      "to": {
+        "node": "vesper-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "recipe-vesper",
+        "port": "text"
+      },
+      "to": {
+        "node": "vesper-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "brief-knell",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-knell",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l10",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-knell",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l11",
+      "from": {
+        "node": "recipe-knell",
+        "port": "text"
+      },
+      "to": {
+        "node": "knell-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l12",
+      "from": {
+        "node": "recipe-knell",
+        "port": "text"
+      },
+      "to": {
+        "node": "knell-b",
+        "port": "prompt"
+      }
+    }
+  ]
+}

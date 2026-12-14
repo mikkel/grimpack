@@ -10,6 +10,10 @@ window.GrimAudio = function (settings, options) {
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const between = (lo, hi) => lo + (hi - lo) * Math.random();
   const banks = window.GrimSounds ||= [];
+  // Standalone recordings use their path as a key, separate from the
+  // named samples in the packed orchestra and foley banks.
+  const drownedBell = options?.ashglass && "assets/ashglass/toll.mp3";
+  const study = () => options?.ashglass && options.impact && !settings.subdued && !settings.reduced;
   let deferred = !!options?.deferSamples;
   let ctx, master, score, detail, hook, audition, off = true, loading = false, unavailable = !Audio;
   let mode = "", origin = 0, cursor = 0, ashStep = 0, killStep = 0, bowStep = 0;
@@ -105,6 +109,13 @@ window.GrimAudio = function (settings, options) {
         room();
         fallback();
         decode();
+        // This tail shares the normal effects bus, mute switch and voice budget.
+        if (drownedBell && location.protocol !== "file:") {
+          fetch(drownedBell).then(r => r.arrayBuffer())
+            .then(bytes => ctx.decodeAudioData(bytes))
+            .then(buffer => clip.set(drownedBell, { buffer, start: 0, length: buffer.duration }))
+            .catch(() => {}); // The regular Knell covers a slow or offline load.
+        }
         volume();
       } catch {
         unavailable = true;
@@ -175,11 +186,11 @@ window.GrimAudio = function (settings, options) {
   function release(all, tail) {
     for (const v of active) if (all || !v.priority) stop(v, all || v.at > ctx.currentTime ? .025 : tail);
   }
-  function duck(depth, duration) {
+  function duck(depth, duration, hold = .058) {
     const param = hook.gain, t = ctx.currentTime;
     param.cancelScheduledValues(t);
     param.setTargetAtTime(depth, t, .012);
-    param.setTargetAtTime(1, t + .058, duration / 3);
+    param.setTargetAtTime(1, t + hold, duration / 3);
   }
 
   // Priority 0 is score, 1 is ambient action, 2 is player feedback, 3 is
@@ -187,6 +198,8 @@ window.GrimAudio = function (settings, options) {
   function play(key, at, pitch, amp, pan, length, priority, output) {
     const sample = clip.get(key);
     if (!sample || amp <= 0 || (priority ? !settings.effects : !settings.music)) return;
+    // Incidental hits recede. The warning and feedback buses keep their headroom.
+    if (priority === 1 && study()) amp *= .71;
     const limit = priority === 1 ? 32 : priority === 0 ? 39 : priority === 2 ? 44 : 46;
     if (active.size >= limit) {
       // A bell scheduled a second ahead must not silence a warning that
@@ -227,7 +240,7 @@ window.GrimAudio = function (settings, options) {
   // Known strikes belong on the audio timeline alongside the instruments.
   // Only the bell note is predictable. Whether it hits someone, and what
   // it hits, are resolved by the simulation when that beat actually arrives.
-  const echoPitch = n => [0, 7, 8, 0][n];
+  const echoPitch = n => study() ? [0, 0, -1, -7][n] : [0, 7, 8, 0][n];
   const aislePitch = b => b.y < 100 ? 0 : b.x > 850 ? 1 : b.y > 540 ? -2 : -5;
   const position = x => clamp(((x ?? 480) - 480) * .00137, -.72, .72);
   function struck(key) {
@@ -469,6 +482,15 @@ window.GrimAudio = function (settings, options) {
       case "kill": {
         if (data.boss) {
           for (const [id, v] of scheduled) if (id.startsWith("aisle")) stop(v, .008);
+          if (study() && type === "vesper") {
+            duck(.10, .56, .65);
+            hit("break", .51, -6, .56, 0, pan, 3);
+            hit("low", .53, -7, 1.4, .052);
+            voice("choirfall", .31, -5, .09);
+            // A final small metal sound when the suspended mask lands.
+            hit("iron", .39, -6, .75, 1.28);
+            break;
+          }
           duck(.33, .74); hit("thunder", .74, -3, 2.6, 0, 0, 3);
           voice("choirfall", .48, type === "vesper" ? 1 : -4);
           answer("peal", .42, 0); break;
@@ -491,6 +513,11 @@ window.GrimAudio = function (settings, options) {
         if (once(.108)) { hit("rake", .328, data.winter ? 2 : -5); hit("strike", .26, -4); }
         break;
       case "counter":
+        if (study() && data.kind === "hand") {
+          duck(.15, .34, .12);
+          hit("steel", .45, -4, .32); hit("frame", .49, -6, .23);
+          break;
+        }
         duck(.63, .22);
         hit("steel", .48, -1); hit("drum", .54, 0);
         answer("chime", .244, -5); answer("spark", .15, 0, STEP); break;
@@ -502,14 +529,34 @@ window.GrimAudio = function (settings, options) {
         break;
       case "ready":
         hit("bell", .245, 0, 1.4); answer("chime", .212, -5); break;
-      case "knell":
+      case "knell": {
+        const drowned = clip.has(drownedBell);
+        if (study()) {
+          duck(.12, .41, .1);
+          hit("iron", .43, -2, .32, 0, pan, 3);
+          hit("drum", .66, -5, .58);
+          if (drowned) hit(drownedBell, .64, -2, 5.5, 0, 0, 3);
+          hit("peal", drowned ? .29 : .58, -7, 2.7, .032, 0, 3);
+          hit("low", .38, -4, .96, .08, -pan * .6);
+          break;
+        }
         duck(.39, .39);
-        hit("peal", .64, 0, 2.9, 0, 0, 3); hit("drum", .69, 0);
+        if (drowned) hit(drownedBell, .49 * subtle, 0, 6, 0, 0, 2);
+        hit("peal", drowned ? .39 : .64, 0, 2.9, 0, 0, 3); hit("drum", .69, 0);
         hit("choir", .208, 0, 2.12, 0, -.32); break;
+      }
       case "answer": {
         const pitch = echoPitch(data.n);
         if (!struck("answer" + data.tick)) hit("bell", data.empty ? .164 : .345, pitch, 1.3, 0, pan, 3);
-        if (!data.empty) {
+        if (!data.empty && study()) {
+          duck(.45, .22);
+          hit("frame", .48, pitch, .25);
+          hit("low", .39, pitch, .58, .019);
+          if (data.n === 3) {
+            hit("thunder", .37, -4, 1.67, .025);
+            voice("whisper", .15, -5, .21);
+          }
+        } else if (!data.empty) {
           hit("frame", .44, -2); hit("low", .35, pitch > 4 ? pitch - 12 : 0, .55);
           if (data.n === 3) hit("thunder", .357, 1);
         }
@@ -529,6 +576,13 @@ window.GrimAudio = function (settings, options) {
         hit("thunder", .505, -3); hit("break", .34, -3); voice("roar", .285, -3);
         break;
       case "sever":
+        if (study()) {
+          hit("rake", .46, -2, .33);
+          hit("break", .48, -7, .4, .023);
+          voice("choirfall", .19, -6, .093);
+          hit("iron", .23, -6, .48, .183, data.hand?.x < 0 ? -.81 : .81);
+          break;
+        }
         hit("rake", .42, .82); hit("frame", .34, -4);
         voice("choirfall", .232, -3); answer("harp", .38, 7); break;
       case "warn":
@@ -571,6 +625,7 @@ window.GrimAudio = function (settings, options) {
       case "procession":
         duck(.56, .8); hit("rise", .294, 4.8, 1.5); voice("whisper", .22, 1); break;
       case "inhale":
+        if (study() && type === "vesper") duck(.14, .31, data.delay);
         hit("inhale", .275, 12 * Math.log2(1.5 / data.delay), data.delay, 0, pan, 3);
         hit("glass", .111, 1, data.delay);
         break;
@@ -586,6 +641,11 @@ window.GrimAudio = function (settings, options) {
       case "shelter":
         hit("steel", .23, -9, .38); answer("chime", .15, -5); break;
       case "volley":
+        if (study() && type === "vesper") {
+          hit("hex", .41, -3, 1.1, 0, pan, 3);
+          hit("drum", .55, -6, .57, 0, pan, 3);
+          hit("peal", .42, -4, 2.4, .035); break;
+        }
         hit("peal", .431, 1, 2.4); hit("hex", .34, -3); break;
       case "answeringBell":
         if (!data.echo && struck("aisle" + data.tick)) break;

@@ -1,0 +1,490 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack  /  Ashglass",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "XII   /   The penitents\nBuild a full-height funeral effigy. Preserve long limbs, deep empty eye sockets and the grain of iron. Compare silhouette and pose at ten percent. Ten paid images.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "enamel",
+      "type": "text",
+      "name": "Fired in a charnel house",
+      "x": 40,
+      "y": 570,
+      "w": 370,
+      "fields": {
+        "text": "Unnerving medieval religious horror. A unique, truly disturbing life-size northern European funeral effigy from a forgotten plague chapel. Life-worn, solemn and very human. Horribly still. Finely carved shapes of oil-black iron and cracked ivory over bruised pewter, thin tarnished copper trim, dark clotted maroon enamel inlays, ash and salt patina. Scabbed, scratched, matte and pitted. Harsh side light catches narrow chalk-white chips and disappears into black hollows. Detailed analog hand painted gouache, haunting museum realism. One iconic readable sculptural silhouette for 3D reconstruction, isolated on a single flat plain LIGHT WARM GRAY background with an empty margin on all sides. Whole subject from very top to bottom entirely in frame, large in image. No floor, no cast shadow, no scene, no round base or plinth, no lettering, no diagram, no panels. No cute proportions, no bright primary colors, no shiny figurine, no plastic, no sparkle, no cartoon, strictly no chibi."
+      }
+    },
+    {
+      "id": "brief-watch",
+      "type": "text",
+      "name": "Grave watch brief",
+      "x": 510,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "A single extremely tall gaunt adult grave-knight standing, seen full length slightly from the front, arms at his sides with small gaps to the torso, both legs clearly separate in a neutral stance. REALISTIC eight-head adult anatomy. Almost too thin. He has been sealed inside his corroded Gothic blackened plate for centuries. His small head bows under a narrow, long, sharply peaked silver funeral helmet with a single vertical black slit instead of a face, almost like a deep puncture. Its lower part resembles a stretched weeping skull with no eyes. The only light is a hairline of dried red inside the darkness. A dark wine-colored torn heavy mourning stole hangs from one shoulder to his knee. Long angular hollow pauldrons, a wasted ribbed breastplate, spindly thigh plates and long bony gauntleted fingers. Segmented, detailed silver-edged boots. Black cloth strips at the hips. No weapon, no shield. He looks like he hears you breathing."
+      }
+    },
+    {
+      "id": "recipe-watch",
+      "type": "join",
+      "name": "Grave watch recipe",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "watch-a",
+      "type": "image",
+      "name": "Grave watch A",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "watch-b",
+      "type": "image",
+      "name": "Grave watch B",
+      "x": 1450,
+      "y": 645,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "brief-vow",
+      "type": "text",
+      "name": "Vow of iron brief",
+      "x": 510,
+      "y": 1220,
+      "w": 370,
+      "fields": {
+        "text": "A single adult armored pilgrim, a very tall thin medieval grave knight walking out of a wall tomb. Realistic long emaciated proportions, eight heads tall, full length standing neutral relaxed A pose with legs separate, arms hanging down slightly out to sides and long distinct hands away from hips. Slight three-quarter front view. A blackened tattered cowl hugs a narrow pitiful bone-white human death mask made of porcelain, two pitch black lidless sockets weeping dark vertical trails, unnaturally small mouth bound shut, ridged crown of riveted iron close around the skull. No flesh. Tarnished steel Gothic pauldrons different sizes, hollow blackened iron ribs over a cinched breastplate, embossed silver long tassets over a torn shroud, decayed russet-red mourning scarf trailing down from the left shoulder, thin knees, sabatons. Empty handed, absolutely no weapon. A tragic sentinel trapped in an empty harness."
+      }
+    },
+    {
+      "id": "recipe-vow",
+      "type": "join",
+      "name": "Vow of iron recipe",
+      "x": 980,
+      "y": 1220,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "vow-a",
+      "type": "image",
+      "name": "Vow of iron A",
+      "x": 1450,
+      "y": 1220,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "vow-b",
+      "type": "image",
+      "name": "Vow of iron B",
+      "x": 1450,
+      "y": 1794.9999999999998,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "brief-veil",
+      "type": "text",
+      "name": "Mother at the window brief",
+      "x": 510,
+      "y": 2370,
+      "w": 370,
+      "fields": {
+        "text": "A single full-length apparition of Vesper, Mother of Bells. Horrifying extremely tall adult dead abbess standing suspended upright. A vestment nearly black like an enormous triangular shroud, stiff folded heavy drapery with a single slit of dried maroon down the middle. A small, long cracked ivory ex-voto death mask with two yawning dark eye sockets and a too-long open oval mouth. A spined dark halo of tarnished copper behind her hood. Both arms hang down and slightly out, impossibly long chalk-white articulated bony hands pointing at the ground, an old verdigris bell dangling from each wrist by a chain. A procession of tiny pale mourning death masks sewn into the lower hem of her habit. Silent, straight ahead, symmetrically posed. Human adult proportions extended into something profane and wrong."
+      }
+    },
+    {
+      "id": "recipe-veil",
+      "type": "join",
+      "name": "Mother at the window recipe",
+      "x": 980,
+      "y": 2370,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "veil-a",
+      "type": "image",
+      "name": "Mother at the window A",
+      "x": 1450,
+      "y": 2370,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "veil-b",
+      "type": "image",
+      "name": "Mother at the window B",
+      "x": 1450,
+      "y": 2945,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "brief-rib",
+      "type": "text",
+      "name": "Mourning bell brief",
+      "x": 510,
+      "y": 3519.9999999999995,
+      "w": 370,
+      "fields": {
+        "text": "A single heavy medieval bronze funeral bell, tarnished almost black, suspended inside a tall narrow open gothic belfry of four ancient pillars made of weathered fused human vertebrae, pointed rusty iron spires and a ribcage arch. Four square stone feet connected by a low eroded square plinth. The visible iron clapper resembles a long black tongue emerging through a mouth. Its bell bowl bears a single white raised sculpted face with a long open mouth, gaunt as a death mask, eyes sealed. A single strip of old dark carmine cloth around the crown and draped down one post. Gaps of daylight on all sides of the hanging bell. Stark realistic medieval ossuary horror. Three-quarter frontal view, no perspective distortion. A single object."
+      }
+    },
+    {
+      "id": "recipe-rib",
+      "type": "join",
+      "name": "Mourning bell recipe",
+      "x": 980,
+      "y": 3519.9999999999995,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "rib-a",
+      "type": "image",
+      "name": "Mourning bell A",
+      "x": 1450,
+      "y": 3519.9999999999995,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "rib-b",
+      "type": "image",
+      "name": "Mourning bell B",
+      "x": 1450,
+      "y": 4094.9999999999995,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "brief-witness",
+      "type": "text",
+      "name": "Witness brief",
+      "x": 510,
+      "y": 4670,
+      "w": 370,
+      "fields": {
+        "text": "An enormous tall lone ghost, entirely shrouded in one single soaked long sheet of dull ivory funeral linen stretched over an impossibly thin, elderly adult body. Two hands with long knuckles push out from beneath the sheet but cannot get free. The cloth over the head has impossibly hollow black eye sockets and a yawning vertical black oval mouth elongated to the chest. No flesh, just stretched cloth. No bloody gore. A single red thread binds the neck. Standing on the hem of the same sheet, facing the viewer, rigid. A presence seen at the foot of the bed. Memorably simple, overwhelmingly unnerving silhouette, milk-white and deep charred gray shadows."
+      }
+    },
+    {
+      "id": "recipe-witness",
+      "type": "join",
+      "name": "Witness recipe",
+      "x": 980,
+      "y": 4670,
+      "w": 300,
+      "fields": {
+        "sep": "\\n\\n"
+      }
+    },
+    {
+      "id": "witness-a",
+      "type": "image",
+      "name": "Witness A",
+      "x": 1450,
+      "y": 4670,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "witness-b",
+      "type": "image",
+      "name": "Witness B",
+      "x": 1450,
+      "y": 5245,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/text-to-image",
+        "size": "1:1",
+        "variations": "1"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "brief-watch",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-watch",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-watch",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "recipe-watch",
+        "port": "text"
+      },
+      "to": {
+        "node": "watch-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "recipe-watch",
+        "port": "text"
+      },
+      "to": {
+        "node": "watch-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "brief-vow",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-vow",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-vow",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "recipe-vow",
+        "port": "text"
+      },
+      "to": {
+        "node": "vow-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "recipe-vow",
+        "port": "text"
+      },
+      "to": {
+        "node": "vow-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "brief-veil",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-veil",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l10",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-veil",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l11",
+      "from": {
+        "node": "recipe-veil",
+        "port": "text"
+      },
+      "to": {
+        "node": "veil-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l12",
+      "from": {
+        "node": "recipe-veil",
+        "port": "text"
+      },
+      "to": {
+        "node": "veil-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l13",
+      "from": {
+        "node": "brief-rib",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-rib",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l14",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-rib",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l15",
+      "from": {
+        "node": "recipe-rib",
+        "port": "text"
+      },
+      "to": {
+        "node": "rib-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l16",
+      "from": {
+        "node": "recipe-rib",
+        "port": "text"
+      },
+      "to": {
+        "node": "rib-b",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l17",
+      "from": {
+        "node": "brief-witness",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-witness",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l18",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "recipe-witness",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l19",
+      "from": {
+        "node": "recipe-witness",
+        "port": "text"
+      },
+      "to": {
+        "node": "witness-a",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l20",
+      "from": {
+        "node": "recipe-witness",
+        "port": "text"
+      },
+      "to": {
+        "node": "witness-b",
+        "port": "prompt"
+      }
+    }
+  ]
+}

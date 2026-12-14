@@ -1,0 +1,234 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack / Ashglass",
+      "x": 40,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "color": "yellow",
+        "text": "XIX   /   The porter\nReplace a seated porter, an ambiguous barricade and a cropped obelisk. Three paid images."
+      }
+    },
+    {
+      "id": "enamel",
+      "type": "text",
+      "name": "Burial enamel",
+      "x": 40,
+      "y": 490,
+      "w": 330,
+      "fields": {
+        "text": "Unnerving medieval religious horror. A unique, truly disturbing life-size northern European funeral effigy from a forgotten plague chapel. Life-worn, solemn and very human. Horribly still. Finely carved shapes of oil-black iron and cracked ivory over bruised pewter, thin tarnished copper trim, dark clotted maroon enamel inlays, ash and salt patina. Scabbed, scratched, matte and pitted. Harsh side light catches narrow chalk-white chips and disappears into black hollows. Detailed analog hand painted gouache, haunting museum realism. One iconic readable sculptural silhouette for 3D reconstruction, isolated on a single flat plain LIGHT WARM GRAY background with an empty margin on all sides. Whole subject from very top to bottom entirely in frame, large in image. No floor, no cast shadow, no scene, no round base or plinth, no lettering, no diagram, no panels. No cute proportions, no bright primary colors, no shiny figurine, no plastic, no sparkle, no cartoon, strictly no chibi. Camera slightly above the horizon, 12 degrees down. Bold sculpted silhouette with very legible graphic differences between pale bone, dull black metal and deep oxblood. Keep the edges DARK and perfectly clean against a flat medium-light neutral gray background. No writing or symbols outside the silhouette."
+      }
+    },
+    {
+      "id": "porter-text",
+      "type": "text",
+      "name": "porter study",
+      "x": 463,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "text": "Full body dynamic lumbering forward pose of a single terrifying hugely muscular adult male hulking ogre in a decayed medieval crypt. His two enormous armored arms held out at his sides, massive fists carved from pale ivory hanging down almost to the ground either side of his TWO BENT GREY LEGS. Staggered feet. Facing three quarters right. He is standing and walking, stooped forward so he is as wide as he is tall, like a gorilla. Layers of black corroded plate barely held together by wire. Huge hollow pale damaged human ribs laced across chest and shoulders. One tiny eyeless pale adult face hangs down looking toward the right, with a long black vertical wound instead of a mouth. Nothing else in scene. No tool or furniture, no seat, no support."
+      }
+    },
+    {
+      "id": "porter-link",
+      "type": "join",
+      "name": "porter material",
+      "x": 880,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "porter",
+      "type": "image",
+      "name": "porter",
+      "x": 1276,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "rails-text",
+      "type": "text",
+      "name": "rails study",
+      "x": 463,
+      "y": 446,
+      "w": 330,
+      "fields": {
+        "text": "A single low and wide isolated piece of ancient medieval cemetery fence, seven short black iron spikes of different heights poking up, joined with two old cracked bone white vertebral crossbeams, red leather bindings and a rusty draped chain across. A rigid barrier wider than it is tall, no figures, no people, no hanging ornaments, no ground. Only one section of fence shown from the front. Worn, sharp, beautifully simple and legible at a tiny size."
+      }
+    },
+    {
+      "id": "rails-link",
+      "type": "join",
+      "name": "rails material",
+      "x": 880,
+      "y": 446,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "rails",
+      "type": "image",
+      "name": "rails",
+      "x": 1276,
+      "y": 446,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "needle-text",
+      "type": "text",
+      "name": "needle study",
+      "x": 463,
+      "y": 842,
+      "w": 330,
+      "fields": {
+        "text": "A single small squat Gothic monument. A short broad chunk of translucent pale green-blue ice carved into one pointed Gothic arch. A single slit of pitch black inside, decorated with black iron filigree cracks down its sides. A thin black metal base with a row of three tiny bone white funeral faces fused to it. A freestanding object reminiscent of a pointed fang. Standing completely alone in the center of an empty gray square. No people. IMPORTANT show the whole object, both top and bottom included with a wide clean empty border on all sides."
+      }
+    },
+    {
+      "id": "needle-link",
+      "type": "join",
+      "name": "needle material",
+      "x": 880,
+      "y": 842,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "needle",
+      "type": "image",
+      "name": "needle",
+      "x": 1276,
+      "y": 842,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "porter-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "porter-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "porter-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "porter-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "porter",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "rails-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "rails-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "rails-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "rails-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "rails",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l7",
+      "from": {
+        "node": "needle-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "needle-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l8",
+      "from": {
+        "node": "enamel",
+        "port": "text"
+      },
+      "to": {
+        "node": "needle-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l9",
+      "from": {
+        "node": "needle-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "needle",
+        "port": "prompt"
+      }
+    }
+  ]
+}

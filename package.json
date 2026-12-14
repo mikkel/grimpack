@@ -1,6 +1,6 @@
 {
   "name": "grimpack",
-  "version": "24.1.1",
+  "version": "25.0.0",
   "private": true,
   "description": "Carry four fires along the Bell Road. A standalone browser game.",
   "license": "MIT",
@@ -42,9 +42,22 @@
     "test:audio": "node tools/hear-browser.js",
     "balance": "node tools/sim.js",
     "balance:audit": "node tools/audit.js",
-    "balance:hunt": "node tools/hunt-study.js"
+    "balance:hunt": "node tools/hunt-study.js",
+    "art:rebuild": "node tools/ashglass/rebuild.mjs",
+    "art:preview": "node tools/ashglass/serve.mjs",
+    "test:fights": "node tools/ashglass/check-fights.mjs",
+    "test:layers": "node tools/ashglass/check-layers.mjs",
+    "test:turn": "node tools/ashglass/check-turn.mjs",
+    "art:night": "node tools/ashglass/night.mjs",
+    "art:turn": "node tools/ashglass/turn-film.mjs",
+    "art:fights": "node tools/ashglass/pressure.mjs && node tools/ashglass/water.mjs && node tools/ashglass/takes.mjs && node tools/ashglass/capture.mjs && node tools/ashglass/stills.mjs && node tools/ashglass/reel.mjs && node tools/ashglass/compare.mjs && node tools/ashglass/layers-film.mjs",
+    "test:ashglass": "node tools/ashglass/check.mjs",
+    "art:film": "node tools/ashglass/film.mjs"
   },
   "devDependencies": {
-    "playwright": "1.66.0"
+    "nanoodle": "https://codeload.github.com/nanoodlecom/nanoodle-js/tar.gz/ef039bad9591818abba66bccfdf09cf5711317f3",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0",
+    "sharp": "0.35.6"
   }
 }

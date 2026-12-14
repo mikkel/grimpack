@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under the enamel · Ashglass</title>
+<meta name="description" content="Turn the Nanoodle carvings, check all four poses of the Grasp and compare the same fight in two editions of Grimpack.">
+<link rel="icon" href="../assets/ashglass/bell-icon.webp">
+<link rel="stylesheet" href="fights.css">
+<link rel="stylesheet" href="compare.css">
+<script type="module" src="compare.mjs"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="seal" viewBox="0 0 48 52">
+    <g stroke="currentColor" fill="none">
+      <path d="M24 2 44 21 39 39 24 50 9 39 4 21Z M24 7 40 22 36 37 24 46 12 37 8 22Z"/>
+      <circle cx="24" cy="26" r="12.5"/>
+      <path d="M4 21h9L2 12l16 5M44 21h-9l11-9-16 5M12 33 5 36l3-8M36 33l7 3-3-8"/>
+    </g>
+    <path fill="currentColor" stroke="none" d="M24 0 27 22 39 26 27 29 24 47 21 29 9 26 21 22Z"/>
+    <path fill="#12101b" stroke="none" d="m24 19 2 7-2 6-2-6z"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4V20M16 4V20" stroke-width="4"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M5.5 5v14m12-13-9 6 9 6Z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M18.5 5v14m-12-13 9 6-9 6Z"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="hear" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM15.8 8a6 6 0 0 1 0 8M18.7 4.8a10 10 0 0 1 0 14.4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="focus" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M6 17 18 5M7 5h11v11"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M3 17v4h18v-4"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="./" aria-label="Ashglass art study"><svg><use href="#seal"/></svg>Ashglass</a>
+  <nav aria-label="Compare artwork">
+    <a href="#cast" aria-current="page"><i>I</i>Cast</a>
+    <a href="#hand"><i>II</i>The hand</a>
+    <a href="#arena"><i>III</i>Arena</a>
+  </nav>
+  <a class="try" href="../?art=ashglass&amp;fight=knell&amp;impact=1&amp;layers=1">Play in layers <svg><use href="#go"/></svg></a>
+</header>
+<main>
+  <h1 class="visually-hidden">Under the enamel · The Ashglass comparison</h1>
+  <section class="study" aria-labelledby="subject">
+    <div class="screen">
+      <div class="selector">
+        <button id="prev" aria-label="Previous subject"><svg><use href="#arrow"/></svg></button>
+        <select id="choice" aria-label="Choose a subject"></select>
+        <button id="next-item" aria-label="Next subject"><svg><use href="#arrow"/></svg></button>
+        <output id="ordinal" for="choice"></output>
+      </div>
+      <div class="tray" data-show="cast">
+        <div class="pair" id="cast-view">
+          <div class="source"><span>Original</span><canvas width="192" height="192" id="before" role="img" aria-label="Original game sprite"></canvas></div>
+          <div class="result"><span>Ashglass</span><canvas width="480" height="480" id="after" role="img" aria-label="Turning Ashglass sculpture"></canvas></div>
+        </div>
+        <div id="hand-view" class="pair" hidden>
+          <div class="source"><span>Original</span><canvas id="old-hand" width="910" height="364" role="img" aria-label="Original hand"></canvas></div>
+          <div class="result"><span>Ashglass</span><canvas id="new-hand" width="910" height="364" role="img" aria-label="Ashglass hand"></canvas></div>
+        </div>
+        <div id="arena-view" hidden>
+          <img id="earlier-field" width="1200" height="800" alt="Earlier art study">
+          <img id="now-field" width="1200" height="800" alt="Same fight in Ashglass">
+          <span class="old-tag">Earlier</span><span class="new-tag">Ashglass</span>
+          <div class="seam" aria-hidden="true"><div>‹ <b></b> ›</div></div>
+          <input id="wipe" type="range" min="0" max="100" value="47" aria-label="Drag to compare the arena">
+        </div>
+        <div id="status" role="status">Opening the plates…</div>
+      </div>
+      <div class="rulers">
+        <label for="yaw">Turn <input type="range" id="yaw" min="-180" max="180" value="0"><output id="degrees" for="yaw"></output></label>
+        <label for="spread">Split <input type="range" id="spread" min="0" max="100" value="74"><output id="percent" for="spread"></output></label>
+      </div>
+      <div id="wipe-tools" hidden>
+        <button data-at="100">Earlier</button><button data-at="50">Both</button><button data-at="0">Ashglass</button>
+      </div>
+      <div id="mask-check" hidden>
+        <button id="outline" aria-pressed="false">Trace the original edge</button>
+        <span id="pixels"></span>
+      </div>
+    </div>
+    <article>
+      <div class="folio"><span></span><span id="category"></span></div>
+      <h2 id="subject" aria-live="polite"></h2>
+      <p id="line"></p>
+      <p id="direction"></p>
+      <div class="beats">
+        <h3 id="how"></h3>
+        <p id="detail"></p>
+        <div id="choices"></div>
+      </div>
+      <a class="continue" id="scene-link" href="fights.html"><span>Watch the Knell</span><svg><use href="#arrow"/></svg></a>
+    </article>
+  </section>
+  <div class="links compare-foot">
+    <a href="./#guide">Art guide <svg><use href="#go"/></svg></a>
+    <a href="./#workshop">Nanoodle workshop <svg><use href="#go"/></svg></a>
+    <a href="fights.html">Compare the fights <svg><use href="#go"/></svg></a>
+    <a href="../?art=ashglass&amp;night=1">Play the campaign <svg><use href="#go"/></svg></a>
+  </div>
+</main>
+<noscript>Enable JavaScript to project the layers and compare the two editions.</noscript>
+</body>
+</html>

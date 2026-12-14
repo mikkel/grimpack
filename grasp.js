@@ -3,7 +3,8 @@
 window.GrimGrasp = function (ctx, settings, image, glow) {
   "use strict";
   const BEAT = GRIM.BEAT;
-  const sheet = image("assets/choir/grasp.webp", () => {});
+  let sheet = image("assets/choir/grasp.webp", () => {});
+  let layers;
   const poses = [
     [0, .02, .435, .461, .46], [.501, 0, .499, .50, .47],
     [0, .517, .531, .48, .415], [.537, .509, .371, .488, .57],
@@ -19,7 +20,7 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
   function place(h) {
     ctx.translate(h.x, h.y); ctx.rotate(Math.atan2(h.dy, h.dx));
   }
-  function limb(tip, pose, scale, time, light) {
+  function limb(tip, pose, scale, time, light, release) {
     if (!sheet.naturalWidth || settings.subdued) return;
     const [x,y,w,h,eye] = poses[pose], iw = sheet.naturalWidth, ih = sheet.naturalHeight;
     const height = scale * 135, width = height * iw * w / (ih * h);
@@ -54,8 +55,9 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
         ctx.strokeStyle = i % 2 ? "#463341ea" : "#695257a2"; ctx.lineWidth = i % 2 ? 2.6 : 1.31; ctx.stroke();
       }
     }
-    ctx.drawImage(sheet, x * iw, y * ih, w * iw, h * ih, left, -height * .5, width, height);
-    if (pose === 1 || pose === 2) {
+    const parted = layers?.(ctx, pose, left, width, release);
+    if (!parted) ctx.drawImage(sheet, x * iw, y * ih, w * iw, h * ih, left, -height * .5, width, height);
+    if (!parted && (pose === 1 || pose === 2)) {
       const cx = left + width * eye, cy = height * (pose === 1 ? -.055 : -.072);
       glow(cx, cy, 26 * scale, light + "9e");
       ctx.fillStyle = "#0a0306";
@@ -143,21 +145,31 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
   }
 
   let retreat = [];
-  function resolve({ name, hand, tick }) {
-    if (name === "sever" || name === "claw") retreat.push({ h: hand, cut: name === "sever", tick });
+  function boundary(s){
+    for(const h of s.hands){
+      ctx.save();place(h);lane(h);
+      const cut=h.tick-s.tick<=BEAT;
+      ctx.lineWidth=cut?1.7:1.15;
+      ctx.strokeStyle=cut?"#92fce1":"#ff7555";
+      ctx.stroke();ctx.restore();
+    }
+  }
+  function resolve({ name, hand, tick }, torn = false) {
+    if (name === "sever" || name === "claw") retreat.push({ h: hand, cut: name === "sever", torn: torn && name === "sever", tick });
   }
   function draw(s) {
     if (s.phase !== "wave") return;
     for (const h of s.hands) warning(h, s.tick);
     for (let i = retreat.length - 1; i >= 0; i--) {
-      const { h, cut, tick } = retreat[i];
-      const t = (s.tick - tick) / (cut ? 22 : 33);
+      const { h, cut, tick, torn } = retreat[i];
+      const split = layers && torn && !settings.subdued && !settings.reduced;
+      const t = (s.tick - tick) / (split ? 36 : cut ? 22 : 33);
       if (t >= 1 || t < 0) { retreat.splice(i, 1); continue; }
       ctx.save(); place(h);
       const color = cut ? "#80ffe4" : "#fd4634";
-      ctx.globalAlpha = 1 - t;
+      ctx.globalAlpha = split ? 1 - t*t : 1 - t;
       const l = h.length;
-      for (let j = -1; j <= 1; j++) {
+      if (!torn) for (let j = -1; j <= 1; j++) {
         ctx.beginPath();
         ctx.moveTo(0, j * 13); ctx.lineTo(l * .73, j * 21); ctx.lineTo(l + 7, j * 23);
         ctx.lineWidth = 2 + 9 * (1 - t) ** 3; ctx.strokeStyle = color + "88"; ctx.stroke();
@@ -165,8 +177,16 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
       }
       if (!settings.reduced) {
         const tip = cut ? approach(h, h.tick - tick) : l + 19;
-        const f = cut ? Math.sqrt(t) : clamp((t - .31) / .69) ** 2;
-        limb(tip * (1 - f), t > .22 || cut ? 3 : 2, 1.03, s.waveTime, color);
+        if (split) {
+          // Reuse the exact pose at the instant of the counter. Retract only
+          // after the ten groups have begun to separate along the forearm.
+          const pose = h.tick-tick <= 10 ? 2 : (tick-h.start)/(h.tick-h.start) > .32 ? 1 : 0;
+          const pull = clamp((t - .24) / .76) ** 2;
+          limb(tip * (1 - pull), pose, .98, s.waveTime, color, t);
+        } else {
+          const f = torn ? 1 - (1 - clamp((t - .095) / .905)) ** 3 : cut ? Math.sqrt(t) : clamp((t - .31) / .69) ** 2;
+          limb(tip * (1 - f), t > .22 || cut ? 3 : 2, 1.03, s.waveTime, color);
+        }
       }
       ctx.restore();
     }
@@ -207,5 +227,8 @@ window.GrimGrasp = function (ctx, settings, image, glow) {
     }
     ctx.restore();
   }
-  return { draw, resolve, snatch, reset: () => { retreat = []; } };
+  function setArt(next) {
+    if (next.naturalWidth === 848 && next.naturalHeight === 424) sheet = next;
+  }
+  return { draw, resolve, snatch, boundary, setArt, setLayers: render => { layers = render; }, reset: () => { retreat = []; } };
 };

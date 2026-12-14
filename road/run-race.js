@@ -1,7 +1,7 @@
 /* This worker receives a seed, difficulty and the number of nights the
    player has already fought. No player actions reach the Double. */
 "use strict";
-importScripts("run-trials.js?v=24.1.1", "race.js?v=24.1.1");
+importScripts("run-trials.js?v=25.0.0", "race.js?v=25.0.0");
 (() => {
   let next,
     played = 0;

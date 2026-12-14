@@ -1,0 +1,142 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Matched cameras",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "VII   /   Matched cameras\nLocal. Feed the marked bell GLB into both cameras. The aperture, angle, focal distance and frame count match. At 12 fps, frame 24 sits at 345 degrees from the first. Keep the two strips registered. Requires Chromium and FFmpeg for the headless renderer.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "form",
+      "type": "mupload",
+      "name": "Marked bell",
+      "x": 510,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": ""
+      }
+    },
+    {
+      "id": "closed",
+      "type": "render3d",
+      "name": "Closed turn",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "mode": "video",
+        "azimuth": "90",
+        "elevation": "10",
+        "distance": "2.14",
+        "width": "640",
+        "height": "640",
+        "background": "light",
+        "explode": "0",
+        "turntable": "345",
+        "duration": "2",
+        "fps": "12"
+      }
+    },
+    {
+      "id": "closed-frames",
+      "type": "vframes",
+      "name": "Closed",
+      "x": 1450,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "frames": "24",
+        "dir": "start",
+        "stride": "1"
+      }
+    },
+    {
+      "id": "parted",
+      "type": "render3d",
+      "name": "Parted turn",
+      "x": 980,
+      "y": 1120,
+      "w": 300,
+      "fields": {
+        "mode": "video",
+        "azimuth": "90",
+        "elevation": "10",
+        "distance": "2.14",
+        "width": "640",
+        "height": "640",
+        "background": "light",
+        "explode": "0.34",
+        "turntable": "345",
+        "duration": "2",
+        "fps": "12"
+      }
+    },
+    {
+      "id": "parted-frames",
+      "type": "vframes",
+      "name": "Parted",
+      "x": 1450,
+      "y": 1120,
+      "w": 300,
+      "fields": {
+        "frames": "24",
+        "dir": "start",
+        "stride": "1"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "closed",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "closed",
+        "port": "video"
+      },
+      "to": {
+        "node": "closed-frames",
+        "port": "video"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "form",
+        "port": "model"
+      },
+      "to": {
+        "node": "parted",
+        "port": "model"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "parted",
+        "port": "video"
+      },
+      "to": {
+        "node": "parted-frames",
+        "port": "video"
+      }
+    }
+  ]
+}

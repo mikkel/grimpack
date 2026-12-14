@@ -1,0 +1,370 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Grimpack / Ashglass",
+      "x": 40,
+      "y": 50,
+      "w": 330,
+      "fields": {
+        "color": "yellow",
+        "text": "XX   /   The water rises\nLower the camera into the crypt until all that can be seen of the chapel is its reflection in the flooded floor. Five paid images."
+      }
+    },
+    {
+      "id": "water",
+      "type": "text",
+      "name": "Black water",
+      "x": 40,
+      "y": 1260,
+      "w": 330,
+      "fields": {
+        "text": "A 3:2 horizontal richly detailed DARK GOTHIC video game floor texture filling the whole frame. Looking vertically down at the almost still, utterly dark water flooding a ruined gothic cathedral. Absolutely flat overhead, the camera sees only the WATER SURFACE and things mirrored in it. No horizon, NO PERSPECTIVE. Wide full bleed. A few flattened, fine concentric ripples catching the light, oil black water, scratched antique etching hand-painted with great realism, restrained palette, unnerving grim medieval ecclesiastical horror. Sharp contrast between the pale reflected windows and the deep black water. Medieval painting in oil and silver leaf. Leave a quiet stretch of beautiful charcoal black water across the middle third. NO writing, letters, game UI, standing structures, walls, land or sky."
+      }
+    },
+    {
+      "id": "leadlight-text",
+      "type": "text",
+      "name": "leadlight surface",
+      "x": 463,
+      "y": 1238,
+      "w": 330,
+      "fields": {
+        "text": "The eerily clear bright SILVERY BLUE REFLECTION of three very long tall lancet windows of a monastery stretches from the top left edge across the black water, disintegrating in the ripples near the center. The fine dark complex lead tracery of the windows is visible in places. Very faint grey paving slabs and sunken human effigies of stone lie just below the surface. Pale edges of light along the ripples."
+      }
+    },
+    {
+      "id": "leadlight-link",
+      "type": "join",
+      "name": "leadlight reflection",
+      "x": 880,
+      "y": 1238,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "leadlight",
+      "type": "image",
+      "name": "leadlight",
+      "x": 1276,
+      "y": 1238,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "fen-text",
+      "type": "text",
+      "name": "fen surface",
+      "x": 463,
+      "y": 1634,
+      "w": 330,
+      "fields": {
+        "text": "Bruised green and black mirror water. Silt and old moss and great sunken stone tombstones on the bottom, with the inverted reflection of leafless black trees reaching their thin skeletal fingers inward across the water from the edges of the frame. Only a little wan diffuse cold light. A deathly green patina at the waterline."
+      }
+    },
+    {
+      "id": "fen-link",
+      "type": "join",
+      "name": "fen reflection",
+      "x": 880,
+      "y": 1634,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "fen",
+      "type": "image",
+      "name": "fen",
+      "x": 1276,
+      "y": 1634,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "kiln-text",
+      "type": "text",
+      "name": "kiln surface",
+      "x": 463,
+      "y": 2030,
+      "w": 330,
+      "fields": {
+        "text": "Rotten oxblood and iron black stagnant baptismal pool. Elongated red orange cracks of light from high lancet stained glass windows reflected in the black water near the top, a ripple distorting the beautiful broken struts of glass. Tiny orange embers sinking just below the surface over blackened brick."
+      }
+    },
+    {
+      "id": "kiln-link",
+      "type": "join",
+      "name": "kiln reflection",
+      "x": 880,
+      "y": 2030,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "kiln",
+      "type": "image",
+      "name": "kiln",
+      "x": 1276,
+      "y": 2030,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "graves-text",
+      "type": "text",
+      "name": "graves surface",
+      "x": 463,
+      "y": 2426,
+      "w": 330,
+      "fields": {
+        "text": "Beneath the perfectly transparent ink-dark water are the disturbing stone-carved adult faces of a dozen ancient funerary effigies, gazing up through the rippling water. Their long winding sheets almost imperceptible, ashen silver side light on brows, no eyes. Concentrated near edges. Spidery cracks of reflected light."
+      }
+    },
+    {
+      "id": "graves-link",
+      "type": "join",
+      "name": "graves reflection",
+      "x": 880,
+      "y": 2426,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "graves",
+      "type": "image",
+      "name": "graves",
+      "x": 1276,
+      "y": 2426,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    },
+    {
+      "id": "choirglass-text",
+      "type": "text",
+      "name": "choirglass surface",
+      "x": 463,
+      "y": 3218,
+      "w": 330,
+      "fields": {
+        "text": "Silver reflection of a single enormous medieval rose window on dark black water. The reflection spans the entire width and overflows the edges of the image. Ornate broken gothic stone tracery forming an intricate circular mandala distorted in the ripples. The iron black middle lies in the deep shadow of a hanging bell. Bronze and smoky blue-grey. The window appears ONLY as a very fragmented diffused reflection in water."
+      }
+    },
+    {
+      "id": "choirglass-link",
+      "type": "join",
+      "name": "choirglass reflection",
+      "x": 880,
+      "y": 3218,
+      "w": 330,
+      "fields": {
+        "sep": "\n\n"
+      }
+    },
+    {
+      "id": "choirglass",
+      "type": "image",
+      "name": "choirglass",
+      "x": 1276,
+      "y": 3218,
+      "w": 330,
+      "fields": {
+        "model": "bytedance/seedream-v5.5",
+        "size": "1k",
+        "variations": "1"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l10",
+      "from": {
+        "node": "leadlight-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "leadlight-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l11",
+      "from": {
+        "node": "water",
+        "port": "text"
+      },
+      "to": {
+        "node": "leadlight-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l12",
+      "from": {
+        "node": "leadlight-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "leadlight",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l13",
+      "from": {
+        "node": "fen-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "fen-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l14",
+      "from": {
+        "node": "water",
+        "port": "text"
+      },
+      "to": {
+        "node": "fen-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l15",
+      "from": {
+        "node": "fen-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "fen",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l16",
+      "from": {
+        "node": "kiln-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "kiln-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l17",
+      "from": {
+        "node": "water",
+        "port": "text"
+      },
+      "to": {
+        "node": "kiln-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l18",
+      "from": {
+        "node": "kiln-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "kiln",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l19",
+      "from": {
+        "node": "graves-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "graves-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l20",
+      "from": {
+        "node": "water",
+        "port": "text"
+      },
+      "to": {
+        "node": "graves-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l21",
+      "from": {
+        "node": "graves-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "graves",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l25",
+      "from": {
+        "node": "choirglass-text",
+        "port": "text"
+      },
+      "to": {
+        "node": "choirglass-link",
+        "port": "a"
+      }
+    },
+    {
+      "id": "l26",
+      "from": {
+        "node": "water",
+        "port": "text"
+      },
+      "to": {
+        "node": "choirglass-link",
+        "port": "b"
+      }
+    },
+    {
+      "id": "l27",
+      "from": {
+        "node": "choirglass-link",
+        "port": "text"
+      },
+      "to": {
+        "node": "choirglass",
+        "port": "prompt"
+      }
+    }
+  ]
+}

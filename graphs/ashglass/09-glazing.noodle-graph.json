@@ -1,0 +1,143 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "notes",
+      "type": "comment",
+      "name": "Ashglass · Glazing test",
+      "x": 40,
+      "y": 70,
+      "w": 370,
+      "fields": {
+        "text": "IX   /   Glazing test\nThree paid edits on the same light proof. Compare the leading on the helmet, the position of the eye and the negative space at the wrist. Only the original geometry may supply the silhouette.",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "key",
+      "type": "upload",
+      "name": "Camera proof",
+      "x": 510,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "image": ""
+      }
+    },
+    {
+      "id": "style",
+      "type": "text",
+      "name": "Engraver's brief",
+      "x": 510,
+      "y": 695,
+      "w": 370,
+      "fields": {
+        "text": "Repaint the subject on the supplied image in place as a single beautiful, extremely readable 16-bit dark fantasy pixel art sprite. Preserve its exact POSITION, angle, colors, size, silhouette, pose and crop. Pixel-perfect hard stair steps, intricate clusters, bold and dramatic cel shading like medieval champlevé enamel, gleaming pale silver, inky midnight-blue cast shadows, slender antique gold engraved edges, bright red accents, a hot amber glint. Delicate golden rim light from upper right. Beautiful, handcrafted, theatrical. Crisp ink outline. Use a restrained palette. No smoothing or blurry shadows. Plain flat LIGHT GRAY empty background. No writing, grid, ground or scenery."
+      }
+    },
+    {
+      "id": "kontext",
+      "type": "edit",
+      "name": "Kontext",
+      "x": 980,
+      "y": 70,
+      "w": 300,
+      "fields": {
+        "model": "flux-kontext",
+        "size": "1024x1024"
+      }
+    },
+    {
+      "id": "muse",
+      "type": "edit",
+      "name": "Muse",
+      "x": 980,
+      "y": 595,
+      "w": 300,
+      "fields": {
+        "model": "meta/muse-image/edit",
+        "size": "1:1"
+      }
+    },
+    {
+      "id": "seedream",
+      "type": "edit",
+      "name": "Seedream",
+      "x": 980,
+      "y": 1120,
+      "w": 300,
+      "fields": {
+        "model": "bytedance/seedream-v5.5/edit",
+        "size": "1k"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": {
+        "node": "key",
+        "port": "image"
+      },
+      "to": {
+        "node": "kontext",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l2",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "kontext",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l3",
+      "from": {
+        "node": "key",
+        "port": "image"
+      },
+      "to": {
+        "node": "muse",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l4",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "muse",
+        "port": "prompt"
+      }
+    },
+    {
+      "id": "l5",
+      "from": {
+        "node": "key",
+        "port": "image"
+      },
+      "to": {
+        "node": "seedream",
+        "port": "image"
+      }
+    },
+    {
+      "id": "l6",
+      "from": {
+        "node": "style",
+        "port": "text"
+      },
+      "to": {
+        "node": "seedream",
+        "port": "prompt"
+      }
+    }
+  ]
+}

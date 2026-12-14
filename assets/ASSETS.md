@@ -5,6 +5,44 @@ game and explain how each figure moves. They also list the additional
 Choir of Teeth illustrations. For instruments, effects and recording
 credits, see the [sound notes](../docs/SOUND.md).
 
+## Ashglass · The Drowned Nave
+
+The [art guide and run ledger](../docs/ASHGLASS.md) cover the [painted casts,
+enamel ramps and settings](ashglass/). The [graphs](../graphs/ashglass/)
+use Nanoodle with NanoGPT, Seedream, Muse and Idol. The original toll and
+underwater room sound use Stable Audio 3. The [local tools](../tools/ashglass/)
+project the edited views onto the models, cut the geometry, trim the audio
+and register the four hand poses. Four painted GLBs and the divided
+bell are available for production. The [gallery](../ashglass/) and
+[live fight](../index.html?art=ashglass&fight=knell&impact=1&layers=1)
+project the same compressed `.agz` geometry. The first pass uses 120
+cuts. The fine volumes and four hand poses have 240. The live knight
+and shroud use the fine volumes as soon as they are available. `company-play.agz`
+and `company.agz` contain the shallow reliefs. `anchors.json` stores the
+mask and lantern pins. `company.webp` also supplies the masonry pieces.
+The [art sheet](ashglass/art-sheet.png) uses the same renderer and the
+bundled Cinzel and Source Sans 3 fonts. The [25-second film](ashglass/the-drowned-nave.mp4)
+renders from the stacks and two recordings.
+
+The [fight comparison](../ashglass/fights.html) keeps the earlier
+`vigil.webp` sheet for reference. `pressure.webp` holds fallback poses.
+`ripple.webp` uses a height field with the nave as its light source.
+The A and B movies in `ashglass/fights/` are paired renders of the same
+game inputs. [Layers in motion](ashglass/fights/layers.mp4) alternates
+between the actual Turn and Split controls at 30 poses per second and
+the same fights at the original 60 ticks per second. The compressed `takes.agz` stores
+the generated starting positions and controls for the four handoffs.
+Run `npm run art:fights` with Chromium for Playwright, FFmpeg and the original
+Ashglass assets to rebuild the poses, recording, movies and stills locally.
+
+The [first night comparison](../ashglass/#campaign) pairs the earlier
+`night-before` take with `night` in MP4 and WebM. Each includes thirteen
+seconds of the campaign HUD and in-game audio. Run `npm run art:night`
+to capture the current game from the same key presses and refresh its poster.
+
+Successful calls cost $3.17274 across both editions. Two failed Tripo
+jobs reported $0.30 each, for $3.77274 including attempts before any refunds. No key is used in play.
+
 ## The Bell Road
 
 The [campaign artwork](road/) was made for Grimpack with OpenAI image

@@ -1,7 +1,7 @@
 # The Bell Road in 55 seconds
 
 [Watch the trailer](https://mikkel.github.io/grimpack/trailer/) or
-[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=24.1.1).
+[download the MP4](https://mikkel.github.io/grimpack/trailer.mp4?v=25.0.0).
 On a slow connection, [request the smaller version](https://mikkel.github.io/grimpack/trailer/?lite=1).
 The WebM plays at 960×720 and 30 fps. The MP4 plays at
 1440×1080 and 60 fps. The page prefers WebM when the browser supports
